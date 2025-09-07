@@ -57,7 +57,8 @@ Vec2 const Vec2::operator*( Vec2 const& vecToMultiply ) const
 //-----------------------------------------------------------------------------------------------
 Vec2 const Vec2::operator/( float inverseScale ) const
 {
-	return Vec2( x / inverseScale, y / inverseScale );
+	float divisor = 1 / inverseScale;
+	return Vec2( x * divisor, y * divisor );
 }
 
 
@@ -88,8 +89,9 @@ void Vec2::operator*=( const float uniformScale )
 //-----------------------------------------------------------------------------------------------
 void Vec2::operator/=( const float uniformDivisor )
 {
-	x /= uniformDivisor;
-	y /= uniformDivisor;
+	float divisor = 1 / uniformDivisor;
+	x *= uniformDivisor;
+	y *= uniformDivisor;
 }
 
 
