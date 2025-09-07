@@ -14,6 +14,18 @@ public:
 	Vec3(Vec3 const& copyFrom);							// copy constructor (from another vec3)
 	explicit Vec3(float initialX, float initialY, float initialZ);		// explicit constructor (from x, y, z)
 
+	// Accessors (const methods)
+	float GetLength() const;
+	float GetLengthXY() const;
+	float GetLengthSquared() const;
+	float GetLengthXYSquared() const;
+	float GetOrientationAboutZDegrees() const;
+	float GetOrientationAboutZRadians() const;
+	Vec3 const GetRotatedAboutZDegrees( float rotationDegreesAboutZ ) const;
+	Vec3 const GetRotatedAboutZRadians( float rotationDegreesAboutZ ) const;
+	Vec3 const GetClampledToMaxLength( float maxLength ) const;
+	Vec3 const GetNormalized() const;
+	
 	// Operators (const)
 	bool		operator==(Vec3 const& compare) const;		// vec3 == vec3
 	bool		operator!=(Vec3 const& compare) const;		// vec3 != vec3

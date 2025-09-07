@@ -21,6 +21,56 @@ Vec3::Vec3( float initialX, float initialY, float initialZ )
 }
 
 
+float Vec3::GetLength() const
+{
+
+}
+
+float Vec3::GetLengthXY() const
+{
+
+}
+
+float Vec3::GetLengthSquared() const
+{
+
+}
+
+float Vec3::GetLengthXYSquared() const
+{
+
+}
+
+float Vec3::GetOrientationAboutZDegrees() const
+{
+
+}
+
+float Vec3::GetOrientationAboutZRadians() const
+{
+
+}
+
+Vec3 const Vec3::GetRotatedAboutZDegrees(float rotationDegreesAboutZ) const
+{
+
+}
+
+Vec3 const Vec3::GetRotatedAboutZRadians(float rotationDegreesAboutZ) const
+{
+
+}
+
+Vec3 const Vec3::GetClampledToMaxLength(float maxLength) const
+{
+
+}
+
+Vec3 const Vec3::GetNormalized() const
+{
+
+}
+
 //-----------------------------------------------------------------------------------------------
 Vec3 const Vec3::operator + ( Vec3 const& vecToAdd ) const
 {
