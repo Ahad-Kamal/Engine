@@ -145,9 +145,9 @@ void Vec3::operator*=( const float uniformScale )
 void Vec3::operator/=( const float uniformDivisor )
 {
 	float divisor = 1 / uniformDivisor;
-	x *= uniformDivisor;
-	y *= uniformDivisor;
-	z *= uniformDivisor;
+	x *= divisor;
+	y *= divisor;
+	z *= divisor;
 }
 
 
