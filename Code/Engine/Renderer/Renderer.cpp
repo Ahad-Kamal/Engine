@@ -1,6 +1,7 @@
 #include "Engine/Renderer/Renderer.hpp"
-//#include <gl/gl.h> 
-//#pragma comment( lib, "opengl32" ) 
+#include <windows.h>
+#include <gl/gl.h> 
+#pragma comment( lib, "opengl32" ) 
 
 Renderer::Renderer()
 {
