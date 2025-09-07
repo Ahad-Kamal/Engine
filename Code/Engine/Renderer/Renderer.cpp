@@ -1,4 +1,5 @@
 #include "Engine/Renderer/Renderer.hpp"
+#define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <gl/gl.h> 
 #pragma comment( lib, "opengl32" ) 
