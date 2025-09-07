@@ -54,6 +54,126 @@ Vec2 const Vec2::operator*( Vec2 const& vecToMultiply ) const
 }
 
 
+Vec2 const Vec2::MakeFromPolarDegrees(float orientationDegrees, float length /* = 1.f */)
+{
+
+}
+
+Vec2 const Vec2::MakeFromPolarRadians(float orientationRadians, float length /*= 1.f */)
+{
+
+}
+
+float Vec2::GetLength() const
+{
+
+}
+
+float Vec2::GetLengthSquared() const
+{
+
+}
+
+float Vec2::GetOrientationDegrees()
+{
+
+}
+
+float Vec2::GetOrientationRadians()
+{
+
+}
+
+Vec2::Vec2 const Vec2::GetRotatedBy90Degrees() const
+{
+
+}
+
+Vec2::Vec2 const Vec2::GetRotatedByMinus90Degrees() const
+{
+
+}
+
+Vec2::Vec2 const Vec2::GetRotatedByDegrees(float rotationDegrees) const
+{
+
+}
+
+Vec2::Vec2 const Vec2::GetRotatedByRadians(float rotationRadians) const
+{
+
+}
+
+Vec2::Vec2 const Vec2::GetClamped(float maxLength) const
+{
+
+}
+
+Vec2::Vec2 const Vec2::GetNormalized() const
+{
+
+}
+
+void Vec2::SetOrientationDegrees(float newOrientationDegrees)
+{
+
+}
+
+void Vec2::SetOrientationRadians(float newOrientationRadians)
+{
+
+}
+
+void Vec2::SetPolarDegrees(float newOrientationDegrees, float newLength)
+{
+
+}
+
+void Vec2::SetPolarRadians(float newOrientationRadians, float newLength)
+{
+
+}
+
+void Vec2::Rotate90Degrees()
+{
+
+}
+
+void Vec2::RotateMinus90Degrees()
+{
+
+}
+
+void Vec2::RotateDegrees(float rotationDegrees)
+{
+
+}
+
+void Vec2::RotateRadians(float rotationRadians)
+{
+
+}
+
+void Vec2::SetLength(float newLength)
+{
+
+}
+
+void Vec2::ClampLength(float maxLength)
+{
+
+}
+
+void Vec2::Normalize()
+{
+
+}
+
+float Vec2::NormalizeAndGetPreviousLength()
+{
+
+}
+
 //-----------------------------------------------------------------------------------------------
 Vec2 const Vec2::operator/( float inverseScale ) const
 {

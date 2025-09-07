@@ -34,6 +34,36 @@ public:
 
 	// Standalone "friend" functions that are conceptually, but not actually, part of Vec2::
 	friend Vec2 const operator*( float uniformScale, Vec2 const& vecToScale );	// float * vec2
+
+	// Static methods (creation functions)
+	static Vec2 const MakeFromPolarDegrees( float orientationDegrees, float length = 1.f );
+	static Vec2 const MakeFromPolarRadians( float orientationRadians, float length = 1.f );
+
+	// Accessors (const methods)
+	float GetLength() const;
+	float GetLengthSquared() const;
+	float GetOrientationDegrees();
+	float GetOrientationRadians();
+	Vec2 const GetRotatedBy90Degrees() const;
+	Vec2 const GetRotatedByMinus90Degrees() const;
+	Vec2 const GetRotatedByDegrees( float rotationDegrees ) const;
+	Vec2 const GetRotatedByRadians( float rotationRadians ) const;
+	Vec2 const GetClamped( float maxLength ) const;
+	Vec2 const GetNormalized() const;
+
+	// Mutators (non-const methods)
+	void SetOrientationDegrees( float newOrientationDegrees );
+	void SetOrientationRadians( float newOrientationRadians );
+	void SetPolarDegrees( float newOrientationDegrees, float newLength );
+	void SetPolarRadians( float newOrientationRadians, float newLength );
+	void Rotate90Degrees();
+	void RotateMinus90Degrees();
+	void RotateDegrees( float rotationDegrees );
+	void RotateRadians( float rotationRadians );
+	void SetLength( float newLength );
+	void ClampLength( float maxLength );
+	void Normalize();
+	float NormalizeAndGetPreviousLength();
 };
 
 
