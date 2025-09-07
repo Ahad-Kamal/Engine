@@ -56,62 +56,62 @@ Vec2 const Vec2::operator*( Vec2 const& vecToMultiply ) const
 
 Vec2 const Vec2::MakeFromPolarDegrees(float orientationDegrees, float length /* = 1.f */)
 {
-
+	return Vec2();
 }
 
 Vec2 const Vec2::MakeFromPolarRadians(float orientationRadians, float length /*= 1.f */)
 {
-
+	return Vec2();
 }
 
 float Vec2::GetLength() const
 {
-
+	return 0.f;
 }
 
 float Vec2::GetLengthSquared() const
 {
-
+	return 0.f;
 }
 
 float Vec2::GetOrientationDegrees() const
 {
-
+	return 0.f;
 }
 
 float Vec2::GetOrientationRadians() const
 {
-
+	return 0.f;
 }
 
 Vec2 const Vec2::GetRotatedBy90Degrees() const
 {
-
+	return Vec2();
 }
 
 Vec2 const Vec2::GetRotatedByMinus90Degrees() const
 {
-
+	return Vec2();
 }
 
 Vec2 const Vec2::GetRotatedByDegrees(float rotationDegrees)
 {
-
+	return Vec2();
 }
 
 Vec2 const Vec2::GetRotatedByRadians(float rotationRadians)
 {
-
+	return Vec2();
 }
 
 Vec2 const Vec2::GetClamped(float maxLength) const
 {
-
+	return Vec2();
 }
 
 Vec2 const Vec2::GetNormalized() const
 {
-
+	return Vec2();
 }
 
 void Vec2::SetOrientationDegrees(float newOrientationDegrees)
@@ -171,7 +171,7 @@ void Vec2::Normalize()
 
 float Vec2::NormalizeAndGetPreviousLength()
 {
-
+	return 0.f;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -210,8 +210,8 @@ void Vec2::operator*=( const float uniformScale )
 void Vec2::operator/=( const float uniformDivisor )
 {
 	float divisor = 1 / uniformDivisor;
-	x *= uniformDivisor;
-	y *= uniformDivisor;
+	x *= divisor;
+	y *= divisor;
 }
 
 
