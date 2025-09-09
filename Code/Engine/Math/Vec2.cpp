@@ -94,12 +94,12 @@ Vec2 const Vec2::GetRotatedByMinus90Degrees() const
 	return Vec2();
 }
 
-Vec2 const Vec2::GetRotatedByDegrees(float rotationDegrees)
+Vec2 const Vec2::GetRotatedByDegrees(float rotationDegrees) const
 {
 	return Vec2();
 }
 
-Vec2 const Vec2::GetRotatedByRadians(float rotationRadians)
+Vec2 const Vec2::GetRotatedByRadians(float rotationRadians) const
 {
 	return Vec2();
 }

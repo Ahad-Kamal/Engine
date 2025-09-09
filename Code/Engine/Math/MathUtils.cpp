@@ -44,8 +44,8 @@ float GetDistance2D(Vec2 const& positionA, Vec2 const& positionB)
 
 float GetDistanceSquared2D(Vec2 const& positionA, Vec2 const& positionB)
 {
-	float distance = GetDistance2D(positionA, positionB);
-	return (distance * distance);
+	float distance = ((positionB.x - positionA.x) * (positionB.x - positionA.x)) + ((positionB.y - positionA.y) * (positionB.y - positionA.y));
+	return distance;
 }
 
 float GetDistance3D(Vec3 const& positionA, Vec3 const& positionB)
