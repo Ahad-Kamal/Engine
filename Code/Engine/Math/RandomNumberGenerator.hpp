@@ -5,7 +5,7 @@ class RandomNumberGenerator
 public:
 	int RollRandomIntLessThan( int maxValue ); // Not Inclusive
 	int RollRandomIntInRange( int minValue, int maxValue ); // Inclusive
-	float RollRandomFloatZeroToOne() ;
+	float RollRandomFloatZeroToOne(); // Inclusive
 	float RollRandomFloatInRange( float minValue, float maxValue ); // Inclusive
 
 private:

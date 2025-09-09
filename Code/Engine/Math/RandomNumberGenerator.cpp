@@ -1,21 +1,23 @@
 #include "Engine/Math/RandomNumberGenerator.hpp"
+#include <stdlib.h>
 
-int RandomNumberGenerator::RollRandomIntLessThan(int maxValue)
+int RandomNumberGenerator::RollRandomIntLessThan(int maxValue) // Not Inclusive
 {
-	return 0;
+	return rand() % maxValue;
 }
 
-int RandomNumberGenerator::RollRandomIntInRange(int minValue, int maxValue)
+int RandomNumberGenerator::RollRandomIntInRange(int minValue, int maxValue) // Inclusive
 {
-	return 0;
+	return minValue + (rand() % (maxValue - minValue + 1));
 }
 
-float RandomNumberGenerator::RollRandomFloatZeroToOne()
+float RandomNumberGenerator::RollRandomFloatZeroToOne() // Inclusive
 {
-	return 0.f;
+	return static_cast<float>(rand()) / static_cast<float>(RAND_MAX);
 }
 
-float RandomNumberGenerator::RollRandomFloatInRange(float minValue, float maxValue)
+float RandomNumberGenerator::RollRandomFloatInRange(float minValue, float maxValue) // Inclusive
 {
-	return 0.f;
+	float zeroToOneValue = RollRandomFloatZeroToOne();
+	return minValue + zeroToOneValue * (maxValue - minValue);
 }

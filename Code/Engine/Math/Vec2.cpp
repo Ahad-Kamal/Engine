@@ -59,7 +59,7 @@ Vec2 const Vec2::MakeFromPolarDegrees(float orientationDegrees, float length /* 
 	return Vec2();
 }
 
-Vec2 const Vec2::MakeFromPolarRadians(float orientationRadians, float length /*= 1.f */)
+Vec2 const Vec2::MakeFromPolarRadians(float orientationRadians, float length /* = 1.f */)
 {
 	return Vec2();
 }
