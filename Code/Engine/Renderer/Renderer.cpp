@@ -8,7 +8,7 @@
 #include "../Core/Vertex.hpp"
 
 HGLRC m_apiRenderingContext = nullptr;
-HDC m_displayContext = nullptr;	// ...becomes void* Window::m_displayContext
+//HDC m_displayContext = nullptr;	// ...becomes void* Window::m_displayContext
 
 Renderer::Renderer()
 {
@@ -54,11 +54,14 @@ void Renderer::CreateRenderingContext()
 	pixelFormatDescriptor.cAccumBits = 0;
 	pixelFormatDescriptor.cStencilBits = 8;
 
+	HWND windowHandle = ::GetActiveWindow();
+	HDC displayDeviceContext = GetDC( windowHandle );
+
 	// These two OpenGL-like functions (wglCreateContext and wglMakeCurrent) will remain here for now.
-	int pixelFormatCode = ChoosePixelFormat(m_displayContext, &pixelFormatDescriptor);
-	SetPixelFormat(m_displayContext, pixelFormatCode, &pixelFormatDescriptor);
-	m_apiRenderingContext = wglCreateContext(m_displayContext);
-	wglMakeCurrent(m_displayContext, m_apiRenderingContext);
+	int pixelFormatCode = ChoosePixelFormat(displayDeviceContext, &pixelFormatDescriptor);
+	SetPixelFormat(displayDeviceContext, pixelFormatCode, &pixelFormatDescriptor);
+	m_apiRenderingContext = wglCreateContext(displayDeviceContext);
+	wglMakeCurrent(displayDeviceContext, m_apiRenderingContext);
 
 	// #SD1ToDo: move all OpenGL functions (including those below) to Renderer.cpp (only!)
 	glEnable(GL_BLEND);
