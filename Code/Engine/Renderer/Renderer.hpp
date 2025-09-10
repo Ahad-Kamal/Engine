@@ -18,5 +18,5 @@ public:
 	void ClearScreen( Rgba8 const& clearColor );
 	void BeginCamera( Camera const& camera );
 	void EndCamera( Camera const& camera );
-	void DrawVertexArray( int numVertexes, Vertex const* vertexes );
+	void DrawVertexArray( int numVertexes, Vertex const* vertexes );	
 };

@@ -1,5 +1,15 @@
 #include "Engine/Renderer/Camera.hpp"
 
+Camera::Camera()
+{
+
+}
+
+Camera::~Camera()
+{
+
+}
+
 void Camera::SetOrthoView(Vec2 const& bottomLeft, Vec2 const& topRight)
 {
 
