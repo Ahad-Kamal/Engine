@@ -1,7 +1,7 @@
 #include "Engine/Math/Vec2.hpp"
 //#include "Engine/Math/MathUtils.hpp"
 //#include "Engine/Core/EngineCommon.hpp"
-
+#include <math.h>
 
 //-----------------------------------------------------------------------------------------------
 Vec2::Vec2( Vec2 const& copy )
@@ -66,12 +66,14 @@ Vec2 const Vec2::MakeFromPolarRadians(float orientationRadians, float length /* 
 
 float Vec2::GetLength() const
 {
-	return 0.f;
+	float length = sqrt((x*x) + (y*y));
+	return length;
 }
 
 float Vec2::GetLengthSquared() const
 {
-	return 0.f;
+	float lengthSquared = (x * x) + (y * y);
+	return lengthSquared;
 }
 
 float Vec2::GetOrientationDegrees() const
