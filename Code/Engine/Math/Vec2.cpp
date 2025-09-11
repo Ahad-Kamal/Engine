@@ -1,5 +1,5 @@
 #include "Engine/Math/Vec2.hpp"
-//#include "Engine/Math/MathUtils.hpp"
+#include "Engine/Math/MathUtils.hpp"
 //#include "Engine/Core/EngineCommon.hpp"
 #include <math.h>
 
@@ -78,22 +78,24 @@ float Vec2::GetLengthSquared() const
 
 float Vec2::GetOrientationDegrees() const
 {
-	return 0.f;
+	float orientation = Atan2Degrees(y, x);
+	return orientation;
 }
 
 float Vec2::GetOrientationRadians() const
 {
-	return 0.f;
+	float orientation = Atan2Degrees(y, x);
+	return ConvertDegreesToRadians(orientation);
 }
 
 Vec2 const Vec2::GetRotatedBy90Degrees() const
 {
-	return Vec2();
+	return Vec2(-y, x);
 }
 
 Vec2 const Vec2::GetRotatedByMinus90Degrees() const
 {
-	return Vec2();
+	return Vec2(y, -x);
 }
 
 Vec2 const Vec2::GetRotatedByDegrees(float rotationDegrees) const
