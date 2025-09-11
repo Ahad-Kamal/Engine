@@ -106,12 +106,29 @@ Vec2 const Vec2::GetRotatedByMinus90Degrees() const
 
 Vec2 const Vec2::GetRotatedByDegrees(float rotationDegrees) const
 {
-	return Vec2();
+	float orientation = GetOrientationDegrees();
+	float length = GetLength();
+
+	orientation += rotationDegrees;
+
+	float x = length * CosDegrees(orientation);
+	float y = length * SinDegrees(orientation);
+	
+	return Vec2(x, y);
 }
 
 Vec2 const Vec2::GetRotatedByRadians(float rotationRadians) const
 {
-	return Vec2();
+	float orientation = GetOrientationDegrees();
+	float length = GetLength();
+
+	float rotationDegrees = ConvertRadiansToDegrees(rotationRadians);
+	orientation += rotationDegrees;
+
+	float x = length * CosDegrees(orientation);
+	float y = length * SinDegrees(orientation);
+
+	return Vec2(x, y);
 }
 
 Vec2 const Vec2::GetClamped(float maxLength) const
