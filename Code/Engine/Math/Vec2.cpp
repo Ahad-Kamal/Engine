@@ -56,12 +56,18 @@ Vec2 const Vec2::operator*( Vec2 const& vecToMultiply ) const
 
 Vec2 const Vec2::MakeFromPolarDegrees(float orientationDegrees, float length /* = 1.f */)
 {
-	return Vec2();
+	float x = length * CosDegrees(orientationDegrees);
+	float y = length * SinDegrees(orientationDegrees);
+	
+	return Vec2(x, y);
 }
 
 Vec2 const Vec2::MakeFromPolarRadians(float orientationRadians, float length /* = 1.f */)
 {
-	return Vec2();
+	float x = length * cos(orientationRadians);
+	float y = length * sin(orientationRadians);
+
+	return Vec2(x, y);
 }
 
 float Vec2::GetLength() const
@@ -140,17 +146,23 @@ void Vec2::SetPolarRadians(float newOrientationRadians, float newLength)
 
 void Vec2::Rotate90Degrees()
 {
-
+	float temp = x;
+	x = -y;
+	y = temp;
+	return;
 }
 
 void Vec2::RotateMinus90Degrees()
 {
-
+	float temp = x;
+	x = y;
+	y = -temp;
+	return;
 }
 
 void Vec2::RotateDegrees(float rotationDegrees)
 {
-
+	
 }
 
 void Vec2::RotateRadians(float rotationRadians)
