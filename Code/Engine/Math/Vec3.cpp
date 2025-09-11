@@ -1,7 +1,7 @@
 #include "Engine/Math/Vec3.hpp"
-//#include "Engine/Math/MathUtils.hpp"
+#include "Engine/Math/MathUtils.hpp"
 //#include "Engine/Core/EngineCommon.hpp"
-
+#include <math.h>
 
 //-----------------------------------------------------------------------------------------------
 Vec3::Vec3( Vec3 const& copy )
@@ -23,42 +23,64 @@ Vec3::Vec3( float initialX, float initialY, float initialZ )
 
 float Vec3::GetLength() const
 {
-	return 0.f;
+	float length = sqrt((x*x) + (y*y) + (z*z));
+	return length;
 }
 
 float Vec3::GetLengthXY() const
 {
-	return 0.f;
+	float length = sqrt((x * x) + (y * y));
+	return length;
 }
 
 float Vec3::GetLengthSquared() const
 {
-	return 0.f;
+	float length = (x * x) + (y * y) + (z * z);
+	return length;
 }
 
 float Vec3::GetLengthXYSquared() const
 {
-	return 0.f;
+	float lengthSquared = (x * x) + (y * y);
+	return lengthSquared;
 }
 
 float Vec3::GetOrientationAboutZDegrees() const
 {
-	return 0.f;
+	float orientation = Atan2Degrees(y, x);
+	return orientation;
 }
 
 float Vec3::GetOrientationAboutZRadians() const
 {
-	return 0.f;
+	float orientation = Atan2Degrees(y, x);
+	return ConvertDegreesToRadians(orientation);
 }
 
 Vec3 const Vec3::GetRotatedAboutZDegrees(float rotationDegreesAboutZ) const
 {
-	return Vec3();
+	float orientation = GetOrientationAboutZDegrees();
+	float length = GetLength();
+
+	orientation += rotationDegreesAboutZ;
+
+	float x = length * CosDegrees(orientation);
+	float y = length * SinDegrees(orientation);
+
+	return Vec3(x, y, z);
 }
 
 Vec3 const Vec3::GetRotatedAboutZRadians(float rotationDegreesAboutZ) const
 {
-	return Vec3();
+	float orientation = GetOrientationAboutZRadians();
+	float length = GetLength();
+
+	orientation += ConvertRadiansToDegrees(rotationDegreesAboutZ);
+
+	float x = length * CosDegrees(orientation);
+	float y = length * SinDegrees(orientation);
+	
+	return Vec3(x, y, z);
 }
 
 Vec3 const Vec3::GetClampledToMaxLength(float maxLength) const
