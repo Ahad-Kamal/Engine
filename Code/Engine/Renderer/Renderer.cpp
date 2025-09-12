@@ -3,8 +3,6 @@
 #include <gl/gl.h> 
 #pragma comment( lib, "opengl32" ) 
 #include "Engine/Renderer/Renderer.hpp"
-#include "Game/App.hpp"
-#include "Game/PlayerShip.hpp"
 #include "../Core/Vertex.hpp"
 
 HGLRC m_apiRenderingContext = nullptr;
