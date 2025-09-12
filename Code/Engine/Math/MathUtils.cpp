@@ -111,12 +111,30 @@ bool DoSpheresOverlap(Vec3 const& centerA, float radiusA, Vec3 const& centerB, f
 
 void TransformPosition2D(Vec2& posToTransform, float uniformScale, float rotationDegrees, Vec2 const& translation)
 {
-	
+	// Scale
+	posToTransform.x *= uniformScale;
+	posToTransform.y *= uniformScale;
+
+	// Rotate
+	posToTransform.RotateDegrees(rotationDegrees);
+
+	// Translate
+	posToTransform.x += translation.x;
+	posToTransform.y += translation.y;
 }
 
-void TransformPositionXY3D(Vec3 posToTransform, float xyScale, float zRotationDegrees, Vec2 xyTranslation)
+void TransformPositionXY3D(Vec3& posToTransform, float xyScale, float zRotationDegrees, Vec2 xyTranslation)
 {
-	
+	// Scale
+	posToTransform.x *= xyScale;
+	posToTransform.y *= xyScale;
+
+	// Rotate
+	posToTransform.RotateZDegrees(zRotationDegrees);
+
+	// Translate
+	posToTransform.x += xyTranslation.x;
+	posToTransform.y += xyTranslation.y;
 }
 
 

@@ -21,4 +21,4 @@ bool DoDiscsOverlap( Vec2 const& centerA, float radiusA, Vec2 const& centerB, fl
 bool DoSpheresOverlap( Vec3 const& centerA, float radiusA, Vec3 const& centerB, float radiusB );
 
 void TransformPosition2D( Vec2& posToTransform, float uniformScale, float rotationDegrees, Vec2 const& translation );
-void TransformPositionXY3D( Vec3 posToTransform, float xyScale, float zRotationDegrees, Vec2 xyTranslation );
+void TransformPositionXY3D( Vec3& posToTransform, float xyScale, float zRotationDegrees, Vec2 xyTranslation );

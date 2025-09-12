@@ -22,10 +22,14 @@ public:
 	float GetOrientationAboutZDegrees() const;
 	float GetOrientationAboutZRadians() const;
 	Vec3 const GetRotatedAboutZDegrees( float rotationDegreesAboutZ ) const;
-	Vec3 const GetRotatedAboutZRadians( float rotationDegreesAboutZ ) const;
+	Vec3 const GetRotatedAboutZRadians( float rotationRadiansAboutZ ) const;
 	Vec3 const GetClampledToMaxLength( float maxLength ) const;
 	Vec3 const GetNormalized() const;
 	
+	// Mutators (non-const methods)
+	void RotateZDegrees(float rotationDegreesAboutZ);
+	void RotateZRadians(float rotationRadiansAboutZ);
+
 	// Operators (const)
 	bool		operator==(Vec3 const& compare) const;		// vec3 == vec3
 	bool		operator!=(Vec3 const& compare) const;		// vec3 != vec3

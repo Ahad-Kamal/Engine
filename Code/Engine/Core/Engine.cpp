@@ -10,6 +10,10 @@ Engine::Engine()
 	m_camera = new Camera();
 
 	m_render->Startup();
+
+	Vec2* bottomLeft = new Vec2(0.f, 0.f);
+	Vec2* topRight = new Vec2(200.f, 100.f);
+	m_camera->SetOrthoView(*bottomLeft, *topRight);
 }
 
 Engine::~Engine()

@@ -3,8 +3,8 @@
 #include <gl/gl.h> 
 #pragma comment( lib, "opengl32" ) 
 #include "Engine/Renderer/Renderer.hpp"
-#include "Game/App.hpp"
-#include "Game/PlayerShip.hpp"
+//#include "Game/App.hpp"
+//#include "Game/PlayerShip.hpp"
 #include "../Core/Vertex.hpp"
 
 HGLRC m_apiRenderingContext = nullptr;
@@ -87,19 +87,17 @@ void Renderer::EndCamera(Camera const& camera)
 
 void Renderer::DrawVertexArray(int numVertexes, Vertex const* vertexes)
 {
-	/*
 	glBegin(GL_TRIANGLES);
 	for (int i = 0; i < numVertexes; ++i)
 	{
-		Vertex vert = vertexes[i];
+		Vertex const& vert = vertexes[i];
 		glColor4ub(vert.m_color.r, vert.m_color.g, vert.m_color.b, vert.m_color.a);
 		glTexCoord2f(vert.m_uvTexCoords.x, vert.m_uvTexCoords.y);
 		glVertex3f(vert.m_pos.x, vert.m_pos.y, vert.m_pos.z);
 	}
 	glEnd(); // GL_TRIANGLES
-	*/
 
-	
+	/*
 	glBegin(GL_TRIANGLES);
 	{
 		// First triangle (3 vertexes, each preceded by a color)
@@ -143,6 +141,6 @@ void Renderer::DrawVertexArray(int numVertexes, Vertex const* vertexes)
 	}
 
 	glEnd();
-	
+	*/
 }
 

@@ -60,7 +60,7 @@ float Vec3::GetOrientationAboutZRadians() const
 Vec3 const Vec3::GetRotatedAboutZDegrees(float rotationDegreesAboutZ) const
 {
 	float orientation = GetOrientationAboutZDegrees();
-	float length = GetLength();
+	float length = GetLengthXY();
 
 	orientation += rotationDegreesAboutZ;
 
@@ -70,27 +70,70 @@ Vec3 const Vec3::GetRotatedAboutZDegrees(float rotationDegreesAboutZ) const
 	return Vec3(x, y, z);
 }
 
-Vec3 const Vec3::GetRotatedAboutZRadians(float rotationDegreesAboutZ) const
+Vec3 const Vec3::GetRotatedAboutZRadians(float rotationRadiansAboutZ) const
 {
-	float orientation = GetOrientationAboutZRadians();
-	float length = GetLength();
+	float orientation = GetOrientationAboutZDegrees();
+	float length = GetLengthXY();
 
-	orientation += ConvertRadiansToDegrees(rotationDegreesAboutZ);
+	orientation += ConvertRadiansToDegrees(rotationRadiansAboutZ);
 
 	float x = length * CosDegrees(orientation);
 	float y = length * SinDegrees(orientation);
-	
+
 	return Vec3(x, y, z);
 }
 
 Vec3 const Vec3::GetClampledToMaxLength(float maxLength) const
 {
-	return Vec3();
+	float orientation = GetOrientationAboutZDegrees();
+	float length = GetLength();
+
+	if (length > maxLength)
+	{
+		length = maxLength;
+
+		float x = length * CosDegrees(orientation);
+		float y = length * SinDegrees(orientation);
+
+		return Vec3(x, y, z);
+	}
+	else
+	{
+		return Vec3(x, y, z);
+	}
 }
 
 Vec3 const Vec3::GetNormalized() const
 {
-	return Vec3();
+	float orientation = GetOrientationAboutZDegrees();
+	float length = 1;
+
+	float x = length * CosDegrees(orientation);
+	float y = length * SinDegrees(orientation);
+
+	return Vec3(x, y, z);
+}
+
+void Vec3::RotateZDegrees(float rotationDegreesAboutZ)
+{
+	float orientation = GetOrientationAboutZDegrees();
+	float length = GetLengthXY();
+
+	orientation += rotationDegreesAboutZ;
+
+	x = length * CosDegrees(orientation);
+	y = length * SinDegrees(orientation);
+}
+
+void Vec3::RotateZRadians(float rotationRadiansAboutZ)
+{
+	float orientation = GetOrientationAboutZDegrees();
+	float length = GetLengthXY();
+
+	orientation += ConvertRadiansToDegrees(rotationRadiansAboutZ);
+
+	x = length * CosDegrees(orientation);
+	y = length * SinDegrees(orientation);
 }
 
 //-----------------------------------------------------------------------------------------------
