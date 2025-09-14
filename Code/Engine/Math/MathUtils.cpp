@@ -4,6 +4,7 @@
 #define _USE_MATH_DEFINES
 #include <math.h>
 #include <iostream>
+#include "../Core/Vertex.hpp"
 
 
 float ConvertDegreesToRadians(float degrees)
@@ -137,4 +138,12 @@ void TransformPositionXY3D(Vec3& posToTransform, float xyScale, float zRotationD
 	posToTransform.y += xyTranslation.y;
 }
 
+void TransformVertexArrayXY3D( int numVerts, Vertex* verts, float scaleXY, float rotationDegreesAboutZ, Vec2 const& translationXY )
+{
+	for( int vertIndex = 0; vertIndex < numVerts; vertIndex++ )
+	{
+		Vec3& pos = verts[vertIndex].m_pos;
+		TransformPositionXY3D(pos, scaleXY, rotationDegreesAboutZ, translationXY);
+	}
+}
 

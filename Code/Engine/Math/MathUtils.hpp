@@ -2,6 +2,7 @@
 
 struct Vec2;
 struct Vec3;
+class Vertex;
 
 float ConvertDegreesToRadians( float degrees );
 float ConvertRadiansToDegrees( float radians );
@@ -22,3 +23,4 @@ bool DoSpheresOverlap( Vec3 const& centerA, float radiusA, Vec3 const& centerB, 
 
 void TransformPosition2D( Vec2& posToTransform, float uniformScale, float rotationDegrees, Vec2 const& translation );
 void TransformPositionXY3D( Vec3& posToTransform, float xyScale, float zRotationDegrees, Vec2 xyTranslation );
+void TransformVertexArrayXY3D( int numVerts, Vertex* verts, float scaleXY, float rotationDegreesAboutZ, Vec2 const& translationXY );
