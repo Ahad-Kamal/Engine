@@ -2,16 +2,16 @@
 
 Rgba8::Rgba8()
 {
-	r = '255';
-	g = '255';
-	b = '255';
-	a = '255';
+	r = static_cast<unsigned char>('255');
+	g = static_cast<unsigned char>('255');
+	b = static_cast<unsigned char>('255');
+	a = static_cast<unsigned char>('255');
 }
 
 Rgba8::Rgba8(unsigned redByte, unsigned greenByte, unsigned blueByte, unsigned alphaByte/*=255 */)
 {
-	r = redByte;
-	g = greenByte;
-	b = blueByte;
-	a = alphaByte;
+	r = static_cast<unsigned char>(redByte);
+	g = static_cast<unsigned char>(greenByte);
+	b = static_cast<unsigned char>(blueByte);
+	a = static_cast<unsigned char>(alphaByte);
 }

@@ -23,13 +23,13 @@ Vec3::Vec3( float initialX, float initialY, float initialZ )
 
 float Vec3::GetLength() const
 {
-	float length = sqrt((x*x) + (y*y) + (z*z));
+	float length = sqrtf((x*x) + (y*y) + (z*z));
 	return length;
 }
 
 float Vec3::GetLengthXY() const
 {
-	float length = sqrt((x * x) + (y * y));
+	float length = sqrtf((x * x) + (y * y));
 	return length;
 }
 
@@ -64,10 +64,10 @@ Vec3 const Vec3::GetRotatedAboutZDegrees(float rotationDegreesAboutZ) const
 
 	orientation += rotationDegreesAboutZ;
 
-	float x = length * CosDegrees(orientation);
-	float y = length * SinDegrees(orientation);
+	float newX = length * CosDegrees(orientation);
+	float newY = length * SinDegrees(orientation);
 
-	return Vec3(x, y, z);
+	return Vec3( newX, newY, z );
 }
 
 Vec3 const Vec3::GetRotatedAboutZRadians(float rotationRadiansAboutZ) const
@@ -77,10 +77,10 @@ Vec3 const Vec3::GetRotatedAboutZRadians(float rotationRadiansAboutZ) const
 
 	orientation += ConvertRadiansToDegrees(rotationRadiansAboutZ);
 
-	float x = length * CosDegrees(orientation);
-	float y = length * SinDegrees(orientation);
+	float newX = length * CosDegrees(orientation);
+	float newY = length * SinDegrees(orientation);
 
-	return Vec3(x, y, z);
+	return Vec3( newX, newY, z );
 }
 
 Vec3 const Vec3::GetClampledToMaxLength(float maxLength) const
@@ -92,14 +92,14 @@ Vec3 const Vec3::GetClampledToMaxLength(float maxLength) const
 	{
 		length = maxLength;
 
-		float x = length * CosDegrees(orientation);
-		float y = length * SinDegrees(orientation);
+		float newX = length * CosDegrees(orientation);
+		float newY = length * SinDegrees(orientation);
 
-		return Vec3(x, y, z);
+		return Vec3( newX, newY, z );
 	}
 	else
 	{
-		return Vec3(x, y, z);
+		return Vec3( x, y, z );
 	}
 }
 
@@ -108,10 +108,10 @@ Vec3 const Vec3::GetNormalized() const
 	float orientation = GetOrientationAboutZDegrees();
 	float length = 1;
 
-	float x = length * CosDegrees(orientation);
-	float y = length * SinDegrees(orientation);
+	float newX = length * CosDegrees(orientation);
+	float newY = length * SinDegrees(orientation);
 
-	return Vec3(x, y, z);
+	return Vec3( newX, newY, z );
 }
 
 void Vec3::RotateZDegrees(float rotationDegreesAboutZ)

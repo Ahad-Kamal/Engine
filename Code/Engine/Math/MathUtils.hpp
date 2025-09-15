@@ -2,7 +2,7 @@
 
 struct Vec2;
 struct Vec3;
-class Vertex;
+struct Vertex;
 
 float ConvertDegreesToRadians( float degrees );
 float ConvertRadiansToDegrees( float radians );

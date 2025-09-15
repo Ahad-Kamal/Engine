@@ -56,23 +56,23 @@ Vec2 const Vec2::operator*( Vec2 const& vecToMultiply ) const
 
 Vec2 const Vec2::MakeFromPolarDegrees(float orientationDegrees, float length /* = 1.f */)
 {
-	float x = length * CosDegrees(orientationDegrees);
-	float y = length * SinDegrees(orientationDegrees);
+	float newX = length * CosDegrees(orientationDegrees);
+	float newY = length * SinDegrees(orientationDegrees);
 	
-	return Vec2(x, y);
+	return Vec2( newX, newY );
 }
 
 Vec2 const Vec2::MakeFromPolarRadians(float orientationRadians, float length /* = 1.f */)
 {
-	float x = length * cos(orientationRadians);
-	float y = length * sin(orientationRadians);
+	float newX = length * cosf(orientationRadians);
+	float newY = length * sinf(orientationRadians);
 
-	return Vec2(x, y);
+	return Vec2( newX, newY );
 }
 
 float Vec2::GetLength() const
 {
-	float length = sqrt((x*x) + (y*y));
+	float length = sqrtf((x*x) + (y*y));
 	return length;
 }
 
@@ -111,10 +111,10 @@ Vec2 const Vec2::GetRotatedByDegrees(float rotationDegrees) const
 
 	orientation += rotationDegrees;
 
-	float x = length * CosDegrees(orientation);
-	float y = length * SinDegrees(orientation);
+	float newX = length * CosDegrees(orientation);
+	float newY = length * SinDegrees(orientation);
 	
-	return Vec2(x, y);
+	return Vec2( newX, newY );
 }
 
 Vec2 const Vec2::GetRotatedByRadians(float rotationRadians) const
@@ -124,10 +124,10 @@ Vec2 const Vec2::GetRotatedByRadians(float rotationRadians) const
 
 	orientation += ConvertRadiansToDegrees(rotationRadians);
 
-	float x = length * CosDegrees(orientation);
-	float y = length * SinDegrees(orientation);
+	float newX = length * CosDegrees(orientation);
+	float newY = length * SinDegrees(orientation);
 
-	return Vec2(x, y);
+	return Vec2( newX, newY );
 }
 
 Vec2 const Vec2::GetClamped(float maxLength) const
@@ -139,14 +139,14 @@ Vec2 const Vec2::GetClamped(float maxLength) const
 	{
 		length = maxLength;
 
-		float x = length * CosDegrees(orientation);
-		float y = length * SinDegrees(orientation);
+		float newX = length * CosDegrees(orientation);
+		float newY = length * SinDegrees(orientation);
 
-		return Vec2(x, y);
+		return Vec2( newX, newY );
 	}
 	else
 	{
-		return Vec2(x, y);
+		return Vec2( x, y );
 	}
 }
 
@@ -155,10 +155,10 @@ Vec2 const Vec2::GetNormalized() const
 	float orientation = GetOrientationDegrees();
 	float length = 1;
 
-	float x = length * CosDegrees(orientation);
-	float y = length * SinDegrees(orientation);
+	float newX = length * CosDegrees(orientation);
+	float newY = length * SinDegrees(orientation);
 
-	return Vec2(x, y);
+	return Vec2( newX, newY );
 }
 
 void Vec2::SetOrientationDegrees(float newOrientationDegrees)

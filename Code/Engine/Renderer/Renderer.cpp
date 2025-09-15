@@ -66,19 +66,19 @@ void Renderer::CreateRenderingContext()
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 }
 
-void Renderer::ClearScreen(Rgba8 const& clearColor)
+void Renderer::ClearScreen( [[maybe_unused]] Rgba8 const& clearColor)
 {
 	glClearColor( 0.f, 0.f, 0.f, 1.f ); // Note; glClearColor takes colors as floats in [0,1], not bytes in [0,255]
 	glClear( GL_COLOR_BUFFER_BIT ); // ALWAYS clear the screen at the top of each frame's Render()!
 }
 
-void Renderer::BeginCamera(Camera const& camera)
+void Renderer::BeginCamera( [[maybe_unused]] Camera const& camera)
 {
 	glLoadIdentity();
 	glOrtho(0.f, 200.f, 0.f, 100.f, 0.f, 1.f); // arguments are: xLeft, xRight, yBottom, yTop, zNear, zFar
 }
 
-void Renderer::EndCamera(Camera const& camera)
+void Renderer::EndCamera([[maybe_unused]] Camera const& camera)
 {
 
 }
