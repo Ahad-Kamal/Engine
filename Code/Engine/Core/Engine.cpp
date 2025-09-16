@@ -1,6 +1,6 @@
 #include "Engine/Core/Engine.hpp"
-#include "../Renderer/Renderer.hpp"
-#include "../Renderer/Camera.hpp"
+#include "Engine/Renderer/Renderer.hpp"
+#include "Engine/Renderer/Camera.hpp"
 
 Engine* g_engine = nullptr;
 

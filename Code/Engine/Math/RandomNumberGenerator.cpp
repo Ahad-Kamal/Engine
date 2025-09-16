@@ -1,5 +1,5 @@
-#include "Engine/Math/RandomNumberGenerator.hpp"
 #include <stdlib.h>
+#include "Engine/Math/RandomNumberGenerator.hpp"
 
 int RandomNumberGenerator::RollRandomIntLessThan(int maxValue) // Not Inclusive
 {

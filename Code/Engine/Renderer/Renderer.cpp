@@ -3,7 +3,7 @@
 #include <gl/gl.h> 
 #pragma comment( lib, "opengl32" ) 
 #include "Engine/Renderer/Renderer.hpp"
-#include "../Core/Vertex.hpp"
+#include "Engine/Core/Vertex.hpp"
 
 HGLRC m_apiRenderingContext = nullptr;
 //HDC m_displayContext = nullptr;	// ...becomes void* Window::m_displayContext
