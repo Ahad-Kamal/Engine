@@ -25,4 +25,7 @@ public:
 	// Mutators (non-const methods)
 	void Rotate90Degrees();
 	void RotateMinus90Degrees();
+
+	// Operators
+	void operator=( IntVec2 const& copyFrom );
 };
