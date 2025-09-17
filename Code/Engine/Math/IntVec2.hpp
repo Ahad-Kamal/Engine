@@ -8,10 +8,10 @@ public:
 
 public:
 	// Construction/Destruction
-	IntVec2();
+	IntVec2() {};
 	IntVec2( IntVec2 const& copyFrom );
 	explicit IntVec2( int initialX, int initialY );
-	~IntVec2();
+	~IntVec2() {};
 
 	// Accessors (const methods)
 	float GetLength() const;
