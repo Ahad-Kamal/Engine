@@ -1,0 +1,28 @@
+#pragma once
+
+struct IntVec2 
+{
+public:
+	int x = 0.f;
+	int y = 0.f;
+
+public:
+	// Construction/Destruction
+	IntVec2();
+	IntVec2( IntVec2 const& copyFrom );
+	explicit IntVec2( int initialX, int initialY );
+	~IntVec2();
+
+	// Accessors (const methods)
+	float GetLength() const;
+	int GetLengthSquared() const;
+	int GetTaxicabLength() const;
+	float GetOrientationDegrees() const;
+	float GetOrientationRadians() const;
+	IntVec2 const GetRotatedBy90Degrees() const;
+	IntVec2 const GetRotatedByMinus90Degrees() const;
+	
+	// Mutators (non-const methods)
+	void Rotate90Degrees();
+	void RotateMinus90Degrees();
+};
