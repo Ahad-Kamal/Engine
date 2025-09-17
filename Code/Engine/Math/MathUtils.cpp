@@ -19,18 +19,18 @@ float ConvertRadiansToDegrees(float radians)
 float CosDegrees(float degrees)
 {
 	float angleInRadians = ConvertDegreesToRadians(degrees);
-	return cos(angleInRadians);
+	return cosf(angleInRadians);
 }
 
 float SinDegrees(float degrees)
 {
 	float angleInRadians = ConvertDegreesToRadians(degrees);
-	return sin(angleInRadians);
+	return sinf(angleInRadians);
 }
 
 float Atan2Degrees(float y, float x)
 {
-	float radians = atan2(y,x);
+	float radians = atan2f(y,x);
 	return ConvertRadiansToDegrees(radians);
 }
 
@@ -38,7 +38,7 @@ float Atan2Degrees(float y, float x)
 
 float GetDistance2D(Vec2 const& positionA, Vec2 const& positionB)
 {
-	float distance = sqrt(((positionB.x - positionA.x) * (positionB.x - positionA.x)) + ((positionB.y - positionA.y) * (positionB.y - positionA.y)));
+	float distance = sqrtf(((positionB.x - positionA.x) * (positionB.x - positionA.x)) + ((positionB.y - positionA.y) * (positionB.y - positionA.y)));
 	return distance;
 }
 
@@ -50,13 +50,13 @@ float GetDistanceSquared2D(Vec2 const& positionA, Vec2 const& positionB)
 
 float GetDistance3D(Vec3 const& positionA, Vec3 const& positionB)
 {
-	float distance = sqrt(((positionB.x - positionA.x) * (positionB.x - positionA.x)) + ((positionB.y - positionA.y) * (positionB.y - positionA.y)) + ((positionB.z - positionA.z) * (positionB.z - positionA.z)));
+	float distance = sqrtf(((positionB.x - positionA.x) * (positionB.x - positionA.x)) + ((positionB.y - positionA.y) * (positionB.y - positionA.y)) + ((positionB.z - positionA.z) * (positionB.z - positionA.z)));
 	return distance;
 }
 
 float GetDistanceXY3D(Vec3 const& positionA, Vec3 const& positionB)
 {
-	float distance = sqrt(((positionB.x - positionA.x) * (positionB.x - positionA.x)) + ((positionB.y - positionA.y) * (positionB.y - positionA.y)));
+	float distance = sqrtf(((positionB.x - positionA.x) * (positionB.x - positionA.x)) + ((positionB.y - positionA.y) * (positionB.y - positionA.y)));
 	return distance;
 }
 
