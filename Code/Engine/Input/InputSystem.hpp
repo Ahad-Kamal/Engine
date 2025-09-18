@@ -15,7 +15,7 @@ public:
 	void HandleKeyReleased( unsigned char keyCode );
 	bool isKeyDown( unsigned char keyCode ) const;
 	bool wasKeyJustPressed( unsigned char keyCode ) const;
-	void CheckFunctionInput();
+	void UpdateFromKeyboard();
 
 public:
 	bool m_keyStates[ 256 ] = { false };
