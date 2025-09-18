@@ -1,5 +1,18 @@
 #pragma once
 
+extern unsigned char const KEYCODE_F1;
+extern unsigned char const KEYCODE_F2;
+extern unsigned char const KEYCODE_F3;
+extern unsigned char const KEYCODE_F4;
+extern unsigned char const KEYCODE_F5;
+extern unsigned char const KEYCODE_F6;
+extern unsigned char const KEYCODE_F7;
+extern unsigned char const KEYCODE_F8;
+extern unsigned char const KEYCODE_F9;
+extern unsigned char const KEYCODE_F10;
+extern unsigned char const KEYCODE_F11;
+extern unsigned char const KEYCODE_F12;
+
 class InputSystem
 {
 public:
@@ -15,7 +28,6 @@ public:
 	void HandleKeyReleased( unsigned char keyCode );
 	bool isKeyDown( unsigned char keyCode ) const;
 	bool wasKeyJustPressed( unsigned char keyCode ) const;
-	void UpdateFromKeyboard();
 
 public:
 	bool m_keyStates[ 256 ] = { false };

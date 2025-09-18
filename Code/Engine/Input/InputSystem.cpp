@@ -2,8 +2,6 @@
 #include <windows.h>
 
 #include "Engine/Input/InputSystem.hpp"
-#include "Game/GameCommon.hpp"
-#include "Game/App.hpp"
 
 unsigned char const KEYCODE_F1 = VK_F1; 
 unsigned char const KEYCODE_F2 = VK_F2;
@@ -30,7 +28,7 @@ void InputSystem::Shutdown()
 
 void InputSystem::BeginFrame()
 {
-	UpdateFromKeyboard();
+
 }
 
 void InputSystem::EndFrame()
@@ -77,24 +75,4 @@ bool InputSystem::wasKeyJustPressed( unsigned char keyCode ) const
 	return false;
 }
 
-void InputSystem::UpdateFromKeyboard()
-{
-	// Function Input
-	if( wasKeyJustPressed( KEYCODE_F1 ) )
-	{
-		if( !g_app->m_debugDraw )
-		{
-			g_app->m_debugDraw = true;
-		}
-		else
-		{
-			g_app->m_debugDraw = false;
-		}
-	}
-
-	if( wasKeyJustPressed( KEYCODE_F8 ) )
-	{
-		g_app->RestartGame();
-	}
-}
 

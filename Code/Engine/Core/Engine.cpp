@@ -35,14 +35,14 @@ Engine::~Engine()
 
 void Engine::BeginFrame()
 {
-	m_input->BeginFrame();
 	m_render->BeginFrame();
 	m_camera->BeginFrame();
+	m_input->BeginFrame();
 }
 
 void Engine::EndFrame()
 {
-	m_input->EndFrame();
 	m_render->EndFrame();
 	m_camera->EndFrame();
+	m_input->EndFrame();
 }
