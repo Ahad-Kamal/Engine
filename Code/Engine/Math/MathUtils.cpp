@@ -146,3 +146,38 @@ void TransformVertexArrayXY3D( int numVerts, Vertex* verts, float scaleXY, float
 	}
 }
 
+float Interpolate( float start, float end, float fractionTowardsEnd )
+{
+
+}
+
+float GetFractionWithinRange( float value, float rangeStart, float rangeEnd )
+{
+
+}
+
+float RangeMap( float inValue, float inStart, float inEnd, float outStart, float outEnd )
+{
+
+}
+
+float RangeMapClamped( float inValue, float inStart, float inEnd, float outStart, float outEnd )
+{
+
+}
+
+float GetClamped( float value, float minValue, float maxValue )
+{
+
+}
+
+float GetClampedZeroToOne( float value )
+{
+
+}
+
+int RoundDownToInt( float value )
+{
+
+}
+
