@@ -9,7 +9,7 @@ public:
 
 public:
 	// Construction/Destruction
-	AABB2();
+	AABB2() {};
 	AABB2( AABB2 const& copyFrom );
 	explicit AABB2( float minX, float minY, float maxX, float maxY);
 	explicit AABB2( Vec2 const& mins, Vec2 const& maxs );

@@ -10,6 +10,8 @@ float ConvertRadiansToDegrees( float radians );
 float CosDegrees( float degrees );
 float SinDegrees( float degrees );
 float Atan2Degrees( float y, float x );
+float GetShortestAngularDispDegrees( float startDegrees, float endDegrees );
+float GetTurnedTowardDegrees( float currentDegrees, float goalDegrees, float maxEndDegrees );
 
 // 2D Utilities
 float GetDistance2D( Vec2 const& positionA, Vec2 const& positionB );
@@ -29,6 +31,9 @@ bool DoSpheresOverlap( Vec3 const& centerA, float radiusA, Vec3 const& centerB, 
 void TransformPosition2D( Vec2& posToTransform, float uniformScale, float rotationDegrees, Vec2 const& translation );
 void TransformPositionXY3D( Vec3& posToTransform, float xyScale, float zRotationDegrees, Vec2 xyTranslation );
 void TransformVertexArrayXY3D( int numVerts, Vertex* verts, float scaleXY, float rotationDegreesAboutZ, Vec2 const& translationXY );
+
+// Dot and Cross Product
+float DotProduct2D( Vec2 const& a, Vec2 const& b );
 
 // Clamp and Lerp
 float Interpolate( float start, float end, float fractionTowardsEnd );

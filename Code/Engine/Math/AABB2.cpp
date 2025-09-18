@@ -1,8 +1,4 @@
-
-AABB2::AABB2()
-{
-
-}
+#include "AABB2.hpp"
 
 AABB2::AABB2( AABB2 const& copyFrom )
 {

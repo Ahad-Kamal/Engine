@@ -35,18 +35,12 @@ float Atan2Degrees(float y, float x)
 }
 
 
-
 float GetShortestAngularDispDegrees( float startDegrees, float endDegrees )
 {
 
 }
 
 float GetTurnedTowardDegrees( float currentDegrees, float goalDegrees, float maxDeltaDegrees )
-{
-
-}
-
-float DotProduct2D( Vec2 const& a, Vec2 const& b )
 {
 
 }
@@ -159,6 +153,11 @@ void TransformVertexArrayXY3D( int numVerts, Vertex* verts, float scaleXY, float
 		Vec3& pos = verts[vertIndex].m_pos;
 		TransformPositionXY3D(pos, scaleXY, rotationDegreesAboutZ, translationXY);
 	}
+}
+
+float DotProduct2D( Vec2 const& a, Vec2 const& b )
+{
+
 }
 
 float Interpolate( float start, float end, float fractionTowardsEnd )
