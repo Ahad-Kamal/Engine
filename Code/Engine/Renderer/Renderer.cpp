@@ -8,16 +8,6 @@
 HGLRC m_apiRenderingContext = nullptr;
 //HDC m_displayContext = nullptr;	// ...becomes void* Window::m_displayContext
 
-Renderer::Renderer()
-{
-	
-}
-
-Renderer::~Renderer()
-{
-
-}
-
 void Renderer::Startup()
 {
 	CreateRenderingContext();

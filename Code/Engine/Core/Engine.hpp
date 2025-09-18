@@ -3,6 +3,7 @@
 class Engine;
 class Renderer;
 class Camera;
+class InputSystem;
 
 extern Engine* g_engine;
 
@@ -17,4 +18,5 @@ public:
 public:
 	Renderer* m_render = nullptr;
 	Camera* m_camera = nullptr;
+	InputSystem* m_input = nullptr;
 };

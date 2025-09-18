@@ -10,6 +10,26 @@ Camera::~Camera()
 
 }
 
+void Camera::Startup()
+{
+
+}
+
+void Camera::Shutdown()
+{
+
+}
+
+void Camera::BeginFrame()
+{
+
+}
+
+void Camera::EndFrame()
+{
+
+}
+
 void Camera::SetOrthoView(Vec2 const& bottomLeft, Vec2 const& topRight)
 {
 	m_orthoBottomLeft = bottomLeft;

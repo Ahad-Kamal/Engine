@@ -7,8 +7,8 @@ class Camera;
 class Renderer
 {
 public:
-	Renderer();
-	~Renderer();
+	Renderer() {};
+	~Renderer() {};
 	void Startup();
 	void Shutdown();
 	void BeginFrame();
