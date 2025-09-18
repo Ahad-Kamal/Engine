@@ -36,6 +36,21 @@ float Atan2Degrees(float y, float x)
 
 
 
+float GetShortestAngularDispDegrees( float startDegrees, float endDegrees )
+{
+
+}
+
+float GetTurnedTowardDegrees( float currentDegrees, float goalDegrees, float maxDeltaDegrees )
+{
+
+}
+
+float DotProduct2D( Vec2 const& a, Vec2 const& b )
+{
+
+}
+
 float GetDistance2D(Vec2 const& positionA, Vec2 const& positionB)
 {
 	float distance = sqrtf(((positionB.x - positionA.x) * (positionB.x - positionA.x)) + ((positionB.y - positionA.y) * (positionB.y - positionA.y)));
