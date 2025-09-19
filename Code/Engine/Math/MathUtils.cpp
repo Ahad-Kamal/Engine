@@ -1,5 +1,6 @@
 #define _USE_MATH_DEFINES
 #include <math.h>
+#include <iostream>
 #include "Engine/Math/MathUtils.hpp"
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Math/Vec3.hpp"
@@ -37,12 +38,12 @@ float Atan2Degrees(float y, float x)
 
 float GetShortestAngularDispDegrees( float startDegrees, float endDegrees )
 {
-
+	return 0.f;
 }
 
 float GetTurnedTowardDegrees( float currentDegrees, float goalDegrees, float maxDeltaDegrees )
 {
-
+	return 0.f;
 }
 
 float GetDistance2D(Vec2 const& positionA, Vec2 const& positionB)
@@ -116,8 +117,6 @@ bool DoSpheresOverlap(Vec3 const& centerA, float radiusA, Vec3 const& centerB, f
 }
 
 
-
-
 void TransformPosition2D(Vec2& posToTransform, float uniformScale, float rotationDegrees, Vec2 const& translation)
 {
 	// Scale
@@ -157,41 +156,53 @@ void TransformVertexArrayXY3D( int numVerts, Vertex* verts, float scaleXY, float
 
 float DotProduct2D( Vec2 const& a, Vec2 const& b )
 {
-
+	return 0.f;
 }
 
 float Interpolate( float start, float end, float fractionTowardsEnd )
 {
-
+	return start + fractionTowardsEnd * (end - start);
 }
 
 float GetFractionWithinRange( float value, float rangeStart, float rangeEnd )
 {
+	if( rangeStart == rangeEnd )
+	{
+		return 0.5f;
+	}
 
+	float denominator = 1 / ( rangeEnd - rangeStart );
+	return ( value - rangeStart ) * denominator;
 }
 
 float RangeMap( float inValue, float inStart, float inEnd, float outStart, float outEnd )
 {
+	//std::cout << "InValue: " << inValue << " InStart " << inStart << " InEnd " << inEnd << std::endl;
+	float valueFromZeroToOne = GetFractionWithinRange( inValue, inStart, inEnd );
+	//std::cout << "ValueFromZeroToOne " << valueFromZeroToOne << " OutStart " << outStart << " OutEnd " << outEnd << std::endl;
+	float outValue = Interpolate( outStart, outEnd, valueFromZeroToOne );
+	//std::cout << "OutValue " << outValue;
 
+	return outValue;
 }
 
 float RangeMapClamped( float inValue, float inStart, float inEnd, float outStart, float outEnd )
 {
-
+	return 0.f;
 }
 
 float GetClamped( float value, float minValue, float maxValue )
 {
-
+	return 0.f;
 }
 
 float GetClampedZeroToOne( float value )
 {
-
+	return 0.f;
 }
 
 int RoundDownToInt( float value )
 {
-
+	return 0;
 }
 
