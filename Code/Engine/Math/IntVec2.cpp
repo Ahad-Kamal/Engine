@@ -1,4 +1,6 @@
-#include "IntVec2.hpp"
+#include <math.h>
+#include "Engine/Math/IntVec2.hpp"
+#include "Engine/Math/MathUtils.hpp"
 
 IntVec2::IntVec2( IntVec2 const& copyFrom )
 {
@@ -14,51 +16,62 @@ IntVec2::IntVec2( int initialX, int initialY )
 
 float IntVec2::GetLength() const
 {
-	return 0.f;
+	float length = sqrtf( ( static_cast<float>( x ) * static_cast<float>( x ) ) + ( static_cast<float>( y ) * static_cast<float>( y ) ) );
+	return length;
 }
 
 int IntVec2::GetLengthSquared() const
 {
-	return 0;
+	int lengthSquared = ( x * x ) + ( y * y );
+	return lengthSquared;
 }
 
 int IntVec2::GetTaxicabLength() const
 {
-	return 0;
+	return abs( x ) + abs( y );
 }
 
 float IntVec2::GetOrientationDegrees() const
 {
-	return 0.f;
+	float orientation = Atan2Degrees( static_cast<float>( y ), static_cast<float>( x ) );
+	return orientation;
 }
 
 float IntVec2::GetOrientationRadians() const
 {
-	return 0.f;
+	float orientation = Atan2Degrees( static_cast<float>( y ), static_cast<float>( x ) );
+	return ConvertDegreesToRadians( orientation );
 }
 
 IntVec2 const IntVec2::GetRotatedBy90Degrees() const
 {
-	return IntVec2();
+	return IntVec2( -y, x );
 }
 
 IntVec2 const IntVec2::GetRotatedByMinus90Degrees() const
 {
-	return IntVec2();
+	return IntVec2( y, -x );
 }
 
 void IntVec2::Rotate90Degrees()
 {
-
+	int temp = x;
+	x = -y;
+	y = temp;
+	return;
 }
 
 void IntVec2::RotateMinus90Degrees()
 {
-
+	int temp = x;
+	x = y;
+	y = -temp;
+	return;
 }
 
 void IntVec2::operator=( IntVec2 const& copyFrom )
 {
-
+	x = copyFrom.x;
+	y = copyFrom.y;
 }
 

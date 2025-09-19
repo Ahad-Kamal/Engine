@@ -3,8 +3,8 @@
 struct IntVec2 
 {
 public:
-	int x = 0.f;
-	int y = 0.f;
+	int x = 0;
+	int y = 0;
 
 public:
 	// Construction/Destruction
