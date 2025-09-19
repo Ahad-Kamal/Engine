@@ -3,6 +3,7 @@
 
 #include "Engine/Input/InputSystem.hpp"
 
+unsigned char const KEYCODE_ESC = VK_ESCAPE;
 unsigned char const KEYCODE_F1 = VK_F1; 
 unsigned char const KEYCODE_F2 = VK_F2;
 unsigned char const KEYCODE_F3 = VK_F3;
@@ -13,7 +14,7 @@ unsigned char const KEYCODE_F7 = VK_F7;
 unsigned char const KEYCODE_F8 = VK_F8; 
 unsigned char const KEYCODE_F9 = VK_F9;
 unsigned char const KEYCODE_F10 = VK_F10;
-unsigned char const KEYCODE_F11= VK_F11;
+unsigned char const KEYCODE_F11 = VK_F11;
 unsigned char const KEYCODE_F12 = VK_F12;
 
 void InputSystem::Startup()

@@ -1,5 +1,6 @@
 #pragma once
 
+extern unsigned char const KEYCODE_ESC;
 extern unsigned char const KEYCODE_F1;
 extern unsigned char const KEYCODE_F2;
 extern unsigned char const KEYCODE_F3;
