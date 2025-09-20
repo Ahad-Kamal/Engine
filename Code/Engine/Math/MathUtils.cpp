@@ -5,6 +5,7 @@
 #include "Engine/Math/Vec3.hpp"
 #include "Engine/Core/Vertex.hpp"
 
+// Angle Utilities
 
 float ConvertDegreesToRadians(float degrees)
 {
@@ -58,6 +59,8 @@ float GetTurnedTowardDegrees( float currentDegrees, float goalDegrees, float max
 	return currentDegrees + displacement;
 }
 
+// 2D Utilities
+
 float GetDistance2D(Vec2 const& positionA, Vec2 const& positionB)
 {
 	float distance = sqrtf(((positionB.x - positionA.x) * (positionB.x - positionA.x)) + ((positionB.y - positionA.y) * (positionB.y - positionA.y)));
@@ -69,6 +72,8 @@ float GetDistanceSquared2D(Vec2 const& positionA, Vec2 const& positionB)
 	float distanceSquared = ((positionB.x - positionA.x) * (positionB.x - positionA.x)) + ((positionB.y - positionA.y) * (positionB.y - positionA.y));
 	return distanceSquared;
 }
+
+// 3D Utilities
 
 float GetDistance3D(Vec3 const& positionA, Vec3 const& positionB)
 {
@@ -94,7 +99,7 @@ float GetDistanceXYSquared3D(Vec3 const& positionA, Vec3 const& positionB)
 	return distanceSquared;
 }
 
-
+// Geometric Querys
 
 bool DoDiscsOverlap(Vec2 const& centerA, float radiusA, Vec2 const& centerB, float radiusB)
 {
@@ -128,6 +133,7 @@ bool DoSpheresOverlap(Vec3 const& centerA, float radiusA, Vec3 const& centerB, f
 	}
 }
 
+// Transformations
 
 void TransformPosition2D(Vec2& posToTransform, float uniformScale, float rotationDegrees, Vec2 const& translation)
 {
@@ -166,10 +172,14 @@ void TransformVertexArrayXY3D( int numVerts, Vertex* verts, float scaleXY, float
 	}
 }
 
+// Dot and Cross Product
+
 float DotProduct2D( Vec2 const& a, Vec2 const& b )
 {
 	return ( a.x * b.x ) + ( a.y * b.y );
 }
+
+// Clamp and Lerp
 
 float Interpolate( float start, float end, float fractionTowardsEnd )
 {
