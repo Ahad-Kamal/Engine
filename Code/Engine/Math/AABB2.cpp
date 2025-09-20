@@ -1,4 +1,5 @@
 #include "Engine/Math/AABB2.hpp"
+#include "Engine/Math/MathUtils.hpp"
 
 AABB2::AABB2( AABB2 const& copyFrom )
 {
@@ -20,51 +21,115 @@ AABB2::AABB2( Vec2 const& mins, Vec2 const& maxs )
 
 bool AABB2::IsPointInside( Vec2 const& point ) const
 {
+	if( point.x > m_mins.x && point.x < m_maxs.x && point.y > m_mins.y && point.y < m_maxs.y )
+	{
+		return true;
+	}
+
 	return false;
 }
 
 Vec2 const AABB2::GetCenter() const
 {
-	return Vec2();
+	float centerX = m_mins.x + ( m_maxs.x - m_mins.x ) * 0.5f;
+	float centerY = m_mins.y + ( m_maxs.y - m_mins.y ) * 0.5f;
+
+	return Vec2( centerX, centerY );
 }
 
 Vec2 const AABB2::GetDimensions() const
 {
-	return Vec2();
+	float lengthOfX = m_maxs.x - m_mins.x;
+	float lengthOfY = m_maxs.y - m_mins.y;
+
+	return Vec2( lengthOfX, lengthOfY );
 }
 
 Vec2 const AABB2::GetNearestPoint( Vec2 const& referencePoint ) const
 {
-	return Vec2();
+	if( IsPointInside( referencePoint ) )
+	{
+		return referencePoint;
+	}
+
+	Vec2 closestPoint;
+	closestPoint.x = GetClamped( referencePoint.x, m_mins.x, m_maxs.x );
+	closestPoint.y = GetClamped( referencePoint.y, m_mins.y, m_maxs.y );
+
+	return closestPoint;
 }
 
 Vec2 const AABB2::GetPointAtUV( Vec2 const& uv ) const
 {
-	return Vec2();
+	float pointX = Interpolate( m_mins.x, m_maxs.x, uv.x );
+	float pointY = Interpolate( m_mins.y, m_maxs.y, uv.y );
+
+	return Vec2( pointX, pointY );
 }
 
 Vec2 const AABB2::GetUVForPoint( Vec2 const& point ) const
 {
-	return Vec2();
+	float uvX = GetFractionWithinRange( point.x, m_mins.x, m_maxs.x );
+	float uvY = GetFractionWithinRange( point.y, m_mins.y, m_maxs.y );
+
+	return Vec2( uvX, uvY );
 }
 
 void AABB2::Translate( Vec2 const& translation )
 {
-
+	TransformPosition2D( m_mins, 1.f, 0.f, translation );
+	TransformPosition2D( m_maxs, 1.f, 0.f, translation );
 }
 
 void AABB2::SetCenter( Vec2 const& newCenter )
 {
+	Vec2 dimensions = GetDimensions();
+	float dimensionsHalfX = dimensions.x * 0.5f;
+	float dimensionsHalfY = dimensions.y * 0.5f;
 
+	m_mins.x = newCenter.x - dimensionsHalfX;
+	m_mins.y = newCenter.y - dimensionsHalfY;
+
+	m_maxs.x = newCenter.x + dimensionsHalfX;
+	m_maxs.y = newCenter.y + dimensionsHalfY;
 }
 
 void AABB2::SetDimensions( Vec2 const& newDimensions )
 {
+	Vec2 oldDimensions = GetDimensions();
+	float differenceX = newDimensions.x - oldDimensions.x;
+	float differenceY = newDimensions.y - oldDimensions.y;
 
+	m_mins.x -= differenceX * 0.5f;
+	m_mins.y -= differenceY * 0.5f;
+
+	m_maxs.x += differenceX * 0.5f;
+	m_maxs.y += differenceY * 0.5f;
+	
 }
 
 void AABB2::StretchToIncludePoint( Vec2 const& point )
 {
+	if( point.x >= m_mins.x && point.x <= m_maxs.x && point.y >= m_mins.y && point.y <= m_maxs.y )
+	{
+		return;
+	}
 
+	if( point.x < m_mins.x )
+	{
+		m_mins.x = point.x;
+	}
+	else if( point.x > m_maxs.x )
+	{
+		m_maxs.x = point.x;
+	}
+
+	if( point.y < m_mins.y )
+	{
+		m_mins.y = point.y;
+	}
+	else if( point.y > m_maxs.y )
+	{
+		m_maxs.y = point.y;
+	}
 }
-
