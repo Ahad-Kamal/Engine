@@ -38,11 +38,11 @@ float Atan2Degrees(float y, float x)
 
 float GetShortestAngularDispDegrees( float startDegrees, float endDegrees )
 {
-	float displacement = fmod( ( endDegrees - startDegrees + 180 ), 360 ) - 180;
+	float displacement = fmodf( ( endDegrees - startDegrees + 180.f ), 360.f ) - 180.f;
 
-	if( displacement < -180 )
+	if( displacement < -180.f )
 	{
-		return displacement + 360;
+		return displacement + 360.f;
 	}
 
 	return displacement;
@@ -50,8 +50,8 @@ float GetShortestAngularDispDegrees( float startDegrees, float endDegrees )
 
 float GetTurnedTowardDegrees( float currentDegrees, float goalDegrees, float maxDeltaDegrees )
 {
-	currentDegrees = fmod( currentDegrees, 360 );
-	goalDegrees = fmod( goalDegrees, 360 );
+	currentDegrees = fmodf( currentDegrees, 360.f );
+	goalDegrees = fmodf( goalDegrees, 360.f );
 	
 	float displacement = GetShortestAngularDispDegrees( currentDegrees, goalDegrees );
 	displacement = GetClamped( displacement, -maxDeltaDegrees, maxDeltaDegrees );
@@ -248,6 +248,6 @@ float GetClampedZeroToOne( float value )
 
 int RoundDownToInt( float value )
 {
-	return floor( value );
+	return static_cast<int>( floor( value ) );
 }
 
