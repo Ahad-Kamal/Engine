@@ -1,6 +1,5 @@
 #define _USE_MATH_DEFINES
 #include <math.h>
-#include <iostream>
 #include "Engine/Math/MathUtils.hpp"
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Math/Vec3.hpp"
@@ -38,12 +37,25 @@ float Atan2Degrees(float y, float x)
 
 float GetShortestAngularDispDegrees( float startDegrees, float endDegrees )
 {
-	return 0.f;
+	float displacement = fmod( ( endDegrees - startDegrees + 180 ), 360 ) - 180;
+
+	if( displacement < -180 )
+	{
+		return displacement + 360;
+	}
+
+	return displacement;
 }
 
 float GetTurnedTowardDegrees( float currentDegrees, float goalDegrees, float maxDeltaDegrees )
 {
-	return 0.f;
+	currentDegrees = fmod( currentDegrees, 360 );
+	goalDegrees = fmod( goalDegrees, 360 );
+	
+	float displacement = GetShortestAngularDispDegrees( currentDegrees, goalDegrees );
+	displacement = GetClamped( displacement, -maxDeltaDegrees, maxDeltaDegrees );
+
+	return currentDegrees + displacement;
 }
 
 float GetDistance2D(Vec2 const& positionA, Vec2 const& positionB)
@@ -156,7 +168,7 @@ void TransformVertexArrayXY3D( int numVerts, Vertex* verts, float scaleXY, float
 
 float DotProduct2D( Vec2 const& a, Vec2 const& b )
 {
-	return 0.f;
+	return ( a.x * b.x ) + ( a.y * b.y );
 }
 
 float Interpolate( float start, float end, float fractionTowardsEnd )
@@ -177,32 +189,55 @@ float GetFractionWithinRange( float value, float rangeStart, float rangeEnd )
 
 float RangeMap( float inValue, float inStart, float inEnd, float outStart, float outEnd )
 {
-	//std::cout << "InValue: " << inValue << " InStart " << inStart << " InEnd " << inEnd << std::endl;
 	float valueFromZeroToOne = GetFractionWithinRange( inValue, inStart, inEnd );
-	//std::cout << "ValueFromZeroToOne " << valueFromZeroToOne << " OutStart " << outStart << " OutEnd " << outEnd << std::endl;
 	float outValue = Interpolate( outStart, outEnd, valueFromZeroToOne );
-	//std::cout << "OutValue " << outValue;
 
 	return outValue;
 }
 
 float RangeMapClamped( float inValue, float inStart, float inEnd, float outStart, float outEnd )
 {
-	return 0.f;
+	float valueFromZeroToOne = GetFractionWithinRange( inValue, inStart, inEnd );
+	float clampedValue = GetClampedZeroToOne( valueFromZeroToOne );
+	float outValue = Interpolate( outStart, outEnd, clampedValue );
+
+	return outValue;
 }
 
 float GetClamped( float value, float minValue, float maxValue )
 {
-	return 0.f;
+	if( value < minValue )
+	{
+		return minValue;
+	}
+	else if( value > maxValue )
+	{
+		return maxValue;
+	}
+	else
+	{
+		return value;
+	}
 }
 
 float GetClampedZeroToOne( float value )
 {
-	return 0.f;
+	if( value < 0 )
+	{
+		return 0.f;
+	}
+	else if( value > 1 )
+	{
+		return 1.f;
+	}
+	else
+	{
+		return value;
+	}
 }
 
 int RoundDownToInt( float value )
 {
-	return 0;
+	return floor( value );
 }
 
