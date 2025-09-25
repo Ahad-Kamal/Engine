@@ -4,6 +4,8 @@
 #include "Engine/Input/InputSystem.hpp"
 
 unsigned char const KEYCODE_ESC = VK_ESCAPE;
+unsigned char const KEYCODE_SPACE = VK_SPACE;
+unsigned char const KEYCODE_ENTER = VK_RETURN;
 unsigned char const KEYCODE_F1 = VK_F1; 
 unsigned char const KEYCODE_F2 = VK_F2;
 unsigned char const KEYCODE_F3 = VK_F3;
