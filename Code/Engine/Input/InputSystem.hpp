@@ -16,6 +16,9 @@ extern unsigned char const KEYCODE_F10;
 extern unsigned char const KEYCODE_F11;
 extern unsigned char const KEYCODE_F12;
 
+constexpr int NUM_KEYCODES = 256;
+constexpr int NUM_XBOX_CONTROLLERS = 4;
+
 class InputSystem
 {
 public:
@@ -31,6 +34,7 @@ public:
 	void HandleKeyReleased( unsigned char keyCode );
 	bool isKeyDown( unsigned char keyCode ) const;
 	bool wasKeyJustPressed( unsigned char keyCode ) const;
+	bool wasKeyJustReleased( unsigned char keyCode ) const;
 
 public:
 	bool m_keyStates[ 256 ] = { false };

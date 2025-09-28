@@ -78,4 +78,8 @@ bool InputSystem::wasKeyJustPressed( unsigned char keyCode ) const
 	return false;
 }
 
+bool InputSystem::wasKeyJustReleased( unsigned char keyCode ) const
+{
+	return false;
+}
 
