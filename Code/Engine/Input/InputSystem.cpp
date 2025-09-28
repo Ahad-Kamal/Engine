@@ -1,7 +1,7 @@
 #define WIN32_LEAN_AND_MEAN	
 #include <windows.h>
-
 #include "Engine/Input/InputSystem.hpp"
+#include "Engine/Input/KeyButtonState.hpp"
 
 unsigned char const KEYCODE_ESC = VK_ESCAPE;
 unsigned char const KEYCODE_SPACE = VK_SPACE;
@@ -36,31 +36,47 @@ void InputSystem::BeginFrame()
 
 void InputSystem::EndFrame()
 {
-	for( int i = 0; i < 256; ++i )
-		{
-			m_wasPressedLastFrame[ i ] = m_keyStates[ i ];
-		}
+	/*for( int i = 0; i < 256; ++i )
+	{
+		m_wasPressedLastFrame[ i ] = m_keyStates[ i ];
+	}*/
+	for( int i = 0; i < NUM_KEYCODES; i++ )
+	{
+		m_keyStates[ i ].m_wasPressedLastFrame = m_keyStates[ i ].m_isPressed;
+	}
 }
 
 void InputSystem::HandleKeyPressed( unsigned char keyCode )
 {
-	if( !m_keyStates[ keyCode ] )
+	/*if( !m_keyStates[ keyCode ] )
 	{
 		m_keyStates[ keyCode ] = true;
+	}*/
+	if( !m_keyStates[ keyCode ].m_isPressed )
+	{
+		m_keyStates[ keyCode ].m_isPressed = true;
 	}
 }
 
 void InputSystem::HandleKeyReleased( unsigned char keyCode )
 {
-	if( m_keyStates[ keyCode ] )
+	/*if( m_keyStates[ keyCode ] )
 	{
 		m_keyStates[ keyCode ] = false;
+	}*/
+	if( m_keyStates[ keyCode ].m_isPressed )
+	{
+		m_keyStates[ keyCode ].m_isPressed = false;
 	}
 }
 
 bool InputSystem::isKeyDown( unsigned char keyCode ) const
 {
-	if( m_keyStates[ keyCode ] )
+	/*if( m_keyStates[ keyCode ] )
+	{
+		return true;
+	}*/
+	if( m_keyStates[ keyCode ].m_isPressed )
 	{
 		return true;
 	}
@@ -70,7 +86,11 @@ bool InputSystem::isKeyDown( unsigned char keyCode ) const
 
 bool InputSystem::wasKeyJustPressed( unsigned char keyCode ) const
 {
-	if( m_keyStates[ keyCode ] == true && m_wasPressedLastFrame[ keyCode ] == false )
+	/*if( m_keyStates[ keyCode ] == true && m_wasPressedLastFrame[ keyCode ] == false )
+	{
+		return true;
+	}*/
+	if( m_keyStates[ keyCode ].m_isPressed == true && m_keyStates[ keyCode ].m_wasPressedLastFrame == false )
 	{
 		return true;
 	}
@@ -80,6 +100,11 @@ bool InputSystem::wasKeyJustPressed( unsigned char keyCode ) const
 
 bool InputSystem::wasKeyJustReleased( unsigned char keyCode ) const
 {
+	if( m_keyStates[ keyCode ].m_isPressed == false && m_keyStates[ keyCode ].m_wasPressedLastFrame == true )
+	{
+		return true;
+	}
+
 	return false;
 }
 

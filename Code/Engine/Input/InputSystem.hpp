@@ -1,4 +1,5 @@
 #pragma once
+#include "Engine/Input/KeyButtonState.hpp"
 
 extern unsigned char const KEYCODE_ESC;
 extern unsigned char const KEYCODE_SPACE;
@@ -37,6 +38,7 @@ public:
 	bool wasKeyJustReleased( unsigned char keyCode ) const;
 
 public:
-	bool m_keyStates[ 256 ] = { false };
-	bool m_wasPressedLastFrame[ 256 ] = { false };
+	KeyButtonState	m_keyStates[ NUM_KEYCODES ];
+	//bool m_keyStates[ 256 ] = { false };
+	//bool m_wasPressedLastFrame[ 256 ] = { false };
 };
