@@ -1,5 +1,6 @@
 #pragma once
 #include "Engine/Input/KeyButtonState.hpp"
+#include "Engine/Input/XboxController.hpp"
 
 extern unsigned char const KEYCODE_ESC;
 extern unsigned char const KEYCODE_SPACE;
@@ -39,5 +40,5 @@ public:
 
 public:
 	KeyButtonState	m_keyStates[ NUM_KEYCODES ];
-	
+	XboxController	m_controllers[ NUM_XBOX_CONTROLLERS ];
 };
