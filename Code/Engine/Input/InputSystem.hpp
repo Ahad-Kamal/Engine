@@ -39,6 +39,5 @@ public:
 
 public:
 	KeyButtonState	m_keyStates[ NUM_KEYCODES ];
-	//bool m_keyStates[ 256 ] = { false };
-	//bool m_wasPressedLastFrame[ 256 ] = { false };
+	
 };

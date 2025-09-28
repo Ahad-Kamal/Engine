@@ -36,10 +36,6 @@ void InputSystem::BeginFrame()
 
 void InputSystem::EndFrame()
 {
-	/*for( int i = 0; i < 256; ++i )
-	{
-		m_wasPressedLastFrame[ i ] = m_keyStates[ i ];
-	}*/
 	for( int i = 0; i < NUM_KEYCODES; i++ )
 	{
 		m_keyStates[ i ].m_wasPressedLastFrame = m_keyStates[ i ].m_isPressed;
@@ -48,10 +44,6 @@ void InputSystem::EndFrame()
 
 void InputSystem::HandleKeyPressed( unsigned char keyCode )
 {
-	/*if( !m_keyStates[ keyCode ] )
-	{
-		m_keyStates[ keyCode ] = true;
-	}*/
 	if( !m_keyStates[ keyCode ].m_isPressed )
 	{
 		m_keyStates[ keyCode ].m_isPressed = true;
@@ -60,10 +52,6 @@ void InputSystem::HandleKeyPressed( unsigned char keyCode )
 
 void InputSystem::HandleKeyReleased( unsigned char keyCode )
 {
-	/*if( m_keyStates[ keyCode ] )
-	{
-		m_keyStates[ keyCode ] = false;
-	}*/
 	if( m_keyStates[ keyCode ].m_isPressed )
 	{
 		m_keyStates[ keyCode ].m_isPressed = false;
@@ -72,10 +60,6 @@ void InputSystem::HandleKeyReleased( unsigned char keyCode )
 
 bool InputSystem::isKeyDown( unsigned char keyCode ) const
 {
-	/*if( m_keyStates[ keyCode ] )
-	{
-		return true;
-	}*/
 	if( m_keyStates[ keyCode ].m_isPressed )
 	{
 		return true;
@@ -86,10 +70,6 @@ bool InputSystem::isKeyDown( unsigned char keyCode ) const
 
 bool InputSystem::wasKeyJustPressed( unsigned char keyCode ) const
 {
-	/*if( m_keyStates[ keyCode ] == true && m_wasPressedLastFrame[ keyCode ] == false )
-	{
-		return true;
-	}*/
 	if( m_keyStates[ keyCode ].m_isPressed == true && m_keyStates[ keyCode ].m_wasPressedLastFrame == false )
 	{
 		return true;
