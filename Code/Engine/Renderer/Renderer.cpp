@@ -1,13 +1,12 @@
+#include "Engine/Renderer/Renderer.hpp"
+#include "Engine/Core/Vertex.hpp"
+
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <gl/gl.h> 
 #pragma comment( lib, "opengl32" ) 
 
-#include "Engine/Renderer/Renderer.hpp"
-#include "Engine/Core/Vertex.hpp"
-
 HGLRC m_apiRenderingContext = nullptr;
-//HDC m_displayContext = nullptr;	// ...becomes void* Window::m_displayContext
 
 void Renderer::Startup()
 {

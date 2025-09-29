@@ -1,6 +1,7 @@
-#include <math.h>
 #include "Engine/Math/MathUtils.hpp"
 #include "Engine/Math/Vec3.hpp"
+
+#include <math.h>
 
 //-----------------------------------------------------------------------------------------------
 Vec3::Vec3( Vec3 const& copy )
