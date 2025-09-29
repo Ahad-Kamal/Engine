@@ -5,10 +5,6 @@
 #include <Xinput.h>
 #pragma comment( lib, "xinput" ) 
 
-XboxController::XboxController()
-{
-
-}
 
 XboxController::XboxController( int controllerID )
 {

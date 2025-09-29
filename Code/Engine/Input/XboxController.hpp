@@ -27,7 +27,6 @@ class XboxController
 	friend class InputSystem;
 
 public:
-	XboxController();
 	XboxController( int controllerID );
 	~XboxController();
 

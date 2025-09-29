@@ -40,5 +40,5 @@ public:
 
 public:
 	KeyButtonState	m_keyStates[ NUM_KEYCODES ];
-	XboxController	m_controllers[ NUM_XBOX_CONTROLLERS ];
+	XboxController	m_controllers[ NUM_XBOX_CONTROLLERS ] = { 0, 1, 2, 3 };
 };
