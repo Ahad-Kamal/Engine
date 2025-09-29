@@ -1,8 +1,9 @@
+#include "Engine/Input/XboxController.hpp"
+
 #define WIN32_LEAN_AND_MEAN	
 #include <windows.h>
 #include <Xinput.h>
 #pragma comment( lib, "xinput" ) 
-#include "Engine/Input/XboxController.hpp"
 
 XboxController::XboxController()
 {
@@ -16,37 +17,37 @@ XboxController::~XboxController()
 
 bool XboxController::IsConnected() const
 {
-	return false;
+	return m_isConnected;
 }
 
 int XboxController::GetControllerID() const
 {
-	return 0;
+	return m_id;
 }
 
 AnalogJoystick const& XboxController::GetLeftStick() const
 {
-	return AnalogJoystick();
+	return m_leftStick;
 }
 
 AnalogJoystick const& XboxController::GetRightStick() const
 {
-	return AnalogJoystick();
+	return m_rightStick;
 }
 
 float XboxController::GetLeftTrigger() const
 {
-	return 0.f;
+	return m_leftTrigger;
 }
 
 float XboxController::GetRightTrigger() const
 {
-	return 0.f;
+	return m_rightTrigger;
 }
 
 KeyButtonState const& XboxController::GetButton( XboxButtonID buttonID ) const
 {
-	return KeyButtonState();
+	return m_buttons[ static_cast<int>(buttonID) ];
 }
 
 bool XboxController::IsButtonDown( XboxButtonID buttonID ) const

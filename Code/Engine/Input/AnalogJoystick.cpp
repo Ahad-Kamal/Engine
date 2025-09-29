@@ -3,22 +3,24 @@
 
 Vec2 AnalogJoystick::GetPosition() const
 {
-	return Vec2();
+	return m_correctedPosition;
 }
 
 float AnalogJoystick::GetMagnitude() const
 {
-	return 0.f;
+	float magnitude = m_correctedPosition.GetLength();
+	return magnitude;
 }
 
 float AnalogJoystick::GetOrientationDegrees() const
 {
-	return 0.f;
+	float orientation = m_correctedPosition.GetOrientationDegrees();
+	return orientation;
 }
 
 Vec2 AnalogJoystick::GetRawUncorrectedPosition() const
 {
-	return Vec2();
+	return m_rawPosition;
 }
 
 float AnalogJoystick::GetInnerDeadZoneFraction() const
