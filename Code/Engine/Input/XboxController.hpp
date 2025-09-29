@@ -18,7 +18,7 @@ enum class XboxButtonID
 	B,					// = 11
 	X,					// = 12
 	Y,					// = 13
-	NUM					// = 14
+	NUM_BUTTONS			// = 14
 };
 
 
@@ -28,6 +28,7 @@ class XboxController
 
 public:
 	XboxController();
+	XboxController( int controllerID );
 	~XboxController();
 
 	bool					IsConnected() const;
@@ -53,7 +54,7 @@ private:
 	bool			m_isConnected	= false;
 	float			m_leftTrigger	= 0.f;
 	float			m_rightTrigger  = 0.f;
-	KeyButtonState	m_buttons[ static_cast<int>( XboxButtonID::NUM ) ];
+	KeyButtonState	m_buttons[ static_cast<int>( XboxButtonID::NUM_BUTTONS ) ];
 	AnalogJoystick	m_leftStick;
 	AnalogJoystick	m_rightStick;
 };

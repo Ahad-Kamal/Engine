@@ -10,6 +10,11 @@ XboxController::XboxController()
 
 }
 
+XboxController::XboxController( int controllerID )
+{
+	m_id = controllerID;
+}
+
 XboxController::~XboxController()
 {
 
