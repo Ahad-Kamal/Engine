@@ -1,7 +1,6 @@
+#include <math.h>
 #include "Engine/Math/MathUtils.hpp"
 #include "Engine/Math/Vec2.hpp"
-
-#include <math.h>
 
 //-----------------------------------------------------------------------------------------------
 Vec2::Vec2( Vec2 const& copy )

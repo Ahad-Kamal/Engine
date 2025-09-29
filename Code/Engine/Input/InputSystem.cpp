@@ -1,8 +1,7 @@
-#include "Engine/Input/InputSystem.hpp"
-#include "Engine/Input/KeyButtonState.hpp"
-
 #define WIN32_LEAN_AND_MEAN	
 #include <windows.h>
+#include "Engine/Input/InputSystem.hpp"
+#include "Engine/Input/KeyButtonState.hpp"
 
 unsigned char const KEYCODE_ESC = VK_ESCAPE;
 unsigned char const KEYCODE_SPACE = VK_SPACE;

@@ -1,4 +1,4 @@
-#include "Engine/Input/AnalogJoystick.hpp"
+#include "AnalogJoystick.hpp"
 #include "Engine/Math/Vec2.hpp"
 
 Vec2 AnalogJoystick::GetPosition() const
