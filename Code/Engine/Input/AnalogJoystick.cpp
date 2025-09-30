@@ -26,12 +26,12 @@ Vec2 AnalogJoystick::GetRawUncorrectedPosition() const
 
 float AnalogJoystick::GetInnerDeadZoneFraction() const
 {
-	return 0.f;
+	return m_innerDeadZoneFraction;
 }
 
 float AnalogJoystick::GetOuterDeadZoneFraction() const
 {
-	return 0.f;
+	return m_outerDeadZoneFraction;
 }
 
 void AnalogJoystick::Reset()
