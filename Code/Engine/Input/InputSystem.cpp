@@ -35,7 +35,7 @@ void InputSystem::BeginFrame()
 	{
 		m_controllers[ controllerIndex ].RefreshStatus();
 	}*/
-	m_controllers[ 0 ].RefreshStatus();
+	m_controllers[ 0 ].BeginFrame();
 
 }
 
@@ -45,6 +45,8 @@ void InputSystem::EndFrame()
 	{
 		m_keyStates[ i ].m_wasPressedLastFrame = m_keyStates[ i ].m_isPressed;
 	}
+
+	m_controllers[ 0 ].EndFrame();
 }
 
 void InputSystem::HandleKeyPressed( unsigned char keyCode )

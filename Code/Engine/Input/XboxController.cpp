@@ -23,6 +23,19 @@ XboxController::~XboxController()
 
 }
 
+void XboxController::BeginFrame()
+{
+	RefreshStatus();
+}
+
+void XboxController::EndFrame()
+{
+	for( int buttonIndex = 0; buttonIndex < static_cast<int>( XboxButtonID::NUM_BUTTONS ); buttonIndex++ )
+	{
+		m_buttons[ buttonIndex ].m_wasPressedLastFrame = m_buttons[ buttonIndex ].m_isPressed;
+	}
+}
+
 bool XboxController::IsConnected() const
 {
 	return m_isConnected;

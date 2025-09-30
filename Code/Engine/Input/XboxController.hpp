@@ -32,6 +32,9 @@ public:
 	XboxController( int controllerID );
 	~XboxController();
 
+	void BeginFrame();
+	void EndFrame();
+
 	bool					IsConnected() const;
 	int						GetControllerID() const;
 	AnalogJoystick const&	GetLeftStick() const;
