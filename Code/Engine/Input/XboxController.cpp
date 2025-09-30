@@ -66,12 +66,12 @@ bool XboxController::WasButtonJustReleased( XboxButtonID buttonID ) const
 	return false;
 }
 
-void XboxController::Update()
+void XboxController::RefreshStatus()
 {
 
 }
 
-void XboxController::Reset()
+void XboxController::ResetStatus()
 {
 
 }

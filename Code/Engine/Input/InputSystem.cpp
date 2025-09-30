@@ -31,7 +31,10 @@ void InputSystem::Shutdown()
 
 void InputSystem::BeginFrame()
 {
-
+	for( int controllerIndex = 0; controllerIndex < NUM_XBOX_CONTROLLERS; controllerIndex++ )
+	{
+		m_controllers[ controllerIndex ].RefreshStatus();
+	}
 }
 
 void InputSystem::EndFrame()

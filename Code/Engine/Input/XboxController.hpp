@@ -42,8 +42,8 @@ public:
 	bool					WasButtonJustReleased( XboxButtonID buttonID ) const;
 
 private:
-	void Update();
-	void Reset();
+	void RefreshStatus();
+	void ResetStatus();
 	void UpdateJoystick( AnalogJoystick& outJoystick, short rawX, short rawY );
 	void UpdateTrigger( float& outTriggerValue, unsigned char rawValue );
 	void UpdateButton( XboxButtonID buttonID, unsigned short buttonFlags, unsigned short buttonFlag );
