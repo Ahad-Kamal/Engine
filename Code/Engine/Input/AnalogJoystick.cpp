@@ -1,5 +1,6 @@
-#include "AnalogJoystick.hpp"
+#include "Engine/Input/AnalogJoystick.hpp"
 #include "Engine/Math/Vec2.hpp"
+#include <Engine/Math/MathUtils.hpp>
 
 Vec2 AnalogJoystick::GetPosition() const
 {
@@ -35,16 +36,33 @@ float AnalogJoystick::GetOuterDeadZoneFraction() const
 
 void AnalogJoystick::Reset()
 {
-
+	m_rawPosition = Vec2( 0.f, 0.f );
+	m_correctedPosition = Vec2( 0.f, 0.f );
 }
 
 void AnalogJoystick::SetDeadZoneThresholds( float normalizedInnerDeadzoneThreshold, float normalizedOuterDeadzoneThreshold )
 {
-
+	m_innerDeadZoneFraction = normalizedInnerDeadzoneThreshold;
+	m_outerDeadZoneFraction = normalizedOuterDeadzoneThreshold;
 }
 
 void AnalogJoystick::UpdatePosition( float rawNormalizedX, float rawNormalizedY )
 {
+	m_rawPosition = Vec2( rawNormalizedX, rawNormalizedY );
 
+	float magnitude = m_rawPosition.GetLength();
+	float orientation = m_rawPosition.GetOrientationDegrees();
+
+	//magnitude = RangeMapClamped( magnitude, m_innerDeadZoneFraction, m_outerDeadZoneFraction, -1.f, 1.f);
+	if( magnitude < m_innerDeadZoneFraction )
+	{
+		magnitude = 0.f;
+	}
+	else if( magnitude >= m_outerDeadZoneFraction )
+	{
+		magnitude = m_outerDeadZoneFraction;
+	}
+
+	m_correctedPosition = Vec2::MakeFromPolarDegrees( orientation, magnitude );
 }
 

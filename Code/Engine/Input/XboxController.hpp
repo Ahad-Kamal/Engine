@@ -2,6 +2,9 @@
 #include "Engine/Input/AnalogJoystick.hpp"
 #include "Engine/Input/KeyButtonState.hpp"
 
+constexpr float INNER_DEAD_ZONE = 4000.f;
+constexpr float OUTER_DEAD_ZONE = 30000.f;
+
 enum class XboxButtonID
 {
 	D_PAD_UP,			// = 0
@@ -20,7 +23,6 @@ enum class XboxButtonID
 	Y,					// = 13
 	NUM_BUTTONS			// = 14
 };
-
 
 class XboxController
 {
