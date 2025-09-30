@@ -53,16 +53,8 @@ void AnalogJoystick::UpdatePosition( float rawNormalizedX, float rawNormalizedY 
 	float magnitude = m_rawPosition.GetLength();
 	float orientation = m_rawPosition.GetOrientationDegrees();
 
-	//magnitude = RangeMapClamped( magnitude, m_innerDeadZoneFraction, m_outerDeadZoneFraction, -1.f, 1.f);
-	if( magnitude < m_innerDeadZoneFraction )
-	{
-		magnitude = 0.f;
-	}
-	else if( magnitude >= m_outerDeadZoneFraction )
-	{
-		magnitude = m_outerDeadZoneFraction;
-	}
-
+	magnitude = RangeMapClamped( magnitude, m_innerDeadZoneFraction, m_outerDeadZoneFraction, 0.f, 1.f);
+	
 	m_correctedPosition = Vec2::MakeFromPolarDegrees( orientation, magnitude );
 }
 

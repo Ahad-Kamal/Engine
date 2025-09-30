@@ -2,8 +2,8 @@
 #include "Engine/Input/AnalogJoystick.hpp"
 #include "Engine/Input/KeyButtonState.hpp"
 
-constexpr float INNER_DEAD_ZONE = 4000.f;
-constexpr float OUTER_DEAD_ZONE = 30000.f;
+constexpr float INNER_DEAD_ZONE = 10000.f;
+constexpr float OUTER_DEAD_ZONE = 31250.f;
 
 enum class XboxButtonID
 {
