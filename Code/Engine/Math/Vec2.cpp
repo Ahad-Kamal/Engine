@@ -160,6 +160,11 @@ Vec2 const Vec2::GetNormalized() const
 	return Vec2( newX, newY );
 }
 
+Vec2 const& Vec2::GetReflected( Vec2 const& normalOfSurfaceToReflectOffOf ) const
+{
+	return Vec2();
+}
+
 void Vec2::SetOrientationDegrees(float newOrientationDegrees)
 {
 	float orientation = newOrientationDegrees;
@@ -298,6 +303,11 @@ float Vec2::NormalizeAndGetPreviousLength()
 	y = length * SinDegrees(orientation);
 
 	return prevLength;
+}
+
+void Vec2::Reflect( Vec2 const& normalOfSurfaceToReflectOffOf )
+{
+	return;
 }
 
 //-----------------------------------------------------------------------------------------------

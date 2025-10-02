@@ -59,6 +59,11 @@ float GetTurnedTowardDegrees( float currentDegrees, float goalDegrees, float max
 	return currentDegrees + displacement;
 }
 
+float GetAngleDegreesBetweenVectors2D( Vec2 const& vectorA, Vec2 const& vectorB )
+{
+	return 0.f;
+}
+
 // 2D Utilities
 
 float GetDistance2D(Vec2 const& positionA, Vec2 const& positionB)
@@ -71,6 +76,21 @@ float GetDistanceSquared2D(Vec2 const& positionA, Vec2 const& positionB)
 {
 	float distanceSquared = ((positionB.x - positionA.x) * (positionB.x - positionA.x)) + ((positionB.y - positionA.y) * (positionB.y - positionA.y));
 	return distanceSquared;
+}
+
+float GetTaxicabDistance2D( IntVec2 const& pointA, IntVec2 const& pointB )
+{
+	return 0.f;
+}
+
+int GetProjectedLength2D( Vec2 const& vectorToProject, Vec2 const& vectorToProjectOnto )
+{
+	return 0;
+}
+
+Vec2 GetProjectedVector2D( Vec2 const& vectorToProject, Vec2 const& vectorToProjectOnto )
+{
+	return Vec2();
 }
 
 // 3D Utilities
@@ -133,6 +153,46 @@ bool DoSpheresOverlap(Vec3 const& centerA, float radiusA, Vec3 const& centerB, f
 	}
 }
 
+bool IsPointInsideDisc2D( Vec2 const& point, Vec2 const& discCenter, float discRadius )
+{
+	return false;
+}
+
+bool IsPointInsideOrientedSector2D( Vec2 const& point, Vec2 const& sectorTip, float sectorForwardDegrees, float sectorApertureDegrees, float sectorRadius )
+{
+	return false;
+}
+
+bool IsPointInsideDirectedSector2D( Vec2 const& POINT, Vec2 const& sectorTip, Vec2 const& sectorForwardNormal, float sectorApertureDegrees, float sectorRadius )
+{
+	return false;
+}
+
+Vec2 GetNearestPointOnDisc2D( Vec2 const& referencePosition, Vec2 const& discCenter, float discRadius )
+{
+	return Vec2();
+}
+
+bool PushDiscOutOfFixedPoint2D( Vec2& mobileDiscCenter, float discRadius, Vec2 const& fixedPoint )
+{
+	return false;
+}
+
+bool PushDiscOutOfFixedDisc2D( Vec2& mobileDiscCenter, float discRadius, Vec2 const& fixedDiscCenter, float fixedDiscRadius )
+{
+	return false;
+}
+
+bool PushDiscsOutOfEachOther2D( Vec2& centerA, float radiusA, Vec2& centerB, float radiusB )
+{
+	return false;
+}
+
+bool PushDiscOutOfFixedAABB2D( Vec2 mobileDiscCenter, float discRadius, AABB2 const& fixedBox )
+{
+	return false;
+}
+
 // Transformations
 
 void TransformPosition2D(Vec2& posToTransform, float uniformScale, float rotationDegrees, Vec2 const& translation)
@@ -149,6 +209,11 @@ void TransformPosition2D(Vec2& posToTransform, float uniformScale, float rotatio
 	posToTransform.y += translation.y;
 }
 
+void TransformPosition2D( Vec2& posToTransform, Vec2 const& iBasis, Vec2 const& jBasis, Vec2 const& translation )
+{
+	return;
+}
+
 void TransformPositionXY3D(Vec3& posToTransform, float xyScale, float zRotationDegrees, Vec2 xyTranslation)
 {
 	// Scale
@@ -161,6 +226,11 @@ void TransformPositionXY3D(Vec3& posToTransform, float xyScale, float zRotationD
 	// Translate
 	posToTransform.x += xyTranslation.x;
 	posToTransform.y += xyTranslation.y;
+}
+
+void TransformPositionXY3D( Vec3& posToTransform, Vec2 const& iBasis, Vec2 const& jBasis, Vec2 const& translation )
+{
+	return;
 }
 
 void TransformVertexArrayXY3D( int numVerts, Vertex* verts, float scaleXY, float rotationDegreesAboutZ, Vec2 const& translationXY )
