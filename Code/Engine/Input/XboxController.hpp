@@ -7,6 +7,7 @@ constexpr float OUTER_DEAD_ZONE = 31250.f;
 
 enum class XboxButtonID
 {
+	INVALID = -1,
 	D_PAD_UP,			// = 0
 	D_PAD_DOWN,			// = 1
 	D_PAD_LEFT,			// = 2
