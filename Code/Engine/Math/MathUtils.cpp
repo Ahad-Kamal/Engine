@@ -3,6 +3,7 @@
 #include "Engine/Math/MathUtils.hpp"
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Math/Vec3.hpp"
+#include "Engine/Math/IntVec2.hpp"
 #include "Engine/Core/Vertex.hpp"
 
 // Angle Utilities
@@ -61,7 +62,7 @@ float GetTurnedTowardDegrees( float currentDegrees, float goalDegrees, float max
 
 float GetAngleDegreesBetweenVectors2D( Vec2 const& vectorA, Vec2 const& vectorB )
 {
-	return 0.f;
+	return fabsf( vectorB.GetOrientationDegrees() - vectorA.GetOrientationDegrees() );
 }
 
 // 2D Utilities
@@ -78,19 +79,29 @@ float GetDistanceSquared2D(Vec2 const& positionA, Vec2 const& positionB)
 	return distanceSquared;
 }
 
-float GetTaxicabDistance2D( IntVec2 const& pointA, IntVec2 const& pointB )
+int GetTaxicabDistance2D( IntVec2 const& pointA, IntVec2 const& pointB )
 {
-	return 0.f;
+	return ( abs( pointB.x - pointA.x ) + abs( pointB.y - pointA.y ) );
 }
 
-int GetProjectedLength2D( Vec2 const& vectorToProject, Vec2 const& vectorToProjectOnto )
+float GetProjectedLength2D( Vec2 const& vectorToProject, Vec2 const& vectorToProjectOnto )
 {
-	return 0;
+	Vec2 projectedOntoNormalized = vectorToProjectOnto / vectorToProjectOnto.GetLength();
+
+	float projection = DotProduct2D( vectorToProject, projectedOntoNormalized );
+
+	return projection;
 }
 
 Vec2 GetProjectedVector2D( Vec2 const& vectorToProject, Vec2 const& vectorToProjectOnto )
 {
-	return Vec2();
+	Vec2 projectedOntoNormalized = vectorToProjectOnto / vectorToProjectOnto.GetLength();
+
+	float projection = DotProduct2D( vectorToProject, projectedOntoNormalized );
+
+	Vec2 projectedVector = projection * projectedOntoNormalized;
+
+	return projectedVector;
 }
 
 // 3D Utilities

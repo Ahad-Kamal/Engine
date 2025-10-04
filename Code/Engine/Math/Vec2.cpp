@@ -162,7 +162,15 @@ Vec2 const Vec2::GetNormalized() const
 
 Vec2 const& Vec2::GetReflected( Vec2 const& normalOfSurfaceToReflectOffOf ) const
 {
-	return Vec2();
+	float projection = DotProduct2D( *this, normalOfSurfaceToReflectOffOf );
+
+	Vec2 projectedVector = projection * normalOfSurfaceToReflectOffOf;
+
+	Vec2 tangentialVector = *this - projectedVector;
+
+	Vec2 reflectedVector = tangentialVector - projectedVector;
+
+	return reflectedVector;
 }
 
 void Vec2::SetOrientationDegrees(float newOrientationDegrees)
@@ -307,7 +315,13 @@ float Vec2::NormalizeAndGetPreviousLength()
 
 void Vec2::Reflect( Vec2 const& normalOfSurfaceToReflectOffOf )
 {
-	return;
+	float projection = DotProduct2D( *this, normalOfSurfaceToReflectOffOf );
+
+	Vec2 projectedVector = projection * normalOfSurfaceToReflectOffOf;
+
+	Vec2 tangentialVector = *this - projectedVector;
+
+	*this = tangentialVector - projectedVector;
 }
 
 //-----------------------------------------------------------------------------------------------

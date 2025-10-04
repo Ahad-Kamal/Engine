@@ -19,8 +19,8 @@ float GetAngleDegreesBetweenVectors2D( Vec2 const& vectorA, Vec2 const& vectorB 
 // 2D Utilities
 float GetDistance2D( Vec2 const& positionA, Vec2 const& positionB );
 float GetDistanceSquared2D( Vec2 const& positionA, Vec2 const& positionB );
-float GetTaxicabDistance2D( IntVec2 const& pointA, IntVec2 const& pointB );
-int   GetProjectedLength2D( Vec2 const& vectorToProject, Vec2 const& vectorToProjectOnto );
+int GetTaxicabDistance2D( IntVec2 const& pointA, IntVec2 const& pointB );
+float   GetProjectedLength2D( Vec2 const& vectorToProject, Vec2 const& vectorToProjectOnto );
 Vec2  GetProjectedVector2D( Vec2 const& vectorToProject, Vec2 const& vectorToProjectOnto );
 
 // 3D Utilities
