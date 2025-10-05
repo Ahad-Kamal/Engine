@@ -166,12 +166,4 @@
       <Filter>ThirdParty\fmod</Filter>
     </ClInclude>
   </ItemGroup>
-  <ItemGroup>
-    <Library Include="ThirdParty\fmod\fmod_vc.lib">
-      <Filter>ThirdParty\fmod</Filter>
-    </Library>
-    <Library Include="ThirdParty\fmod\fmod64_vc.lib">
-      <Filter>ThirdParty\fmod</Filter>
-    </Library>
-  </ItemGroup>
 </Project>
