@@ -347,6 +347,13 @@ void Vec2::operator-=( Vec2 const& vecToSubtract )
 	y -= vecToSubtract.y;
 }
 
+//-----------------------------------------------------------------------------------------------
+void Vec2::operator*=( Vec2 const& vecToMultiply )
+{
+	x *= vecToMultiply.x;
+	y *= vecToMultiply.y;
+}
+
 
 //-----------------------------------------------------------------------------------------------
 void Vec2::operator*=( const float uniformScale )

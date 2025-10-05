@@ -61,6 +61,7 @@ public:
 	// Operators (self-mutating / non-const)
 	void		operator+=( Vec2 const& vecToAdd );				// vec2 += vec2
 	void		operator-=( Vec2 const& vecToSubtract );		// vec2 -= vec2
+	void		operator*=( Vec2 const& vecToMultiply );		// vec2 *= vec2
 	void		operator*=( const float uniformScale );			// vec2 *= float
 	void		operator/=( const float uniformDivisor );		// vec2 /= float
 	void		operator=( Vec2 const& copyFrom );				// vec2 = vec2

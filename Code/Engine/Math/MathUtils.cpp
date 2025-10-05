@@ -4,6 +4,7 @@
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Math/Vec3.hpp"
 #include "Engine/Math/IntVec2.hpp"
+#include "Engine/Math/AABB2.hpp"
 #include "Engine/Core/Vertex.hpp"
 
 // Angle Utilities
@@ -166,7 +167,15 @@ bool DoSpheresOverlap(Vec3 const& centerA, float radiusA, Vec3 const& centerB, f
 
 bool IsPointInsideDisc2D( Vec2 const& point, Vec2 const& discCenter, float discRadius )
 {
+	float distanceFromCenterToPointSquared = GetDistanceSquared2D( discCenter, point );
+
+	if( distanceFromCenterToPointSquared < ( discRadius * discRadius ) )
+	{
+		return true;
+	}
+	
 	return false;
+
 }
 
 bool IsPointInsideOrientedSector2D( Vec2 const& point, Vec2 const& sectorTip, float sectorForwardDegrees, float sectorApertureDegrees, float sectorRadius )
@@ -181,27 +190,90 @@ bool IsPointInsideDirectedSector2D( Vec2 const& POINT, Vec2 const& sectorTip, Ve
 
 Vec2 GetNearestPointOnDisc2D( Vec2 const& referencePosition, Vec2 const& discCenter, float discRadius )
 {
-	return Vec2();
+	if( IsPointInsideDisc2D( referencePosition, discCenter, discRadius ) )
+	{
+		return referencePosition;
+	}
+
+	float angleToPoint = Atan2Degrees( referencePosition.y - discCenter.y, referencePosition.x - discCenter.x );
+	Vec2 nearestPoint = discCenter + Vec2::MakeFromPolarDegrees( angleToPoint, discRadius );
+
+	return nearestPoint;
 }
 
 bool PushDiscOutOfFixedPoint2D( Vec2& mobileDiscCenter, float discRadius, Vec2 const& fixedPoint )
 {
-	return false;
+	if( !IsPointInsideDisc2D( fixedPoint, mobileDiscCenter, discRadius ) )
+	{
+		return false;
+	}
+
+	Vec2 pushVectorNormalizied = ( mobileDiscCenter - fixedPoint ).GetNormalized();
+
+	float overlapDistance = discRadius - GetDistance2D( mobileDiscCenter, fixedPoint );
+
+	Vec2 pushVector = pushVectorNormalizied * overlapDistance;
+
+	mobileDiscCenter += pushVector;
+
+	return true;
 }
 
-bool PushDiscOutOfFixedDisc2D( Vec2& mobileDiscCenter, float discRadius, Vec2 const& fixedDiscCenter, float fixedDiscRadius )
+bool PushDiscOutOfFixedDisc2D( Vec2& mobileDiscCenter, float mobileDiscRadius, Vec2 const& fixedDiscCenter, float fixedDiscRadius )
 {
-	return false;
+	if( !DoDiscsOverlap( mobileDiscCenter, mobileDiscRadius, fixedDiscCenter, fixedDiscRadius ) )
+	{
+		return false;
+	} 
+
+	Vec2 pushVectorNormalizied = ( mobileDiscCenter - fixedDiscCenter ).GetNormalized();
+
+	float overlapDepth = mobileDiscRadius + fixedDiscRadius - GetDistance2D( mobileDiscCenter, fixedDiscCenter );
+
+	Vec2 pushVector = pushVectorNormalizied * overlapDepth;
+
+	mobileDiscCenter += pushVector;
+
+	return true;
 }
 
 bool PushDiscsOutOfEachOther2D( Vec2& centerA, float radiusA, Vec2& centerB, float radiusB )
 {
-	return false;
+	if( !DoDiscsOverlap( centerA, radiusA, centerB, radiusB ) )
+	{
+		return false;
+	}
+
+	Vec2 pushVectorNormalizied = ( centerA - centerB ).GetNormalized();
+
+	float overlapDepth = radiusA + radiusB - GetDistance2D( centerA, centerB );
+
+	Vec2 pushVector = pushVectorNormalizied * overlapDepth * 0.5f;
+
+	centerA += pushVector;
+	centerB -= pushVector;
+
+	return true;
 }
 
-bool PushDiscOutOfFixedAABB2D( Vec2 mobileDiscCenter, float discRadius, AABB2 const& fixedBox )
+bool PushDiscOutOfFixedAABB2D( Vec2& mobileDiscCenter, float discRadius, AABB2 const& fixedBox )
 {
-	return false;
+	Vec2 nearestPoint = fixedBox.GetNearestPoint( mobileDiscCenter );
+
+	if( !IsPointInsideDisc2D( nearestPoint, mobileDiscCenter, discRadius ) )
+	{
+		return false;
+	}
+
+	Vec2 pushVectorNormalizied = ( mobileDiscCenter - nearestPoint ).GetNormalized();
+
+	float overlapDistance = discRadius - GetDistance2D( mobileDiscCenter, nearestPoint );
+
+	Vec2 pushVector = pushVectorNormalizied * overlapDistance;
+
+	mobileDiscCenter += pushVector;
+
+	return true;
 }
 
 // Transformations
