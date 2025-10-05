@@ -184,6 +184,14 @@
     <ClCompile Include="Renderer\Renderer.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\ThirdParty\fmod\fmod.h" />
+    <ClInclude Include="..\ThirdParty\fmod\fmod.hpp" />
+    <ClInclude Include="..\ThirdParty\fmod\fmod_codec.h" />
+    <ClInclude Include="..\ThirdParty\fmod\fmod_common.h" />
+    <ClInclude Include="..\ThirdParty\fmod\fmod_dsp.h" />
+    <ClInclude Include="..\ThirdParty\fmod\fmod_dsp_effects.h" />
+    <ClInclude Include="..\ThirdParty\fmod\fmod_errors.h" />
+    <ClInclude Include="..\ThirdParty\fmod\fmod_output.h" />
     <ClInclude Include="Audio\AudioSystem.hpp" />
     <ClInclude Include="Core\Engine.hpp" />
     <ClInclude Include="Core\ErrorWarningAssert.hpp" />
@@ -203,14 +211,6 @@
     <ClInclude Include="Math\Vec3.hpp" />
     <ClInclude Include="Renderer\Camera.hpp" />
     <ClInclude Include="Renderer\Renderer.hpp" />
-    <ClInclude Include="ThirdParty\fmod\fmod.h" />
-    <ClInclude Include="ThirdParty\fmod\fmod.hpp" />
-    <ClInclude Include="ThirdParty\fmod\fmod_codec.h" />
-    <ClInclude Include="ThirdParty\fmod\fmod_common.h" />
-    <ClInclude Include="ThirdParty\fmod\fmod_dsp.h" />
-    <ClInclude Include="ThirdParty\fmod\fmod_dsp_effects.h" />
-    <ClInclude Include="ThirdParty\fmod\fmod_errors.h" />
-    <ClInclude Include="ThirdParty\fmod\fmod_output.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -18,10 +18,10 @@
       <UniqueIdentifier>{16a1cf42-c734-4135-8207-a8aa595f6320}</UniqueIdentifier>
     </Filter>
     <Filter Include="ThirdParty">
-      <UniqueIdentifier>{516ee718-7ce8-4678-9947-0198d183c538}</UniqueIdentifier>
+      <UniqueIdentifier>{aa63469e-b73c-4239-bab7-fd66a300f0b2}</UniqueIdentifier>
     </Filter>
     <Filter Include="ThirdParty\fmod">
-      <UniqueIdentifier>{b1eefadc-0d36-4d6a-b63b-c49d113d4578}</UniqueIdentifier>
+      <UniqueIdentifier>{203d840c-f524-4321-aef2-dae41cf059e7}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -141,28 +141,28 @@
     <ClInclude Include="Audio\AudioSystem.hpp">
       <Filter>Audio</Filter>
     </ClInclude>
-    <ClInclude Include="ThirdParty\fmod\fmod.h">
+    <ClInclude Include="..\ThirdParty\fmod\fmod.h">
       <Filter>ThirdParty\fmod</Filter>
     </ClInclude>
-    <ClInclude Include="ThirdParty\fmod\fmod.hpp">
+    <ClInclude Include="..\ThirdParty\fmod\fmod.hpp">
       <Filter>ThirdParty\fmod</Filter>
     </ClInclude>
-    <ClInclude Include="ThirdParty\fmod\fmod_codec.h">
+    <ClInclude Include="..\ThirdParty\fmod\fmod_codec.h">
       <Filter>ThirdParty\fmod</Filter>
     </ClInclude>
-    <ClInclude Include="ThirdParty\fmod\fmod_common.h">
+    <ClInclude Include="..\ThirdParty\fmod\fmod_common.h">
       <Filter>ThirdParty\fmod</Filter>
     </ClInclude>
-    <ClInclude Include="ThirdParty\fmod\fmod_dsp.h">
+    <ClInclude Include="..\ThirdParty\fmod\fmod_dsp.h">
       <Filter>ThirdParty\fmod</Filter>
     </ClInclude>
-    <ClInclude Include="ThirdParty\fmod\fmod_dsp_effects.h">
+    <ClInclude Include="..\ThirdParty\fmod\fmod_dsp_effects.h">
       <Filter>ThirdParty\fmod</Filter>
     </ClInclude>
-    <ClInclude Include="ThirdParty\fmod\fmod_errors.h">
+    <ClInclude Include="..\ThirdParty\fmod\fmod_errors.h">
       <Filter>ThirdParty\fmod</Filter>
     </ClInclude>
-    <ClInclude Include="ThirdParty\fmod\fmod_output.h">
+    <ClInclude Include="..\ThirdParty\fmod\fmod_output.h">
       <Filter>ThirdParty\fmod</Filter>
     </ClInclude>
   </ItemGroup>
