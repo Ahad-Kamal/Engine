@@ -129,7 +129,7 @@ void XboxController::RefreshStatus()
 	else
 	{
 		m_isConnected = false;
-		RefreshStatus();
+		ResetStatus();
 	}
 }
 
