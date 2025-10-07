@@ -160,7 +160,7 @@ Vec2 const Vec2::GetNormalized() const
 	return Vec2( newX, newY );
 }
 
-Vec2 const& Vec2::GetReflected( Vec2 const& normalOfSurfaceToReflectOffOf ) const
+Vec2 const Vec2::GetReflected( Vec2 const& normalOfSurfaceToReflectOffOf ) const
 {
 	float projection = DotProduct2D( *this, normalOfSurfaceToReflectOffOf );
 

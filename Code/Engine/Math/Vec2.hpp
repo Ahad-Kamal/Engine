@@ -30,7 +30,7 @@ public:
 	Vec2 const GetRotatedByRadians( float rotationRadians ) const;
 	Vec2 const GetClamped( float maxLength ) const;
 	Vec2 const GetNormalized() const;
-	Vec2 const& GetReflected( Vec2 const& normalOfSurfaceToReflectOffOf ) const;
+	Vec2 const GetReflected( Vec2 const& normalOfSurfaceToReflectOffOf ) const;
 
 	// Mutators (non-const methods)
 	void SetOrientationDegrees( float newOrientationDegrees );
