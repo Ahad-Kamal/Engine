@@ -13,9 +13,8 @@ Engine::Engine()
 	m_audio = new AudioSystem();
 	m_input = new InputSystem();
 
-	m_audio->CreateOrGetSound()
-
 	m_render->Startup();
+	m_audio->Startup();
 
 	Vec2* bottomLeft = new Vec2(0.f, 0.f);
 	Vec2* topRight = new Vec2(200.f, 100.f);

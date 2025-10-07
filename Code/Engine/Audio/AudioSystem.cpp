@@ -56,7 +56,7 @@ void AudioSystem::Startup()
 void AudioSystem::Shutdown()
 {
 	FMOD_RESULT result = m_fmodSystem->release();
-	//ValidateResult( result );
+	ValidateResult( result );
 
 	m_fmodSystem = nullptr; // #Fixme: do we delete/free the object also, or just do this?
 }
