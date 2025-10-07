@@ -63,7 +63,7 @@ float GetTurnedTowardDegrees( float currentDegrees, float goalDegrees, float max
 
 float GetAngleDegreesBetweenVectors2D( Vec2 const& vectorA, Vec2 const& vectorB )
 {
-	return fabsf( vectorB.GetOrientationDegrees() - vectorA.GetOrientationDegrees() );
+	return fabsf( GetShortestAngularDispDegrees( vectorA.GetOrientationDegrees(), vectorB.GetOrientationDegrees() ) );
 }
 
 // 2D Utilities
@@ -180,12 +180,38 @@ bool IsPointInsideDisc2D( Vec2 const& point, Vec2 const& discCenter, float discR
 
 bool IsPointInsideOrientedSector2D( Vec2 const& point, Vec2 const& sectorTip, float sectorForwardDegrees, float sectorApertureDegrees, float sectorRadius )
 {
-	return false;
+	if( !IsPointInsideDisc2D( point, sectorTip, sectorRadius ) )
+	{
+		return false;
+	}
+
+	Vec2 tipToPoint = point - sectorTip;
+	float angularDisplacementDegrees = GetShortestAngularDispDegrees( tipToPoint.GetOrientationDegrees(), sectorForwardDegrees );
+
+	if( fabs( angularDisplacementDegrees ) >= sectorApertureDegrees * 0.5f )
+	{
+		return false;
+	}
+
+	return true;
 }
 
-bool IsPointInsideDirectedSector2D( Vec2 const& POINT, Vec2 const& sectorTip, Vec2 const& sectorForwardNormal, float sectorApertureDegrees, float sectorRadius )
+bool IsPointInsideDirectedSector2D( Vec2 const& point, Vec2 const& sectorTip, Vec2 const& sectorForwardNormal, float sectorApertureDegrees, float sectorRadius )
 {
-	return false;
+	if( !IsPointInsideDisc2D( point, sectorTip, sectorRadius ) )
+	{
+		return false;
+	}
+
+	Vec2 tipToPoint = point - sectorTip;
+	float angularDisplacementDegrees = GetShortestAngularDispDegrees( tipToPoint.GetOrientationDegrees(), sectorForwardNormal.GetOrientationDegrees() );
+
+	if( fabs( angularDisplacementDegrees ) >= sectorApertureDegrees * 0.5f )
+	{
+		return false;
+	}
+
+	return true;
 }
 
 Vec2 GetNearestPointOnDisc2D( Vec2 const& referencePosition, Vec2 const& discCenter, float discRadius )
@@ -294,7 +320,7 @@ void TransformPosition2D(Vec2& posToTransform, float uniformScale, float rotatio
 
 void TransformPosition2D( Vec2& posToTransform, Vec2 const& iBasis, Vec2 const& jBasis, Vec2 const& translation )
 {
-	return;
+	posToTransform = ( posToTransform.x * iBasis ) + ( posToTransform.y * jBasis ) + translation;
 }
 
 void TransformPositionXY3D(Vec3& posToTransform, float xyScale, float zRotationDegrees, Vec2 xyTranslation)
@@ -313,15 +339,22 @@ void TransformPositionXY3D(Vec3& posToTransform, float xyScale, float zRotationD
 
 void TransformPositionXY3D( Vec3& posToTransform, Vec2 const& iBasis, Vec2 const& jBasis, Vec2 const& translation )
 {
-	return;
+	Vec3 iBasis3D = Vec3( iBasis.x, iBasis.y, 0.f );
+	Vec3 jBasis3D = Vec3( jBasis.x, jBasis.y, 0.f );
+	Vec3 translation3D = Vec3( translation.x, translation.y, posToTransform.z );
+
+	posToTransform = ( posToTransform.x * iBasis3D ) + ( posToTransform.y * jBasis3D ) + translation3D;
 }
 
 void TransformVertexArrayXY3D( int numVerts, Vertex* verts, float scaleXY, float rotationDegreesAboutZ, Vec2 const& translationXY )
 {
+	Vec2 iBasis = Vec2( CosDegrees( rotationDegreesAboutZ ) * scaleXY, SinDegrees( rotationDegreesAboutZ ) * scaleXY );
+	Vec2 jBasis = iBasis.GetRotatedBy90Degrees();
+	
 	for( int vertIndex = 0; vertIndex < numVerts; vertIndex++ )
 	{
 		Vec3& pos = verts[vertIndex].m_pos;
-		TransformPositionXY3D(pos, scaleXY, rotationDegreesAboutZ, translationXY);
+		TransformPositionXY3D(pos, iBasis, jBasis, translationXY);
 	}
 }
 
