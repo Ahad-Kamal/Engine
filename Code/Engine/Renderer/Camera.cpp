@@ -2,7 +2,8 @@
 
 Camera::Camera()
 {
-
+	m_orthoBottomLeft = Vec2( 0.f, 0.f );
+	m_orthoTopRight = Vec2( 0.f, 0.f );
 }
 
 Camera::~Camera()
