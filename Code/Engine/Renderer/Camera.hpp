@@ -9,12 +9,9 @@ private:
 
 public:
 	Camera();
-	~Camera();
+	~Camera() {};
 
-	void Startup();
-	void Shutdown();
-	void BeginFrame();
-	void EndFrame();
+	void Translate2D( Vec2 const& translation );
 
 	void SetOrthoView(Vec2 const& bottomLeft, Vec2 const& topRight);
 	Vec2 GetOrthoBottomLeft() const;

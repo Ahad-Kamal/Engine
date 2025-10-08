@@ -6,29 +6,10 @@ Camera::Camera()
 	m_orthoTopRight = Vec2( 0.f, 0.f );
 }
 
-Camera::~Camera()
+void Camera::Translate2D( Vec2 const& translation )
 {
-
-}
-
-void Camera::Startup()
-{
-
-}
-
-void Camera::Shutdown()
-{
-
-}
-
-void Camera::BeginFrame()
-{
-
-}
-
-void Camera::EndFrame()
-{
-
+	m_orthoBottomLeft += translation;
+	m_orthoTopRight += translation;
 }
 
 void Camera::SetOrthoView(Vec2 const& bottomLeft, Vec2 const& topRight)
