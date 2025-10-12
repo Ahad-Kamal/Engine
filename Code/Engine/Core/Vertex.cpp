@@ -3,7 +3,7 @@
 Vertex::Vertex()
 {
 	m_pos = Vec3( 0.f, 0.f, 0.f );
-	m_color = Rgba8();
+	m_color = Rgba8( 255, 255, 255, 255 );
 	m_uvTexCoords = Vec2( 0.f, 0.f );
 }
 
