@@ -8,6 +8,8 @@ public:
 	unsigned char b;
 	unsigned char a;
 
+	void ScaleAlpha( float alphaMultiplier );
+
 public:
 	Rgba8();
 	explicit Rgba8( unsigned redByte, unsigned greenByte, unsigned blueByte, unsigned alphaByte=255 );

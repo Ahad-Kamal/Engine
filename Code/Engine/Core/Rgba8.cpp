@@ -15,3 +15,8 @@ Rgba8::Rgba8(unsigned redByte, unsigned greenByte, unsigned blueByte, unsigned a
 	b = static_cast<unsigned char>(blueByte);
 	a = static_cast<unsigned char>(alphaByte);
 }
+
+void Rgba8::ScaleAlpha( float alphaMultiplier )
+{
+	a = static_cast<unsigned char> ( alphaMultiplier * static_cast<float>( a ) );
+}
