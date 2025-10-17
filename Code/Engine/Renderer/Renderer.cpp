@@ -5,6 +5,7 @@
 
 #include "Engine/Renderer/Renderer.hpp"
 #include "Engine/Renderer/Camera.hpp"
+#include "Engine/Core/Engine.hpp"
 #include "Engine/Core/Vertex.hpp"
 
 
@@ -46,7 +47,9 @@ void Renderer::BeginFrame()
 //-----------------------------------------------------------------------------------------------
 void Renderer::EndFrame()
 {
-
+	// "Present" the back buffer by swapping the front (visible) and back (working) screen buffers
+	HDC displayDeviceContext = static_cast<HDC>( g_engine->m_window->m_displayDeviceContext );
+	SwapBuffers( displayDeviceContext ); // Noe: call this only once at the very end of each frame
 }
 
 //-----------------------------------------------------------------------------------------------

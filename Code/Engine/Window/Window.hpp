@@ -1,10 +1,13 @@
 #pragma once
+#include <string>
 
 
 //----------------------------------------------------------------------------------------------
 struct WindowConfig
 {
-	bool m_isEnabled = true;
+	bool			m_isEnabled = true;
+	float			m_clientAspect = 2.0f;
+	std::string		m_windowTitle = "Unnamed Application";
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -18,6 +21,11 @@ public:
 	void BeginFrame();
 	void EndFrame();
 
+private:
+	void CreateOSWindow();
+	void RunMessagePump();
+
 public:
 	WindowConfig m_config;
+	void* m_displayDeviceContext = 0;
 };
