@@ -3,6 +3,8 @@
 #include "Engine/Input/InputSystem.hpp"
 #include "Engine/Input/KeyButtonState.hpp"
 
+
+//-----------------------------------------------------------------------------------------------
 unsigned char const KEYCODE_ESC = VK_ESCAPE;
 unsigned char const KEYCODE_SPACE = VK_SPACE;
 unsigned char const KEYCODE_ENTER = VK_RETURN;
@@ -19,16 +21,32 @@ unsigned char const KEYCODE_F10 = VK_F10;
 unsigned char const KEYCODE_F11 = VK_F11;
 unsigned char const KEYCODE_F12 = VK_F12;
 
+//-----------------------------------------------------------------------------------------------
+InputSystem::InputSystem( InputConfig const& config )
+	: m_config( config )
+{
+
+}
+
+//-----------------------------------------------------------------------------------------------
+InputSystem::~InputSystem()
+{
+
+}
+
+//-----------------------------------------------------------------------------------------------
 void InputSystem::Startup()
 {
 
 }
 
+//-----------------------------------------------------------------------------------------------
 void InputSystem::Shutdown()
 {
 
 }
 
+//-----------------------------------------------------------------------------------------------
 void InputSystem::BeginFrame()
 {
 	/*for( int controllerIndex = 0; controllerIndex < NUM_XBOX_CONTROLLERS; controllerIndex++ )
@@ -39,6 +57,7 @@ void InputSystem::BeginFrame()
 
 }
 
+//-----------------------------------------------------------------------------------------------
 void InputSystem::EndFrame()
 {
 	for( int i = 0; i < NUM_KEYCODES; i++ )
@@ -49,6 +68,7 @@ void InputSystem::EndFrame()
 	m_controllers[ 0 ].EndFrame();
 }
 
+//-----------------------------------------------------------------------------------------------
 void InputSystem::HandleKeyPressed( unsigned char keyCode )
 {
 	if( !m_keyStates[ keyCode ].m_isPressed )
@@ -57,6 +77,7 @@ void InputSystem::HandleKeyPressed( unsigned char keyCode )
 	}
 }
 
+//-----------------------------------------------------------------------------------------------
 void InputSystem::HandleKeyReleased( unsigned char keyCode )
 {
 	if( m_keyStates[ keyCode ].m_isPressed )
@@ -65,6 +86,7 @@ void InputSystem::HandleKeyReleased( unsigned char keyCode )
 	}
 }
 
+//-----------------------------------------------------------------------------------------------
 bool InputSystem::isKeyDown( unsigned char keyCode ) const
 {
 	if( m_keyStates[ keyCode ].m_isPressed )
@@ -75,6 +97,7 @@ bool InputSystem::isKeyDown( unsigned char keyCode ) const
 	return false;
 }
 
+//-----------------------------------------------------------------------------------------------
 bool InputSystem::wasKeyJustPressed( unsigned char keyCode ) const
 {
 	if( m_keyStates[ keyCode ].m_isPressed == true && m_keyStates[ keyCode ].m_wasPressedLastFrame == false )
@@ -85,6 +108,7 @@ bool InputSystem::wasKeyJustPressed( unsigned char keyCode ) const
 	return false;
 }
 
+//-----------------------------------------------------------------------------------------------
 bool InputSystem::wasKeyJustReleased( unsigned char keyCode ) const
 {
 	if( m_keyStates[ keyCode ].m_isPressed == false && m_keyStates[ keyCode ].m_wasPressedLastFrame == true )

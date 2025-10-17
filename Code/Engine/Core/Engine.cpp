@@ -7,12 +7,28 @@
 
 Engine* g_engine = nullptr;
 
-Engine::Engine()
+//Engine::Engine()
+//{
+//	m_window = new Window();
+//	m_render = new Renderer();
+//	m_input = new InputSystem();
+//	m_audio = new AudioSystem();
+//
+//	m_window->Startup();
+//	m_render->Startup();
+//	m_input->Startup();
+//	m_audio->Startup();
+//}
+
+Engine::Engine( EngineConfig const& config )
+	: m_config( config )
 {
-	m_window = new Window();
-	m_render = new Renderer();
-	m_input = new InputSystem();
-	m_audio = new AudioSystem();
+	
+
+	m_window = new Window( config.m_windowConfig );
+	m_render = new Renderer( config.m_renderConfig );
+	m_input = new InputSystem( config.m_inputConfig );
+	m_audio = new AudioSystem( config.m_audioConfig );
 
 	m_window->Startup();
 	m_render->Startup();

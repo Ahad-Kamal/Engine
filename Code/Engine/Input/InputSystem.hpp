@@ -2,6 +2,8 @@
 #include "Engine/Input/KeyButtonState.hpp"
 #include "Engine/Input/XboxController.hpp"
 
+
+//-----------------------------------------------------------------------------------------------
 extern unsigned char const KEYCODE_ESC;
 extern unsigned char const KEYCODE_SPACE;
 extern unsigned char const KEYCODE_ENTER;
@@ -21,11 +23,18 @@ extern unsigned char const KEYCODE_F12;
 constexpr int NUM_KEYCODES = 256;
 constexpr int NUM_XBOX_CONTROLLERS = 4;
 
+//-----------------------------------------------------------------------------------------------
+struct InputConfig
+{
+	bool m_isEnabled = true;
+};
+
+//-----------------------------------------------------------------------------------------------
 class InputSystem
 {
 public:
-	InputSystem() {};
-	~InputSystem() {};
+	InputSystem( InputConfig const& config );
+	~InputSystem();
 
 	void Startup();
 	void Shutdown();
@@ -41,4 +50,6 @@ public:
 public:
 	KeyButtonState	m_keyStates[ NUM_KEYCODES ];
 	XboxController	m_controllers[ NUM_XBOX_CONTROLLERS ] = { 0, 1, 2, 3 };
+
+	InputConfig m_config;
 };
