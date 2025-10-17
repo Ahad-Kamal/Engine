@@ -1,13 +1,17 @@
 #pragma once
 
+
+//-----------------------------------------------------------------------------------------------
 class Engine;
+class Window;
 class Renderer;
-class Camera;
 class InputSystem;
 class AudioSystem;
 
+//-----------------------------------------------------------------------------------------------
 extern Engine* g_engine;
 
+//-----------------------------------------------------------------------------------------------
 class Engine
 {
 public:
@@ -17,7 +21,8 @@ public:
 	void EndFrame();
 
 public:
+	Window* m_window = nullptr;
 	Renderer* m_render = nullptr;
-	InputSystem* m_input = nullptr;
 	AudioSystem* m_audio = nullptr;
+	InputSystem* m_input = nullptr;
 };
