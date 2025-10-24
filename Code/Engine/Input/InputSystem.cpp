@@ -87,7 +87,7 @@ void InputSystem::HandleKeyReleased( unsigned char keyCode )
 }
 
 //-----------------------------------------------------------------------------------------------
-bool InputSystem::isKeyDown( unsigned char keyCode ) const
+bool InputSystem::IsKeyDown( unsigned char keyCode ) const
 {
 	if( m_keyStates[ keyCode ].m_isPressed )
 	{
@@ -98,7 +98,7 @@ bool InputSystem::isKeyDown( unsigned char keyCode ) const
 }
 
 //-----------------------------------------------------------------------------------------------
-bool InputSystem::wasKeyJustPressed( unsigned char keyCode ) const
+bool InputSystem::WasKeyJustPressed( unsigned char keyCode ) const
 {
 	if( m_keyStates[ keyCode ].m_isPressed == true && m_keyStates[ keyCode ].m_wasPressedLastFrame == false )
 	{
@@ -109,7 +109,7 @@ bool InputSystem::wasKeyJustPressed( unsigned char keyCode ) const
 }
 
 //-----------------------------------------------------------------------------------------------
-bool InputSystem::wasKeyJustReleased( unsigned char keyCode ) const
+bool InputSystem::WasKeyJustReleased( unsigned char keyCode ) const
 {
 	if( m_keyStates[ keyCode ].m_isPressed == false && m_keyStates[ keyCode ].m_wasPressedLastFrame == true )
 	{

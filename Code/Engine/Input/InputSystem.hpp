@@ -43,9 +43,9 @@ public:
 
 	void HandleKeyPressed( unsigned char keyCode );
 	void HandleKeyReleased( unsigned char keyCode );
-	bool isKeyDown( unsigned char keyCode ) const;
-	bool wasKeyJustPressed( unsigned char keyCode ) const;
-	bool wasKeyJustReleased( unsigned char keyCode ) const;
+	bool IsKeyDown( unsigned char keyCode ) const;
+	bool WasKeyJustPressed( unsigned char keyCode ) const;
+	bool WasKeyJustReleased( unsigned char keyCode ) const;
 
 public:
 	KeyButtonState	m_keyStates[ NUM_KEYCODES ];
