@@ -56,7 +56,7 @@ LRESULT CALLBACK WindowsMessageHandlingProcedure( HWND windowHandle, UINT wmMess
 		{
 			//g_app->m_isQuitting = true;
 			ERROR_AND_DIE( "X-out of the app is not currently supported" );
-			return 0; // "Consumes" this message (tells Windows "okay, we handled it")
+			//return 0; // "Consumes" this message (tells Windows "okay, we handled it")
 		}
 
 		// Raw physical keyboard "key-was-just-depressed" event (case-insensitive, not translated)
