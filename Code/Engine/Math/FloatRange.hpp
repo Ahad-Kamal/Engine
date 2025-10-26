@@ -2,11 +2,6 @@
 
 
 //-----------------------------------------------------------------------------------------------
-static const FloatRange ZERO = FloatRange();
-static const FloatRange ONE = FloatRange( 1.f, 1.f );
-static const FloatRange ZERO_TO_ONE = FloatRange( 0.f, 1.f );
-
-//-----------------------------------------------------------------------------------------------
 struct FloatRange
 {
 public:
@@ -31,3 +26,8 @@ public:
 	// Operators (self-mutating / non-const)
 	void operator=( FloatRange const& copyFrom );
 };
+
+//-----------------------------------------------------------------------------------------------
+static const FloatRange ZERO = FloatRange();
+static const FloatRange ONE = FloatRange( 1.f, 1.f );
+static const FloatRange ZERO_TO_ONE = FloatRange( 0.f, 1.f );
