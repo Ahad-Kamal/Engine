@@ -29,12 +29,12 @@ bool FloatRange::IsOnRange( float num ) const
 //-----------------------------------------------------------------------------------------------
 bool FloatRange::IsOverlappingWith( FloatRange const& rangeToCompare ) const
 {
-	if( rangeToCompare.m_min >= m_min && rangeToCompare.m_min <= m_max )
+	if( rangeToCompare.m_min > m_min && rangeToCompare.m_min < m_max )
 	{
 		return true;
 	}
 	
-	if( rangeToCompare.m_max >= m_min && rangeToCompare.m_max <= m_max )
+	if( rangeToCompare.m_max > m_min && rangeToCompare.m_max < m_max )
 	{
 		return true;
 	}
