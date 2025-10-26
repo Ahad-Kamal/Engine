@@ -60,43 +60,10 @@ LRESULT CALLBACK WindowsMessageHandlingProcedure( HWND windowHandle, UINT wmMess
 		}
 
 		// Raw physical keyboard "key-was-just-depressed" event (case-insensitive, not translated)
-		// Move to App Keydown?
 		case WM_KEYDOWN:
 		{
 			unsigned char asKey = (unsigned char)wParam;
 			g_engine->m_input->HandleKeyPressed( asKey );
-
-			// #SD1ToDo: Tell the App (or InputSystem later) about this key-pressed event...
-			if( asKey == KEYCODE_ESC /*&& g_app->m_nextState == GAME_STATE_ATTRACT*/ ) // #SD1ToDo: move this "check for ESC pressed" code to App
-			{
-				//g_app->m_isQuitting = true;
-				return 0; // "Consumes" this message (tells Windows "okay, we handled it")
-			}
-
-			else if( asKey == 'P' )
-			{
-				/*if( !g_app->m_isPaused )
-				{
-					g_app->m_isPaused = true;
-				}
-				else
-				{
-					g_app->m_isPaused = false;
-				}*/
-
-			}
-
-			else if( asKey == 'T' )
-			{
-				//g_app->m_isSlowMo = true;
-			}
-
-			else if( asKey == 'O' )
-			{
-				/*g_app->m_isPaused = false;
-				g_app->Update( 1.f / 60.f );
-				g_app->m_isPaused = true;*/
-			}
 
 			break;
 		}
@@ -107,12 +74,6 @@ LRESULT CALLBACK WindowsMessageHandlingProcedure( HWND windowHandle, UINT wmMess
 		{
 			unsigned char asKey = (unsigned char)wParam;
 			g_engine->m_input->HandleKeyReleased( asKey );
-
-			// #SD1ToDo: Tell the App (or InputSystem later) about this key-released event...
-			if( asKey == 'T' )
-			{
-				//g_app->m_isSlowMo = false;
-			}
 
 			break;
 		}
@@ -146,8 +107,8 @@ void Window::CreateOSWindow(  )
 
 	// Get desktop rect, dimensions, aspect
 	RECT desktopRect;
-	HWND desktopWindowHandle = GetDesktopWindow();
-	GetClientRect( desktopWindowHandle, &desktopRect );
+	m_windowHandle = GetDesktopWindow();
+	GetClientRect( (HWND) m_windowHandle, &desktopRect );
 	float desktopWidth = (float)( desktopRect.right - desktopRect.left );
 	float desktopHeight = (float)( desktopRect.bottom - desktopRect.top );
 	float desktopAspect = desktopWidth / desktopHeight;
