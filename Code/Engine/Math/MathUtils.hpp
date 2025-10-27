@@ -13,7 +13,7 @@ float CosDegrees( float degrees );
 float SinDegrees( float degrees );
 float Atan2Degrees( float y, float x );
 float GetShortestAngularDispDegrees( float startDegrees, float endDegrees );
-float GetTurnedTowardDegrees( float currentDegrees, float goalDegrees, float maxEndDegrees );
+float GetTurnedTowardDegrees( float currentDegrees, float goalDegrees, float maxDeltaDegrees );
 float GetAngleDegreesBetweenVectors2D( Vec2 const& vectorA, Vec2 const& vectorB );
 
 // 2D Utilities

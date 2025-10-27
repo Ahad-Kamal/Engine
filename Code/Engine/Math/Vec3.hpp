@@ -12,7 +12,7 @@ public:
 	~Vec3() {}												// destructor (do nothing)
 	Vec3() {}												// default constructor (do nothing)
 	Vec3(Vec3 const& copyFrom);							// copy constructor (from another vec3)
-	explicit Vec3(float initialX, float initialY, float initialZ);		// explicit constructor (from x, y, z)
+	explicit Vec3(float initialX, float initialY, float initialZ = 0.f );		// explicit constructor (from x, y, z)
 
 	// Accessors (const methods)
 	float GetLength() const;
