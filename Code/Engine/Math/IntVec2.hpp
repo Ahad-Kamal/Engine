@@ -26,6 +26,9 @@ public:
 	void Rotate90Degrees();
 	void RotateMinus90Degrees();
 
-	// Operators
-	void operator=( IntVec2 const& copyFrom );
+	// Operators (const)
+	IntVec2 const	operator+( IntVec2 const& vecToAdd ) const;
+
+	// Operators (self-mutating / non-const)
+	void			operator=( IntVec2 const& copyFrom );
 };

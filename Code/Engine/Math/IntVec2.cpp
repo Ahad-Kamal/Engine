@@ -69,6 +69,11 @@ void IntVec2::RotateMinus90Degrees()
 	return;
 }
 
+IntVec2 const IntVec2::operator+( IntVec2 const& vecToAdd ) const
+{
+	return IntVec2( x + vecToAdd.x, y + vecToAdd.y );
+}
+
 void IntVec2::operator=( IntVec2 const& copyFrom )
 {
 	x = copyFrom.x;
