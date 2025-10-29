@@ -1,12 +1,14 @@
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-#include <gl/gl.h> 
-#pragma comment( lib, "opengl32" ) 
-
 #include "Engine/Renderer/Renderer.hpp"
 #include "Engine/Renderer/Camera.hpp"
 #include "Engine/Core/Engine.hpp"
 #include "Engine/Core/Vertex.hpp"
+#include "ThirdParty/stb/stb_image.h"
+
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <gl/gl.h> 
+#include <vector>
+#pragma comment( lib, "opengl32" ) 
 
 
 //-----------------------------------------------------------------------------------------------
@@ -114,4 +116,11 @@ void Renderer::DrawVertexArray(int numVertexes, Vertex const* vertexes)
 	}
 	glEnd(); // GL_TRIANGLES
 }
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::DrawVertexArray( std::vector<Vertex> const& verts )
+{
+	DrawVertexArray( static_cast<int>( verts.size() ), verts.data() );
+}
+
 

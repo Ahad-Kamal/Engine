@@ -29,6 +29,8 @@ public:
 	void BeginCamera( Camera const& camera );
 	void EndCamera( Camera const& camera );
 	void DrawVertexArray( int numVertexes, Vertex const* vertexes );	
+	void DrawVertexArray( std::vector<Vertex> const& verts );
+	
 
 public:
 	RenderConfig m_config;
