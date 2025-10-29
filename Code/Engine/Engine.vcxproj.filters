@@ -26,6 +26,9 @@
     <Filter Include="Window">
       <UniqueIdentifier>{3d3c18c0-dcdc-47a8-92fe-4efc94d02d7f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ThirdParty\stb">
+      <UniqueIdentifier>{1f824ff2-7721-4f3a-85bf-a21dc693aa62}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Math\Vec2.cpp">
@@ -203,6 +206,9 @@
     </ClInclude>
     <ClInclude Include="Core\VertexUtils.hpp">
       <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\stb\stb_image.h">
+      <Filter>ThirdParty\stb</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
