@@ -15,6 +15,7 @@ float Atan2Degrees( float y, float x );
 float GetShortestAngularDispDegrees( float startDegrees, float endDegrees );
 float GetTurnedTowardDegrees( float currentDegrees, float goalDegrees, float maxDeltaDegrees );
 float GetAngleDegreesBetweenVectors2D( Vec2 const& vectorA, Vec2 const& vectorB );
+Vec2  GetNormalFromDegrees( float degrees );
 
 // 2D Utilities
 float GetDistance2D( Vec2 const& positionA, Vec2 const& positionB );

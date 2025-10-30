@@ -66,6 +66,11 @@ float GetAngleDegreesBetweenVectors2D( Vec2 const& vectorA, Vec2 const& vectorB 
 	return fabsf( GetShortestAngularDispDegrees( vectorA.GetOrientationDegrees(), vectorB.GetOrientationDegrees() ) );
 }
 
+Vec2 GetNormalFromDegrees( float degrees )
+{
+	return Vec2( CosDegrees( degrees ), SinDegrees( degrees ) );
+}
+
 // 2D Utilities
 
 float GetDistance2D(Vec2 const& positionA, Vec2 const& positionB)
