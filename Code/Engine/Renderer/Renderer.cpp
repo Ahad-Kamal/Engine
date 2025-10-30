@@ -135,6 +135,8 @@ Texture* Renderer::GetTextureForFileName( char const* imageFilePath )
 			return m_loadedTextures[ textureIndex ];
 		}
 	}
+
+	return nullptr;
 }
 
 //-----------------------------------------------------------------------------------------------
