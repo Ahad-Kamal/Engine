@@ -5,21 +5,21 @@ void AddVertsForAABB2D( std::vector< Vertex >& verts, AABB2 const& alignedBox, R
 {
 	// Bottom Left Point
 	Vec3 bottomLeftPosition = Vec3( alignedBox.m_mins.x, alignedBox.m_mins.y );
-	Vertex bottomLeft = Vertex( bottomLeftPosition, color, alignedBox.m_mins );
+	Vertex bottomLeft = Vertex( bottomLeftPosition, color, Vec2( 0, 0 ) );
 
 	// Bottom Right Point
 	Vec3 bottomRightPosition = Vec3( alignedBox.m_maxs.x, alignedBox.m_mins.y );
 	Vec2 bottomRightUV = Vec2( alignedBox.m_maxs.x, alignedBox.m_mins.y );
-	Vertex bottomRight = Vertex( bottomRightPosition, color, bottomRightUV );
+	Vertex bottomRight = Vertex( bottomRightPosition, color, Vec2( 1, 0 ) );
 
 	// Top Left Point
 	Vec3 topLeftPosition = Vec3( alignedBox.m_mins.x, alignedBox.m_maxs.y );
 	Vec2 topLeftUV = Vec2( alignedBox.m_mins.x, alignedBox.m_maxs.y );
-	Vertex topLeft = Vertex( topLeftPosition, color, topLeftUV );
+	Vertex topLeft = Vertex( topLeftPosition, color, Vec2( 0, 1 ) );
 
 	// Top Right Point
 	Vec3 topRightPosition = Vec3( alignedBox.m_maxs.x, alignedBox.m_maxs.y );
-	Vertex topRight = Vertex( topRightPosition, color, alignedBox.m_maxs );
+	Vertex topRight = Vertex( topRightPosition, color, Vec2( 1, 1 ) );
 
 	verts.push_back( bottomLeft );
 	verts.push_back( bottomRight );
