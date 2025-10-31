@@ -128,7 +128,7 @@ void Renderer::DrawVertexArray( std::vector<Vertex> const& verts )
 //-----------------------------------------------------------------------------------------------
 Texture* Renderer::GetTextureForFileName( char const* imageFilePath )
 {
-	for( int textureIndex = 0; textureIndex < m_loadedTextures.size(); textureIndex++ )
+	for( unsigned int textureIndex = 0; textureIndex < m_loadedTextures.size(); textureIndex++ )
 	{
 		if( m_loadedTextures[ textureIndex ]->m_name == imageFilePath )
 		{
