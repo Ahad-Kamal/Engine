@@ -14,22 +14,22 @@ OBB2::OBB2( Vec2 const& center, Vec2 const& iBasis, Vec2 const& halfDimensions )
 	m_halfDimensions = halfDimensions;
 }
 
-void OBB2::GetCornerPoints( Vec2* outFourCornerWorldPositions )
+void OBB2::GetCornerPoints( [[maybe_unused]] Vec2* outFourCornerWorldPositions )
 {
 	
 }
 
-Vec2 const OBB2::GetLocalPosFromWorldPos( Vec2 const& worldPos ) const
+Vec2 const OBB2::GetLocalPosFromWorldPos( [[maybe_unused]] Vec2 const& worldPos ) const
 {
 	return Vec2( 0.f, 0.f );
 }
 
-Vec2 const OBB2::GetWorldPosFromLocalPos( Vec2 const& localPos ) const
+Vec2 const OBB2::GetWorldPosFromLocalPos( [[maybe_unused]] Vec2 const& localPos ) const
 {
 	return Vec2( 0.f, 0.f );
 }
 
-void OBB2::RotateAboutCenter( float rotationDeltaDegrees )
+void OBB2::RotateAboutCenter( [[maybe_unused]] float rotationDeltaDegrees )
 {
 
 }
