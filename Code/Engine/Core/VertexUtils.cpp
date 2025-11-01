@@ -21,9 +21,9 @@ void AddVertsForDisc2D( VertexList& verts, Vec2 discCenter, float discRadius, Rg
 		Vec3 startPos = Vec3( discCenter.x + discRadius * cosStart, discCenter.y + discRadius * sinStart );
 		Vec3 endPos = Vec3( discCenter.x + discRadius * cosEnd, discCenter.y + discRadius * sinEnd );
 
-		Vertex centerPoint = Vertex( discCenter, color, Vec2( 0.f, 0.f ) ); // Add a parameter for uv cords?
-		Vertex startPoint = Vertex( startPos, color, Vec2( 0.f, 0.f ) );
-		Vertex endPoint = Vertex( endPos, color, Vec2( 0.f, 0.f ) );
+		Vertex centerPoint = Vertex( discCenter, color, Vec2() ); // Add a parameter for uv cords?
+		Vertex startPoint = Vertex( startPos, color, Vec2() );
+		Vertex endPoint = Vertex( endPos, color, Vec2() );
 
 		verts.push_back( centerPoint );
 		verts.push_back( startPoint );
@@ -40,7 +40,7 @@ void AddVertsForAABB2D( VertexList& verts, AABB2 const& alignedBox, Rgba8 color 
 {
 	// Bottom Left Point
 	Vec3 bottomLeftPosition = Vec3( alignedBox.m_mins.x, alignedBox.m_mins.y );
-	Vertex bottomLeft = Vertex( bottomLeftPosition, color, Vec2( 0, 0 ) );
+	Vertex bottomLeft = Vertex( bottomLeftPosition, color, Vec2( 0.f, 0.f ) );
 
 	// Bottom Right Point
 	Vec3 bottomRightPosition = Vec3( alignedBox.m_maxs.x, alignedBox.m_mins.y );
@@ -80,8 +80,32 @@ void AddVertsForTriangle2D( [[maybe_unused]] VertexList& verts, [[maybe_unused]]
 
 }
 
-void AddVertsForLineSegment2D( [[maybe_unused]] VertexList& verts, [[maybe_unused]] Vec2 startPoint, [[maybe_unused]] Vec2 endPoint, [[maybe_unused]] Vec2 thickness, [[maybe_unused]] Rgba8 color )
+void AddVertsForLineSegment2D( VertexList& verts, Vec2 startPoint, Vec2 endPoint, float thickness, Rgba8 color )
 {
+	// Compute forward and left displacement steps
+	Vec2 forwardDisplacement = endPoint - startPoint;
+	Vec2 forwardNormal = forwardDisplacement.GetNormalized();
+	Vec2 forwardStep = forwardNormal * ( thickness * 0.5f );
+	Vec2 leftStep = forwardStep.GetRotatedBy90Degrees();
 
+	// Compute four corner positions
+	Vec2 startLeft = startPoint - forwardStep + leftStep;
+	Vec2 startRight = startPoint - forwardStep - leftStep;
+	Vec2 endLeft = endPoint + forwardStep + leftStep;
+	Vec2 endRight = endPoint + forwardStep - leftStep;
+
+	// Create vertexes
+	Vertex pointStartLeft = Vertex( startLeft, color, Vec2() );
+	Vertex pointStartRight = Vertex( startRight, color, Vec2() );
+	Vertex pointEndLeft = Vertex( endLeft, color, Vec2() );
+	Vertex pointEndRight = Vertex( endRight, color, Vec2() );
+
+	verts.push_back( pointStartLeft );
+	verts.push_back( pointStartRight );
+	verts.push_back( pointEndLeft );
+
+	verts.push_back( pointStartRight );
+	verts.push_back( pointEndRight );
+	verts.push_back( pointEndLeft );
 }
 

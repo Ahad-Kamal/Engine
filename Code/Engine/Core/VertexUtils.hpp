@@ -9,6 +9,7 @@ typedef  std::vector<Vertex> VertexList;
 
 //-----------------------------------------------------------------------------------------------
 constexpr int DISC_VERTS = 3 * 32;
+constexpr int LINE_VERTS = 6;
 
 //-----------------------------------------------------------------------------------------------
 void AddVertsForDisc2D( VertexList& verts, Vec2 discCenter, float discRadius, Rgba8 color );
@@ -17,4 +18,4 @@ void AddVertsForAABB2D( VertexList& verts, AABB2 const& alignedBox, Rgba8 color 
 void AddVertsForOBB22D( VertexList& verts, OBB2 const& orientedBox, Rgba8 color );
 void AddVertsForCapsule2D( VertexList& verts, Vec2 boneStart, Vec2 boneEnd, float radius, Rgba8 color );
 void AddVertsForTriangle2D( VertexList& verts, Vec2 pointA, Vec2 pointB, Vec2 pointC, Rgba8 color ); // Counter Clockwise order
-void AddVertsForLineSegment2D( VertexList& verts, Vec2 startPoint, Vec2 endPoint, Vec2 thickness, Rgba8 color );
+void AddVertsForLineSegment2D( VertexList& verts, Vec2 startPoint, Vec2 endPoint, float thickness, Rgba8 color );
