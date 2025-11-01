@@ -3,8 +3,9 @@
 #include <vector>
 
 //-----------------------------------------------------------------------------------------------
-class AABB2;
-
+struct AABB2;
+struct OBB2;
 
 //-----------------------------------------------------------------------------------------------
+//void AddVertsForDisc2D( )
 void AddVertsForAABB2D( std::vector< Vertex >& verts, AABB2 const& alignedBox, Rgba8 color );

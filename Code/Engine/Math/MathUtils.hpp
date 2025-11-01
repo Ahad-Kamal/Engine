@@ -4,7 +4,7 @@ struct Vec2;
 struct IntVec2;
 struct Vec3;
 struct Vertex;
-class AABB2;
+struct AABB2;
 
 // Angle Utilities
 float ConvertDegreesToRadians( float degrees );

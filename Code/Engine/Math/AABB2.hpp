@@ -1,7 +1,7 @@
 #pragma once
 #include "Engine/Math/Vec2.hpp"
 
-class AABB2
+struct AABB2
 {
 public:
 	Vec2 m_mins;
