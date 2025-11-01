@@ -8,6 +8,9 @@ struct OBB2;
 typedef  std::vector<Vertex> VertexList;
 
 //-----------------------------------------------------------------------------------------------
+constexpr int DISC_VERTS = 3 * 32;
+
+//-----------------------------------------------------------------------------------------------
 void AddVertsForDisc2D( VertexList& verts, Vec2 discCenter, float discRadius, Rgba8 color );
 void AddVertsForRing2D( VertexList& verts, Vec2 ringCenter, float ringRadius, float thickness, Rgba8 color );
 void AddVertsForAABB2D( VertexList& verts, AABB2 const& alignedBox, Rgba8 color );
