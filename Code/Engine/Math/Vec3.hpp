@@ -11,8 +11,9 @@ public:
 	// Construction/Destruction
 	~Vec3() {}												// destructor (do nothing)
 	Vec3() {}												// default constructor (do nothing)
-	Vec3(Vec3 const& copyFrom);							// copy constructor (from another vec3)
-	explicit Vec3(float initialX, float initialY, float initialZ = 0.f );		// explicit constructor (from x, y, z)
+	Vec3( Vec3 const& copyFrom );							// copy constructor (from another vec3)
+	explicit Vec3( float initialX, float initialY, float initialZ = 0.f );		// explicit constructor (from x, y, z)
+	explicit Vec3( Vec2 const& vec2CopyFrom, float initialZ = 0.f );		// explicit constructor (from Vec2)
 
 	// Accessors (const methods)
 	float GetLength() const;

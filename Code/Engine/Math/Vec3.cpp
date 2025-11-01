@@ -1,6 +1,7 @@
 #include <math.h>
 #include "Engine/Math/MathUtils.hpp"
 #include "Engine/Math/Vec3.hpp"
+#include "Engine/Math/Vec2.hpp"
 
 //-----------------------------------------------------------------------------------------------
 Vec3::Vec3( Vec3 const& copy )
@@ -19,6 +20,13 @@ Vec3::Vec3( float initialX, float initialY, float initialZ )
 {
 }
 
+
+Vec3::Vec3( Vec2 const& vec2CopyFrom, float initialZ /*= 0.f */ )
+	: z( initialZ )
+{
+	x = vec2CopyFrom.x;
+	y = vec2CopyFrom.y;
+}
 
 float Vec3::GetLength() const
 {
