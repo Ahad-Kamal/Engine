@@ -1,9 +1,35 @@
 #include "Engine/Core/VertexUtils.hpp"
 #include "Engine/Math/AABB2.hpp"
+#include "Engine/Math/MathUtils.hpp"
 
 void AddVertsForDisc2D( VertexList& verts, Vec2 discCenter, float discRadius, Rgba8 color )
 {
+	constexpr int NUM_SIDES = 32; // Each side is a tri
+	constexpr int NUM_VERTS = 3 * NUM_SIDES;
+	constexpr float DEGREES_PER_SIDE = 360.f / static_cast<float>( NUM_SIDES );
 
+	for( int sideNum = 0; sideNum < NUM_SIDES; sideNum++ )
+	{
+		// Compute angles
+		float startDegrees = DEGREES_PER_SIDE * static_cast<float>( sideNum );
+		float endDegrees = DEGREES_PER_SIDE * static_cast<float>( sideNum + 1 );
+		float cosStart = CosDegrees( startDegrees );
+		float sinStart = SinDegrees( startDegrees );
+		float cosEnd = CosDegrees( endDegrees );
+		float sinEnd = SinDegrees( endDegrees );
+
+		// Compute start and end positions
+		Vec3 startPos = Vec3( discCenter.x + discRadius * cosStart, discCenter.y + discRadius * sinStart );
+		Vec3 endPos = Vec3( discCenter.x + discRadius * cosEnd, discCenter.y + discRadius * sinEnd );
+
+		Vertex centerPoint = Vertex( discCenter, color, Vec2( 0.f, 0.f ) ); // Add a parameter for uv cords?
+		Vertex startPoint = Vertex( startPos, color, Vec2( 0.f, 0.f ) );
+		Vertex endPoint = Vertex( endPos, color, Vec2( 0.f, 0.f ) );
+
+		verts.push_back( centerPoint );
+		verts.push_back( startPoint );
+		verts.push_back( endPoint );
+	}
 }
 
 void AddVertsForRing2D( VertexList& verts, Vec2 ringCenter, float ringRadius, float thickness, Rgba8 color )
