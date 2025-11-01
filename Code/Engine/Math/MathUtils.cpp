@@ -183,22 +183,22 @@ bool IsPointInsideDisc2D( Vec2 const& point, Vec2 const& discCenter, float discR
 
 }
 
-bool IsPointInsideAABB2D( Vec2 const& point, AABB2 const& alignedBox )
+bool IsPointInsideAABB2D( [[maybe_unused]] Vec2 const& point, [[maybe_unused]] AABB2 const& alignedBox )
 {
 	return false;
 }
 
-bool IsPointInsideOBB2D( Vec2 const& point, OBB2 const& orientedBox )
+bool IsPointInsideOBB2D( [[maybe_unused]] Vec2 const& point, [[maybe_unused]] OBB2 const& orientedBox )
 {
 	return false;
 }
 
-bool IsPointInsideCapsule2D( Vec2 const& point, Vec2 const& boneStartPoint, Vec2 const& boneEndPoint, float radius )
+bool IsPointInsideCapsule2D( [[maybe_unused]] Vec2 const& point, [[maybe_unused]] Vec2 const& boneStartPoint, [[maybe_unused]] Vec2 const& boneEndPoint, [[maybe_unused]] float radius )
 {
 	return false;
 }
 
-bool IsPointInsideTriangle2D( Vec2 const& point, Vec2 const& pointA, Vec2 const& pointB, Vec2 const& pointC )
+bool IsPointInsideTriangle2D( [[maybe_unused]] Vec2 const& point, [[maybe_unused]] Vec2 const& pointA, [[maybe_unused]]Vec2 const& pointB, [[maybe_unused]] Vec2 const& pointC )
 {
 	return false;
 }
@@ -252,32 +252,32 @@ Vec2 GetNearestPointOnDisc2D( Vec2 const& referencePosition, Vec2 const& discCen
 	return nearestPoint;
 }
 
-Vec2 GetNearestPointOnAABB2D( Vec2 const& referencePosition, AABB2 const& alignedBox )
+Vec2 GetNearestPointOnAABB2D( [[maybe_unused]] Vec2 const& referencePosition, [[maybe_unused]] AABB2 const& alignedBox )
 {
 	return Vec2( 0.f, 0.f );
 }
 
-Vec2 GetNearestPointOnOBB2D( Vec2 const& referencePosition, OBB2 const& orientedBox )
+Vec2 GetNearestPointOnOBB2D( [[maybe_unused]] Vec2 const& referencePosition, [[maybe_unused]] OBB2 const& orientedBox )
 {
 	return Vec2( 0.f, 0.f );
 }
 
-Vec2 GetNearestPointOnInfiniteLine2D( Vec2 const& referencePosition, Vec2 const& pointOnLine, Vec2 const& anotherPointOnLine )
+Vec2 GetNearestPointOnInfiniteLine2D( [[maybe_unused]] Vec2 const& referencePosition, [[maybe_unused]] Vec2 const& pointOnLine, [[maybe_unused]] Vec2 const& anotherPointOnLine )
 {
 	return Vec2( 0.f, 0.f );
 }
 
-Vec2 GetNearestPointOnLineSegment2D( Vec2 const& referencePosition, Vec2 const& startPoint, Vec2 const& endPoint )
+Vec2 GetNearestPointOnLineSegment2D( [[maybe_unused]] Vec2 const& referencePosition, [[maybe_unused]] Vec2 const& startPoint, [[maybe_unused]] Vec2 const& endPoint )
 {
 	return Vec2( 0.f, 0.f );
 }
 
-Vec2 GetNearestPointOnCapsule2D( Vec2 const& referencePosition, Vec2 const& boneStart, Vec2 const& boneEnd, float radius )
+Vec2 GetNearestPointOnCapsule2D( [[maybe_unused]] Vec2 const& referencePosition, [[maybe_unused]] Vec2 const& boneStart, [[maybe_unused]] Vec2 const& boneEnd, [[maybe_unused]] float radius )
 {
 	return Vec2( 0.f, 0.f );
 }
 
-Vec2 GetNearestPointOnTriangle2D( Vec2 const& referencePosition, Vec2 const& pointA, Vec2 const& pointB, Vec2 const& pointC )
+Vec2 GetNearestPointOnTriangle2D( [[maybe_unused]] Vec2 const& referencePosition, [[maybe_unused]] Vec2 const& pointA, [[maybe_unused]] Vec2 const& pointB, [[maybe_unused]] Vec2 const& pointC )
 {
 	return Vec2( 0.f, 0.f );
 }
