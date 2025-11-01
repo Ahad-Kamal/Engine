@@ -13,5 +13,6 @@ public:
 public:
 	Vertex();
 	explicit Vertex(Vec3 const& position, Rgba8 const& color, Vec2 const& uvTexCoords );
+	explicit Vertex(Vec2 const& position, Rgba8 const& color, Vec2 const& uvTexCoords );
 	~Vertex() = default;
 };

@@ -1,4 +1,5 @@
 #include "Engine/Core/Vertex.hpp"
+#include "Engine/Math/Vec3.hpp"
 
 Vertex::Vertex()
 {
@@ -10,6 +11,13 @@ Vertex::Vertex()
 Vertex::Vertex(Vec3 const& position, Rgba8 const& color, Vec2 const& uvTexCoords)
 {
 	m_pos = position;
+	m_color = color;
+	m_uvTexCoords = uvTexCoords;
+}
+
+Vertex::Vertex( Vec2 const& position, Rgba8 const& color, Vec2 const& uvTexCoords )
+{
+	m_pos = Vec3( position );
 	m_color = color;
 	m_uvTexCoords = uvTexCoords;
 }
