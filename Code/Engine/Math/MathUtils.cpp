@@ -183,6 +183,26 @@ bool IsPointInsideDisc2D( Vec2 const& point, Vec2 const& discCenter, float discR
 
 }
 
+bool IsPointInsideAABB2D( Vec2 const& point, AABB2 const& alignedBox )
+{
+	return false;
+}
+
+bool IsPointInsideOBB2D( Vec2 const& point, OBB2 const& orientedBox )
+{
+	return false;
+}
+
+bool IsPointInsideCapsule2D( Vec2 const& point, Vec2 const& boneStartPoint, Vec2 const& boneEndPoint, float radius )
+{
+	return false;
+}
+
+bool IsPointInsideTriangle2D( Vec2 const& point, Vec2 const& pointA, Vec2 const& pointB, Vec2 const& pointC )
+{
+	return false;
+}
+
 bool IsPointInsideOrientedSector2D( Vec2 const& point, Vec2 const& sectorTip, float sectorForwardDegrees, float sectorApertureDegrees, float sectorRadius )
 {
 	if( !IsPointInsideDisc2D( point, sectorTip, sectorRadius ) )
@@ -230,6 +250,36 @@ Vec2 GetNearestPointOnDisc2D( Vec2 const& referencePosition, Vec2 const& discCen
 	Vec2 nearestPoint = discCenter + Vec2::MakeFromPolarDegrees( angleToPoint, discRadius );
 
 	return nearestPoint;
+}
+
+Vec2 GetNearestPointOnAABB2D( Vec2 const& referencePosition, AABB2 const& alignedBox )
+{
+	return Vec2( 0.f, 0.f );
+}
+
+Vec2 GetNearestPointOnOBB2D( Vec2 const& referencePosition, OBB2 const& orientedBox )
+{
+	return Vec2( 0.f, 0.f );
+}
+
+Vec2 GetNearestPointOnInfiniteLine2D( Vec2 const& referencePosition, Vec2 const& pointOnLine, Vec2 const& anotherPointOnLine )
+{
+	return Vec2( 0.f, 0.f );
+}
+
+Vec2 GetNearestPointOnLineSegment2D( Vec2 const& referencePosition, Vec2 const& startPoint, Vec2 const& endPoint )
+{
+	return Vec2( 0.f, 0.f );
+}
+
+Vec2 GetNearestPointOnCapsule2D( Vec2 const& referencePosition, Vec2 const& boneStart, Vec2 const& boneEnd, float radius )
+{
+	return Vec2( 0.f, 0.f );
+}
+
+Vec2 GetNearestPointOnTriangle2D( Vec2 const& referencePosition, Vec2 const& pointA, Vec2 const& pointB, Vec2 const& pointC )
+{
+	return Vec2( 0.f, 0.f );
 }
 
 bool PushDiscOutOfFixedPoint2D( Vec2& mobileDiscCenter, float discRadius, Vec2 const& fixedPoint )

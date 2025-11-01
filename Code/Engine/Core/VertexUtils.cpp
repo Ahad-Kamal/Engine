@@ -1,7 +1,17 @@
 #include "Engine/Core/VertexUtils.hpp"
 #include "Engine/Math/AABB2.hpp"
 
-void AddVertsForAABB2D( std::vector< Vertex >& verts, AABB2 const& alignedBox, Rgba8 color )
+void AddVertsForDisc2D( VertexList& verts, Vec2 discCenter, float discRadius, Rgba8 color )
+{
+
+}
+
+void AddVertsForRing2D( VertexList& verts, Vec2 ringCenter, float ringRadius, float thickness, Rgba8 color )
+{
+
+}
+
+void AddVertsForAABB2D( VertexList& verts, AABB2 const& alignedBox, Rgba8 color )
 {
 	// Bottom Left Point
 	Vec3 bottomLeftPosition = Vec3( alignedBox.m_mins.x, alignedBox.m_mins.y );
@@ -28,5 +38,25 @@ void AddVertsForAABB2D( std::vector< Vertex >& verts, AABB2 const& alignedBox, R
 	verts.push_back( bottomLeft );
 	verts.push_back( topLeft );
 	verts.push_back( topRight );
+}
+
+void AddVertsForOBB22D( VertexList& verts, OBB2 const& orientedBox, Rgba8 color )
+{
+
+}
+
+void AddVertsForCapsule2D( VertexList& verts, Vec2 boneStart, Vec2 boneEnd, float radius, Rgba8 color )
+{
+
+}
+
+void AddVertsForTriangle2D( VertexList& verts, Vec2 pointA, Vec2 pointB, Vec2 pointC, Rgba8 color )
+{
+
+}
+
+void AddVertsForLineSegment2D( VertexList& verts, Vec2 startPoint, Vec2 endPoint, Vec2 thickness, Rgba8 color )
+{
+
 }
 
