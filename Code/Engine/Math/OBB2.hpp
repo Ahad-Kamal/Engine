@@ -17,7 +17,7 @@ public:
 	explicit OBB2( Vec2 const& center, Vec2 const& iBasis, Vec2 const& halfDimensions );
 	~OBB2() = default;
 
-	void GetCornerPoints( Vec2* outFourCornerWorldPositions );
+	void GetCornerPoints( Vec2* outFourCornerLocalPositions );
 	Vec2 const GetLocalPosFromWorldPos( Vec2 const& worldPos ) const;
 	Vec2 const GetWorldPosFromLocalPos( Vec2 const& localPos ) const;
 	void RotateAboutCenter( float rotationDeltaDegrees );
