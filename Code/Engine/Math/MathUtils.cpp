@@ -262,9 +262,13 @@ Vec2 GetNearestPointOnOBB2D( [[maybe_unused]] Vec2 const& referencePosition, [[m
 	return Vec2( 0.f, 0.f );
 }
 
-Vec2 GetNearestPointOnInfiniteLine2D( [[maybe_unused]] Vec2 const& referencePosition, [[maybe_unused]] Vec2 const& pointOnLine, [[maybe_unused]] Vec2 const& anotherPointOnLine )
+Vec2 GetNearestPointOnInfiniteLine2D( Vec2 const& referencePosition, Vec2 const& pointOnLine,  Vec2 const& anotherPointOnLine )
 {
-	return Vec2( 0.f, 0.f );
+	Vec2 pointToRef = Vec2( referencePosition.x - pointOnLine.x, referencePosition.y - pointOnLine.y );
+	Vec2 pointToAnotherPoint = Vec2( anotherPointOnLine.x - pointOnLine.x, anotherPointOnLine.y - pointOnLine.y );
+	Vec2 pointToNearestPoint = GetProjectedVector2D( pointToRef, pointToAnotherPoint );
+	Vec2 nearestPoint = pointOnLine + pointToNearestPoint;
+	return nearestPoint;
 }
 
 Vec2 GetNearestPointOnLineSegment2D( [[maybe_unused]] Vec2 const& referencePosition, [[maybe_unused]] Vec2 const& startPoint, [[maybe_unused]] Vec2 const& endPoint )
