@@ -14,7 +14,7 @@ OBB2::OBB2( Vec2 const& center, Vec2 const& iBasis, Vec2 const& halfDimensions )
 	m_halfDimensions = halfDimensions;
 }
 
-void OBB2::GetCornerPoints( Vec2* outFourCornerLocalPositions ) // Counter Clockwise From Top Right
+void OBB2::GetCornerPoints( Vec2* outFourCornerWorldPositions ) const // Counter Clockwise From Top Right
 {
 	Vec2 jBasisNormal = m_iBasisNormal.GetRotatedBy90Degrees();
 	
@@ -22,16 +22,16 @@ void OBB2::GetCornerPoints( Vec2* outFourCornerLocalPositions ) // Counter Clock
 	Vec2 jStep = jBasisNormal * m_halfDimensions.y;
 
 	// Top Right Point
-	outFourCornerLocalPositions[ 0 ] = m_center + iStep + jStep;
+	outFourCornerWorldPositions[ 0 ] = m_center + iStep + jStep;
 
 	// Top Left Point
-	outFourCornerLocalPositions[ 1 ] = m_center - iStep + jStep;
+	outFourCornerWorldPositions[ 1 ] = m_center - iStep + jStep;
 
 	// Bottom Left Point
-	outFourCornerLocalPositions[ 2 ] = m_center - iStep - jStep;
+	outFourCornerWorldPositions[ 2 ] = m_center - iStep - jStep;
 
 	// Bottom Right Point
-	outFourCornerLocalPositions[ 3 ] = m_center + iStep - jStep;
+	outFourCornerWorldPositions[ 3 ] = m_center + iStep - jStep;
 }
 
 Vec2 const OBB2::GetLocalPosFromWorldPos( [[maybe_unused]] Vec2 const& worldPos ) const

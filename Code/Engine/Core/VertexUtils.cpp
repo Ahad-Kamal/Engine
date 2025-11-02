@@ -1,6 +1,7 @@
 #include "Engine/Core/VertexUtils.hpp"
-#include "Engine/Math/AABB2.hpp"
 #include "Engine/Math/MathUtils.hpp"
+#include "Engine/Math/AABB2.hpp"
+#include "Engine/Math/OBB2.hpp"
 
 void AddVertsForDisc2D( VertexList& verts, Vec2 discCenter, float discRadius, Rgba8 color )
 {
@@ -65,9 +66,23 @@ void AddVertsForAABB2D( VertexList& verts, AABB2 const& alignedBox, Rgba8 color 
 	verts.push_back( topRight );
 }
 
-void AddVertsForOBB22D( [[maybe_unused]] VertexList& verts, [[maybe_unused]] OBB2 const& orientedBox, [[maybe_unused]] Rgba8 color )
+void AddVertsForOBB22D( VertexList& verts, OBB2 const& orientedBox, Rgba8 color )
 {
+	Vec2 cornerPoints[ 4 ];
+	orientedBox.GetCornerPoints( cornerPoints );
+	
+	Vertex topRight = Vertex( cornerPoints[ 0 ], color, Vec2() );
+	Vertex topLeft = Vertex( cornerPoints[ 1 ], color, Vec2() );
+	Vertex bottomLeft = Vertex( cornerPoints[ 2 ], color, Vec2() );
+	Vertex bottomRight = Vertex( cornerPoints[ 3 ], color, Vec2() );
 
+	verts.push_back( bottomLeft );
+	verts.push_back( bottomRight );
+	verts.push_back( topRight );
+
+	verts.push_back( bottomLeft );
+	verts.push_back( topLeft );
+	verts.push_back( topRight );	
 }
 
 void AddVertsForCapsule2D( [[maybe_unused]] VertexList& verts, [[maybe_unused]] Vec2 boneStart, [[maybe_unused]] Vec2 boneEnd, [[maybe_unused]] float radius, [[maybe_unused]] Rgba8 color )
