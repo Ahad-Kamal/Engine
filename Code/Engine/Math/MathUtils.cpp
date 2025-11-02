@@ -271,9 +271,25 @@ Vec2 GetNearestPointOnInfiniteLine2D( Vec2 const& referencePosition, Vec2 const&
 	return nearestPoint;
 }
 
-Vec2 GetNearestPointOnLineSegment2D( [[maybe_unused]] Vec2 const& referencePosition, [[maybe_unused]] Vec2 const& startPoint, [[maybe_unused]] Vec2 const& endPoint )
+Vec2 GetNearestPointOnLineSegment2D( Vec2 const& referencePosition, Vec2 const& startPoint, Vec2 const& endPoint )
 {
-	return Vec2( 0.f, 0.f );
+	// Region 1: behind starting point
+	Vec2 startToRef = Vec2( referencePosition.x - startPoint.x, referencePosition.y - startPoint.y );
+	Vec2 startToEnd = Vec2( endPoint.x - startPoint.x, endPoint.y - startPoint.y );
+	if( DotProduct2D( startToEnd, startToRef ) <= 0 )
+	{
+		return startPoint;
+	}
+
+	// Region 2: behind ending point
+	Vec2 endToRef = Vec2( referencePosition.x - endPoint.x, referencePosition.y - endPoint.y );
+	if( DotProduct2D( startToEnd, endToRef ) >= 0 )
+	{
+		return endPoint;
+	}
+
+	// Region 3: between start and end points
+	return GetNearestPointOnInfiniteLine2D( referencePosition, startPoint, endPoint );
 }
 
 Vec2 GetNearestPointOnCapsule2D( [[maybe_unused]] Vec2 const& referencePosition, [[maybe_unused]] Vec2 const& boneStart, [[maybe_unused]] Vec2 const& boneEnd, [[maybe_unused]] float radius )
