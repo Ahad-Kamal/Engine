@@ -47,11 +47,6 @@ Vec2 const AABB2::GetDimensions() const
 
 Vec2 const AABB2::GetNearestPoint( Vec2 const& referencePoint ) const
 {
-	if( IsPointInside( referencePoint ) )
-	{
-		return referencePoint;
-	}
-
 	Vec2 closestPoint;
 	closestPoint.x = GetClamped( referencePoint.x, m_mins.x, m_maxs.x );
 	closestPoint.y = GetClamped( referencePoint.y, m_mins.y, m_maxs.y );

@@ -5,6 +5,7 @@
 #include "Engine/Math/Vec3.hpp"
 #include "Engine/Math/IntVec2.hpp"
 #include "Engine/Math/AABB2.hpp"
+#include "Engine/Math/OBB2.hpp"
 #include "Engine/Core/Vertex.hpp"
 
 // Angle Utilities
@@ -188,9 +189,31 @@ bool IsPointInsideAABB2D( Vec2 const& point, AABB2 const& alignedBox )
 	return alignedBox.IsPointInside( point );
 }
 
-bool IsPointInsideOBB2D( [[maybe_unused]] Vec2 const& point, [[maybe_unused]] OBB2 const& orientedBox )
+bool IsPointInsideOBB2D( Vec2 const& point, OBB2 const& orientedBox )
 {
-	return false;
+	Vec2 centerToPoint = Vec2( point.x - orientedBox.m_center.x, point.y - orientedBox.m_center.y );
+	float iDistFromCenterToPoint = DotProduct2D( centerToPoint, orientedBox.m_iBasisNormal );
+	float jDistFromCenerToPoint = DotProduct2D( centerToPoint, orientedBox.m_iBasisNormal.GetRotatedBy90Degrees() );
+
+	if( iDistFromCenterToPoint >= orientedBox.m_halfDimensions.x )
+	{
+		return false;
+	}
+	if( iDistFromCenterToPoint <= -orientedBox.m_halfDimensions.x )
+	{
+		return false;
+	}
+
+	if( jDistFromCenerToPoint >= orientedBox.m_halfDimensions.y )
+	{
+		return false;
+	}
+	if( jDistFromCenerToPoint <= -orientedBox.m_halfDimensions.y )
+	{
+		return false;
+	}
+
+	return true;
 }
 
 bool IsPointInsideCapsule2D( [[maybe_unused]] Vec2 const& point, [[maybe_unused]] Vec2 const& boneStartPoint, [[maybe_unused]] Vec2 const& boneEndPoint, [[maybe_unused]] float radius )
@@ -257,9 +280,17 @@ Vec2 GetNearestPointOnAABB2D( Vec2 const& referencePosition, AABB2 const& aligne
 	return alignedBox.GetNearestPoint( referencePosition );
 }
 
-Vec2 GetNearestPointOnOBB2D( [[maybe_unused]] Vec2 const& referencePosition, [[maybe_unused]] OBB2 const& orientedBox )
+Vec2 GetNearestPointOnOBB2D( Vec2 const& referencePosition, OBB2 const& orientedBox )
 {
-	return Vec2( 0.f, 0.f );
+	Vec2 centerToRef = Vec2( referencePosition.x - orientedBox.m_center.x, referencePosition.y - orientedBox.m_center.y );
+	float iDistFromCenterToRef = DotProduct2D( centerToRef, orientedBox.m_iBasisNormal );
+	float jDistFromCenerToRef = DotProduct2D( centerToRef, orientedBox.m_iBasisNormal.GetRotatedBy90Degrees() );
+
+	iDistFromCenterToRef = GetClamped( iDistFromCenterToRef, -orientedBox.m_halfDimensions.x, orientedBox.m_halfDimensions.x );
+	jDistFromCenerToRef = GetClamped( jDistFromCenerToRef, -orientedBox.m_halfDimensions.y, orientedBox.m_halfDimensions.y );
+
+	Vec2 nearestPoint = orientedBox.m_center + ( iDistFromCenterToRef * orientedBox.m_iBasisNormal ) + ( jDistFromCenerToRef * orientedBox.m_iBasisNormal.GetRotatedBy90Degrees() );
+	return nearestPoint;
 }
 
 Vec2 GetNearestPointOnInfiniteLine2D( Vec2 const& referencePosition, Vec2 const& pointOnLine,  Vec2 const& anotherPointOnLine )
