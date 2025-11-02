@@ -183,9 +183,9 @@ bool IsPointInsideDisc2D( Vec2 const& point, Vec2 const& discCenter, float discR
 
 }
 
-bool IsPointInsideAABB2D( [[maybe_unused]] Vec2 const& point, [[maybe_unused]] AABB2 const& alignedBox )
+bool IsPointInsideAABB2D( Vec2 const& point, AABB2 const& alignedBox )
 {
-	return false;
+	return alignedBox.IsPointInside( point );
 }
 
 bool IsPointInsideOBB2D( [[maybe_unused]] Vec2 const& point, [[maybe_unused]] OBB2 const& orientedBox )
@@ -252,9 +252,9 @@ Vec2 GetNearestPointOnDisc2D( Vec2 const& referencePosition, Vec2 const& discCen
 	return nearestPoint;
 }
 
-Vec2 GetNearestPointOnAABB2D( [[maybe_unused]] Vec2 const& referencePosition, [[maybe_unused]] AABB2 const& alignedBox )
+Vec2 GetNearestPointOnAABB2D( Vec2 const& referencePosition, AABB2 const& alignedBox )
 {
-	return Vec2( 0.f, 0.f );
+	return alignedBox.GetNearestPoint( referencePosition );
 }
 
 Vec2 GetNearestPointOnOBB2D( [[maybe_unused]] Vec2 const& referencePosition, [[maybe_unused]] OBB2 const& orientedBox )
