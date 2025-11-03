@@ -85,9 +85,20 @@ void AddVertsForOBB22D( VertexList& verts, OBB2 const& orientedBox, Rgba8 color 
 	verts.push_back( topRight );	
 }
 
-void AddVertsForCapsule2D( [[maybe_unused]] VertexList& verts, [[maybe_unused]] Vec2 boneStart, [[maybe_unused]] Vec2 boneEnd, [[maybe_unused]] float radius, [[maybe_unused]] Rgba8 color )
+void AddVertsForCapsule2D( VertexList& verts, Vec2 boneStart, Vec2 boneEnd, float radius, Rgba8 color )
 {
+	// Center Block
+	AddVertsForLineSegment2D( verts, boneStart, boneEnd, radius, color );
 
+	// First Half Circle
+	Vec2 directionFirstSemiCircle = ( boneStart - boneEnd ).GetNormalized();
+	float forwardDegreesFirstSemiCircle = Atan2Degrees( directionFirstSemiCircle.y, directionFirstSemiCircle.x );
+	AddVertsForSector2D( verts, boneStart, forwardDegreesFirstSemiCircle, 180.f, radius, color );
+
+	// Second Half Circle
+	Vec2 directionSecondSemiCircle = ( boneEnd - boneStart ).GetNormalized();
+	float forwardDegreesSecondSemiCircle = Atan2Degrees( directionSecondSemiCircle.y, directionSecondSemiCircle.x );
+	AddVertsForSector2D( verts, boneEnd, forwardDegreesSecondSemiCircle, 180.f, radius, color );
 }
 
 void AddVertsForTriangle2D( VertexList& verts, Vec2 pointA, Vec2 pointB, Vec2 pointC, Rgba8 color )
@@ -110,10 +121,10 @@ void AddVertsForLineSegment2D( VertexList& verts, Vec2 startPoint, Vec2 endPoint
 	Vec2 leftStep = forwardStep.GetRotatedBy90Degrees();
 
 	// Compute four corner positions
-	Vec2 startLeft = startPoint - forwardStep + leftStep;
-	Vec2 startRight = startPoint - forwardStep - leftStep;
-	Vec2 endLeft = endPoint + forwardStep + leftStep;
-	Vec2 endRight = endPoint + forwardStep - leftStep;
+	Vec2 startLeft = startPoint + leftStep;
+	Vec2 startRight = startPoint - leftStep;
+	Vec2 endLeft = endPoint + leftStep;
+	Vec2 endRight = endPoint - leftStep;
 
 	// Create vertexes
 	Vertex pointStartLeft = Vertex( startLeft, color, Vec2() );
@@ -128,5 +139,35 @@ void AddVertsForLineSegment2D( VertexList& verts, Vec2 startPoint, Vec2 endPoint
 	verts.push_back( pointStartRight );
 	verts.push_back( pointEndRight );
 	verts.push_back( pointEndLeft );
+}
+
+void AddVertsForSector2D( VertexList& verts, Vec2 sectorTip, float forwardDegrees, float apertureDegrees, float radius, Rgba8 color )
+{
+	constexpr int NUM_SIDES = 16; // Each side is a tri
+	float degreesPerSide = apertureDegrees / static_cast<float>( NUM_SIDES );
+	float halfRadius = radius * 0.5f;
+
+	for( int sideNum = 0; sideNum < NUM_SIDES; sideNum++ )
+	{
+		// Compute angles
+		float startDegrees = degreesPerSide * static_cast<float>( sideNum ) + forwardDegrees - ( apertureDegrees * 0.5f );
+		float endDegrees = degreesPerSide * static_cast<float>( sideNum + 1 ) + forwardDegrees - ( apertureDegrees * 0.5f );
+		float cosStart = CosDegrees( startDegrees );
+		float sinStart = SinDegrees( startDegrees );
+		float cosEnd = CosDegrees( endDegrees );
+		float sinEnd = SinDegrees( endDegrees );
+	
+		// Compute start and end positions
+		Vec3 startPos = Vec3( sectorTip.x + halfRadius * cosStart, sectorTip.y + halfRadius * sinStart );
+		Vec3 endPos = Vec3( sectorTip.x + halfRadius * cosEnd, sectorTip.y + halfRadius * sinEnd );
+	
+		Vertex centerPoint = Vertex( sectorTip, color, Vec2() ); // Add a parameter for uv cords?
+		Vertex startPoint = Vertex( startPos, color, Vec2() );
+		Vertex endPoint = Vertex( endPos, color, Vec2() );
+	
+		verts.push_back( centerPoint );
+		verts.push_back( startPoint );
+		verts.push_back( endPoint );
+	}
 }
 
