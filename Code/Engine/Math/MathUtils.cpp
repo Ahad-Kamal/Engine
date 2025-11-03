@@ -221,8 +221,35 @@ bool IsPointInsideCapsule2D( [[maybe_unused]] Vec2 const& point, [[maybe_unused]
 	return false;
 }
 
-bool IsPointInsideTriangle2D( [[maybe_unused]] Vec2 const& point, [[maybe_unused]] Vec2 const& pointA, [[maybe_unused]]Vec2 const& pointB, [[maybe_unused]] Vec2 const& pointC )
+bool IsPointInsideTriangle2D( Vec2 const& point, Vec2 const& trianglePointA, Vec2 const& trianglePointB, Vec2 const& trianglePointC )
 {
+	// Region A
+	Vec2 trianglePointAToPoint = Vec2( point.x - trianglePointA.x, point.y - trianglePointA.y );
+	Vec2 trianglePointAToTrianglePointB = Vec2( trianglePointB.x - trianglePointA.x, trianglePointB.y - trianglePointA.y );
+	Vec2 pointAToTrianglePointBPerp = trianglePointAToTrianglePointB.GetRotatedByMinus90Degrees();
+	float distFromPointToAB = DotProduct2D( pointAToTrianglePointBPerp, trianglePointAToPoint );
+
+	// Region B
+	Vec2 trianglePointBToPoint = Vec2( point.x - trianglePointB.x, point.y - trianglePointB.y );
+	Vec2 trianglePointBToTrianglePointC = Vec2( trianglePointC.x - trianglePointB.x, trianglePointC.y - trianglePointB.y );
+	Vec2 pointBToTrianglePointCPerp = trianglePointBToTrianglePointC.GetRotatedByMinus90Degrees();
+	float distFromPointToBC = DotProduct2D( pointBToTrianglePointCPerp, trianglePointBToPoint );
+
+	// Region C
+	Vec2 trianglePointCToPoint = Vec2( point.x - trianglePointC.x, point.y - trianglePointC.y );
+	Vec2 trianglePointCToTrianglePointA = Vec2( trianglePointA.x - trianglePointC.x, trianglePointA.y - trianglePointC.y );
+	Vec2 pointCToTrianglePointAPerp = trianglePointCToTrianglePointA.GetRotatedByMinus90Degrees();
+	float distFromPointToCA = DotProduct2D( pointCToTrianglePointAPerp, trianglePointCToPoint );
+
+	if( distFromPointToAB >= 0.f && distFromPointToBC >= 0.f && distFromPointToCA >= 0.f )
+	{
+		return true;
+	}
+	if( distFromPointToAB <= 0.f && distFromPointToBC <= 0.f && distFromPointToCA <= 0.f )
+	{
+		return true;
+	}
+
 	return false;
 }
 

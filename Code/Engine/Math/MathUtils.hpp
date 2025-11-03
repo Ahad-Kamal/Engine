@@ -44,7 +44,7 @@ bool IsPointInsideDisc2D( Vec2 const& point, Vec2 const& discCenter, float discR
 bool IsPointInsideAABB2D( Vec2 const& point, AABB2 const& alignedBox );
 bool IsPointInsideOBB2D( Vec2 const& point, OBB2 const& orientedBox );
 bool IsPointInsideCapsule2D( Vec2 const& point, Vec2 const& boneStartPoint, Vec2 const& boneEndPoint, float radius );
-bool IsPointInsideTriangle2D( Vec2 const& point, Vec2 const& pointA, Vec2 const& pointB, Vec2 const& pointC ); // Counter Clockwise order
+bool IsPointInsideTriangle2D( Vec2 const& point, Vec2 const& trianglePointA, Vec2 const& trianglePointB, Vec2 const& trianglePointC ); // Counter Clockwise order
 bool IsPointInsideOrientedSector2D( Vec2 const& point, Vec2 const& sectorTip, float sectorForwardDegrees, float sectorApertureDegrees, float sectorRadius );
 bool IsPointInsideDirectedSector2D( Vec2 const& point, Vec2 const& sectorTip, Vec2 const& sectorForwardNormal, float sectorApertureDegrees, float sectorRadius );
 
