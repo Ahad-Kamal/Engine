@@ -334,14 +334,14 @@ Vec2 GetNearestPointOnLineSegment2D( Vec2 const& referencePosition, Vec2 const& 
 	// Region 1: behind starting point
 	Vec2 startToRef = Vec2( referencePosition.x - startPoint.x, referencePosition.y - startPoint.y );
 	Vec2 startToEnd = Vec2( endPoint.x - startPoint.x, endPoint.y - startPoint.y );
-	if( DotProduct2D( startToEnd, startToRef ) <= 0 )
+	if( DotProduct2D( startToEnd, startToRef ) <= 0.f )
 	{
 		return startPoint;
 	}
 
 	// Region 2: behind ending point
 	Vec2 endToRef = Vec2( referencePosition.x - endPoint.x, referencePosition.y - endPoint.y );
-	if( DotProduct2D( startToEnd, endToRef ) >= 0 )
+	if( DotProduct2D( startToEnd, endToRef ) >= 0.f )
 	{
 		return endPoint;
 	}
@@ -355,9 +355,54 @@ Vec2 GetNearestPointOnCapsule2D( [[maybe_unused]] Vec2 const& referencePosition,
 	return Vec2( 0.f, 0.f );
 }
 
-Vec2 GetNearestPointOnTriangle2D( [[maybe_unused]] Vec2 const& referencePosition, [[maybe_unused]] Vec2 const& pointA, [[maybe_unused]] Vec2 const& pointB, [[maybe_unused]] Vec2 const& pointC )
+Vec2 GetNearestPointOnTriangle2D( Vec2 const& referencePosition, Vec2 const& pointA, Vec2 const& pointB, Vec2 const& pointC )
 {
-	return Vec2( 0.f, 0.f );
+	// Region 1: Behind Point A
+	Vec2 pointAToRef = Vec2( referencePosition.x - pointA.x, referencePosition.y - pointA.y );
+	Vec2 pointAToPointB = Vec2( pointB.x - pointA.x, pointB.y - pointA.y );
+	Vec2 pointAToPointC = Vec2( pointC.x - pointA.x, pointC.y - pointA.y );
+	if( DotProduct2D( pointAToPointB, pointAToRef ) <= 0 && DotProduct2D( pointAToPointC, pointAToRef ) <= 0.f )
+	{
+		return pointA;
+	}
+
+	// Region 2: Behind Point B
+	Vec2 pointBToRef = Vec2( referencePosition.x - pointB.x, referencePosition.y - pointB.y );
+	Vec2 pointBToPointA = Vec2( pointA.x - pointB.x, pointA.y - pointB.y );
+	Vec2 pointBToPointC = Vec2( pointC.x - pointB.x, pointC.y - pointB.y );
+	if( DotProduct2D( pointBToPointA, pointBToRef ) <= 0 && DotProduct2D( pointBToPointC, pointBToRef ) <= 0.f )
+	{
+		return pointB;
+	}
+
+	// Region 3: Behind Point C
+	Vec2 pointCToRef = Vec2( referencePosition.x - pointC.x, referencePosition.y - pointC.y );
+	Vec2 pointCToPointA = Vec2( pointA.x - pointC.x, pointA.y - pointC.y );
+	Vec2 pointCToPointB = Vec2( pointB.x - pointC.x, pointB.y - pointC.y );
+	if( DotProduct2D( pointCToPointA, pointCToRef ) <= 0 && DotProduct2D( pointCToPointB, pointCToRef ) <= 0.f )
+	{
+		return pointC;
+	}
+
+	// Region 4: Line AB
+	if( DotProduct2D( pointAToPointB, pointAToRef ) >= 0.f && DotProduct2D( pointBToPointA, pointBToRef ) >= 0.f )
+	{
+		return GetNearestPointOnInfiniteLine2D( referencePosition, pointA, pointB );
+	}
+
+	// Region 5: Line BC
+	if( DotProduct2D( pointBToPointC, pointBToRef ) >= 0.f && DotProduct2D( pointCToPointB, pointCToRef ) >= 0.f )
+	{
+		return GetNearestPointOnInfiniteLine2D( referencePosition, pointB, pointC );
+	}
+
+	// Region 6: Line CA
+	if( DotProduct2D( pointCToPointA, pointCToRef ) >= 0.f && DotProduct2D( pointAToPointC, pointAToRef ) >= 0.f )
+	{
+		return GetNearestPointOnInfiniteLine2D( referencePosition, pointC, pointA );
+	}
+
+	return referencePosition;
 }
 
 bool PushDiscOutOfFixedPoint2D( Vec2& mobileDiscCenter, float discRadius, Vec2 const& fixedPoint )
