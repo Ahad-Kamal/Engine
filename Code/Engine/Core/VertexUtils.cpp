@@ -90,9 +90,15 @@ void AddVertsForCapsule2D( [[maybe_unused]] VertexList& verts, [[maybe_unused]] 
 
 }
 
-void AddVertsForTriangle2D( [[maybe_unused]] VertexList& verts, [[maybe_unused]] Vec2 pointA, [[maybe_unused]] Vec2 pointB, [[maybe_unused]] Vec2 pointC, [[maybe_unused]] Rgba8 color )
+void AddVertsForTriangle2D( VertexList& verts, Vec2 pointA, Vec2 pointB, Vec2 pointC, Rgba8 color )
 {
+	Vertex vertA = Vertex( pointA, color, Vec2() );
+	Vertex vertB = Vertex( pointB, color, Vec2() );
+	Vertex vertC = Vertex( pointC, color, Vec2() );
 
+	verts.push_back( vertA );
+	verts.push_back( vertB );
+	verts.push_back( vertC );
 }
 
 void AddVertsForLineSegment2D( VertexList& verts, Vec2 startPoint, Vec2 endPoint, float thickness, Rgba8 color )
