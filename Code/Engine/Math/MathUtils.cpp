@@ -409,49 +409,94 @@ Vec2 GetNearestPointOnCapsule2D( Vec2 const& referencePosition, Vec2 const& bone
 Vec2 GetNearestPointOnTriangle2D( Vec2 const& referencePosition, Vec2 const& pointA, Vec2 const& pointB, Vec2 const& pointC )
 {
 	// Region 1: Behind Point A
-	Vec2 pointAToRef = Vec2( referencePosition.x - pointA.x, referencePosition.y - pointA.y );
-	Vec2 pointAToPointB = Vec2( pointB.x - pointA.x, pointB.y - pointA.y );
-	Vec2 pointAToPointC = Vec2( pointC.x - pointA.x, pointC.y - pointA.y );
-	if( DotProduct2D( pointAToPointB, pointAToRef ) <= 0 && DotProduct2D( pointAToPointC, pointAToRef ) <= 0.f )
+	Vec2 pointAToRef = referencePosition - pointA;
+	Vec2 pointAToPointB = pointB - pointA;
+	Vec2 pointAToPointC = pointC - pointA;
+	float refDotAB = DotProduct2D( pointAToPointB, pointAToRef );
+	float refDotAC = DotProduct2D( pointAToPointC, pointAToRef );
+	if( refDotAB <= 0.f && refDotAC <= 0.f )
 	{
 		return pointA;
 	}
 
 	// Region 2: Behind Point B
-	Vec2 pointBToRef = Vec2( referencePosition.x - pointB.x, referencePosition.y - pointB.y );
-	Vec2 pointBToPointA = Vec2( pointA.x - pointB.x, pointA.y - pointB.y );
-	Vec2 pointBToPointC = Vec2( pointC.x - pointB.x, pointC.y - pointB.y );
-	if( DotProduct2D( pointBToPointA, pointBToRef ) <= 0 && DotProduct2D( pointBToPointC, pointBToRef ) <= 0.f )
+	Vec2 pointBToRef = referencePosition - pointB;
+	Vec2 pointBToPointA = pointA - pointB;
+	Vec2 pointBToPointC = pointC - pointB;
+	float refDotBA = DotProduct2D( pointBToPointA, pointBToRef );
+	float refDotBC = DotProduct2D( pointBToPointC, pointBToRef );
+	if( refDotBA <= 0.f && refDotBC <= 0.f )
 	{
 		return pointB;
 	}
 
 	// Region 3: Behind Point C
-	Vec2 pointCToRef = Vec2( referencePosition.x - pointC.x, referencePosition.y - pointC.y );
-	Vec2 pointCToPointA = Vec2( pointA.x - pointC.x, pointA.y - pointC.y );
-	Vec2 pointCToPointB = Vec2( pointB.x - pointC.x, pointB.y - pointC.y );
-	if( DotProduct2D( pointCToPointA, pointCToRef ) <= 0 && DotProduct2D( pointCToPointB, pointCToRef ) <= 0.f )
+	Vec2 pointCToRef = referencePosition - pointC;
+	Vec2 pointCToPointA = pointA - pointC;
+	Vec2 pointCToPointB = pointB - pointC;
+	float refDotCA = DotProduct2D( pointCToPointA, pointCToRef );
+	float refDotCB = DotProduct2D( pointCToPointB, pointCToRef );
+	if( refDotCA <= 0.f && refDotCB <= 0.f )
 	{
 		return pointC;
 	}
 
 	// Region 4: Line AB
-	if( DotProduct2D( pointAToPointB, pointAToRef ) >= 0.f && DotProduct2D( pointBToPointA, pointBToRef ) >= 0.f )
+	float bRefDotAB = DotProduct2D( pointAToPointB, pointBToRef );
+	float bRefDotAC = DotProduct2D( pointAToPointC, pointBToRef );
+	float distFromAB = refDotAB * bRefDotAC - bRefDotAB * refDotAC;
+	if( distFromAB <= 0.0f && refDotAB >= 0.f && bRefDotAB <= 0.f )
 	{
 		return GetNearestPointOnInfiniteLine2D( referencePosition, pointA, pointB );
 	}
 
-	// Region 5: Line BC
-	if( DotProduct2D( pointBToPointC, pointBToRef ) >= 0.f && DotProduct2D( pointCToPointB, pointCToRef ) >= 0.f )
+	/*float distFromAB = DotProduct2D( pointAToRef, pointAToPointB ) / DotProduct2D( pointAToPointB, pointAToPointB );
+	if( distFromAB >= 0.f && distFromAB <= 1.f )
 	{
-		return GetNearestPointOnInfiniteLine2D( referencePosition, pointB, pointC );
-	}
+		return GetNearestPointOnLineSegment2D( referencePosition, pointA, pointB );
+	}*/
+	//float distFromAB = refDotAB * refDotCA - refDotBA * refDotAC;
+	//if( distFromAB <= 0.f && refDotAB >= 0.f && refDotBA >= 0.f )
+	//{
+	//	return GetNearestPointOnLineSegment2D( referencePosition, pointA, pointB );
+	//}
 
-	// Region 6: Line CA
-	if( DotProduct2D( pointCToPointA, pointCToRef ) >= 0.f && DotProduct2D( pointAToPointC, pointAToRef ) >= 0.f )
+	// Region 5: Line CA
+	float cRefDotAB = DotProduct2D( pointAToPointB, pointCToRef );
+	float cRefDotAC = DotProduct2D( pointAToPointC, pointCToRef );
+	float distFromCA = cRefDotAB * refDotAC - refDotAB * cRefDotAC;
+	if( distFromCA <= 0.f && refDotAC >= 0.f && cRefDotAC <= 0.f )
 	{
 		return GetNearestPointOnInfiniteLine2D( referencePosition, pointC, pointA );
 	}
+
+	/*float distFromBC = DotProduct2D( pointBToRef, pointBToPointC ) / DotProduct2D( pointBToPointC, pointBToPointC );
+	if( distFromBC >= 0.f && distFromBC <= 1.f )
+	{
+		return GetNearestPointOnLineSegment2D( referencePosition, pointB, pointC );
+	}*/
+	//float distFromBC = refDotBC * refDotAB - refDotCB * refDotBA;
+	//if( distFromBC <= 0.f && refDotBC >= 0.f && refDotCB >= 0.f )
+	//{
+	//	return GetNearestPointOnLineSegment2D( referencePosition, pointB, pointC );
+	//}
+
+	// Region 6: Line CA
+	float distFromBC = bRefDotAB * cRefDotAC - cRefDotAB * bRefDotAC;
+	if( distFromBC <= 0.f && ( bRefDotAC - bRefDotAB ) >= 0.f && ( cRefDotAB - cRefDotAC ) >= 0.f )
+	{
+		return GetNearestPointOnInfiniteLine2D( referencePosition, pointB, pointC );
+	}
+	/*float distFromCA = DotProduct2D( pointCToRef, pointCToPointA ) / DotProduct2D( pointCToPointA, pointCToPointA );
+	if( distFromCA >= 0.f && distFromCA <= 1.f )
+	{
+		return GetNearestPointOnLineSegment2D( referencePosition, pointC, pointA );
+	}*/
+	//float distFromCA = refDotCA * refDotBC - refDotAC * refDotCB;
+	//if( distFromCA <= 0.f && refDotCA >= 0.f && refDotAC >= 0.f )
+	//{
+	//	return GetNearestPointOnLineSegment2D( referencePosition, pointC, pointA );
+	//}
 
 	return referencePosition;
 }
