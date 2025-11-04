@@ -216,9 +216,33 @@ bool IsPointInsideOBB2D( Vec2 const& point, OBB2 const& orientedBox )
 	return true;
 }
 
-bool IsPointInsideCapsule2D( [[maybe_unused]] Vec2 const& point, [[maybe_unused]] Vec2 const& boneStartPoint, [[maybe_unused]] Vec2 const& boneEndPoint, [[maybe_unused]] float radius )
+bool IsPointInsideCapsule2D( Vec2 const& point, Vec2 const& boneStartPoint, Vec2 const& boneEndPoint, float radius )
 {
-	return false;
+	Vec2 boneStartToPoint = point - boneStartPoint;
+	Vec2 boneStartToEnd = boneEndPoint - boneStartPoint;
+
+	// Region 1: First Semi Circle
+	if( DotProduct2D( boneStartToEnd, boneStartToPoint ) <= radius )
+	{
+		return IsPointInsideDisc2D( point, boneStartPoint, radius );
+	}
+	
+	// Region 2: Second Semi Circle
+	Vec2 boneEndToPoint = point - boneEndPoint;
+	if( DotProduct2D( boneStartToEnd, boneEndToPoint ) >= radius )
+	{
+		return IsPointInsideDisc2D( point, boneEndPoint, radius );
+	}
+
+	// Region 3: Bone Area
+	Vec2 projFromPointToBone = GetProjectedVector2D( boneStartToPoint, boneStartToEnd );
+	Vec2 nearestPointOnBone = boneStartPoint + projFromPointToBone;
+	if( GetDistance2D( point, nearestPointOnBone ) > radius )
+	{
+		return false;
+	}
+
+	return true;
 }
 
 bool IsPointInsideTriangle2D( Vec2 const& point, Vec2 const& trianglePointA, Vec2 const& trianglePointB, Vec2 const& trianglePointC )
