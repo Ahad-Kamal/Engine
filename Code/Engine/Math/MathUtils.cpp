@@ -450,17 +450,6 @@ Vec2 GetNearestPointOnTriangle2D( Vec2 const& referencePosition, Vec2 const& poi
 		return GetNearestPointOnInfiniteLine2D( referencePosition, pointA, pointB );
 	}
 
-	/*float distFromAB = DotProduct2D( pointAToRef, pointAToPointB ) / DotProduct2D( pointAToPointB, pointAToPointB );
-	if( distFromAB >= 0.f && distFromAB <= 1.f )
-	{
-		return GetNearestPointOnLineSegment2D( referencePosition, pointA, pointB );
-	}*/
-	//float distFromAB = refDotAB * refDotCA - refDotBA * refDotAC;
-	//if( distFromAB <= 0.f && refDotAB >= 0.f && refDotBA >= 0.f )
-	//{
-	//	return GetNearestPointOnLineSegment2D( referencePosition, pointA, pointB );
-	//}
-
 	// Region 5: Line CA
 	float cRefDotAB = DotProduct2D( pointAToPointB, pointCToRef );
 	float cRefDotAC = DotProduct2D( pointAToPointC, pointCToRef );
@@ -470,33 +459,12 @@ Vec2 GetNearestPointOnTriangle2D( Vec2 const& referencePosition, Vec2 const& poi
 		return GetNearestPointOnInfiniteLine2D( referencePosition, pointC, pointA );
 	}
 
-	/*float distFromBC = DotProduct2D( pointBToRef, pointBToPointC ) / DotProduct2D( pointBToPointC, pointBToPointC );
-	if( distFromBC >= 0.f && distFromBC <= 1.f )
-	{
-		return GetNearestPointOnLineSegment2D( referencePosition, pointB, pointC );
-	}*/
-	//float distFromBC = refDotBC * refDotAB - refDotCB * refDotBA;
-	//if( distFromBC <= 0.f && refDotBC >= 0.f && refDotCB >= 0.f )
-	//{
-	//	return GetNearestPointOnLineSegment2D( referencePosition, pointB, pointC );
-	//}
-
 	// Region 6: Line CA
 	float distFromBC = bRefDotAB * cRefDotAC - cRefDotAB * bRefDotAC;
 	if( distFromBC <= 0.f && ( bRefDotAC - bRefDotAB ) >= 0.f && ( cRefDotAB - cRefDotAC ) >= 0.f )
 	{
 		return GetNearestPointOnInfiniteLine2D( referencePosition, pointB, pointC );
 	}
-	/*float distFromCA = DotProduct2D( pointCToRef, pointCToPointA ) / DotProduct2D( pointCToPointA, pointCToPointA );
-	if( distFromCA >= 0.f && distFromCA <= 1.f )
-	{
-		return GetNearestPointOnLineSegment2D( referencePosition, pointC, pointA );
-	}*/
-	//float distFromCA = refDotCA * refDotBC - refDotAC * refDotCB;
-	//if( distFromCA <= 0.f && refDotCA >= 0.f && refDotAC >= 0.f )
-	//{
-	//	return GetNearestPointOnLineSegment2D( referencePosition, pointC, pointA );
-	//}
 
 	return referencePosition;
 }

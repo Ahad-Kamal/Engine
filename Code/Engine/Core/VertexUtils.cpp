@@ -32,9 +32,52 @@ void AddVertsForDisc2D( VertexList& verts, Vec2 discCenter, float discRadius, Rg
 	}
 }
 
-void AddVertsForRing2D( [[maybe_unused]] VertexList& verts, [[maybe_unused]] Vec2 ringCenter, [[maybe_unused]] float ringRadius, [[maybe_unused]] float thickness, [[maybe_unused]] Rgba8 color )
+void AddVertsForRing2D( VertexList& verts, Vec2 ringCenter, float ringRadius, float thickness, Rgba8 color )
 {
+	float halfThickness = 0.5f * thickness;
+	float innerRadius = ringRadius - halfThickness;
+	float outerRadius = ringRadius + halfThickness;
+	constexpr int NUM_SIDES = 32;
+	constexpr int NUM_TRIS = 2 * NUM_SIDES;	// Each side is a trapezoid
+	constexpr int NUM_VERTS = 3 * NUM_TRIS;
+	constexpr float DEGREES_PER_SIDE = 360.f / static_cast<float>( NUM_SIDES );
 
+	for( int sideNum = 0; sideNum < NUM_SIDES; sideNum++ )
+	{
+		// Compute angles
+		float startDegrees = DEGREES_PER_SIDE * static_cast<float>( sideNum );
+		float endDegrees = DEGREES_PER_SIDE * static_cast<float>( sideNum + 1 );
+		float cosStart = CosDegrees( startDegrees );
+		float sinStart = SinDegrees( startDegrees );
+		float cosEnd = CosDegrees( endDegrees );
+		float sinEnd = SinDegrees( endDegrees );
+
+		// Compute Inner and Outer Positions
+		Vec3 innerStartPos = Vec3( ringCenter.x + innerRadius * cosStart, ringCenter.y + innerRadius * sinStart, 0.f );
+		Vec3 outerStartPos = Vec3( ringCenter.x + outerRadius * cosStart, ringCenter.y + outerRadius * sinStart, 0.f );
+		Vec3 outerEndPos = Vec3( ringCenter.x + outerRadius * cosEnd, ringCenter.y + outerRadius * sinEnd, 0.f );
+		Vec3 innerEndPos = Vec3( ringCenter.x + innerRadius * cosEnd, ringCenter.y + innerRadius * sinEnd, 0.f );
+
+		// Trapezoid is made up of two triangles. Triangles are ABC and DEF
+		// A is inner end, B is inner start, C is outer start
+		// D is inner end, E is outer start, F is outer end
+
+		Vertex vertA = Vertex( innerEndPos, color, Vec2() );
+		Vertex vertB = Vertex( innerStartPos, color, Vec2() );
+		Vertex vertC = Vertex( outerStartPos, color, Vec2() );
+
+		Vertex vertD = Vertex( innerEndPos, color, Vec2() );
+		Vertex vertE = Vertex( outerStartPos, color, Vec2() );
+		Vertex vertF = Vertex( outerEndPos, color, Vec2() );
+
+		verts.push_back( vertA );
+		verts.push_back( vertB );
+		verts.push_back( vertC );
+
+		verts.push_back( vertD );
+		verts.push_back( vertE );
+		verts.push_back( vertF );
+	}
 }
 
 void AddVertsForAABB2D( VertexList& verts, AABB2 const& alignedBox, Rgba8 color )
