@@ -224,14 +224,14 @@ bool IsPointInsideCapsule2D( Vec2 const& point, Vec2 const& boneStartPoint, Vec2
 	// Region 1: First Semi Circle
 	if( DotProduct2D( boneStartToEnd, boneStartToPoint ) <= radius )
 	{
-		return IsPointInsideDisc2D( point, boneStartPoint, radius );
+		return false;
 	}
 	
 	// Region 2: Second Semi Circle
 	Vec2 boneEndToPoint = point - boneEndPoint;
 	if( DotProduct2D( boneStartToEnd, boneEndToPoint ) >= radius )
 	{
-		return IsPointInsideDisc2D( point, boneEndPoint, radius );
+		return false;
 	}
 
 	// Region 3: Bone Area
@@ -374,10 +374,37 @@ Vec2 GetNearestPointOnLineSegment2D( Vec2 const& referencePosition, Vec2 const& 
 	return GetNearestPointOnInfiniteLine2D( referencePosition, startPoint, endPoint );
 }
 
-Vec2 GetNearestPointOnCapsule2D( [[maybe_unused]] Vec2 const& referencePosition, [[maybe_unused]] Vec2 const& boneStart, [[maybe_unused]] Vec2 const& boneEnd, [[maybe_unused]] float radius )
+Vec2 GetNearestPointOnCapsule2D( Vec2 const& referencePosition, Vec2 const& boneStart, Vec2 const& boneEnd, float radius )
 {
-	return Vec2( 0.f, 0.f );
+	Vec2 boneStartToRef = referencePosition - boneStart;
+	Vec2 boneStartToEnd = boneEnd - boneStart;
+
+	// Region 1: First Semi Circle
+	if( DotProduct2D( boneStartToEnd, boneStartToRef ) <= radius )
+	{
+		return GetNearestPointOnDisc2D( referencePosition, boneStart, radius );
+	}
+
+	// Region 2: Second Semi Circle
+	Vec2 boneEndToRef = referencePosition - boneEnd;
+	if( DotProduct2D( boneStartToEnd, boneEndToRef ) >= radius )
+	{
+		return GetNearestPointOnDisc2D( referencePosition, boneEnd, radius );
+	}
+
+	// Region 3: Bone Area
+	Vec2 projFromRefToBone = GetProjectedVector2D( boneStartToRef, boneStartToEnd );
+	Vec2 nearestPointOnBone = boneStart + projFromRefToBone;
+	if( GetDistance2D( referencePosition, nearestPointOnBone ) <= radius )
+	{
+		return referencePosition;
+	}
+
+	Vec2 lineToRadius = ( referencePosition - nearestPointOnBone).GetNormalized();
+	Vec2 nearestPoint = nearestPointOnBone + ( lineToRadius * radius );
+	return nearestPoint;
 }
+	
 
 Vec2 GetNearestPointOnTriangle2D( Vec2 const& referencePosition, Vec2 const& pointA, Vec2 const& pointB, Vec2 const& pointC )
 {
