@@ -412,9 +412,8 @@ Vec2 GetNearestPointOnTriangle2D( Vec2 const& referencePosition, Vec2 const& poi
 	Vec2 pointAToRef = referencePosition - pointA;
 	Vec2 pointAToPointB = pointB - pointA;
 	Vec2 pointAToPointC = pointC - pointA;
-	float refDotAB = DotProduct2D( pointAToPointB, pointAToRef );
-	float refDotAC = DotProduct2D( pointAToPointC, pointAToRef );
-	if( refDotAB <= 0.f && refDotAC <= 0.f )
+
+	if( DotProduct2D( pointAToPointB, pointAToRef ) <= 0.f && DotProduct2D( pointAToPointC, pointAToRef ) <= 0.f ) // Check if behind Point A
 	{
 		return pointA;
 	}
@@ -423,9 +422,7 @@ Vec2 GetNearestPointOnTriangle2D( Vec2 const& referencePosition, Vec2 const& poi
 	Vec2 pointBToRef = referencePosition - pointB;
 	Vec2 pointBToPointA = pointA - pointB;
 	Vec2 pointBToPointC = pointC - pointB;
-	float refDotBA = DotProduct2D( pointBToPointA, pointBToRef );
-	float refDotBC = DotProduct2D( pointBToPointC, pointBToRef );
-	if( refDotBA <= 0.f && refDotBC <= 0.f )
+	if( DotProduct2D( pointBToPointA, pointBToRef ) <= 0.f && DotProduct2D( pointBToPointC, pointBToRef ) <= 0.f ) // Check if behind Point B
 	{
 		return pointB;
 	}
@@ -434,36 +431,27 @@ Vec2 GetNearestPointOnTriangle2D( Vec2 const& referencePosition, Vec2 const& poi
 	Vec2 pointCToRef = referencePosition - pointC;
 	Vec2 pointCToPointA = pointA - pointC;
 	Vec2 pointCToPointB = pointB - pointC;
-	float refDotCA = DotProduct2D( pointCToPointA, pointCToRef );
-	float refDotCB = DotProduct2D( pointCToPointB, pointCToRef );
-	if( refDotCA <= 0.f && refDotCB <= 0.f )
+	if( DotProduct2D( pointCToPointA, pointCToRef ) <= 0.f && DotProduct2D( pointCToPointB, pointCToRef ) <= 0.f )	// Check if behind Point C
 	{
 		return pointC;
 	}
 
 	// Region 4: Line AB
-	float bRefDotAB = DotProduct2D( pointAToPointB, pointBToRef );
-	float bRefDotAC = DotProduct2D( pointAToPointC, pointBToRef );
-	float distFromAB = refDotAB * bRefDotAC - bRefDotAB * refDotAC;
-	if( distFromAB <= 0.0f && refDotAB >= 0.f && bRefDotAB <= 0.f )
+	if( DotProduct2D( pointAToPointB.GetRotatedBy90Degrees(), pointAToRef ) <= 0.f && DotProduct2D( pointBToPointA, pointBToRef ) >= 0.f )
 	{
 		return GetNearestPointOnInfiniteLine2D( referencePosition, pointA, pointB );
 	}
 
-	// Region 5: Line CA
-	float cRefDotAB = DotProduct2D( pointAToPointB, pointCToRef );
-	float cRefDotAC = DotProduct2D( pointAToPointC, pointCToRef );
-	float distFromCA = cRefDotAB * refDotAC - refDotAB * cRefDotAC;
-	if( distFromCA <= 0.f && refDotAC >= 0.f && cRefDotAC <= 0.f )
+	// Region 5: Line BC
+	if ( DotProduct2D( pointBToPointC.GetRotatedBy90Degrees(), pointBToRef ) <= 0.f && DotProduct2D( pointCToPointB, pointCToRef ) >= 0.f )
 	{
-		return GetNearestPointOnInfiniteLine2D( referencePosition, pointC, pointA );
+		return GetNearestPointOnInfiniteLine2D( referencePosition, pointB, pointC );
 	}
 
 	// Region 6: Line CA
-	float distFromBC = bRefDotAB * cRefDotAC - cRefDotAB * bRefDotAC;
-	if( distFromBC <= 0.f && ( bRefDotAC - bRefDotAB ) >= 0.f && ( cRefDotAB - cRefDotAC ) >= 0.f )
+	if( DotProduct2D( pointCToPointA.GetRotatedBy90Degrees(), pointCToRef ) <= 0.f && DotProduct2D( pointAToPointC, pointAToRef ) >= 0.f )
 	{
-		return GetNearestPointOnInfiniteLine2D( referencePosition, pointB, pointC );
+		return GetNearestPointOnInfiniteLine2D( referencePosition, pointC, pointA );
 	}
 
 	return referencePosition;
