@@ -38,8 +38,8 @@ void AddVertsForRing2D( VertexList& verts, Vec2 ringCenter, float ringRadius, fl
 	float innerRadius = ringRadius - halfThickness;
 	float outerRadius = ringRadius + halfThickness;
 	constexpr int NUM_SIDES = 32;
-	constexpr int NUM_TRIS = 2 * NUM_SIDES;	// Each side is a trapezoid
-	constexpr int NUM_VERTS = 3 * NUM_TRIS;
+	//constexpr int NUM_TRIS = 2 * NUM_SIDES;	// Each side is a trapezoid
+	//constexpr int NUM_VERTS = 3 * NUM_TRIS;
 	constexpr float DEGREES_PER_SIDE = 360.f / static_cast<float>( NUM_SIDES );
 
 	for( int sideNum = 0; sideNum < NUM_SIDES; sideNum++ )

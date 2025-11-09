@@ -1,6 +1,7 @@
 #include <math.h>
 #include "Engine/Math/MathUtils.hpp"
 #include "Engine/Math/Vec2.hpp"
+#include "Engine/Math/IntVec2.hpp"
 
 //-----------------------------------------------------------------------------------------------
 Vec2::Vec2( Vec2 const& copy )
@@ -17,6 +18,12 @@ Vec2::Vec2( float initialX, float initialY )
 {
 }
 
+//-----------------------------------------------------------------------------------------------
+Vec2::Vec2( IntVec2 const& copyFrom )
+{
+	x = static_cast<float>( copyFrom.x );
+	y = static_cast<float>( copyFrom.y );
+}
 
 //-----------------------------------------------------------------------------------------------
 Vec2 const Vec2::operator + ( Vec2 const& vecToAdd ) const
