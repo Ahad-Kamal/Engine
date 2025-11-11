@@ -14,5 +14,6 @@ public:
 	float m_rayMaxLength = 1.f;
 
 public:
+	RaycastResult2D() = default;
 	RaycastResult2D( Vec2 const& rayStartPos, Vec2 const& rayFwdNormal, float rayMaxLength );
 };

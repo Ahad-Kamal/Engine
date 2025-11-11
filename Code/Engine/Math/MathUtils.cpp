@@ -374,6 +374,68 @@ Vec2 GetNearestPointOnLineSegment2D( Vec2 const& referencePosition, Vec2 const& 
 	return GetNearestPointOnInfiniteLine2D( referencePosition, startPoint, endPoint );
 }
 
+RaycastResult2D RaycastVsDisc2D( Vec2 rayStart, Vec2 rayFwdNormal, float rayLength, Vec2 discCenter, float discRadius )
+{
+	RaycastResult2D result; // defaults to miss
+
+	Vec2 rayLeftNormal = rayFwdNormal.GetRotatedBy90Degrees();
+	Vec2 startToDisc = discCenter - rayStart;
+
+	// Check if too far left or right
+	float leftDistRayToDisc = DotProduct2D( startToDisc, rayLeftNormal );
+	if( leftDistRayToDisc >= discRadius )
+	{
+		return result; // miss on the left
+	}
+	if( leftDistRayToDisc <= discRadius )
+	{
+		return result; // miss on the right
+	}
+
+	// Check if too far front or back
+	float fwdDistRayToDisc = DotProduct2D( startToDisc, rayFwdNormal );
+	if( fwdDistRayToDisc >= rayLength + discRadius )
+	{
+		return result; // miss in front
+	}
+	if( fwdDistRayToDisc <= -discRadius )
+	{
+		return result; // miss in back
+	}
+
+	// Check if starting inside disc
+	if( IsPointInsideDisc2D( rayStart, discCenter, discRadius ) )
+	{
+		result.m_didImpact = true;
+		result.m_implactDist = 0.f;
+		result.m_impactPos = rayStart;
+		result.m_impactNormal = -rayFwdNormal;
+		return result;
+	}
+
+	// Calculate adjustment from impact point to nearest point to ray using Pythagorean theorem
+	float adjustmentDistance = sqrtf( ( discRadius * discRadius ) - ( leftDistRayToDisc * leftDistRayToDisc ) );
+	float impactDistance = fwdDistRayToDisc - adjustmentDistance; 
+
+	// Check if slightly far front or back
+	if( impactDistance >= rayLength )
+	{
+		return result; // miss slightly in front
+	}
+	if( impactDistance <= 0.f )
+	{
+		return result; // miss slightly in the back
+	}
+
+	result.m_didImpact = true;
+	result.m_implactDist = impactDistance;
+	result.m_impactPos = rayStart + ( rayFwdNormal * impactDistance );
+	result.m_impactNormal = ( result.m_impactPos - discCenter ).GetNormalized();
+
+	return result;
+	
+}
+
 Vec2 GetNearestPointOnCapsule2D( Vec2 const& referencePosition, Vec2 const& boneStart, Vec2 const& boneEnd, float radius )
 {
 	Vec2 boneStartToRef = referencePosition - boneStart;

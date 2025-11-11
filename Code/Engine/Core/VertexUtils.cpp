@@ -214,3 +214,9 @@ void AddVertsForSector2D( VertexList& verts, Vec2 sectorTip, float forwardDegree
 	}
 }
 
+//-----------------------------------------------------------------------------------------------
+void AddVertsForArrow2D( [[maybe_unused]] VertexList& verts, [[maybe_unused]] Vec2 startTail, [[maybe_unused]] Vec2 endTip, [[maybe_unused]] float thinkness, [[maybe_unused]] float arrowRadius, [[maybe_unused]] Rgba8 color )
+{
+
+}
+

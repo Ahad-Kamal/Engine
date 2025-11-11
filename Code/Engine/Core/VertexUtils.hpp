@@ -20,3 +20,4 @@ void AddVertsForCapsule2D( VertexList& verts, Vec2 boneStart, Vec2 boneEnd, floa
 void AddVertsForTriangle2D( VertexList& verts, Vec2 pointA, Vec2 pointB, Vec2 pointC, Rgba8 color ); // Counter Clockwise order
 void AddVertsForLineSegment2D( VertexList& verts, Vec2 startPoint, Vec2 endPoint, float thickness, Rgba8 color );
 void AddVertsForSector2D( VertexList& verts, Vec2 sectorTip, float forwardDegrees, float apertureDegrees, float radius, Rgba8 color );
+void AddVertsForArrow2D( VertexList& verts, Vec2 startTail, Vec2 endTip, float thinkness, float arrowRadius, Rgba8 color );

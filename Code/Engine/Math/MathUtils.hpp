@@ -1,4 +1,5 @@
 #pragma once
+#include "Engine/Math/RaycastUtils.hpp"
 
 struct Vec2;
 struct IntVec2;
@@ -56,6 +57,9 @@ Vec2 GetNearestPointOnCapsule2D( Vec2 const& referencePosition, Vec2 const& bone
 Vec2 GetNearestPointOnTriangle2D( Vec2 const& referencePosition, Vec2 const& pointA, Vec2 const& pointB, Vec2 const& pointC ); // Counter Clockwise order
 Vec2 GetNearestPointOnInfiniteLine2D( Vec2 const& referencePosition, Vec2 const& pointOnLine, Vec2 const& anotherPointOnLine );
 Vec2 GetNearestPointOnLineSegment2D( Vec2 const& referencePosition, Vec2 const& startPoint, Vec2 const& endPoint );
+
+// Raycasts
+RaycastResult2D RaycastVsDisc2D( Vec2 rayStart, Vec2 rayFwdNormal, float rayLength, Vec2 discCenter, float discRadius );
 
 // Transformations
 void TransformPosition2D( Vec2& posToTransform, float uniformScale, float rotationDegrees, Vec2 const& translation );
