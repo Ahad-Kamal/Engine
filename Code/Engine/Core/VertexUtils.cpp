@@ -80,25 +80,25 @@ void AddVertsForRing2D( VertexList& verts, Vec2 ringCenter, float ringRadius, fl
 	}
 }
 
-void AddVertsForAABB2D( VertexList& verts, AABB2 const& alignedBox, Rgba8 color )
+void AddVertsForAABB2D( VertexList& verts, AABB2 const& alignedBox, Rgba8 color, Vec2 uvMins, Vec2 uvMaxs )
 {
 	// Bottom Left Point
 	Vec3 bottomLeftPosition = Vec3( alignedBox.m_mins.x, alignedBox.m_mins.y );
-	Vertex bottomLeft = Vertex( bottomLeftPosition, color, Vec2( 0.f, 0.f ) );
+	Vertex bottomLeft = Vertex( bottomLeftPosition, color, uvMins );
 
 	// Bottom Right Point
 	Vec3 bottomRightPosition = Vec3( alignedBox.m_maxs.x, alignedBox.m_mins.y );
 	Vec2 bottomRightUV = Vec2( alignedBox.m_maxs.x, alignedBox.m_mins.y );
-	Vertex bottomRight = Vertex( bottomRightPosition, color, Vec2( 1, 0 ) );
+	Vertex bottomRight = Vertex( bottomRightPosition, color, Vec2( uvMaxs.x, uvMins.y ) );
 
 	// Top Left Point
 	Vec3 topLeftPosition = Vec3( alignedBox.m_mins.x, alignedBox.m_maxs.y );
 	Vec2 topLeftUV = Vec2( alignedBox.m_mins.x, alignedBox.m_maxs.y );
-	Vertex topLeft = Vertex( topLeftPosition, color, Vec2( 0, 1 ) );
+	Vertex topLeft = Vertex( topLeftPosition, color, Vec2( uvMins.x, uvMaxs.y ) );
 
 	// Top Right Point
 	Vec3 topRightPosition = Vec3( alignedBox.m_maxs.x, alignedBox.m_maxs.y );
-	Vertex topRight = Vertex( topRightPosition, color, Vec2( 1, 1 ) );
+	Vertex topRight = Vertex( topRightPosition, color, uvMaxs );
 
 	verts.push_back( bottomLeft );
 	verts.push_back( bottomRight );
