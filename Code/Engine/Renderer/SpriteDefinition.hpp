@@ -1,5 +1,12 @@
 #pragma once
+#include "Engine/Renderer/Texture.hpp"
+#include "Engine/Renderer/SpriteSheet.hpp"
+#include "Engine/Math/AABB2.hpp"
 
+
+//-----------------------------------------------------------------------------------------------
+struct Vec2;
+//class SpriteSheet;
 
 //-----------------------------------------------------------------------------------------------
 class SpriteDefinition
