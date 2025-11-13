@@ -15,6 +15,7 @@ constexpr int LINE_VERTS = 6;
 void AddVertsForDisc2D( VertexList& verts, Vec2 discCenter, float discRadius, Rgba8 color );
 void AddVertsForRing2D( VertexList& verts, Vec2 ringCenter, float ringRadius, float thickness, Rgba8 color );
 void AddVertsForAABB2D( VertexList& verts, AABB2 const& alignedBox, Rgba8 color, Vec2 uvMins = Vec2( 0.f, 0.f ), Vec2 uvMaxs = Vec2( 1.f, 1.f ) );
+void AddVertsForAABB2D( VertexList& verts, AABB2 const& alignedBox, Rgba8 color, AABB2 const& uvCoords );
 void AddVertsForOBB22D( VertexList& verts, OBB2 const& orientedBox, Rgba8 color );
 void AddVertsForCapsule2D( VertexList& verts, Vec2 boneStart, Vec2 boneEnd, float radius, Rgba8 color );
 void AddVertsForTriangle2D( VertexList& verts, Vec2 pointA, Vec2 pointB, Vec2 pointC, Rgba8 color ); // Counter Clockwise order

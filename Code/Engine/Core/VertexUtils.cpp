@@ -109,6 +109,35 @@ void AddVertsForAABB2D( VertexList& verts, AABB2 const& alignedBox, Rgba8 color,
 	verts.push_back( topRight );
 }
 
+void AddVertsForAABB2D( VertexList& verts, AABB2 const& alignedBox, Rgba8 color, AABB2 const& uvCoords )
+{
+	// Bottom Left Point
+	Vec3 bottomLeftPosition = Vec3( alignedBox.m_mins.x, alignedBox.m_mins.y );
+	Vertex bottomLeft = Vertex( bottomLeftPosition, color, uvCoords.m_mins );
+
+	// Bottom Right Point
+	Vec3 bottomRightPosition = Vec3( alignedBox.m_maxs.x, alignedBox.m_mins.y );
+	Vec2 bottomRightUV = Vec2( alignedBox.m_maxs.x, alignedBox.m_mins.y );
+	Vertex bottomRight = Vertex( bottomRightPosition, color, Vec2( uvCoords.m_maxs.x, uvCoords.m_mins.y ) );
+
+	// Top Left Point
+	Vec3 topLeftPosition = Vec3( alignedBox.m_mins.x, alignedBox.m_maxs.y );
+	Vec2 topLeftUV = Vec2( alignedBox.m_mins.x, alignedBox.m_maxs.y );
+	Vertex topLeft = Vertex( topLeftPosition, color, Vec2( uvCoords.m_mins.x, uvCoords.m_maxs.y ) );
+
+	// Top Right Point
+	Vec3 topRightPosition = Vec3( alignedBox.m_maxs.x, alignedBox.m_maxs.y );
+	Vertex topRight = Vertex( topRightPosition, color, uvCoords.m_maxs );
+
+	verts.push_back( bottomLeft );
+	verts.push_back( bottomRight );
+	verts.push_back( topRight );
+
+	verts.push_back( bottomLeft );
+	verts.push_back( topRight );
+	verts.push_back( topLeft );
+}
+
 void AddVertsForOBB22D( VertexList& verts, OBB2 const& orientedBox, Rgba8 color )
 {
 	Vec2 cornerPoints[ 4 ];
