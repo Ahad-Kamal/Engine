@@ -1,5 +1,5 @@
 #include "Engine/Renderer/SpriteDefinition.hpp"
-#include "Engine/Renderer/SpriteSheet.hpp"
+//#include "Engine/Renderer/SpriteSheet.hpp"
 
 SpriteDefinition::SpriteDefinition( SpriteSheet const& spriteSheet, int spriteIndex, Vec2 const& uvAtMins, Vec2 const& uvAtMaxs )
 	:	m_spriteSheet( spriteSheet )
