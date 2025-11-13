@@ -1,5 +1,5 @@
 #include "Engine/Renderer/SpriteDefinition.hpp"
-//#include "Engine/Renderer/SpriteSheet.hpp"
+#include "Engine/Renderer/SpriteSheet.hpp"
 
 SpriteDefinition::SpriteDefinition( SpriteSheet const& spriteSheet, int spriteIndex, Vec2 const& uvAtMins, Vec2 const& uvAtMaxs )
 	:	m_spriteSheet( spriteSheet )
@@ -18,7 +18,7 @@ void SpriteDefinition::GetUVs( Vec2& out_uvAtMins, Vec2& out_uvAtMaxs ) const
 
 AABB2 SpriteDefinition::GetUVs() const
 {
-	AABB2 uvBox = AABB2( m_uvAtMins, m_uvAtMaxs );
+	return AABB2( m_uvAtMins, m_uvAtMaxs );
 }
 
 SpriteSheet const& SpriteDefinition::GetSpriteSheet() const

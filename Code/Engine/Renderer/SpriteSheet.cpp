@@ -5,8 +5,8 @@
 SpriteSheet::SpriteSheet( Texture& texture, IntVec2 const& spriteGridLayout )
 	:	m_texture( texture )
 {
-	int numSprites = spriteGridLayout.x * spriteGridLayout.y;
-	m_spriteDefs.resize( numSprites );
+	//int numSprites = spriteGridLayout.x * spriteGridLayout.y;
+	//m_spriteDefs.resize( numSprites );
 
 	for( int spriteY = 0; spriteY < spriteGridLayout.y; spriteY++ )
 	{
@@ -19,7 +19,7 @@ SpriteSheet::SpriteSheet( Texture& texture, IntVec2 const& spriteGridLayout )
 			float uvMaxY = static_cast<float>( spriteGridLayout.y - spriteY ) / static_cast<float>( spriteGridLayout.y );
 
 			int spriteIndex = spriteX + ( spriteY * spriteGridLayout.x );
-			m_spriteDefs[ spriteIndex ] = SpriteDefinition( *this, spriteIndex, Vec2( uvMinX, uvMinY ), Vec2( uvMaxX, uvMaxY ) );
+			m_spriteDefs.emplace_back( *this, spriteIndex, Vec2( uvMinX, uvMinY ), Vec2( uvMaxX, uvMaxY ) ) ;
 		}
 	}
 }
@@ -31,7 +31,7 @@ Texture& SpriteSheet::GetTexture() const
 
 int SpriteSheet::GetNumSprites() const
 {
-	return m_spriteDefs.size();
+	return static_cast<int>( m_spriteDefs.size() );
 }
 
 SpriteDefinition const& SpriteSheet::GetSpriteDef( int spriteIndex ) const
