@@ -4,6 +4,8 @@
 
 
 //-----------------------------------------------------------------------------------------------
+extern unsigned char const KEYCODE_LEFT_MOUSE;
+extern unsigned char const KEYCODE_RIGHT_MOUSE;
 extern unsigned char const KEYCODE_ESC;
 extern unsigned char const KEYCODE_SPACE;
 extern unsigned char const KEYCODE_ENTER;

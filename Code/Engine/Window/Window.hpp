@@ -2,6 +2,9 @@
 #include <string>
 
 
+//-----------------------------------------------------------------------------------------------
+struct Vec2;
+
 //----------------------------------------------------------------------------------------------
 struct WindowConfig
 {
@@ -20,6 +23,8 @@ public:
 	void Shutdown();
 	void BeginFrame();
 	void EndFrame();
+
+	Vec2 GetNormalizedMouseUV() const;
 
 private:
 	void CreateOSWindow();

@@ -45,6 +45,20 @@ void Window::EndFrame()
 }
 
 //-----------------------------------------------------------------------------------------------
+Vec2 Window::GetNormalizedMouseUV() const
+{
+	HWND windowHandle = static_cast<HWND>( m_windowHandle );
+	POINT cursorCoords;
+	RECT clientRect;
+	::GetCursorPos( &cursorCoords );
+	::ScreenToClient( windowHandle, &cursorCoords );
+	::GetClientRect( windowHandle, &clientRect );
+	float cursorX = static_cast<float>( cursorCoords.x ) / static_cast<float>( clientRect.right );
+	float cursorY = static_cast<float>( cursorCoords.y ) / static_cast<float>( clientRect.bottom );
+	return Vec2( cursorX, 1.f - cursorY );
+}
+
+//-----------------------------------------------------------------------------------------------
 // Handles Windows (Win32) messages/events; i.e. the OS is trying to tell us something happened.
 // This function is called back by Windows whenever we tell it to (by calling DispatchMessage).
 LRESULT CALLBACK WindowsMessageHandlingProcedure( HWND windowHandle, UINT wmMessageCode, WPARAM wParam, LPARAM lParam )
@@ -59,23 +73,62 @@ LRESULT CALLBACK WindowsMessageHandlingProcedure( HWND windowHandle, UINT wmMess
 			//return 0; // "Consumes" this message (tells Windows "okay, we handled it")
 		}
 
+		// Check if left mouse button is down
+		case WM_LBUTTONDOWN: 
+		{
+			if( g_engine->m_input )
+			{
+				g_engine->m_input->HandleKeyPressed( KEYCODE_LEFT_MOUSE );
+			}
+			return 0;
+		}
+		
+		// Check if left mouse button is up
+		case WM_LBUTTONUP:
+		{
+			if( g_engine->m_input )
+			{
+				g_engine->m_input->HandleKeyReleased( KEYCODE_LEFT_MOUSE );
+			}
+			return 0;
+		}
+
+		// Check if right mouse button is down
+		case WM_RBUTTONDOWN:
+		{
+			if( g_engine->m_input )
+			{
+				g_engine->m_input->HandleKeyPressed( KEYCODE_RIGHT_MOUSE );
+			}
+			return 0;
+		}
+
+		// Check if right mouse button is up
+		case WM_RBUTTONUP:
+		{
+			if( g_engine->m_input )
+			{
+				g_engine->m_input->HandleKeyReleased( KEYCODE_RIGHT_MOUSE );
+			}
+			return 0;
+		}
+
 		// Raw physical keyboard "key-was-just-depressed" event (case-insensitive, not translated)
 		case WM_KEYDOWN:
 		{
 			unsigned char asKey = (unsigned char)wParam;
 			g_engine->m_input->HandleKeyPressed( asKey );
 
-			break;
+			return 0;
 		}
 
 		// Raw physical keyboard "key-was-just-released" event (case-insensitive, not translated)
-		// Move to App Keyup?
 		case WM_KEYUP:
 		{
 			unsigned char asKey = (unsigned char)wParam;
 			g_engine->m_input->HandleKeyReleased( asKey );
 
-			break;
+			return 0;
 		}
 	}
 
@@ -107,8 +160,8 @@ void Window::CreateOSWindow(  )
 
 	// Get desktop rect, dimensions, aspect
 	RECT desktopRect;
-	m_windowHandle = GetDesktopWindow();
-	GetClientRect( (HWND) m_windowHandle, &desktopRect );
+	HWND windowHandle = GetDesktopWindow();
+	GetClientRect( (HWND) windowHandle, &desktopRect );
 	float desktopWidth = (float)( desktopRect.right - desktopRect.left );
 	float desktopHeight = (float)( desktopRect.bottom - desktopRect.top );
 	float desktopAspect = desktopWidth / desktopHeight;
@@ -163,9 +216,11 @@ void Window::CreateOSWindow(  )
 	SetFocus( hWnd );
 
 	m_displayDeviceContext = GetDC( hWnd );
+	m_windowHandle = hWnd;
 
 	HCURSOR cursor = LoadCursor( NULL, IDC_ARROW );
 	SetCursor( cursor );
+
 }
 
 void Window::RunMessagePump()
