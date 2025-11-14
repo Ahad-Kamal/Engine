@@ -244,8 +244,19 @@ void AddVertsForSector2D( VertexList& verts, Vec2 sectorTip, float forwardDegree
 }
 
 //-----------------------------------------------------------------------------------------------
-void AddVertsForArrow2D( [[maybe_unused]] VertexList& verts, [[maybe_unused]] Vec2 startTail, [[maybe_unused]] Vec2 endTip, [[maybe_unused]] float thinkness, [[maybe_unused]] float arrowRadius, [[maybe_unused]] Rgba8 color )
+void AddVertsForArrow2D( VertexList& verts, Vec2 tailPos, Vec2 tipPos, float thinkness, float arrowRadius, Rgba8 color )
 {
+	Vec2 tailToTip = tipPos - tailPos;
+	float taiLToTipDist = tailToTip.GetLength();
+	Vec2 tailToTipNormal = tailToTip.GetNormalized();
+	Vec2 lineEndPos = ( tailToTipNormal * ( taiLToTipDist - arrowRadius ) ) + tailPos;
 
+	AddVertsForLineSegment2D( verts, tailPos, lineEndPos, thinkness, color );
+
+	Vec2 trianglePointA = tipPos;
+	Vec2 trianglePointB = ( tailToTipNormal.GetRotatedBy90Degrees() * arrowRadius ) + lineEndPos;
+	Vec2 trianglePointC = ( tailToTipNormal.GetRotatedByMinus90Degrees() * arrowRadius ) + lineEndPos;
+
+	AddVertsForTriangle2D( verts, trianglePointA, trianglePointB, trianglePointC, color );
 }
 
