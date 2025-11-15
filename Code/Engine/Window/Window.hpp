@@ -32,6 +32,6 @@ private:
 
 public:
 	WindowConfig m_config;
-	void* m_displayDeviceContext = 0;
-	void* m_windowHandle = 0;
+	void* m_displayDeviceContext = nullptr;
+	void* m_windowHandle = nullptr;
 };
