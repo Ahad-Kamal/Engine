@@ -6,6 +6,10 @@
 //-----------------------------------------------------------------------------------------------
 extern unsigned char const KEYCODE_LEFT_MOUSE;
 extern unsigned char const KEYCODE_RIGHT_MOUSE;
+extern unsigned char const KEYCODE_UP_ARROW;
+extern unsigned char const KEYCODE_LEFT_ARROW;
+extern unsigned char const KEYCODE_DOWN_ARROW;
+extern unsigned char const KEYCODE_RIGHT_ARROW;
 extern unsigned char const KEYCODE_ESC;
 extern unsigned char const KEYCODE_SPACE;
 extern unsigned char const KEYCODE_ENTER;

@@ -7,6 +7,10 @@
 //-----------------------------------------------------------------------------------------------
 unsigned char const KEYCODE_LEFT_MOUSE = VK_LBUTTON;
 unsigned char const KEYCODE_RIGHT_MOUSE = VK_RBUTTON;
+unsigned char const KEYCODE_UP_ARROW = VK_UP;
+unsigned char const KEYCODE_LEFT_ARROW = VK_LEFT;
+unsigned char const KEYCODE_DOWN_ARROW = VK_DOWN;
+unsigned char const KEYCODE_RIGHT_ARROW = VK_RIGHT;
 unsigned char const KEYCODE_ESC = VK_ESCAPE;
 unsigned char const KEYCODE_SPACE = VK_SPACE;
 unsigned char const KEYCODE_ENTER = VK_RETURN;
