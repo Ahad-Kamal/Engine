@@ -387,7 +387,7 @@ RaycastResult2D RaycastVsDisc2D( Vec2 rayStart, Vec2 rayFwdNormal, float rayLeng
 	{
 		return result; // miss on the left
 	}
-	if( leftDistRayToDisc <= discRadius )
+	if( leftDistRayToDisc <= -discRadius )
 	{
 		return result; // miss on the right
 	}
