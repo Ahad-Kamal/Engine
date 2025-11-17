@@ -41,6 +41,25 @@ const std::string Stringf( int maxLength, char const* format, ... )
 	return returnValue;
 }
 
+//-----------------------------------------------------------------------------------------------
+Strings SplitStringOnDelimiter( std::string const& originalString, char delimiterToSplitOn )
+{
+	Strings splitStrings;
+	std::string orignalStringCopy = originalString;
+	std::string currentString;
+
+	size_t indexToSplit = orignalStringCopy.find( delimiterToSplitOn );
+	while( indexToSplit != std::string::npos )
+	{
+		currentString = orignalStringCopy.substr( 0, indexToSplit );
+		splitStrings.push_back( currentString );
+		orignalStringCopy.erase( 0, indexToSplit + 1 );
+		indexToSplit = orignalStringCopy.find( delimiterToSplitOn );
+	}
+	splitStrings.push_back( orignalStringCopy );
+
+	return splitStrings;
+}
 
 
 
