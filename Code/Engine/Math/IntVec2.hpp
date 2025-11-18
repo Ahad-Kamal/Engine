@@ -25,6 +25,7 @@ public:
 	// Mutators (non-const methods)
 	void Rotate90Degrees();
 	void RotateMinus90Degrees();
+	void SetFromText( char const* text );
 
 	// Operators (const)
 	IntVec2 const	operator+( IntVec2 const& vecToAdd ) const;

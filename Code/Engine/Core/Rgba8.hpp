@@ -9,6 +9,7 @@ public:
 	unsigned char a;
 
 	void ScaleAlpha( float alphaMultiplier );
+	void SetFromText( char const* text );
 
 public:
 	Rgba8();

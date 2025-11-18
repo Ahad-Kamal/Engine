@@ -2,6 +2,8 @@
 #include "Engine/Math/MathUtils.hpp"
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Math/IntVec2.hpp"
+#include "Engine/Core/StringUtils.hpp"
+#include "Engine/Core/ErrorWarningAssert.hpp"
 
 //-----------------------------------------------------------------------------------------------
 Vec2::Vec2( Vec2 const& copy )
@@ -59,7 +61,7 @@ Vec2 const Vec2::operator*( Vec2 const& vecToMultiply ) const
 	return Vec2( x * vecToMultiply.x, y * vecToMultiply.y );
 }
 
-
+//-----------------------------------------------------------------------------------------------
 Vec2 const Vec2::MakeFromPolarDegrees(float orientationDegrees, float length /* = 1.f */)
 {
 	float newX = length * CosDegrees(orientationDegrees);
@@ -68,6 +70,7 @@ Vec2 const Vec2::MakeFromPolarDegrees(float orientationDegrees, float length /* 
 	return Vec2( newX, newY );
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec2 const Vec2::MakeFromPolarRadians(float orientationRadians, float length /* = 1.f */)
 {
 	float newX = length * cosf(orientationRadians);
@@ -76,40 +79,47 @@ Vec2 const Vec2::MakeFromPolarRadians(float orientationRadians, float length /* 
 	return Vec2( newX, newY );
 }
 
+//-----------------------------------------------------------------------------------------------
 float Vec2::GetLength() const
 {
 	float length = sqrtf((x*x) + (y*y));
 	return length;
 }
 
+//-----------------------------------------------------------------------------------------------
 float Vec2::GetLengthSquared() const
 {
 	float lengthSquared = (x * x) + (y * y);
 	return lengthSquared;
 }
 
+//-----------------------------------------------------------------------------------------------
 float Vec2::GetOrientationDegrees() const
 {
 	float orientation = Atan2Degrees(y, x);
 	return orientation;
 }
 
+//-----------------------------------------------------------------------------------------------
 float Vec2::GetOrientationRadians() const
 {
 	float orientation = Atan2Degrees(y, x);
 	return ConvertDegreesToRadians(orientation);
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec2 const Vec2::GetRotatedBy90Degrees() const
 {
 	return Vec2(-y, x);
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec2 const Vec2::GetRotatedByMinus90Degrees() const
 {
 	return Vec2(y, -x);
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec2 const Vec2::GetRotatedByDegrees(float rotationDegrees) const
 {
 	float orientation = GetOrientationDegrees();
@@ -123,6 +133,7 @@ Vec2 const Vec2::GetRotatedByDegrees(float rotationDegrees) const
 	return Vec2( newX, newY );
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec2 const Vec2::GetRotatedByRadians(float rotationRadians) const
 {
 	float orientation = GetOrientationDegrees();
@@ -136,6 +147,7 @@ Vec2 const Vec2::GetRotatedByRadians(float rotationRadians) const
 	return Vec2( newX, newY );
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec2 const Vec2::GetClamped(float maxLength) const
 {
 	float orientation = GetOrientationDegrees();
@@ -150,12 +162,11 @@ Vec2 const Vec2::GetClamped(float maxLength) const
 
 		return Vec2( newX, newY );
 	}
-	else
-	{
-		return Vec2( x, y );
-	}
+	
+	return Vec2( x, y );
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec2 const Vec2::GetNormalized() const
 {
 	float orientation = GetOrientationDegrees();
@@ -167,6 +178,7 @@ Vec2 const Vec2::GetNormalized() const
 	return Vec2( newX, newY );
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec2 const Vec2::GetReflected( Vec2 const& normalOfSurfaceToReflectOffOf ) const
 {
 	float projection = DotProduct2D( *this, normalOfSurfaceToReflectOffOf );
@@ -180,6 +192,7 @@ Vec2 const Vec2::GetReflected( Vec2 const& normalOfSurfaceToReflectOffOf ) const
 	return reflectedVector;
 }
 
+//-----------------------------------------------------------------------------------------------
 void Vec2::SetOrientationDegrees(float newOrientationDegrees)
 {
 	float orientation = newOrientationDegrees;
@@ -187,10 +200,9 @@ void Vec2::SetOrientationDegrees(float newOrientationDegrees)
 
 	x = length * CosDegrees(orientation);
 	y = length * SinDegrees(orientation);
-
-	return;
 }
 
+//-----------------------------------------------------------------------------------------------
 void Vec2::SetOrientationRadians(float newOrientationRadians)
 {
 	float orientation = ConvertRadiansToDegrees(newOrientationRadians);
@@ -198,10 +210,9 @@ void Vec2::SetOrientationRadians(float newOrientationRadians)
 
 	x = length * CosDegrees(orientation);
 	y = length * SinDegrees(orientation);
-
-	return;
 }
 
+//-----------------------------------------------------------------------------------------------
 void Vec2::SetPolarDegrees(float newOrientationDegrees, float newLength)
 {
 	float orientation = newOrientationDegrees;
@@ -209,10 +220,9 @@ void Vec2::SetPolarDegrees(float newOrientationDegrees, float newLength)
 
 	x = length * CosDegrees(orientation);
 	y = length * SinDegrees(orientation);
-
-	return;
 }
 
+//-----------------------------------------------------------------------------------------------
 void Vec2::SetPolarRadians(float newOrientationRadians, float newLength)
 {
 	float orientation = ConvertRadiansToDegrees(newOrientationRadians);
@@ -220,26 +230,25 @@ void Vec2::SetPolarRadians(float newOrientationRadians, float newLength)
 
 	x = length * CosDegrees(orientation);
 	y = length * SinDegrees(orientation);
-
-	return;
 }
 
+//-----------------------------------------------------------------------------------------------
 void Vec2::Rotate90Degrees()
 {
 	float temp = x;
 	x = -y;
 	y = temp;
-	return;
 }
 
+//-----------------------------------------------------------------------------------------------
 void Vec2::RotateMinus90Degrees()
 {
 	float temp = x;
 	x = y;
 	y = -temp;
-	return;
 }
 
+//-----------------------------------------------------------------------------------------------
 void Vec2::RotateDegrees(float rotationDegrees)
 {
 	float orientation = GetOrientationDegrees();
@@ -249,10 +258,9 @@ void Vec2::RotateDegrees(float rotationDegrees)
 
 	x = length * CosDegrees(orientation);
 	y = length * SinDegrees(orientation);
-
-	return;
 }
 
+//-----------------------------------------------------------------------------------------------
 void Vec2::RotateRadians(float rotationRadians)
 {
 	float orientation = GetOrientationDegrees();
@@ -262,10 +270,9 @@ void Vec2::RotateRadians(float rotationRadians)
 
 	x = length * CosDegrees(orientation);
 	y = length * SinDegrees(orientation);
-
-	return;
 }
 
+//-----------------------------------------------------------------------------------------------
 void Vec2::SetLength(float newLength)
 {
 	float orientation = GetOrientationDegrees();
@@ -273,10 +280,9 @@ void Vec2::SetLength(float newLength)
 
 	x = length * CosDegrees(orientation);
 	y = length * SinDegrees(orientation);
-
-	return;
 }
 
+//-----------------------------------------------------------------------------------------------
 void Vec2::ClampLength(float maxLength)
 {
 	float orientation = GetOrientationDegrees();
@@ -288,15 +294,10 @@ void Vec2::ClampLength(float maxLength)
 
 		x = length * CosDegrees(orientation);
 		y = length * SinDegrees(orientation);
-
-		return;
-	}
-	else
-	{
-		return;
 	}
 }
 
+//-----------------------------------------------------------------------------------------------
 void Vec2::Normalize()
 {
 	float orientation = GetOrientationDegrees();
@@ -304,10 +305,9 @@ void Vec2::Normalize()
 
 	x = length * CosDegrees(orientation);
 	y = length * SinDegrees(orientation);
-
-	return;
 }
 
+//-----------------------------------------------------------------------------------------------
 float Vec2::NormalizeAndGetPreviousLength()
 {
 	float orientation = GetOrientationDegrees();
@@ -320,6 +320,7 @@ float Vec2::NormalizeAndGetPreviousLength()
 	return prevLength;
 }
 
+//-----------------------------------------------------------------------------------------------
 void Vec2::Reflect( Vec2 const& normalOfSurfaceToReflectOffOf )
 {
 	float projection = DotProduct2D( *this, normalOfSurfaceToReflectOffOf );
@@ -329,6 +330,18 @@ void Vec2::Reflect( Vec2 const& normalOfSurfaceToReflectOffOf )
 	Vec2 tangentialVector = *this - projectedVector;
 
 	*this = tangentialVector - projectedVector;
+}
+
+//-----------------------------------------------------------------------------------------------
+void Vec2::SetFromText( char const* text )
+{
+	std::vector<std::string> splitText = SplitStringOnDelimiter( text, ',' );
+	GUARANTEE_OR_DIE( splitText.size() == 2, "Error Vec2 SetFromText: invalid input" );
+	
+	char const* xValue = splitText[ 0 ].c_str();
+	char const* yValue = splitText[ 1 ].c_str();
+	x = static_cast<float>( atof( xValue ) );
+	y = static_cast<float>( atof( yValue ) );
 }
 
 //-----------------------------------------------------------------------------------------------
