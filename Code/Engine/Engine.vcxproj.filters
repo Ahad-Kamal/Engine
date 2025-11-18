@@ -29,6 +29,9 @@
     <Filter Include="ThirdParty\stb">
       <UniqueIdentifier>{1f824ff2-7721-4f3a-85bf-a21dc693aa62}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ThirdParty\TinyXML2">
+      <UniqueIdentifier>{c08908e2-cc91-4d1d-accb-f64abff7a3e8}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Math\Vec2.cpp">
@@ -126,6 +129,9 @@
     </ClCompile>
     <ClCompile Include="Renderer\BitmapFont.cpp">
       <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdParty\TinyXML2\tinyxml2.cpp">
+      <Filter>ThirdParty\TinyXML2</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -251,6 +257,9 @@
     </ClInclude>
     <ClInclude Include="Renderer\BitmapFont.hpp">
       <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\TinyXML2\tinyxml2.h">
+      <Filter>ThirdParty\TinyXML2</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
