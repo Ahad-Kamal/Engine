@@ -20,6 +20,20 @@ IntVec2::IntVec2( int initialX, int initialY )
 }
 
 //-----------------------------------------------------------------------------------------------
+IntVec2 const IntVec2::MakeFromText( char const* text )
+{
+	std::vector<std::string> splitText = SplitStringOnDelimiter( text, ',' );
+	GUARANTEE_OR_DIE( splitText.size() == 2, "Error IntVec2 SetFromText: invalid input" );
+
+	char const* xValue = splitText[ 0 ].c_str();
+	char const* yValue = splitText[ 1 ].c_str();
+	int newX = atoi( xValue );
+	int newY = atoi( yValue );
+
+	return IntVec2( newX, newY );
+}
+
+//-----------------------------------------------------------------------------------------------
 float IntVec2::GetLength() const
 {
 	float length = sqrtf( ( static_cast<float>( x ) * static_cast<float>( x ) ) + ( static_cast<float>( y ) * static_cast<float>( y ) ) );

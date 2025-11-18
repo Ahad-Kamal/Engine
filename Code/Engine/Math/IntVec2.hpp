@@ -13,6 +13,9 @@ public:
 	explicit IntVec2( int initialX, int initialY );
 	~IntVec2() {};
 
+	// Static methods (creation functions)
+	static IntVec2 const MakeFromText( char const* text );
+
 	// Accessors (const methods)
 	float GetLength() const;
 	int GetLengthSquared() const;

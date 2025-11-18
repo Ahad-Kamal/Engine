@@ -21,6 +21,7 @@ public:
 	// Static methods (creation functions)
 	static Vec2 const MakeFromPolarDegrees( float orientationDegrees, float length = 1.f );
 	static Vec2 const MakeFromPolarRadians( float orientationRadians, float length = 1.f );
+	static Vec2 const MakeFromText( char const* text );
 
 	// Accessors (const methods)
 	float GetLength() const;

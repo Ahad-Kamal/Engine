@@ -8,6 +8,9 @@ public:
 	unsigned char b;
 	unsigned char a;
 
+	// Static methods (creation functions)
+	static Rgba8 const MakeFromText( char const* text );
+
 	void ScaleAlpha( float alphaMultiplier );
 	void SetFromText( char const* text );
 

@@ -22,6 +22,35 @@ Rgba8::Rgba8(unsigned redByte, unsigned greenByte, unsigned blueByte, unsigned a
 }
 
 //-----------------------------------------------------------------------------------------------
+Rgba8 const Rgba8::MakeFromText( char const* text )
+{
+	std::vector<std::string> splitText = SplitStringOnDelimiter( text, ',' );
+	GUARANTEE_OR_DIE( ( splitText.size() == 3 || splitText.size() == 4 ), "Error Rgba8 SetFromText: invalid input" );
+
+	int redValue = std::stoi( splitText[ 0 ] );
+	int greenValue = std::stoi( splitText[ 1 ] );
+	int blueValue = std::stoi( splitText[ 2 ] );
+
+	unsigned char newR = static_cast<unsigned char>( redValue );
+	unsigned char newG = static_cast<unsigned char>( greenValue );
+	unsigned char newB = static_cast<unsigned char>( blueValue );
+	unsigned char newA;
+
+	if( splitText.size() == 3 )
+	{
+		newA = 255;
+	
+	}
+	else
+	{
+		int alphaValue = std::stoi( splitText[ 3 ] );
+		newA = static_cast<unsigned char>( alphaValue );
+	}
+
+	return Rgba8( newR, newG, newB, newA );
+}
+
+//-----------------------------------------------------------------------------------------------
 void Rgba8::ScaleAlpha( float alphaMultiplier )
 {
 	a = static_cast<unsigned char> ( alphaMultiplier * static_cast<float>( a ) );

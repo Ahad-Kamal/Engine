@@ -80,6 +80,20 @@ Vec2 const Vec2::MakeFromPolarRadians(float orientationRadians, float length /* 
 }
 
 //-----------------------------------------------------------------------------------------------
+Vec2 const Vec2::MakeFromText( char const* text )
+{
+	std::vector<std::string> splitText = SplitStringOnDelimiter( text, ',' );
+	GUARANTEE_OR_DIE( splitText.size() == 2, "Error Vec2 SetFromText: invalid input" );
+
+	char const* xValue = splitText[ 0 ].c_str();
+	char const* yValue = splitText[ 1 ].c_str();
+	float newX = static_cast<float>( atof( xValue ) );
+	float newY = static_cast<float>( atof( yValue ) );
+
+	return Vec2( newX, newY );
+}
+
+//-----------------------------------------------------------------------------------------------
 float Vec2::GetLength() const
 {
 	float length = sqrtf((x*x) + (y*y));
