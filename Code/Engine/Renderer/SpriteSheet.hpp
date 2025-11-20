@@ -1,6 +1,7 @@
 #pragma once
 #include "Engine/Renderer/Texture.hpp"
 #include "Engine/Math/AABB2.hpp"
+#include "Engine/Renderer/SpriteDefinition.hpp"
 #include <vector>
 
 

@@ -1,6 +1,14 @@
 #include "Engine/Math/AABB2.hpp"
 #include "Engine/Math/MathUtils.hpp"
 
+AABB2::AABB2()
+{
+	m_mins.x = 0.f;
+	m_mins.y = 0.f;
+	m_maxs.x = 1.f;
+	m_maxs.y = 1.f;
+}
+
 AABB2::AABB2( AABB2 const& copyFrom )
 {
 	m_mins = copyFrom.m_mins;
