@@ -50,11 +50,11 @@ bool NamedStrings::GetValue( std::string const& keyName, bool defaultValue ) con
 
 	std::string boolValue = m_keyValuePairs.at( keyName );
 	
-	if( boolValue == "true" || boolValue == "True" || boolValue == "1" )
+	if( boolValue == "true" || boolValue == "True" || boolValue == "t" || boolValue == "T" || boolValue == "1" )
 	{
 		return true;
 	}
-	if( boolValue == "false" || boolValue == "False" || boolValue == "0" )
+	if( boolValue == "false" || boolValue == "False" || boolValue == "f" || boolValue == "F" || boolValue == "0" )
 	{
 		return false;
 	}
