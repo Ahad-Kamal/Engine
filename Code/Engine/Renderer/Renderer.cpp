@@ -101,13 +101,13 @@ void Renderer::BeginCamera( Camera const& camera)
 }
 
 //-----------------------------------------------------------------------------------------------
-void Renderer::EndCamera([[maybe_unused]] Camera const& camera)
+void Renderer::EndCamera( [[maybe_unused]] Camera const& camera)
 {
 
 }
 
 //-----------------------------------------------------------------------------------------------
-void Renderer::DrawVertexArray(int numVertexes, Vertex const* vertexes)
+void Renderer::DrawVertexArray( int numVertexes, Vertex const* vertexes )
 {
 	glBegin(GL_TRIANGLES);
 	for (int i = 0; i < numVertexes; ++i)
@@ -158,21 +158,12 @@ Texture* Renderer::CreateOrGetTextureFromFile( char const* imageFilePath )
 //-----------------------------------------------------------------------------------------------
 BitmapFont* Renderer::CreateOrGetBitmapFont( char const* bitmapFontFilePathWithNoExtension )
 {
-	// See if we already have this texture previously loaded
-	/*std::string bitmapFontFileName = bitmapFontFilePathWithNoExtension;
-	std::string fileExtension = ".png";
-	std::string bitmapFontFilePath = bitmapFontFileName + fileExtension;*/
-	//Texture* existingTexture = GetTextureForFileName( bitmapFontFilePath.c_str() ); // You need to write this
-	
 	BitmapFont* existingFont = GetBitmapFontFromFileName( bitmapFontFilePathWithNoExtension );
 	if( existingFont )
 	{
-		//return new BitmapFont( bitmapFontFilePathWithNoExtension, *existingTexture );
 		return existingFont;
 	}
 
-	// Never seen this texture before!  Let's load it.
-	//Texture* newFont = CreateTextureFromFile( bitmapFontFilePath.c_str() );
 	BitmapFont* newFont = CreateBitmapFontFromFile( bitmapFontFilePathWithNoExtension );
 	return newFont;
 }
@@ -271,26 +262,13 @@ BitmapFont* Renderer::GetBitmapFontFromFileName( char const* bitmapFontFilePathW
 //-----------------------------------------------------------------------------------------------
 BitmapFont* Renderer::CreateBitmapFontFromFile( char const* bitmapFontFilePathWithNoExtension )
 {
-	IntVec2 dimensions = IntVec2( 0, 0 );		// This will be filled in for us to indicate image width & height
-	int bytesPerTexel = 0;					// ...and how many color components the image had (e.g. 3=RGB=24bit, 4=RGBA=32bit)
-	
 	std::string bitmapFontFileName = bitmapFontFilePathWithNoExtension;
 	std::string fileExtension = ".png";
 	std::string bitmapFontFilePath = bitmapFontFileName + fileExtension;
 
-	// Load (and decompress) the image RGB(A) bytes from a file on disk into a memory buffer (array of bytes)
-	stbi_set_flip_vertically_on_load( 1 ); // We prefer uvTexCoords has origin (0,0) at BOTTOM LEFT
-	unsigned char* texelData = stbi_load( bitmapFontFilePath.c_str(), &dimensions.x, &dimensions.y, &bytesPerTexel, 0 );
-
-	// Check if the load was successful
-	GUARANTEE_OR_DIE( texelData, Stringf( "Failed to load image \"%s\"", bitmapFontFilePath.c_str() ) );
-
-	Texture* newTexture = CreateTextureFromData( bitmapFontFilePath.c_str(), dimensions, bytesPerTexel, texelData );
+	Texture* newTexture = CreateOrGetTextureFromFile( bitmapFontFilePath.c_str() );
 	BitmapFont* newFont = new BitmapFont( bitmapFontFilePathWithNoExtension, *newTexture );
 	m_loadedFonts.push_back( newFont );
-
-	// Free the raw image texel data now that we've sent a copy of it down to the GPU to be stored in video memory
-	stbi_image_free( texelData );
 
 	return newFont;
 }
