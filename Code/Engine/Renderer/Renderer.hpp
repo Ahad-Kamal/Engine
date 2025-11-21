@@ -1,4 +1,5 @@
 #pragma once
+#include "Engine/Renderer/BitmapFont.hpp"
 #include <vector>
 
 
@@ -34,15 +35,21 @@ public:
 	void DrawVertexArray( int numVertexes, Vertex const* vertexes );	
 	void DrawVertexArray( std::vector<Vertex> const& verts );
 
-	Texture* GetTextureForFileName( char const* imageFilePath );
 	Texture* CreateOrGetTextureFromFile( char const* imageFilePath );
+	BitmapFont* CreateOrGetBitmapFont( char const* bitmapFontFilePathWithNoExtension );
+	void BindTexture( Texture* texture );
+
+private:
+	Texture* GetTextureFromFileName( char const* imageFilePath );
 	Texture* CreateTextureFromFile( char const* imageFilePath );
 	Texture* CreateTextureFromData( char const* name, IntVec2 dimensions, int bytesPerTexel, uint8_t* texelData );
-	void BindTexture( Texture* texture );
+	BitmapFont* GetBitmapFontFromFileName( char const* bitmapFontFilePathWithNoExtension );
+	BitmapFont* CreateBitmapFontFromFile( char const* bitmapFontFilePathWithNoExtension );
 
 public:
 	RenderConfig m_config;
 
 private:
 	std::vector<Texture*> m_loadedTextures;
+	std::vector<BitmapFont*> m_loadedFonts;
 };

@@ -13,15 +13,16 @@ Texture& BitmapFont::GetTexture()
 	return m_fontGlyphsSpriteSheet.GetTexture();
 }
 
-void BitmapFont::AddVertsForText2D( std::vector<Vertex>& vertexArray, Vec2 textMins, [[maybe_unused]] float cellHeight, std::string const& text, Rgba8 tint /*= Rgba8()*/, [[maybe_unused]] float cellAspectScale /*= 1.f */ )
+void BitmapFont::AddVertsForText2D( std::vector<Vertex>& vertexArray, Vec2 textMins, float cellHeight, std::string const& text, Rgba8 tint /*= Rgba8()*/, [[maybe_unused]] float cellAspectScale /*= 1.f */ )
 {
 	// tier 1
 	for( int textIndex = 0; textIndex < text.length(); textIndex++ )
 	{
-		AABB2 textBox = AABB2( textMins.x, textMins.y, textMins.x + m_fontDefaultAspect, textMins.y + m_fontDefaultAspect );
-		AABB2 uvBox = AABB2();
+		AABB2 textBox = AABB2( textMins.x, textMins.y, textMins.x + cellHeight, textMins.y + cellHeight );
+		const SpriteDefinition& glyphSpriteDef = m_fontGlyphsSpriteSheet.GetSpriteDef( text[ textIndex ] );
+		AABB2 uvBox = glyphSpriteDef.GetUVs();
 		AddVertsForAABB2D( vertexArray, textBox, tint, uvBox );
-		textMins.x += m_fontDefaultAspect;
+		textMins.x += cellHeight;
 	}
 }
 
