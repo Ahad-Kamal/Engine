@@ -13,6 +13,9 @@ public:
 
 	void ScaleAlpha( float alphaMultiplier );
 	void SetFromText( char const* text );
+	Rgba8 InterpolateValues( Rgba8 start, Rgba8 end, float fractionOfEnd );
+	float NormalizeByte( unsigned char value );
+	unsigned char DenormalizeByte( float value );
 
 public:
 	Rgba8();

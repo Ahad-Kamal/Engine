@@ -1,6 +1,7 @@
 #include "Engine/Core/Rgba8.hpp"
 #include "Engine/Core/StringUtils.hpp"
 #include "Engine/Core/ErrorWarningAssert.hpp"
+#include "Engine/Math/MathUtils.hpp"
 
 
 //-----------------------------------------------------------------------------------------------
@@ -79,4 +80,27 @@ void Rgba8::SetFromText( char const* text )
 		int alphaValue = std::stoi( splitText[ 3 ] );
 		a = static_cast<unsigned char>( alphaValue );
 	}
+}
+
+//-----------------------------------------------------------------------------------------------
+Rgba8 Rgba8::InterpolateValues( Rgba8 start, Rgba8 end, float fractionOfEnd )
+{
+	float r = Interpolate( NormalizeByte( start.r ), NormalizeByte( end.r ), fractionOfEnd );
+	float g = Interpolate( NormalizeByte( start.g ), NormalizeByte( end.g ), fractionOfEnd );
+	float b = Interpolate( NormalizeByte( start.b ), NormalizeByte( end.b ), fractionOfEnd );
+	float a = Interpolate( NormalizeByte( start.a ), NormalizeByte( end.a ), fractionOfEnd );
+	return Rgba8( DenormalizeByte( r ), DenormalizeByte( g ), DenormalizeByte( b ) );
+}
+
+//-----------------------------------------------------------------------------------------------
+float Rgba8::NormalizeByte( unsigned char value )
+{
+	return RangeMapClamped( static_cast<float>( value ), 0.f, 255.f, 0.f, 1.f );
+
+}
+
+//-----------------------------------------------------------------------------------------------
+unsigned char Rgba8::DenormalizeByte( float value )
+{
+	return static_cast<unsigned char>( RangeMapClamped( value, 0.f, 1.f, 0.f, 255.f ) );
 }
