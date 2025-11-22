@@ -85,11 +85,11 @@ void Rgba8::SetFromText( char const* text )
 //-----------------------------------------------------------------------------------------------
 Rgba8 Rgba8::InterpolateValues( Rgba8 start, Rgba8 end, float fractionOfEnd )
 {
-	float r = Interpolate( NormalizeByte( start.r ), NormalizeByte( end.r ), fractionOfEnd );
-	float g = Interpolate( NormalizeByte( start.g ), NormalizeByte( end.g ), fractionOfEnd );
-	float b = Interpolate( NormalizeByte( start.b ), NormalizeByte( end.b ), fractionOfEnd );
-	float a = Interpolate( NormalizeByte( start.a ), NormalizeByte( end.a ), fractionOfEnd );
-	return Rgba8( DenormalizeByte( r ), DenormalizeByte( g ), DenormalizeByte( b ) );
+	float newR = Interpolate( NormalizeByte( start.r ), NormalizeByte( end.r ), fractionOfEnd );
+	float newG = Interpolate( NormalizeByte( start.g ), NormalizeByte( end.g ), fractionOfEnd );
+	float newB = Interpolate( NormalizeByte( start.b ), NormalizeByte( end.b ), fractionOfEnd );
+	float newA = Interpolate( NormalizeByte( start.a ), NormalizeByte( end.a ), fractionOfEnd );
+	return Rgba8( DenormalizeByte( newR ), DenormalizeByte( newG ), DenormalizeByte( newB ), DenormalizeByte( newA) );
 }
 
 //-----------------------------------------------------------------------------------------------

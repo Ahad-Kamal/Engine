@@ -10,12 +10,12 @@ public:
 
 	// Static methods (creation functions)
 	static Rgba8 const MakeFromText( char const* text );
+	static Rgba8 InterpolateValues( Rgba8 start, Rgba8 end, float fractionOfEnd );
+	static float NormalizeByte( unsigned char value );
+	static unsigned char DenormalizeByte( float value );
 
 	void ScaleAlpha( float alphaMultiplier );
 	void SetFromText( char const* text );
-	Rgba8 InterpolateValues( Rgba8 start, Rgba8 end, float fractionOfEnd );
-	float NormalizeByte( unsigned char value );
-	unsigned char DenormalizeByte( float value );
 
 public:
 	Rgba8();
