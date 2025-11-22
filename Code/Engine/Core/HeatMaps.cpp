@@ -16,12 +16,30 @@ TileHeatMap::~TileHeatMap()
 }
 
 //-----------------------------------------------------------------------------------------------
+float TileHeatMap::GetHeatValue( int tileIndex )
+{
+	return m_values[ tileIndex ];
+}
+
+//-----------------------------------------------------------------------------------------------
 void TileHeatMap::SetAllValues( float heatValue )
 {
 	int numTiles = m_dimensions.x * m_dimensions.y;
-	for( int heatIndex = 0; heatIndex < numTiles; heatIndex++ )
+	for( int tileIndex = 0; tileIndex < numTiles; tileIndex++ )
 	{
-		m_values[ heatIndex ] = heatValue;
+		m_values[ tileIndex ] = heatValue;
 	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void TileHeatMap::SetHeatValue( int tileIndex, float heatValue )
+{
+	m_values[ tileIndex ] = heatValue;
+}
+
+//-----------------------------------------------------------------------------------------------
+void TileHeatMap::AddHeat( int tileIndex, float heatToAdd )
+{
+	m_values[ tileIndex ] += heatToAdd;
 }
 
