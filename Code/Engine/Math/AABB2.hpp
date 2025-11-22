@@ -1,5 +1,6 @@
 #pragma once
 #include "Engine/Math/Vec2.hpp"
+#include "Engine/Math/IntVec2.hpp"
 
 struct AABB2
 {
@@ -12,7 +13,9 @@ public:
 	AABB2();
 	AABB2( AABB2 const& copyFrom );
 	explicit AABB2( float minX, float minY, float maxX, float maxY);
+	explicit AABB2( int minX, int minY, int maxX, int maxY);
 	explicit AABB2( Vec2 const& mins, Vec2 const& maxs );
+	explicit AABB2( IntVec2 const& mins, IntVec2 const& maxs );
 	~AABB2() {};
 
 	// Accessors (const methods)

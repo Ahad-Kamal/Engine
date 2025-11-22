@@ -34,9 +34,9 @@ void TileHeatMap::AddVertsForDebugDraw( std::vector<Vertex>& verts, AABB2 totalB
 			colorValue = Rgba8::InterpolateValues( lowColor, highColor, valueFromZeroToOne );
 		}
 
-		float minX = static_cast<float>( tileIndex % static_cast<int>( totalBounds.m_mins.x ) );
+		float minX = static_cast<float>( tileIndex % static_cast<int>( totalBounds.m_maxs.x ) );
 		float maxX = minX + 1.f;
-		float minY = static_cast<float>( tileIndex / static_cast<int>( totalBounds.m_mins.y ) );
+		float minY = static_cast<float>( tileIndex / static_cast<int>( totalBounds.m_maxs.x ) );
 		float maxY = minY + 1.f;
 		AABB2 box = AABB2( minX, minY, maxX, maxY );
 		AddVertsForAABB2D( verts, box, colorValue );
