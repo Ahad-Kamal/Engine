@@ -16,6 +16,7 @@ public:
 	Vec2() {}												// default constructor (do nothing)
 	Vec2( Vec2 const& copyFrom );							// copy constructor (from another vec2)
 	explicit Vec2( float initialX, float initialY );		// explicit constructor (from x, y)
+	explicit Vec2( int initialX, int initialY );
 	explicit Vec2( IntVec2 const& copyFrom );
 	
 	// Static methods (creation functions)

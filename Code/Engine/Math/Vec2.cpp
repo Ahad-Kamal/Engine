@@ -28,6 +28,13 @@ Vec2::Vec2( IntVec2 const& copyFrom )
 }
 
 //-----------------------------------------------------------------------------------------------
+Vec2::Vec2( int initialX, int initialY )
+{
+	x = static_cast<float>( initialX );
+	y = static_cast<float>( initialY );
+}
+
+//-----------------------------------------------------------------------------------------------
 Vec2 const Vec2::operator + ( Vec2 const& vecToAdd ) const
 {
 	return Vec2( x + vecToAdd.x, y + vecToAdd.y );
