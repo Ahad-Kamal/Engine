@@ -35,4 +35,6 @@ public:
 
 	// Operators (self-mutating / non-const)
 	void			operator=( IntVec2 const& copyFrom );
+	void			operator+=( IntVec2 const& copyFrom );
+	void			operator-=( IntVec2 const& copyFrom );
 };

@@ -120,3 +120,17 @@ void IntVec2::operator=( IntVec2 const& copyFrom )
 	y = copyFrom.y;
 }
 
+//-----------------------------------------------------------------------------------------------
+void IntVec2::operator+=( IntVec2 const& copyFrom )
+{
+	x = x + copyFrom.x;
+	y = y + copyFrom.y;
+}
+
+//-----------------------------------------------------------------------------------------------
+void IntVec2::operator-=( IntVec2 const& copyFrom )
+{
+	x = x - copyFrom.x;
+	y = y - copyFrom.y;
+}
+
