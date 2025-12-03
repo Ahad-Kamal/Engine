@@ -18,6 +18,13 @@ struct RenderConfig
 };
 
 //-----------------------------------------------------------------------------------------------
+enum class BlendMode
+{
+	ALPHA,
+	ADDITIVE,
+};
+
+//-----------------------------------------------------------------------------------------------
 class Renderer
 {
 public:
@@ -38,6 +45,7 @@ public:
 	Texture* CreateOrGetTextureFromFile( char const* imageFilePath );
 	BitmapFont* CreateOrGetBitmapFont( char const* bitmapFontFilePathWithNoExtension );
 	void BindTexture( Texture* texture );
+	void SetBlendMode( BlendMode blendMode );
 
 private:
 	Texture* GetTextureFromFileName( char const* imageFilePath );
