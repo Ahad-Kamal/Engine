@@ -35,6 +35,7 @@ Renderer::~Renderer()
 void Renderer::Startup()
 {
 	CreateRenderingContext();
+	SetBlendMode( BlendMode::ALPHA );
 }
 
 //-----------------------------------------------------------------------------------------------
