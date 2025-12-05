@@ -9,6 +9,13 @@ struct Vec2;
 struct Vertex;
 class Texture;
 
+//-----------------------------------------------------------------------------------------------
+enum class TextDrawMode
+{
+	SHRINK_TO_FIT,
+	OVERRUN
+};
+
 //------------------------------------------------------------------------------------------------
 class BitmapFont
 {
@@ -22,6 +29,10 @@ public:
 
 	void AddVertsForText2D( std::vector<Vertex>& vertexArray, Vec2 textMins,
 		float cellHeight, std::string const& text, Rgba8 tint = Rgba8(), float cellAspectScale = 1.f );
+
+	// Adds verts for the just the text
+	void AddVertsForTextInBox2D( std::vector<Vertex>& verts, std::string const& text, AABB2 const& box, float cellHeight, Rgba8 tint = Rgba8(),
+		float cellAspectScale = 1.f, Vec2 alignment = Vec2( 0.5f, 0.5f ), TextDrawMode mode = TextDrawMode::SHRINK_TO_FIT, int maxGlyphsToDraw = 99999999 );
 
 	float GetTextWidth( float cellHeight, std::string const& text, float cellAspectScale = 1.f );
 

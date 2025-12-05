@@ -1,4 +1,5 @@
 #include "Engine/Renderer/SpriteAnimDefinition.hpp"
+#include "SpriteDefinition.hpp"
 
 
 //-----------------------------------------------------------------------------------------------
@@ -12,8 +13,8 @@ SpriteAnimDefinition::SpriteAnimDefinition( SpriteSheet const& sheet, int startS
 }
 
 //-----------------------------------------------------------------------------------------------
-SpriteDefinition const& SpriteAnimDefinition::GetSpriteDefAtTime( float seconds ) const
-{
-
-}
+//SpriteDefinition const& SpriteAnimDefinition::GetSpriteDefAtTime( float seconds ) const
+//{
+//	
+//}
 
