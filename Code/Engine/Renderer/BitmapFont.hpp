@@ -35,6 +35,7 @@ public:
 		float cellAspectScale = 1.f, Vec2 alignment = Vec2( 0.5f, 0.5f ), TextDrawMode mode = TextDrawMode::SHRINK_TO_FIT, int maxGlyphsToDraw = 99999999 );
 
 	float GetTextWidth( float cellHeight, std::string const& text, float cellAspectScale = 1.f );
+	int	GetLongestLineIndex( std::vector< std::string > const& linesOfText );
 
 protected:
 	float GetGlyphAspect( int glyphUnicode ) const; // For now this will always return m_fontDefaultAspect

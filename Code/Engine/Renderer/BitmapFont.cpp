@@ -1,6 +1,6 @@
 #include "Engine/Renderer/BitmapFont.hpp"
 #include "Engine/Core/VertexUtils.hpp"
-#include "../Core/StringUtils.hpp"
+#include "Engine/Core/StringUtils.hpp"
 
 
 //-----------------------------------------------------------------------------------------------
@@ -53,15 +53,33 @@ void BitmapFont::AddVertsForTextInBox2D( std::vector<Vertex>& verts, std::string
 	}
 	else if( mode == TextDrawMode::SHRINK_TO_FIT )
 	{
-
+		int longestLineIndex = GetLongestLineIndex( linesOfText );	
 	}
 }
 
 //-----------------------------------------------------------------------------------------------
-float BitmapFont::GetTextWidth( [[maybe_unused]] float cellHeight, std::string const& text, [[maybe_unused]] float cellAspectScale /*= 1.f */ )
+float BitmapFont::GetTextWidth( float cellHeight, std::string const& text, float cellAspectScale /*= 1.f */ )
 {
 	// tier 1
-	return text.length() * m_fontDefaultAspect;
+	return text.length() * cellHeight * cellAspectScale;
+}
+
+//-----------------------------------------------------------------------------------------------
+int BitmapFont::GetLongestLineIndex( std::vector< std::string > const& linesOfText )
+{
+	int longestLength = 0;
+	int longestLengthIndex = -1;
+
+	for( int lineNum = 0; lineNum < linesOfText.size(); lineNum++ )
+	{
+		if( linesOfText[ lineNum ].length() > longestLength )
+		{
+			longestLength = linesOfText[ lineNum ].length();
+			longestLengthIndex = lineNum;
+		}
+	}
+
+	return longestLengthIndex;
 }
 
 //-----------------------------------------------------------------------------------------------
