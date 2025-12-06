@@ -42,7 +42,33 @@ void BitmapFont::AddVertsForText2D( std::vector<Vertex>& vertexArray, Vec2 textM
 //-----------------------------------------------------------------------------------------------
 void BitmapFont::AddVertsForTextInBox2D( std::vector<Vertex>& verts, std::string const& text, AABB2 const& box, float cellHeight, Rgba8 tint /*= Rgba8::WHITE*/, float cellAspectScale /*= 1.f*/, Vec2 alignment /*= Vec2( .5f, .5f )*/, TextDrawMode mode /*= TextDrawMode::SHRINK_TO_FIT*/, int maxGlyphsToDraw /*= 99999999 */ )
 {
-	Strings linesOfText = SplitStringOnDelimiter( text, '\n' );
+	IntVec2 numGlyphsAndNewLines = CalculateGlyphNum( text );
+	Strings linesOfText;
+
+	if( numGlyphsAndNewLines.x > maxGlyphsToDraw )
+	{
+		std::string newString = text;
+		int totalChars = numGlyphsAndNewLines.x + numGlyphsAndNewLines.y;
+		int glyphNum = 0;
+		for( int glyphIndex = 0; glyphIndex < text.size(); glyphIndex++ )
+		{
+			if( glyphNum >= maxGlyphsToDraw && newString[ glyphIndex ] != '\n' )
+			{
+				newString[ glyphIndex ] = ' ';
+			}
+			else if( newString[ glyphIndex ] != '\n' )
+			{
+				glyphNum++;
+			}
+		}
+
+		linesOfText = SplitStringOnDelimiter( newString, '\n' );
+	}
+	else
+	{
+		linesOfText = SplitStringOnDelimiter( text, '\n' );
+	}
+
 	float scaledHeight = cellHeight * cellAspectScale;
 
 	float boxLength = box.m_maxs.x - box.m_mins.x;
@@ -63,7 +89,7 @@ void BitmapFont::AddVertsForTextInBox2D( std::vector<Vertex>& verts, std::string
 
 			AddVertsForText2D( verts, lineMins, cellHeight, linesOfText[ linesIndex ], tint, cellAspectScale );
 
-			lineMinY -= cellAspectScale;
+			lineMinY -= scaledHeight;
 		}
 	}
 	else if( mode == TextDrawMode::SHRINK_TO_FIT )
@@ -115,12 +141,12 @@ float BitmapFont::GetLongestLineWidth( Strings const& linesOfText, float cellHei
 	int longestLength = 0;
 	int longestLengthIndex = -1;
 
-	for( int lineNum = 0; lineNum < linesOfText.size(); lineNum++ )
+	for( int lineIndex = 0; lineIndex < linesOfText.size(); lineIndex++ )
 	{
-		if( static_cast<int>( linesOfText[ lineNum ].size() ) > longestLength )
+		if( static_cast<int>( linesOfText[ lineIndex ].size() ) > longestLength )
 		{
-			longestLength = static_cast<int>( linesOfText[ lineNum ].size() );
-			longestLengthIndex = lineNum;
+			longestLength = static_cast<int>( linesOfText[ lineIndex ].size() );
+			longestLengthIndex = lineIndex;
 		}
 	}
 
@@ -132,4 +158,25 @@ float BitmapFont::GetGlyphAspect( [[maybe_unused]] int glyphUnicode ) const
 {
 	// tier 1
 	return m_fontDefaultAspect;
+}
+
+//-----------------------------------------------------------------------------------------------
+IntVec2 BitmapFont::CalculateGlyphNum( std::string const& text ) // x = Number of Glyphs, y = Number of New Line Characters
+{
+	int glyphNum = 0;
+	int newLineNum = 0;
+
+	for( int glyphIndex = 0; glyphIndex < text.size(); glyphIndex++ )
+	{
+		if( text[ glyphIndex ] != '\n' )
+		{
+			glyphNum++;
+		}
+		else
+		{
+			newLineNum++;
+		}
+	}
+
+	return IntVec2( glyphNum, newLineNum );
 }

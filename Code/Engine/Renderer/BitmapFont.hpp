@@ -40,8 +40,9 @@ public:
 	float GetTextWidth( float cellHeight, std::string const& text, float cellAspectScale = 1.f );
 
 protected:
-	float	GetLongestLineWidth( Strings const& linesOfText, float cellHeight, float cellAspectScale = 1.f );
+	float GetLongestLineWidth( Strings const& linesOfText, float cellHeight, float cellAspectScale = 1.f );
 	float GetGlyphAspect( int glyphUnicode ) const; // For now this will always return m_fontDefaultAspect
+	IntVec2  CalculateGlyphNum( std::string const& text ); // x = Number of Glyphs, y = Number of New Line Characters
 
 protected:
 	std::string	m_fontFilePathNameWithNoExtension;
