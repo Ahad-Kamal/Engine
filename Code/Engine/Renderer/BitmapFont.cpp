@@ -46,43 +46,23 @@ void BitmapFont::AddVertsForTextInBox2D( std::vector<Vertex>& verts, std::string
 
 	float boxLength = box.m_maxs.x - box.m_mins.x;
 	float boxHeight = box.m_maxs.y - box.m_mins.y;
-	Vec2 boxDimensions = Vec2( boxLength, boxHeight );
 
-	Vec2 textMins = GetTextMins( linesOfText, box, alignment, cellHeight, cellAspectScale );	
+	float textHeight = static_cast<float>( linesOfText.size() ) * cellHeight;
+	float lineMinY = box.m_mins.y + ( boxHeight - textHeight ) * alignment.y + ( textHeight - cellHeight );
 
 	if( mode == TextDrawMode::OVERRUN )
 	{
 		for( int linesIndex = 0; linesIndex < linesOfText.size(); linesIndex++ )
 		{
-			// Left Alignment
-			if( alignment.x <= 0.f )
-			{
-				AddVertsForText2D( verts, textMins, cellHeight, linesOfText[ linesIndex ], tint, cellAspectScale);
-			}
-			// Right Alignment
-			else if( alignment.x >= 1.f )
-			{
-				reverse( linesOfText[ linesIndex ].begin(), linesOfText[ linesIndex ].end() );
-				AddVertsForText2D( verts, textMins, cellHeight, linesOfText[ linesIndex ], tint, -cellAspectScale);
-			}
-			// Center Alignment
-			else
-			{
-				// Split String in Half
-				int textLength = static_cast<int>( linesOfText[ linesIndex ].size() );
-				std::string leftText = linesOfText[ linesIndex ].substr( 0, textLength / 2 );
-				int restLength = static_cast<int>( linesOfText[ linesIndex ].size() ) - ( textLength / 2 );
-				std::string rightText = linesOfText[ linesIndex ].substr( textLength / 2, restLength );
+			float lineWidth = GetTextWidth( cellHeight, linesOfText[ linesIndex ], cellAspectScale );
+			float lineEmptySpaceX = boxLength - lineWidth;
 
-				// Add Verts for Left Half
-				reverse( leftText.begin(), leftText.end() );
-				AddVertsForText2D( verts, textMins, cellHeight, leftText, tint, -cellAspectScale);
+			float lineMinX = box.m_mins.x + ( lineEmptySpaceX * alignment.x );
+			Vec2 lineMins = Vec2( lineMinX, lineMinY );
 
-				// Add Verts for Right Half
-				Vec2 newMins = Vec2( textMins.x + ( cellHeight * cellAspectScale ), textMins.y );
-				AddVertsForText2D( verts, newMins, cellHeight, rightText, tint, cellAspectScale);
-			}
-			textMins.y -= cellHeight * cellAspectScale;
+			AddVertsForText2D( verts, lineMins, cellHeight, linesOfText[ linesIndex ], tint, cellAspectScale );
+
+			lineMinY -= cellHeight;
 		}
 	}
 	else if( mode == TextDrawMode::SHRINK_TO_FIT )
@@ -90,7 +70,7 @@ void BitmapFont::AddVertsForTextInBox2D( std::vector<Vertex>& verts, std::string
 		// Shrink Vertically
 		float textHeight = cellHeight * cellAspectScale * static_cast<float>( linesOfText.size() );
 
-		//int longestLineIndex = GetLongestLineIndex( linesOfText );	
+
 	}
 }
 
@@ -101,64 +81,27 @@ float BitmapFont::GetTextWidth( float cellHeight, std::string const& text, float
 	return text.size() * cellHeight * cellAspectScale;
 }
 
-//-----------------------------------------------------------------------------------------------
-int BitmapFont::GetLongestLineIndex( std::vector< std::string > const& linesOfText )
-{
-	int longestLength = 0;
-	int longestLengthIndex = -1;
-
-	for( int lineNum = 0; lineNum < linesOfText.size(); lineNum++ )
-	{
-		if( static_cast<int>( linesOfText[ lineNum ].size() ) > longestLength )
-		{
-			longestLength = static_cast<int>( linesOfText[ lineNum ].size() );
-			longestLengthIndex = lineNum;
-		}
-	}
-
-	return longestLengthIndex;
-}
+////-----------------------------------------------------------------------------------------------
+//int BitmapFont::GetLongestLineIndex( std::vector< std::string > const& linesOfText )
+//{
+//	int longestLength = 0;
+//	int longestLengthIndex = -1;
+//
+//	for( int lineNum = 0; lineNum < linesOfText.size(); lineNum++ )
+//	{
+//		if( static_cast<int>( linesOfText[ lineNum ].size() ) > longestLength )
+//		{
+//			longestLength = static_cast<int>( linesOfText[ lineNum ].size() );
+//			longestLengthIndex = lineNum;
+//		}
+//	}
+//
+//	return longestLengthIndex;
+//}
 
 //-----------------------------------------------------------------------------------------------
 float BitmapFont::GetGlyphAspect( [[maybe_unused]] int glyphUnicode ) const
 {
 	// tier 1
 	return m_fontDefaultAspect;
-}
-
-//-----------------------------------------------------------------------------------------------
-Vec2 BitmapFont::GetTextMins( Strings& linesOfText, AABB2 const& box, Vec2 alignment, float cellHeight, float cellAspectScale  )
-{
-	float textMinX = 0;
-	float textMinY = 0;
-	float boxLength = box.m_maxs.x - box.m_mins.x;
-	float boxHeight = box.m_maxs.y - box.m_mins.y;
-
-	// Left Aligned X
-	if( alignment.x <= 0.f )
-	{
-		textMinX = box.m_mins.x + ( boxLength * alignment.x );
-	}
-	// Right Aligned X
-	else if( alignment.x >= 1.f )
-	{
-		textMinX = box.m_mins.x + ( boxLength * alignment.x );
-		textMinX -= cellHeight * cellAspectScale;
-	}
-	// Center Aligned X
-	else
-	{
-		textMinX = box.m_mins.x + ( boxLength * alignment.x );
-		textMinX -= ( cellHeight * cellAspectScale ) * ( ( static_cast<float>( linesOfText[ 0 ].size() ) * 0.5f ) - 1.f );
-
-	}
-
-	// Bottom Aligned
-	if( alignment.y < 0.5f )
-	{
-		textMinY = box.m_mins.y + ( boxHeight * alignment.y );
-		textMinY += static_cast<float>( linesOfText.size() - 1 ) * cellHeight * cellAspectScale;
-	}
-
-	return Vec2( textMinX, textMinY );
 }

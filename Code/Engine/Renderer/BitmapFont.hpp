@@ -40,10 +40,8 @@ public:
 	float GetTextWidth( float cellHeight, std::string const& text, float cellAspectScale = 1.f );
 
 protected:
-	int	GetLongestLineIndex( std::vector< std::string > const& linesOfText );
+	//int	GetLongestLineIndex( std::vector< std::string > const& linesOfText );
 	float GetGlyphAspect( int glyphUnicode ) const; // For now this will always return m_fontDefaultAspect
-
-	Vec2 GetTextMins( Strings& linesOfText, AABB2 const& box, Vec2 alignment, float cellHeight, float cellAspectScale );
 
 protected:
 	std::string	m_fontFilePathNameWithNoExtension;
