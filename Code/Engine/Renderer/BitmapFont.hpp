@@ -16,6 +16,9 @@ enum class TextDrawMode
 	OVERRUN
 };
 
+//-----------------------------------------------------------------------------------------------
+typedef std::vector< std::string >	Strings; 
+
 //------------------------------------------------------------------------------------------------
 class BitmapFont
 {
@@ -35,10 +38,12 @@ public:
 		float cellAspectScale = 1.f, Vec2 alignment = Vec2( 0.5f, 0.5f ), TextDrawMode mode = TextDrawMode::SHRINK_TO_FIT, int maxGlyphsToDraw = 99999999 );
 
 	float GetTextWidth( float cellHeight, std::string const& text, float cellAspectScale = 1.f );
-	int	GetLongestLineIndex( std::vector< std::string > const& linesOfText );
 
 protected:
+	int	GetLongestLineIndex( std::vector< std::string > const& linesOfText );
 	float GetGlyphAspect( int glyphUnicode ) const; // For now this will always return m_fontDefaultAspect
+
+	Vec2 GetTextMins( Strings& linesOfText, AABB2 const& box, Vec2 alignment, float cellHeight, float cellAspectScale );
 
 protected:
 	std::string	m_fontFilePathNameWithNoExtension;
