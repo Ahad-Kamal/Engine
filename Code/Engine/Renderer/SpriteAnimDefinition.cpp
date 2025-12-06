@@ -13,8 +13,30 @@ SpriteAnimDefinition::SpriteAnimDefinition( SpriteSheet const& sheet, int startS
 }
 
 //-----------------------------------------------------------------------------------------------
-//SpriteDefinition const& SpriteAnimDefinition::GetSpriteDefAtTime( float seconds ) const
-//{
-//	
-//}
+SpriteDefinition const& SpriteAnimDefinition::GetSpriteDefAtTime( float seconds ) const
+{
+	if( m_playbackType == SpriteAnimPlaybackType::ONCE )
+	{
+		float fpsFraction = 1 / m_framesPerSecond;
+		int numFramesIn = floorf( seconds / fpsFraction );
+		int currentSpriteIndex = m_startSpriteIndex + numFramesIn;
+
+		if( currentSpriteIndex > m_endSpriteIndex )
+		{
+			currentSpriteIndex = m_endSpriteIndex;
+		}
+		
+		return m_spriteSheet.GetSpriteDef( currentSpriteIndex );
+	}
+
+	if( m_playbackType == SpriteAnimPlaybackType::LOOP )
+	{
+
+	}
+
+	if( m_playbackType == SpriteAnimPlaybackType::PINGPONG )
+	{
+
+	}
+}
 
