@@ -40,7 +40,7 @@ public:
 	float GetTextWidth( float cellHeight, std::string const& text, float cellAspectScale = 1.f );
 
 protected:
-	//int	GetLongestLineIndex( std::vector< std::string > const& linesOfText );
+	float	GetLongestLineWidth( Strings const& linesOfText, float cellHeight, float cellAspectScale = 1.f );
 	float GetGlyphAspect( int glyphUnicode ) const; // For now this will always return m_fontDefaultAspect
 
 protected:

@@ -43,12 +43,13 @@ void BitmapFont::AddVertsForText2D( std::vector<Vertex>& vertexArray, Vec2 textM
 void BitmapFont::AddVertsForTextInBox2D( std::vector<Vertex>& verts, std::string const& text, AABB2 const& box, float cellHeight, Rgba8 tint /*= Rgba8::WHITE*/, float cellAspectScale /*= 1.f*/, Vec2 alignment /*= Vec2( .5f, .5f )*/, TextDrawMode mode /*= TextDrawMode::SHRINK_TO_FIT*/, int maxGlyphsToDraw /*= 99999999 */ )
 {
 	Strings linesOfText = SplitStringOnDelimiter( text, '\n' );
+	float scaledHeight = cellHeight * cellAspectScale;
 
 	float boxLength = box.m_maxs.x - box.m_mins.x;
 	float boxHeight = box.m_maxs.y - box.m_mins.y;
 
-	float textHeight = static_cast<float>( linesOfText.size() ) * cellHeight;
-	float lineMinY = box.m_mins.y + ( boxHeight - textHeight ) * alignment.y + ( textHeight - cellHeight );
+	float textHeight = static_cast<float>( linesOfText.size() ) * scaledHeight;
+	float lineMinY = box.m_mins.y + ( boxHeight - textHeight ) * alignment.y + ( textHeight - scaledHeight );
 
 	if( mode == TextDrawMode::OVERRUN )
 	{
@@ -62,15 +63,42 @@ void BitmapFont::AddVertsForTextInBox2D( std::vector<Vertex>& verts, std::string
 
 			AddVertsForText2D( verts, lineMins, cellHeight, linesOfText[ linesIndex ], tint, cellAspectScale );
 
-			lineMinY -= cellHeight;
+			lineMinY -= cellAspectScale;
 		}
 	}
 	else if( mode == TextDrawMode::SHRINK_TO_FIT )
 	{
 		// Shrink Vertically
-		float textHeight = cellHeight * cellAspectScale * static_cast<float>( linesOfText.size() );
+		if( textHeight > boxHeight )
+		{
+			float heightRatio = boxHeight / textHeight;
+			cellAspectScale *= heightRatio;
+			scaledHeight = cellHeight * cellAspectScale;
+			textHeight = static_cast<float>( linesOfText.size() ) * scaledHeight;
+			lineMinY = box.m_mins.y + ( boxHeight - textHeight ) * alignment.y + ( textHeight - scaledHeight );
+		}
 
+		// Shrink Horizontally
+		float longestLineWidth = GetLongestLineWidth( linesOfText, cellHeight, cellAspectScale );
+		if( longestLineWidth > boxLength )
+		{
+			float lengthRatio = boxLength / longestLineWidth;
+			cellAspectScale *= lengthRatio;
+			scaledHeight = cellHeight * cellAspectScale;
+		}
 
+		for( int linesIndex = 0; linesIndex < linesOfText.size(); linesIndex++ )
+		{
+			float lineWidth = GetTextWidth( cellHeight, linesOfText[ linesIndex ], cellAspectScale );
+			float lineEmptySpaceX = boxLength - lineWidth;
+
+			float lineMinX = box.m_mins.x + ( lineEmptySpaceX * alignment.x );
+			Vec2 lineMins = Vec2( lineMinX, lineMinY );
+
+			AddVertsForText2D( verts, lineMins, cellHeight, linesOfText[ linesIndex ], tint, cellAspectScale );
+
+			lineMinY -= scaledHeight;
+		}
 	}
 }
 
@@ -81,23 +109,23 @@ float BitmapFont::GetTextWidth( float cellHeight, std::string const& text, float
 	return text.size() * cellHeight * cellAspectScale;
 }
 
-////-----------------------------------------------------------------------------------------------
-//int BitmapFont::GetLongestLineIndex( std::vector< std::string > const& linesOfText )
-//{
-//	int longestLength = 0;
-//	int longestLengthIndex = -1;
-//
-//	for( int lineNum = 0; lineNum < linesOfText.size(); lineNum++ )
-//	{
-//		if( static_cast<int>( linesOfText[ lineNum ].size() ) > longestLength )
-//		{
-//			longestLength = static_cast<int>( linesOfText[ lineNum ].size() );
-//			longestLengthIndex = lineNum;
-//		}
-//	}
-//
-//	return longestLengthIndex;
-//}
+//-----------------------------------------------------------------------------------------------
+float BitmapFont::GetLongestLineWidth( Strings const& linesOfText, float cellHeight, float cellAspectScale /*= 1.f */ )
+{
+	int longestLength = 0;
+	int longestLengthIndex = -1;
+
+	for( int lineNum = 0; lineNum < linesOfText.size(); lineNum++ )
+	{
+		if( static_cast<int>( linesOfText[ lineNum ].size() ) > longestLength )
+		{
+			longestLength = static_cast<int>( linesOfText[ lineNum ].size() );
+			longestLengthIndex = lineNum;
+		}
+	}
+
+	return GetTextWidth( cellHeight, linesOfText[ longestLengthIndex ], cellAspectScale );
+}
 
 //-----------------------------------------------------------------------------------------------
 float BitmapFont::GetGlyphAspect( [[maybe_unused]] int glyphUnicode ) const
