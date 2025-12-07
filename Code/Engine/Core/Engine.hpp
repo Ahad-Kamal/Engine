@@ -1,4 +1,5 @@
 #pragma once
+#include "Engine/Core/EventSystem.hpp"
 #include "Engine/Window/Window.hpp"
 #include "Engine/Renderer/Renderer.hpp"
 #include "Engine/Audio/AudioSystem.hpp"
@@ -19,10 +20,11 @@ extern Engine* g_engine;
 //-----------------------------------------------------------------------------------------------
 struct EngineConfig
 {
-	WindowConfig	m_windowConfig;
-	RenderConfig	m_renderConfig;
-	AudioConfig		m_audioConfig;
-	InputConfig		m_inputConfig;
+	EventSystemConfig	m_eventSysConfig;
+	WindowConfig		m_windowConfig;
+	RenderConfig		m_renderConfig;
+	AudioConfig			m_audioConfig;
+	InputConfig			m_inputConfig;
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -35,6 +37,7 @@ public:
 	void EndFrame();
 
 public:
+	EventSystem* m_eventSys = nullptr;
 	Window* m_window = nullptr;
 	Renderer* m_render = nullptr;
 	AudioSystem* m_audio = nullptr;

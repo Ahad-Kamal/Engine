@@ -69,8 +69,9 @@ LRESULT CALLBACK WindowsMessageHandlingProcedure( HWND windowHandle, UINT wmMess
 		case WM_CLOSE:
 		{
 			//g_app->m_isQuitting = true;
-			ERROR_AND_DIE( "X-out of the app is not currently supported" );
-			//return 0; // "Consumes" this message (tells Windows "okay, we handled it")
+			//ERROR_AND_DIE( "X-out of the app is not currently supported" );
+			FireEvent( "Quit" );
+			return 0; // "Consumes" this message (tells Windows "okay, we handled it")
 		}
 
 		// Check if left mouse button is down
