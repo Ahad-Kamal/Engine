@@ -25,6 +25,7 @@ extern unsigned char const KEYCODE_F9;
 extern unsigned char const KEYCODE_F10;
 extern unsigned char const KEYCODE_F11;
 extern unsigned char const KEYCODE_F12;
+extern unsigned char const KEYCODE_GRAVE_ACCENT;
 
 constexpr int NUM_KEYCODES = 256;
 constexpr int NUM_XBOX_CONTROLLERS = 4;

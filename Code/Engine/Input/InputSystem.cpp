@@ -26,6 +26,7 @@ unsigned char const KEYCODE_F9 = VK_F9;
 unsigned char const KEYCODE_F10 = VK_F10;
 unsigned char const KEYCODE_F11 = VK_F11;
 unsigned char const KEYCODE_F12 = VK_F12;
+unsigned char const KEYCODE_GRAVE_ACCENT = VK_OEM_3;
 
 //-----------------------------------------------------------------------------------------------
 InputSystem::InputSystem( InputConfig const& config )

@@ -1,0 +1,128 @@
+#include "Engine/Core/DevConsole.hpp"
+#include "Engine/Core/Engine.hpp"
+#include "Engine/Core/Rgba8.hpp"
+#include "Engine/Core/Time.hpp"
+#include "Engine/Core/VertexUtils.hpp"
+
+
+//-----------------------------------------------------------------------------------------------
+DevConsole::DevConsole( DevConsoleConfig const& config )
+	: m_config( config )
+{
+}
+
+//-----------------------------------------------------------------------------------------------
+void DevConsole::Startup()
+{
+
+}
+
+//-----------------------------------------------------------------------------------------------
+void DevConsole::Shutdown()
+{
+
+}
+
+//-----------------------------------------------------------------------------------------------
+void DevConsole::BeginFrame()
+{
+	m_frameNumber++;
+}
+
+//-----------------------------------------------------------------------------------------------
+void DevConsole::EndFrame()
+{
+
+}
+
+//-----------------------------------------------------------------------------------------------
+void DevConsole::Execute( std::string const& consoleCommandText )
+{
+	FireEvent( consoleCommandText );
+}
+
+//-----------------------------------------------------------------------------------------------
+void DevConsole::AddLine( Rgba8 const& color, std::string const& text )
+{
+	float time = static_cast<float>( GetCurrentTimeSeconds() );
+	DevConsoleLine newLine = DevConsoleLine( text, color, time, m_frameNumber );
+	m_lines.push_back( newLine );
+}
+
+//-----------------------------------------------------------------------------------------------
+void DevConsole::ClearLog()
+{
+	m_lines.clear();
+}
+
+//-----------------------------------------------------------------------------------------------
+void DevConsole::Render( AABB2 const& bounds ) const
+{
+	BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Images/SquirrelFixedFont" );
+	RenderOpenFull( bounds, *font );
+}
+
+//-----------------------------------------------------------------------------------------------
+DevConsoleMode DevConsole::GetMode() const
+{
+	return m_mode;
+}
+
+//-----------------------------------------------------------------------------------------------
+void DevConsole::SetMode( DevConsoleMode mode )
+{
+	m_mode = mode;
+}
+
+//-----------------------------------------------------------------------------------------------
+void DevConsole::ToggleMode( DevConsoleMode mode )
+{
+	m_mode = mode;
+}
+
+//-----------------------------------------------------------------------------------------------
+void DevConsole::RenderOpenFull( AABB2 const& bounds, BitmapFont& font, float fontAspect /*= 1.f */ ) const
+{
+	// Draw Bounds
+	VertexList boundsVerts;
+	AddVertsForAABB2D( boundsVerts, bounds, Rgba8( 0, 0, 0, 200 ) );
+
+	g_engine->m_render->BindTexture( nullptr );
+	g_engine->m_render->DrawVertexArray( boundsVerts );
+
+	// Draw Text
+	float height = 0.f;
+	int lastIndex = static_cast<int>( m_lines.size() ) - 1;
+	for( int lineIndex = lastIndex; lineIndex >= 0; lineIndex-- )
+	{
+		VertexList textboxVerts;
+		AABB2 textBox = AABB2( 0.f, height, bounds.m_maxs.x, height + 32.f );
+		AddVertsForAABB2D( textboxVerts, textBox, Rgba8::TRANSPARENT_BLACK );
+
+		VertexList textInTextboxVerts;
+		font.AddVertsForTextInBox2D( textInTextboxVerts, m_lines[ lineIndex ].m_text, textBox, 32.f, Rgba8::WHITE, fontAspect, Vec2( 0.f, 0.f ) );
+
+		g_engine->m_render->BindTexture( nullptr );
+		g_engine->m_render->DrawVertexArray( textboxVerts );
+
+		g_engine->m_render->BindTexture( &font.GetTexture() );
+		g_engine->m_render->DrawVertexArray( textInTextboxVerts );
+
+		height += 32.f;
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+const Rgba8 DevConsole::ERRORS = Rgba8( 255, 0, 0 );
+const Rgba8 DevConsole::WARNING = Rgba8( 255, 255, 0 );
+const Rgba8 DevConsole::INFO_MAJOR = Rgba8( 0, 102, 255 );
+const Rgba8 DevConsole::INFO_MINOR = Rgba8( 51, 153, 255 );
+
+//-----------------------------------------------------------------------------------------------
+DevConsoleLine::DevConsoleLine( std::string const& text, Rgba8 color /*= Rgba8()*/, float time /*= -1.f*/, int frame /*= -1 */ )
+	:	m_text( text )
+	,	m_color( color )
+	,	m_time( time )
+	,	m_frame( frame )
+{
+}

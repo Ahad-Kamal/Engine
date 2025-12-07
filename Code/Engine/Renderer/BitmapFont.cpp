@@ -48,7 +48,6 @@ void BitmapFont::AddVertsForTextInBox2D( std::vector<Vertex>& verts, std::string
 	if( numGlyphsAndNewLines.x > maxGlyphsToDraw )
 	{
 		std::string newString = text;
-		int totalChars = numGlyphsAndNewLines.x + numGlyphsAndNewLines.y;
 		int glyphNum = 0;
 		for( int glyphIndex = 0; glyphIndex < text.size(); glyphIndex++ )
 		{
