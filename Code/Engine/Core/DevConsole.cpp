@@ -3,6 +3,8 @@
 #include "Engine/Core/Rgba8.hpp"
 #include "Engine/Core/Time.hpp"
 #include "Engine/Core/VertexUtils.hpp"
+#include "Engine/Core/StringUtils.hpp"
+#include "Engine/Core/NamedStrings.hpp"
 
 
 //-----------------------------------------------------------------------------------------------
@@ -38,7 +40,21 @@ void DevConsole::EndFrame()
 //-----------------------------------------------------------------------------------------------
 void DevConsole::Execute( std::string const& consoleCommandText )
 {
-	FireEvent( consoleCommandText );
+	Strings commands = SplitStringOnDelimiter( consoleCommandText, '\n' );
+	for( int commandIndex = 0; commandIndex < commands.size(); commandIndex++ )
+	{
+		EventArgs args;
+		Strings nameKeyPairs = SplitStringOnDelimiter( commands[ commandIndex ], ' ' );
+		std::string commandName = nameKeyPairs[ 0 ];
+
+		for( int pairIndex = 1; pairIndex < nameKeyPairs.size(); pairIndex++ )
+		{
+			Strings keyAndValue = SplitStringOnDelimiter( nameKeyPairs[ pairIndex ], '=' );
+			args.SetValue( keyAndValue[ 0 ], keyAndValue[ 1 ] );
+		}
+
+		FireEvent( commandName, args );
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -108,7 +124,7 @@ void DevConsole::RenderOpenFull( AABB2 const& bounds, BitmapFont& font, float fo
 		g_engine->m_render->BindTexture( &font.GetTexture() );
 		g_engine->m_render->DrawVertexArray( textInTextboxVerts );
 
-		height += 32.f;
+		height += 31.5f;
 	}
 }
 
