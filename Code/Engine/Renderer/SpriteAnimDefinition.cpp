@@ -18,7 +18,7 @@ SpriteDefinition const& SpriteAnimDefinition::GetSpriteDefAtTime( float seconds 
 	if( m_playbackType == SpriteAnimPlaybackType::ONCE )
 	{
 		float fpsFraction = 1 / m_framesPerSecond;
-		int numFramesIn = floorf( seconds / fpsFraction );
+		int numFramesIn = static_cast<int>( floorf( seconds / fpsFraction ) );
 		int currentSpriteIndex = m_startSpriteIndex + numFramesIn;
 
 		if( currentSpriteIndex > m_endSpriteIndex )
@@ -31,12 +31,27 @@ SpriteDefinition const& SpriteAnimDefinition::GetSpriteDefAtTime( float seconds 
 
 	if( m_playbackType == SpriteAnimPlaybackType::LOOP )
 	{
+		float fpsFraction = 1 / m_framesPerSecond;
+		int numFramesIn = static_cast<int>( floorf( seconds / fpsFraction ) );
+		numFramesIn = numFramesIn % ( m_endSpriteIndex - m_startSpriteIndex );
+		int currentSpriteIndex = m_startSpriteIndex + numFramesIn;
 
+		return m_spriteSheet.GetSpriteDef( currentSpriteIndex );
 	}
 
 	if( m_playbackType == SpriteAnimPlaybackType::PINGPONG )
 	{
+		int numFrames = m_endSpriteIndex - m_startSpriteIndex;
+		int framesInFullLoop = numFrames * 2;
+		
+		float fpsFraction = 1 / m_framesPerSecond;
+		int numFramesIn = static_cast<int>( floorf( seconds / fpsFraction ) );
+		numFramesIn = numFramesIn % framesInFullLoop;
 
+		int frameOffset = numFrames - abs( numFramesIn -  numFrames );		
+		int currentSpriteIndex = m_startSpriteIndex + frameOffset;
+
+		return m_spriteSheet.GetSpriteDef( currentSpriteIndex );
 	}
 }
 
