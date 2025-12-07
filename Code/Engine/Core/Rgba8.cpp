@@ -104,3 +104,20 @@ unsigned char Rgba8::DenormalizeByte( float value )
 {
 	return static_cast<unsigned char>( RangeMapClamped( value, 0.f, 1.f, 0.f, 255.f ) );
 }
+
+//-----------------------------------------------------------------------------------------------
+const Rgba8 Rgba8::TRANSPARENT_WHITE = Rgba8( 255, 255, 255, 0 );
+const Rgba8 Rgba8::TRANSPARENT_BLACK = Rgba8( 0, 0, 0, 0 );
+const Rgba8 Rgba8::WHITE = Rgba8( 255, 255, 255 );
+const Rgba8 Rgba8::BLACK = Rgba8( 0, 0, 0 );
+const Rgba8 Rgba8::LIGHT_GREY = Rgba8( 179, 179, 179 );
+const Rgba8 Rgba8::DARK_GREY = Rgba8( 77, 77, 77 );
+const Rgba8 Rgba8::RED = Rgba8( 255, 0, 0 );
+const Rgba8 Rgba8::GREEN = Rgba8( 0, 255, 0 );
+const Rgba8 Rgba8::BLUE = Rgba8( 0, 0, 255 );
+const Rgba8 Rgba8::YELLOW = Rgba8( 255, 255, 0 );
+const Rgba8 Rgba8::CYAN = Rgba8( 0, 255, 255 );
+const Rgba8 Rgba8::MAGENTA = Rgba8( 255, 0, 255 );
+const Rgba8 Rgba8::ORANGE = Rgba8( 255, 102, 0 );
+const Rgba8 Rgba8::PURPLE = Rgba8( 153, 0, 255 );
+const Rgba8 Rgba8::BROWN = Rgba8( 128, 64, 0 );

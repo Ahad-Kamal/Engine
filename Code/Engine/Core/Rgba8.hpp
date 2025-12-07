@@ -17,6 +17,22 @@ public:
 	void ScaleAlpha( float alphaMultiplier );
 	void SetFromText( char const* text );
 
+	static const Rgba8 TRANSPARENT_WHITE;
+	static const Rgba8 TRANSPARENT_BLACK;
+	static const Rgba8 WHITE;
+	static const Rgba8 BLACK;
+	static const Rgba8 LIGHT_GREY;
+	static const Rgba8 DARK_GREY;
+	static const Rgba8 RED;
+	static const Rgba8 GREEN;
+	static const Rgba8 BLUE;
+	static const Rgba8 YELLOW;
+	static const Rgba8 CYAN;
+	static const Rgba8 MAGENTA;
+	static const Rgba8 ORANGE;
+	static const Rgba8 PURPLE;
+	static const Rgba8 BROWN;
+
 public:
 	Rgba8();
 	explicit Rgba8( unsigned redByte, unsigned greenByte, unsigned blueByte, unsigned alphaByte=255 );
