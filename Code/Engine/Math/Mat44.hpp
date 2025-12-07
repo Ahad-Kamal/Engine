@@ -35,7 +35,7 @@ struct Mat44
 	Vec4 const	TransformHomogeneous3D( Vec4 const& homogenousPoint3D ) const;
 
 	float*			GetAsFloatArray();
-	float* const	GetAsFloatArray() const;
+	float const*	GetAsFloatArray() const;
 
 	Vec2 const	GetIBasis2D() const;
 	Vec2 const	GetJBasis2D() const;
