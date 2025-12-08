@@ -191,31 +191,50 @@ Mat44 const Mat44::MakeXRotationDegrees( float rotationDegreesAboutX )
 //-----------------------------------------------------------------------------------------------
 Vec2 const Mat44::TransformVectorQuantity2D( Vec2 const& vectorQuantityXY ) const
 {
-	return Vec2();
+	float x = ( m_values[ Ix ] * vectorQuantityXY.x ) + ( m_values[ Jx ] * vectorQuantityXY.y );
+	float y = ( m_values[ Iy ] * vectorQuantityXY.x ) + ( m_values[ Jy ] * vectorQuantityXY.y );
+
+	return Vec2( x, y );
 }
 
 //-----------------------------------------------------------------------------------------------
 Vec3 const Mat44::TransformVectorQuantity3D( Vec3 const& vectorQuantityXYZ ) const
 {
-	return Vec3();
+	float x = ( m_values[ Ix ] * vectorQuantityXYZ.x ) + ( m_values[ Jx ] * vectorQuantityXYZ.y ) + ( m_values[ Kx ] * vectorQuantityXYZ.z );
+	float y = ( m_values[ Iy ] * vectorQuantityXYZ.x ) + ( m_values[ Jy ] * vectorQuantityXYZ.y ) + ( m_values[ Ky ] * vectorQuantityXYZ.z );
+	float z = ( m_values[ Iz ] * vectorQuantityXYZ.x ) + ( m_values[ Jz ] * vectorQuantityXYZ.y ) + ( m_values[ Kz ] * vectorQuantityXYZ.z );
+
+	return Vec3( x, y, z );
 }
 
 //-----------------------------------------------------------------------------------------------
-Vec2 const Mat44::TransformPosition2D( Vec2 const& posiitonXY ) const
+Vec2 const Mat44::TransformPosition2D( Vec2 const& positionXY ) const
 {
-	return Vec2();
+	float x = ( m_values[ Ix ] * positionXY.x ) + ( m_values[ Jx ] * positionXY.y ) + m_values[ Tx ];
+	float y = ( m_values[ Iy ] * positionXY.x ) + ( m_values[ Jy ] * positionXY.y ) + m_values[ Ty ];
+
+	return Vec2( x, y );
 }
 
 //-----------------------------------------------------------------------------------------------
-Vec3 const Mat44::TransformPosition3D( Vec3 const& posiiton3D ) const
+Vec3 const Mat44::TransformPosition3D( Vec3 const& postiton3D ) const
 {
-	return Vec3();
+	float x = ( m_values[ Ix ] * postiton3D.x ) + ( m_values[ Jx ] * postiton3D.y ) + ( m_values[ Kx ] * postiton3D.z ) + m_values[ Tx ];
+	float y = ( m_values[ Iy ] * postiton3D.x ) + ( m_values[ Jy ] * postiton3D.y ) + ( m_values[ Ky ] * postiton3D.z ) + m_values[ Ty ];
+	float z = ( m_values[ Iz ] * postiton3D.x ) + ( m_values[ Jz ] * postiton3D.y ) + ( m_values[ Kz ] * postiton3D.z ) + m_values[ Tz ];
+
+	return Vec3( x, y, z );
 }
 
 //-----------------------------------------------------------------------------------------------
 Vec4 const Mat44::TransformHomogeneous3D( Vec4 const& homogenousPoint3D ) const
 {
-	return Vec4();
+	float x = ( m_values[ Ix ] * homogenousPoint3D.x ) + ( m_values[ Jx ] * homogenousPoint3D.y ) + ( m_values[ Kx ] * homogenousPoint3D.z ) + ( m_values[ Tx ] * homogenousPoint3D.w );
+	float y = ( m_values[ Iy ] * homogenousPoint3D.x ) + ( m_values[ Jy ] * homogenousPoint3D.y ) + ( m_values[ Ky ] * homogenousPoint3D.z ) + ( m_values[ Ty ] * homogenousPoint3D.w );
+	float z = ( m_values[ Iz ] * homogenousPoint3D.x ) + ( m_values[ Jz ] * homogenousPoint3D.y ) + ( m_values[ Kz ] * homogenousPoint3D.z ) + ( m_values[ Tz ] * homogenousPoint3D.w );
+	float w = ( m_values[ Iw ] * homogenousPoint3D.x ) + ( m_values[ Jw ] * homogenousPoint3D.y ) + ( m_values[ Kw ] * homogenousPoint3D.z ) + ( m_values[ Tw ] * homogenousPoint3D.w );
+
+	return Vec4( x, y, z, w );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -444,19 +463,49 @@ void Mat44::Append( Mat44 const& appendThis )
 //-----------------------------------------------------------------------------------------------
 void Mat44::AppendZRotation( float degreesRotationAboutZ )
 {
+	Mat44 temp = Mat44( m_values );
 
+	m_values[ Ix ] = ( temp.m_values[ Ix ] * CosDegrees( degreesRotationAboutZ ) ) + ( temp.m_values[ Jx ] * SinDegrees( degreesRotationAboutZ ) );
+	m_values[ Iz ] = ( temp.m_values[ Iz ] * CosDegrees( degreesRotationAboutZ ) ) + ( temp.m_values[ Jz ] * SinDegrees( degreesRotationAboutZ ) );
+	m_values[ Iw ] = ( temp.m_values[ Iw ] * CosDegrees( degreesRotationAboutZ ) ) + ( temp.m_values[ Jw ] * SinDegrees( degreesRotationAboutZ ) );
+	m_values[ Iy ] = ( temp.m_values[ Iy ] * CosDegrees( degreesRotationAboutZ ) ) + ( temp.m_values[ Jy ] * SinDegrees( degreesRotationAboutZ ) );
+
+	m_values[ Jx ] = ( temp.m_values[ Ix ] * -SinDegrees( degreesRotationAboutZ ) ) + ( temp.m_values[ Jx ] * CosDegrees( degreesRotationAboutZ ) );
+	m_values[ Jy ] = ( temp.m_values[ Iy ] * -SinDegrees( degreesRotationAboutZ ) ) + ( temp.m_values[ Jy ] * CosDegrees( degreesRotationAboutZ ) );
+	m_values[ Jz ] = ( temp.m_values[ Iz ] * -SinDegrees( degreesRotationAboutZ ) ) + ( temp.m_values[ Jz ] * CosDegrees( degreesRotationAboutZ ) );
+	m_values[ Jw ] = ( temp.m_values[ Iw ] * -SinDegrees( degreesRotationAboutZ ) ) + ( temp.m_values[ Jw ] * CosDegrees( degreesRotationAboutZ ) );
 }
 
 //-----------------------------------------------------------------------------------------------
 void Mat44::AppendYRotation( float degreesRotationAboutY )
 {
+	Mat44 temp = Mat44( m_values );
 
+	m_values[ Ix ] = ( temp.m_values[ Ix ] * CosDegrees( degreesRotationAboutY ) ) + ( temp.m_values[ Kx ] * -SinDegrees( degreesRotationAboutY ) );
+	m_values[ Iy ] = ( temp.m_values[ Iy ] * CosDegrees( degreesRotationAboutY ) ) + ( temp.m_values[ Ky ] * -SinDegrees( degreesRotationAboutY ) );
+	m_values[ Iz ] = ( temp.m_values[ Iz ] * CosDegrees( degreesRotationAboutY ) ) + ( temp.m_values[ Kz ] * -SinDegrees( degreesRotationAboutY ) );
+	m_values[ Iw ] = ( temp.m_values[ Iw ] * CosDegrees( degreesRotationAboutY ) ) + ( temp.m_values[ Kw ] * -SinDegrees( degreesRotationAboutY ) );
+
+	m_values[ Kx ] = ( temp.m_values[ Ix ] * SinDegrees( degreesRotationAboutY ) ) + ( temp.m_values[ Kx ] * CosDegrees( degreesRotationAboutY ) );
+	m_values[ Ky ] = ( temp.m_values[ Iy ] * SinDegrees( degreesRotationAboutY ) ) + ( temp.m_values[ Ky ] * CosDegrees( degreesRotationAboutY ) );
+	m_values[ Kz ] = ( temp.m_values[ Iz ] * SinDegrees( degreesRotationAboutY ) ) + ( temp.m_values[ Kz ] * CosDegrees( degreesRotationAboutY ) );
+	m_values[ Kw ] = ( temp.m_values[ Iw ] * SinDegrees( degreesRotationAboutY ) ) + ( temp.m_values[ Kw ] * CosDegrees( degreesRotationAboutY ) );
 }
 
 //-----------------------------------------------------------------------------------------------
 void Mat44::AppendXRotation( float degreesRotationAboutX )
 {
+	Mat44 temp = Mat44( m_values );
 
+	m_values[ Jx ] = ( temp.m_values[ Jx ] * CosDegrees( degreesRotationAboutX ) ) + ( temp.m_values[ Kx ] * SinDegrees( degreesRotationAboutX ) );
+	m_values[ Jy ] = ( temp.m_values[ Jy ] * CosDegrees( degreesRotationAboutX ) ) + ( temp.m_values[ Ky ] * SinDegrees( degreesRotationAboutX ) );
+	m_values[ Jz ] = ( temp.m_values[ Jz ] * CosDegrees( degreesRotationAboutX ) ) + ( temp.m_values[ Kz ] * SinDegrees( degreesRotationAboutX ) );
+	m_values[ Jw ] = ( temp.m_values[ Jw ] * CosDegrees( degreesRotationAboutX ) ) + ( temp.m_values[ Kw ] * SinDegrees( degreesRotationAboutX ) );
+
+	m_values[ Kx ] = ( temp.m_values[ Jx ] * -SinDegrees( degreesRotationAboutX ) ) + ( temp.m_values[ Kx ] * CosDegrees( degreesRotationAboutX ) );
+	m_values[ Ky ] = ( temp.m_values[ Jy ] * -SinDegrees( degreesRotationAboutX ) ) + ( temp.m_values[ Ky ] * CosDegrees( degreesRotationAboutX ) );
+	m_values[ Kz ] = ( temp.m_values[ Jz ] * -SinDegrees( degreesRotationAboutX ) ) + ( temp.m_values[ Kz ] * CosDegrees( degreesRotationAboutX ) );
+	m_values[ Kw ] = ( temp.m_values[ Jw ] * -SinDegrees( degreesRotationAboutX ) ) + ( temp.m_values[ Kw ] * CosDegrees( degreesRotationAboutX ) );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -473,29 +522,84 @@ void Mat44::AppendTranslation2D( Vec2 const& translationXY )
 //-----------------------------------------------------------------------------------------------
 void Mat44::AppendTranslation3D( Vec3 const& translationXYZ )
 {
+	Mat44 temp = Mat44( m_values );
 
+	m_values[ Tx ] = ( temp.m_values[ Ix ] * translationXYZ.x ) + ( temp.m_values[ Jx ] * translationXYZ.y ) + ( temp.m_values[ Kx ] * translationXYZ.z ) + temp.m_values[ Tx ];
+	m_values[ Ty ] = ( temp.m_values[ Iy ] * translationXYZ.x ) + ( temp.m_values[ Jy ] * translationXYZ.y ) + ( temp.m_values[ Ky ] * translationXYZ.z ) + temp.m_values[ Ty ];
+	m_values[ Tz ] = ( temp.m_values[ Iz ] * translationXYZ.x ) + ( temp.m_values[ Jz ] * translationXYZ.y ) + ( temp.m_values[ Kz ] * translationXYZ.z ) + temp.m_values[ Tz ];
+	m_values[ Tw ] = ( temp.m_values[ Iw ] * translationXYZ.x ) + ( temp.m_values[ Jw ] * translationXYZ.y ) + ( temp.m_values[ Kw ] * translationXYZ.z ) + temp.m_values[ Tw ];
 }
 
 //-----------------------------------------------------------------------------------------------
 void Mat44::AppendScaleUniform2D( float uniformScaleXY )
 {
+	Mat44 temp = Mat44( m_values );
 
+	m_values[ Ix ] = temp.m_values[ Ix ] * uniformScaleXY;
+	m_values[ Iy ] = temp.m_values[ Iy ] * uniformScaleXY;
+	m_values[ Iz ] = temp.m_values[ Iz ] * uniformScaleXY;
+	m_values[ Iw ] = temp.m_values[ Iw ] * uniformScaleXY;
+
+	m_values[ Jx ] = temp.m_values[ Jx ] * uniformScaleXY;
+	m_values[ Jy ] = temp.m_values[ Jy ] * uniformScaleXY;
+	m_values[ Jz ] = temp.m_values[ Jz ] * uniformScaleXY;
+	m_values[ Jw ] = temp.m_values[ Jw ] * uniformScaleXY;
 }
 
 //-----------------------------------------------------------------------------------------------
 void Mat44::AppendScaleUniform3D( float uniformScaleXYZ )
 {
+	Mat44 temp = Mat44( m_values );
 
+	m_values[ Ix ] = temp.m_values[ Ix ] * uniformScaleXYZ;
+	m_values[ Iy ] = temp.m_values[ Iy ] * uniformScaleXYZ;
+	m_values[ Iz ] = temp.m_values[ Iz ] * uniformScaleXYZ;
+	m_values[ Iw ] = temp.m_values[ Iw ] * uniformScaleXYZ;
+
+	m_values[ Jx ] = temp.m_values[ Jx ] * uniformScaleXYZ;
+	m_values[ Jy ] = temp.m_values[ Jy ] * uniformScaleXYZ;
+	m_values[ Jz ] = temp.m_values[ Jz ] * uniformScaleXYZ;
+	m_values[ Jw ] = temp.m_values[ Jw ] * uniformScaleXYZ;
+
+	m_values[ Kx ] = temp.m_values[ Kx ] * uniformScaleXYZ;
+	m_values[ Ky ] = temp.m_values[ Ky ] * uniformScaleXYZ;
+	m_values[ Kz ] = temp.m_values[ Kz ] * uniformScaleXYZ;
+	m_values[ Kw ] = temp.m_values[ Kw ] * uniformScaleXYZ;
 }
 
 //-----------------------------------------------------------------------------------------------
 void Mat44::AppendScaleNonUniform2D( Vec2 const& nonUniformScaleXY )
 {
+	Mat44 temp = Mat44( m_values );
 
+	m_values[ Ix ] = temp.m_values[ Ix ] * nonUniformScaleXY.x;
+	m_values[ Iy ] = temp.m_values[ Iy ] * nonUniformScaleXY.x;
+	m_values[ Iz ] = temp.m_values[ Iz ] * nonUniformScaleXY.x;
+	m_values[ Iw ] = temp.m_values[ Iw ] * nonUniformScaleXY.x;
+
+	m_values[ Jx ] = temp.m_values[ Jx ] * nonUniformScaleXY.y;
+	m_values[ Jy ] = temp.m_values[ Jy ] * nonUniformScaleXY.y;
+	m_values[ Jz ] = temp.m_values[ Jz ] * nonUniformScaleXY.y;
+	m_values[ Jw ] = temp.m_values[ Jw ] * nonUniformScaleXY.y;
 }
 
 //-----------------------------------------------------------------------------------------------
 void Mat44::AppendScaleNonUniform3D( Vec3 const& nonUniformScaleXYZ )
 {
+	Mat44 temp = Mat44( m_values );
 
+	m_values[ Ix ] = temp.m_values[ Ix ] * nonUniformScaleXYZ.x;
+	m_values[ Iy ] = temp.m_values[ Iy ] * nonUniformScaleXYZ.x;
+	m_values[ Iz ] = temp.m_values[ Iz ] * nonUniformScaleXYZ.x;
+	m_values[ Iw ] = temp.m_values[ Iw ] * nonUniformScaleXYZ.x;
+
+	m_values[ Jx ] = temp.m_values[ Jx ] * nonUniformScaleXYZ.y;
+	m_values[ Jy ] = temp.m_values[ Jy ] * nonUniformScaleXYZ.y;
+	m_values[ Jz ] = temp.m_values[ Jz ] * nonUniformScaleXYZ.y;
+	m_values[ Jw ] = temp.m_values[ Jw ] * nonUniformScaleXYZ.y;
+
+	m_values[ Kx ] = temp.m_values[ Kx ] * nonUniformScaleXYZ.z;
+	m_values[ Ky ] = temp.m_values[ Ky ] * nonUniformScaleXYZ.z;
+	m_values[ Kz ] = temp.m_values[ Kz ] * nonUniformScaleXYZ.z;
+	m_values[ Kw ] = temp.m_values[ Kw ] * nonUniformScaleXYZ.z;
 }
