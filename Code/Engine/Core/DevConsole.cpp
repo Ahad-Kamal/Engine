@@ -112,11 +112,11 @@ void DevConsole::RenderOpenFull( AABB2 const& bounds, BitmapFont& font, float fo
 	for( int lineIndex = lastIndex; lineIndex >= 0; lineIndex-- )
 	{
 		VertexList textboxVerts;
-		AABB2 textBox = AABB2( 0.f, height, bounds.m_maxs.x, height + 32.f );
+		AABB2 textBox = AABB2( 0.f, height, bounds.m_maxs.x, height + 25.f );
 		AddVertsForAABB2D( textboxVerts, textBox, Rgba8::TRANSPARENT_BLACK );
 
 		VertexList textInTextboxVerts;
-		font.AddVertsForTextInBox2D( textInTextboxVerts, m_lines[ lineIndex ].m_text, textBox, 32.f, Rgba8::WHITE, fontAspect, Vec2( 0.f, 0.f ) );
+		font.AddVertsForTextInBox2D( textInTextboxVerts, m_lines[ lineIndex ].m_text, textBox, 25.f,  m_lines[ lineIndex ].m_color, fontAspect, Vec2( 0.f, 0.f ) );
 
 		g_engine->m_render->BindTexture( nullptr );
 		g_engine->m_render->DrawVertexArray( textboxVerts );
@@ -124,7 +124,7 @@ void DevConsole::RenderOpenFull( AABB2 const& bounds, BitmapFont& font, float fo
 		g_engine->m_render->BindTexture( &font.GetTexture() );
 		g_engine->m_render->DrawVertexArray( textInTextboxVerts );
 
-		height += 31.5f;
+		height += 24.5f;
 	}
 }
 
