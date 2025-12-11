@@ -41,13 +41,13 @@ void DevConsole::EndFrame()
 void DevConsole::Execute( std::string const& consoleCommandText )
 {
 	Strings commands = SplitStringOnDelimiter( consoleCommandText, '\n' );
-	for( int commandIndex = 0; commandIndex < commands.size(); commandIndex++ )
+	for( unsigned int commandIndex = 0; commandIndex < commands.size(); commandIndex++ )
 	{
 		EventArgs args;
 		Strings nameKeyPairs = SplitStringOnDelimiter( commands[ commandIndex ], ' ' );
 		std::string commandName = nameKeyPairs[ 0 ];
 
-		for( int pairIndex = 1; pairIndex < nameKeyPairs.size(); pairIndex++ )
+		for( unsigned int pairIndex = 1; pairIndex < nameKeyPairs.size(); pairIndex++ )
 		{
 			Strings keyAndValue = SplitStringOnDelimiter( nameKeyPairs[ pairIndex ], '=' );
 			args.SetValue( keyAndValue[ 0 ], keyAndValue[ 1 ] );

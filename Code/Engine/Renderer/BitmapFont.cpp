@@ -21,7 +21,7 @@ void BitmapFont::AddVertsForText2D( std::vector<Vertex>& vertexArray, Vec2 textM
 {
 	// tier 1
 	float scaledHeight = fabsf( cellHeight * cellAspectScale );
-	for( int textIndex = 0; textIndex < text.length(); textIndex++ )
+	for( unsigned  int textIndex = 0; textIndex < text.length(); textIndex++ )
 	{
 		AABB2 textBox = AABB2( textMins.x, textMins.y, textMins.x + scaledHeight, textMins.y + scaledHeight );
 		const SpriteDefinition& glyphSpriteDef = m_fontGlyphsSpriteSheet.GetSpriteDef( text[ textIndex ] );
@@ -49,7 +49,7 @@ void BitmapFont::AddVertsForTextInBox2D( std::vector<Vertex>& verts, std::string
 	{
 		std::string newString = text;
 		int glyphNum = 0;
-		for( int glyphIndex = 0; glyphIndex < text.size(); glyphIndex++ )
+		for( unsigned int glyphIndex = 0; glyphIndex < text.size(); glyphIndex++ )
 		{
 			if( glyphNum >= maxGlyphsToDraw && newString[ glyphIndex ] != '\n' )
 			{
@@ -78,7 +78,7 @@ void BitmapFont::AddVertsForTextInBox2D( std::vector<Vertex>& verts, std::string
 
 	if( mode == TextDrawMode::OVERRUN )
 	{
-		for( int linesIndex = 0; linesIndex < linesOfText.size(); linesIndex++ )
+		for( unsigned int linesIndex = 0; linesIndex < linesOfText.size(); linesIndex++ )
 		{
 			float lineWidth = GetTextWidth( cellHeight, linesOfText[ linesIndex ], cellAspectScale );
 			float lineEmptySpaceX = boxLength - lineWidth;
@@ -112,7 +112,7 @@ void BitmapFont::AddVertsForTextInBox2D( std::vector<Vertex>& verts, std::string
 			scaledHeight = cellHeight * cellAspectScale;
 		}
 
-		for( int linesIndex = 0; linesIndex < linesOfText.size(); linesIndex++ )
+		for( unsigned int linesIndex = 0; linesIndex < linesOfText.size(); linesIndex++ )
 		{
 			float lineWidth = GetTextWidth( cellHeight, linesOfText[ linesIndex ], cellAspectScale );
 			float lineEmptySpaceX = boxLength - lineWidth;
@@ -140,7 +140,7 @@ float BitmapFont::GetLongestLineWidth( Strings const& linesOfText, float cellHei
 	int longestLength = 0;
 	int longestLengthIndex = -1;
 
-	for( int lineIndex = 0; lineIndex < linesOfText.size(); lineIndex++ )
+	for( unsigned int lineIndex = 0; lineIndex < linesOfText.size(); lineIndex++ )
 	{
 		if( static_cast<int>( linesOfText[ lineIndex ].size() ) > longestLength )
 		{
@@ -165,7 +165,7 @@ IntVec2 BitmapFont::CalculateGlyphNum( std::string const& text ) // x = Number o
 	int glyphNum = 0;
 	int newLineNum = 0;
 
-	for( int glyphIndex = 0; glyphIndex < text.size(); glyphIndex++ )
+	for( unsigned int glyphIndex = 0; glyphIndex < text.size(); glyphIndex++ )
 	{
 		if( text[ glyphIndex ] != '\n' )
 		{

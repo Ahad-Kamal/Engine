@@ -68,7 +68,7 @@ void EventSystem::UnsubscribeEventCallbackFunction( std::string const& eventName
 void EventSystem::FireEvent( std::string const& eventName, EventArgs& args )
 {
 	SubscriptionList& subscribers = m_subscriptionListsByEventName[ eventName ];
-	for( int subIndex = 0; subIndex < subscribers.size(); subIndex++ )
+	for( unsigned int subIndex = 0; subIndex < subscribers.size(); subIndex++ )
 	{
 		if( subscribers[ subIndex ] != nullptr )
 		{
