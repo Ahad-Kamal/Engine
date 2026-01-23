@@ -83,6 +83,15 @@ void Rgba8::SetFromText( char const* text )
 }
 
 //-----------------------------------------------------------------------------------------------
+void Rgba8::GetAsFloats( float* colorAsFloats ) const
+{
+	colorAsFloats[ 0 ] = RangeMap( static_cast<float>( r ), 0.f, 255.f, 0.f, 1.f );
+	colorAsFloats[ 1 ] = RangeMap( static_cast<float>( g ), 0.f, 255.f, 0.f, 1.f );
+	colorAsFloats[ 2 ] = RangeMap( static_cast<float>( b ), 0.f, 255.f, 0.f, 1.f );
+	colorAsFloats[ 3 ] = RangeMap( static_cast<float>( a ), 0.f, 255.f, 0.f, 1.f );
+}
+
+//-----------------------------------------------------------------------------------------------
 Rgba8 Rgba8::InterpolateValues( Rgba8 start, Rgba8 end, float fractionOfEnd )
 {
 	float newR = Interpolate( NormalizeByte( start.r ), NormalizeByte( end.r ), fractionOfEnd );

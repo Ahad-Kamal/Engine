@@ -24,7 +24,9 @@ public:
 	void BeginFrame();
 	void EndFrame();
 
-	Vec2 GetNormalizedMouseUV() const;
+	Vec2	GetNormalizedMouseUV() const;
+	void*	GetHwnd() const;
+	void*	GetDeviceContext() const;
 
 private:
 	void CreateOSWindow();

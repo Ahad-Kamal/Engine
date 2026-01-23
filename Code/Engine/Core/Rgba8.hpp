@@ -16,6 +16,7 @@ public:
 
 	void ScaleAlpha( float alphaMultiplier );
 	void SetFromText( char const* text );
+	void GetAsFloats( float* colorAsFloats ) const;
 
 	static const Rgba8 TRANSPARENT_WHITE;
 	static const Rgba8 TRANSPARENT_BLACK;

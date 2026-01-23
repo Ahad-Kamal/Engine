@@ -59,6 +59,18 @@ Vec2 Window::GetNormalizedMouseUV() const
 }
 
 //-----------------------------------------------------------------------------------------------
+void* Window::GetHwnd() const
+{
+	return m_windowHandle;
+}
+
+//-----------------------------------------------------------------------------------------------
+void* Window::GetDeviceContext() const
+{
+	return m_displayDeviceContext;
+}
+
+//-----------------------------------------------------------------------------------------------
 // Handles Windows (Win32) messages/events; i.e. the OS is trying to tell us something happened.
 // This function is called back by Windows whenever we tell it to (by calling DispatchMessage).
 LRESULT CALLBACK WindowsMessageHandlingProcedure( HWND windowHandle, UINT wmMessageCode, WPARAM wParam, LPARAM lParam )
