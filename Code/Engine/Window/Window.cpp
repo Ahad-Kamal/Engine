@@ -71,8 +71,14 @@ void* Window::GetDeviceContext() const
 }
 
 //-----------------------------------------------------------------------------------------------
-IntVec2 Window::GetClientDimensions() const
+IntVec2 Window::GetClientDimensions()
 {
+	RECT desktopRect;
+	GetClientRect( (HWND)m_windowHandle, &desktopRect );
+	float desktopWidth = (float)( desktopRect.right - desktopRect.left );
+	float desktopHeight = (float)( desktopRect.bottom - desktopRect.top );
+	m_clientDimension = IntVec2( (int)desktopWidth, (int)desktopHeight );
+
 	return m_clientDimension;
 }
 
@@ -236,7 +242,7 @@ void Window::CreateOSWindow(  )
 
 	m_displayDeviceContext = GetDC( hWnd );
 	m_windowHandle = hWnd;
-	m_clientDimension = IntVec2( static_cast<int>( clientWidth ), static_cast<int>( clientHeight ) );
+	//m_clientDimension = IntVec2( static_cast<int>( clientWidth ), static_cast<int>( clientHeight ) );
 
 	HCURSOR cursor = LoadCursor( NULL, IDC_ARROW );
 	SetCursor( cursor );

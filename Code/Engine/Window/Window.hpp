@@ -28,7 +28,7 @@ public:
 	Vec2	GetNormalizedMouseUV() const;
 	void*	GetHwnd() const;
 	void*	GetDeviceContext() const;
-	IntVec2 GetClientDimensions() const;
+	IntVec2 GetClientDimensions();
 
 private:
 	void CreateOSWindow();
