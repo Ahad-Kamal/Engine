@@ -71,6 +71,12 @@ void* Window::GetDeviceContext() const
 }
 
 //-----------------------------------------------------------------------------------------------
+IntVec2 Window::GetClientDimensions() const
+{
+	return m_clientDimension;
+}
+
+//-----------------------------------------------------------------------------------------------
 // Handles Windows (Win32) messages/events; i.e. the OS is trying to tell us something happened.
 // This function is called back by Windows whenever we tell it to (by calling DispatchMessage).
 LRESULT CALLBACK WindowsMessageHandlingProcedure( HWND windowHandle, UINT wmMessageCode, WPARAM wParam, LPARAM lParam )
@@ -230,6 +236,7 @@ void Window::CreateOSWindow(  )
 
 	m_displayDeviceContext = GetDC( hWnd );
 	m_windowHandle = hWnd;
+	m_clientDimension = IntVec2( static_cast<int>( clientWidth ), static_cast<int>( clientHeight ) );
 
 	HCURSOR cursor = LoadCursor( NULL, IDC_ARROW );
 	SetCursor( cursor );

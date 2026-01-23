@@ -1,4 +1,5 @@
 #pragma once
+#include "Engine/Math/IntVec2.hpp"
 #include <string>
 
 
@@ -27,6 +28,7 @@ public:
 	Vec2	GetNormalizedMouseUV() const;
 	void*	GetHwnd() const;
 	void*	GetDeviceContext() const;
+	IntVec2 GetClientDimensions() const;
 
 private:
 	void CreateOSWindow();
@@ -35,5 +37,6 @@ private:
 public:
 	WindowConfig m_config;
 	void* m_displayDeviceContext = nullptr;
-	void* m_windowHandle = nullptr;
+	void* m_windowHandle = nullptr;;
+	IntVec2 m_clientDimension;
 };
