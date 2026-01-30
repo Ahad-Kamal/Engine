@@ -193,7 +193,7 @@ void Renderer::DirectX11Startup()
 
 	// Create Vertex Buffer
 	unsigned int vertexSize = sizeof( Vertex );
-	m_immediateVBO = CreateVertexBuffer( 1000, vertexSize );
+	m_immediateVBO = CreateVertexBuffer( 1, vertexSize );
 
 	// Set rasterizer state
 	D3D11_RASTERIZER_DESC rasterizerDesc = { };
