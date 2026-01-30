@@ -288,9 +288,6 @@ void Renderer::ClearScreen( Rgba8 const& clearColor)
 	//glClearColor( clearColor.r, clearColor.g, clearColor.b, clearColor.a ); // Note; glClearColor takes colors as floats in [0,1], not bytes in [0,255]
 	//glClear( GL_COLOR_BUFFER_BIT ); // ALWAYS clear the screen at the top of each frame's Render()!
 
-	// Set render target
-	m_deviceContext->OMSetRenderTargets( 1, &m_renderTargetView, nullptr );
-
 	// Clear the screen
 	//Rgba8 clearColor( 127, 127, 127 );
 	float colorAsFloats[ 4 ];
