@@ -657,6 +657,25 @@ float DotProduct2D( Vec2 const& a, Vec2 const& b )
 	return ( a.x * b.x ) + ( a.y * b.y );
 }
 
+float DotProduct3D( Vec3 const& a, Vec3 const& b )
+{
+	return ( a.x * b.x ) + ( a.y * b.y ) + ( a.z * b.z );
+}
+
+float CrossProduct2D( Vec2 const& a, Vec2 const& b )
+{
+	return ( a.x * b.y ) - ( a.y * b.x );
+}
+
+Vec3 CrossProduct3D( Vec3 const& a, Vec3 const& b )
+{
+	float newX = ( a.y * b.z ) - ( a.z * b.y );
+	float newY = ( a.z * b.x ) - ( a.x * b.z );
+	float newZ = ( a.x * b.y ) - ( a.y * b.x );
+
+	return Vec3( newX, newY, newZ );
+}
+
 // Clamp and Lerp
 
 float Interpolate( float start, float end, float fractionTowardsEnd )
@@ -727,5 +746,18 @@ float GetClampedZeroToOne( float value )
 int RoundDownToInt( float value )
 {
 	return static_cast<int>( floor( value ) );
+}
+
+float NormalizeByte( unsigned char byteValue )
+{
+	return RangeMapClamped( static_cast<float>( byteValue ), 0.f, 255.f, 0.f, 1.f );
+}
+
+unsigned char DenormalizeByte( float zeroToOne )
+{
+	float step = 1.f / 256.f;
+	float stepCount = zeroToOne / step;
+
+	return static_cast<unsigned char>( GetClamped( stepCount, 0.f, 255.f ) );
 }
 

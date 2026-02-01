@@ -105,7 +105,6 @@ Rgba8 Rgba8::InterpolateValues( Rgba8 start, Rgba8 end, float fractionOfEnd )
 float Rgba8::NormalizeByte( unsigned char value )
 {
 	return RangeMapClamped( static_cast<float>( value ), 0.f, 255.f, 0.f, 1.f );
-
 }
 
 //-----------------------------------------------------------------------------------------------

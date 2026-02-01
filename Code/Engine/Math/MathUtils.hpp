@@ -70,6 +70,9 @@ void TransformPositionXY3D( Vec3& posToTransform, Vec2 const& iBasis, Vec2 const
 
 // Dot and Cross Product
 float DotProduct2D( Vec2 const& a, Vec2 const& b );
+float DotProduct3D( Vec3 const& a, Vec3 const& b );
+float CrossProduct2D( Vec2 const& a, Vec2 const& b );
+Vec3  CrossProduct3D( Vec3 const& a, Vec3 const& b );
 
 // Clamp and Lerp
 float Interpolate( float start, float end, float fractionTowardsEnd );
@@ -79,3 +82,7 @@ float RangeMapClamped( float inValue, float inStart, float inEnd, float outStart
 float GetClamped( float value, float minValue, float maxValue );
 float GetClampedZeroToOne( float value );
 int RoundDownToInt( float value );
+
+// Normalize Bytes
+float			NormalizeByte( unsigned char byteValue );
+unsigned char	DenormalizeByte( float zeroToOne );
