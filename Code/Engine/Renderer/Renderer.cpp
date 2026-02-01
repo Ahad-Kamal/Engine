@@ -664,7 +664,12 @@ void Renderer::CopyCPUToGPU( const void* data, unsigned int size, VertexBuffer* 
 
 	// Copy vertices
 	D3D11_MAPPED_SUBRESOURCE resource;
-	m_deviceContext->Map( vbo->m_buffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &resource );
+	HRESULT hr = m_deviceContext->Map( vbo->m_buffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &resource );
+	if( !SUCCEEDED( hr ) )
+	{
+		ERROR_AND_DIE( "Failed to map vertex buffer" );
+	}
+
 	memcpy( resource.pData, data, size );
 	m_deviceContext->Unmap( vbo->m_buffer, 0 );
 }
