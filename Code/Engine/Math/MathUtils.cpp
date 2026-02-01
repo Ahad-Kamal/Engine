@@ -9,36 +9,40 @@
 #include "Engine/Core/Vertex.hpp"
 
 // Angle Utilities
-
+//-----------------------------------------------------------------------------------------------
 float ConvertDegreesToRadians(float degrees)
 {
 	return (degrees * ( static_cast<float>(M_PI) / 180.f));
 }
 
+//-----------------------------------------------------------------------------------------------
 float ConvertRadiansToDegrees(float radians)
 {
 	return (radians * (180.f / static_cast<float>(M_PI) ));
 }
 
+//-----------------------------------------------------------------------------------------------
 float CosDegrees(float degrees)
 {
 	float angleInRadians = ConvertDegreesToRadians(degrees);
 	return cosf(angleInRadians);
 }
 
+//-----------------------------------------------------------------------------------------------
 float SinDegrees(float degrees)
 {
 	float angleInRadians = ConvertDegreesToRadians(degrees);
 	return sinf(angleInRadians);
 }
 
+//-----------------------------------------------------------------------------------------------
 float Atan2Degrees(float y, float x)
 {
 	float radians = atan2f(y,x);
 	return ConvertRadiansToDegrees(radians);
 }
 
-
+//-----------------------------------------------------------------------------------------------
 float GetShortestAngularDispDegrees( float startDegrees, float endDegrees )
 {
 	float displacement = fmodf( ( endDegrees - startDegrees + 180.f ), 360.f ) - 180.f;
@@ -51,6 +55,7 @@ float GetShortestAngularDispDegrees( float startDegrees, float endDegrees )
 	return displacement;
 }
 
+//-----------------------------------------------------------------------------------------------
 float GetTurnedTowardDegrees( float currentDegrees, float goalDegrees, float maxDeltaDegrees )
 {
 	currentDegrees = fmodf( currentDegrees, 360.f );
@@ -62,35 +67,40 @@ float GetTurnedTowardDegrees( float currentDegrees, float goalDegrees, float max
 	return currentDegrees + displacement;
 }
 
+//-----------------------------------------------------------------------------------------------
 float GetAngleDegreesBetweenVectors2D( Vec2 const& vectorA, Vec2 const& vectorB )
 {
 	return fabsf( GetShortestAngularDispDegrees( vectorA.GetOrientationDegrees(), vectorB.GetOrientationDegrees() ) );
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec2 GetNormalFromDegrees( float degrees )
 {
 	return Vec2( CosDegrees( degrees ), SinDegrees( degrees ) );
 }
 
 // 2D Utilities
-
+//-----------------------------------------------------------------------------------------------
 float GetDistance2D(Vec2 const& positionA, Vec2 const& positionB)
 {
 	float distance = sqrtf(((positionB.x - positionA.x) * (positionB.x - positionA.x)) + ((positionB.y - positionA.y) * (positionB.y - positionA.y)));
 	return distance;
 }
 
+//-----------------------------------------------------------------------------------------------
 float GetDistanceSquared2D(Vec2 const& positionA, Vec2 const& positionB)
 {
 	float distanceSquared = ((positionB.x - positionA.x) * (positionB.x - positionA.x)) + ((positionB.y - positionA.y) * (positionB.y - positionA.y));
 	return distanceSquared;
 }
 
+//-----------------------------------------------------------------------------------------------
 int GetTaxicabDistance2D( IntVec2 const& pointA, IntVec2 const& pointB )
 {
 	return ( abs( pointB.x - pointA.x ) + abs( pointB.y - pointA.y ) );
 }
 
+//-----------------------------------------------------------------------------------------------
 float GetProjectedLength2D( Vec2 const& vectorToProject, Vec2 const& vectorToProjectOnto )
 {
 	Vec2 projectedOntoNormalized = vectorToProjectOnto / vectorToProjectOnto.GetLength();
@@ -100,6 +110,7 @@ float GetProjectedLength2D( Vec2 const& vectorToProject, Vec2 const& vectorToPro
 	return projection;
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec2 GetProjectedVector2D( Vec2 const& vectorToProject, Vec2 const& vectorToProjectOnto )
 {
 	Vec2 projectedOntoNormalized = vectorToProjectOnto / vectorToProjectOnto.GetLength();
@@ -112,25 +123,28 @@ Vec2 GetProjectedVector2D( Vec2 const& vectorToProject, Vec2 const& vectorToProj
 }
 
 // 3D Utilities
-
+//-----------------------------------------------------------------------------------------------
 float GetDistance3D(Vec3 const& positionA, Vec3 const& positionB)
 {
 	float distance = sqrtf(((positionB.x - positionA.x) * (positionB.x - positionA.x)) + ((positionB.y - positionA.y) * (positionB.y - positionA.y)) + ((positionB.z - positionA.z) * (positionB.z - positionA.z)));
 	return distance;
 }
 
+//-----------------------------------------------------------------------------------------------
 float GetDistanceXY3D(Vec3 const& positionA, Vec3 const& positionB)
 {
 	float distance = sqrtf(((positionB.x - positionA.x) * (positionB.x - positionA.x)) + ((positionB.y - positionA.y) * (positionB.y - positionA.y)));
 	return distance;
 }
 
+//-----------------------------------------------------------------------------------------------
 float GetDistanceSquared3D(Vec3 const& positionA, Vec3 const& positionB)
 {
 	float distanceSquared = ((positionB.x - positionA.x) * (positionB.x - positionA.x)) + ((positionB.y - positionA.y) * (positionB.y - positionA.y)) + ((positionB.z - positionA.z) * (positionB.z - positionA.z));
 	return distanceSquared;
 }
 
+//-----------------------------------------------------------------------------------------------
 float GetDistanceXYSquared3D(Vec3 const& positionA, Vec3 const& positionB)
 {
 	float distanceSquared = ((positionB.x - positionA.x) * (positionB.x - positionA.x)) + ((positionB.y - positionA.y) * (positionB.y - positionA.y));
@@ -138,7 +152,7 @@ float GetDistanceXYSquared3D(Vec3 const& positionA, Vec3 const& positionB)
 }
 
 // Geometric Querys
-
+//-----------------------------------------------------------------------------------------------
 bool DoDiscsOverlap(Vec2 const& centerA, float radiusA, Vec2 const& centerB, float radiusB)
 {
 	float distanceBetweenCenters = GetDistance2D(centerA, centerB);
@@ -155,6 +169,7 @@ bool DoDiscsOverlap(Vec2 const& centerA, float radiusA, Vec2 const& centerB, flo
 	}	
 }
 
+//-----------------------------------------------------------------------------------------------
 bool DoSpheresOverlap(Vec3 const& centerA, float radiusA, Vec3 const& centerB, float radiusB)
 {
 	float distanceBetweenCenters = GetDistance3D(centerA, centerB);
@@ -171,6 +186,7 @@ bool DoSpheresOverlap(Vec3 const& centerA, float radiusA, Vec3 const& centerB, f
 	}
 }
 
+//-----------------------------------------------------------------------------------------------
 bool IsPointInsideDisc2D( Vec2 const& point, Vec2 const& discCenter, float discRadius )
 {
 	float distanceFromCenterToPointSquared = GetDistanceSquared2D( discCenter, point );
@@ -184,11 +200,13 @@ bool IsPointInsideDisc2D( Vec2 const& point, Vec2 const& discCenter, float discR
 
 }
 
+//-----------------------------------------------------------------------------------------------
 bool IsPointInsideAABB2D( Vec2 const& point, AABB2 const& alignedBox )
 {
 	return alignedBox.IsPointInside( point );
 }
 
+//-----------------------------------------------------------------------------------------------
 bool IsPointInsideOBB2D( Vec2 const& point, OBB2 const& orientedBox )
 {
 	Vec2 centerToPoint = Vec2( point.x - orientedBox.m_center.x, point.y - orientedBox.m_center.y );
@@ -216,6 +234,7 @@ bool IsPointInsideOBB2D( Vec2 const& point, OBB2 const& orientedBox )
 	return true;
 }
 
+//-----------------------------------------------------------------------------------------------
 bool IsPointInsideCapsule2D( Vec2 const& point, Vec2 const& boneStartPoint, Vec2 const& boneEndPoint, float radius )
 {
 	Vec2 boneStartToPoint = point - boneStartPoint;
@@ -245,6 +264,7 @@ bool IsPointInsideCapsule2D( Vec2 const& point, Vec2 const& boneStartPoint, Vec2
 	return true;
 }
 
+//-----------------------------------------------------------------------------------------------
 bool IsPointInsideTriangle2D( Vec2 const& point, Vec2 const& trianglePointA, Vec2 const& trianglePointB, Vec2 const& trianglePointC )
 {
 	// Region A
@@ -277,6 +297,7 @@ bool IsPointInsideTriangle2D( Vec2 const& point, Vec2 const& trianglePointA, Vec
 	return false;
 }
 
+//-----------------------------------------------------------------------------------------------
 bool IsPointInsideOrientedSector2D( Vec2 const& point, Vec2 const& sectorTip, float sectorForwardDegrees, float sectorApertureDegrees, float sectorRadius )
 {
 	if( !IsPointInsideDisc2D( point, sectorTip, sectorRadius ) )
@@ -295,6 +316,7 @@ bool IsPointInsideOrientedSector2D( Vec2 const& point, Vec2 const& sectorTip, fl
 	return true;
 }
 
+//-----------------------------------------------------------------------------------------------
 bool IsPointInsideDirectedSector2D( Vec2 const& point, Vec2 const& sectorTip, Vec2 const& sectorForwardNormal, float sectorApertureDegrees, float sectorRadius )
 {
 	if( !IsPointInsideDisc2D( point, sectorTip, sectorRadius ) )
@@ -313,6 +335,7 @@ bool IsPointInsideDirectedSector2D( Vec2 const& point, Vec2 const& sectorTip, Ve
 	return true;
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec2 GetNearestPointOnDisc2D( Vec2 const& referencePosition, Vec2 const& discCenter, float discRadius )
 {
 	if( IsPointInsideDisc2D( referencePosition, discCenter, discRadius ) )
@@ -326,11 +349,13 @@ Vec2 GetNearestPointOnDisc2D( Vec2 const& referencePosition, Vec2 const& discCen
 	return nearestPoint;
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec2 GetNearestPointOnAABB2D( Vec2 const& referencePosition, AABB2 const& alignedBox )
 {
 	return alignedBox.GetNearestPoint( referencePosition );
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec2 GetNearestPointOnOBB2D( Vec2 const& referencePosition, OBB2 const& orientedBox )
 {
 	Vec2 centerToRef = Vec2( referencePosition.x - orientedBox.m_center.x, referencePosition.y - orientedBox.m_center.y );
@@ -344,6 +369,7 @@ Vec2 GetNearestPointOnOBB2D( Vec2 const& referencePosition, OBB2 const& oriented
 	return nearestPoint;
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec2 GetNearestPointOnInfiniteLine2D( Vec2 const& referencePosition, Vec2 const& pointOnLine,  Vec2 const& anotherPointOnLine )
 {
 	Vec2 pointToRef = Vec2( referencePosition.x - pointOnLine.x, referencePosition.y - pointOnLine.y );
@@ -353,6 +379,7 @@ Vec2 GetNearestPointOnInfiniteLine2D( Vec2 const& referencePosition, Vec2 const&
 	return nearestPoint;
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec2 GetNearestPointOnLineSegment2D( Vec2 const& referencePosition, Vec2 const& startPoint, Vec2 const& endPoint )
 {
 	// Region 1: behind starting point
@@ -374,6 +401,7 @@ Vec2 GetNearestPointOnLineSegment2D( Vec2 const& referencePosition, Vec2 const& 
 	return GetNearestPointOnInfiniteLine2D( referencePosition, startPoint, endPoint );
 }
 
+//-----------------------------------------------------------------------------------------------
 RaycastResult2D RaycastVsDisc2D( Vec2 rayStart, Vec2 rayFwdNormal, float rayLength, Vec2 discCenter, float discRadius )
 {
 	RaycastResult2D result; // defaults to miss
@@ -436,6 +464,7 @@ RaycastResult2D RaycastVsDisc2D( Vec2 rayStart, Vec2 rayFwdNormal, float rayLeng
 	
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec2 GetNearestPointOnCapsule2D( Vec2 const& referencePosition, Vec2 const& boneStart, Vec2 const& boneEnd, float radius )
 {
 	Vec2 boneStartToRef = referencePosition - boneStart;
@@ -467,7 +496,7 @@ Vec2 GetNearestPointOnCapsule2D( Vec2 const& referencePosition, Vec2 const& bone
 	return nearestPoint;
 }
 	
-
+//-----------------------------------------------------------------------------------------------
 Vec2 GetNearestPointOnTriangle2D( Vec2 const& referencePosition, Vec2 const& pointA, Vec2 const& pointB, Vec2 const& pointC )
 {
 	// Region 1: Behind Point A
@@ -519,6 +548,7 @@ Vec2 GetNearestPointOnTriangle2D( Vec2 const& referencePosition, Vec2 const& poi
 	return referencePosition;
 }
 
+//-----------------------------------------------------------------------------------------------
 bool PushDiscOutOfFixedPoint2D( Vec2& mobileDiscCenter, float discRadius, Vec2 const& fixedPoint )
 {
 	if( !IsPointInsideDisc2D( fixedPoint, mobileDiscCenter, discRadius ) )
@@ -537,6 +567,7 @@ bool PushDiscOutOfFixedPoint2D( Vec2& mobileDiscCenter, float discRadius, Vec2 c
 	return true;
 }
 
+//-----------------------------------------------------------------------------------------------
 bool PushDiscOutOfFixedDisc2D( Vec2& mobileDiscCenter, float mobileDiscRadius, Vec2 const& fixedDiscCenter, float fixedDiscRadius )
 {
 	if( !DoDiscsOverlap( mobileDiscCenter, mobileDiscRadius, fixedDiscCenter, fixedDiscRadius ) )
@@ -555,6 +586,7 @@ bool PushDiscOutOfFixedDisc2D( Vec2& mobileDiscCenter, float mobileDiscRadius, V
 	return true;
 }
 
+//-----------------------------------------------------------------------------------------------
 bool PushDiscsOutOfEachOther2D( Vec2& centerA, float radiusA, Vec2& centerB, float radiusB )
 {
 	if( !DoDiscsOverlap( centerA, radiusA, centerB, radiusB ) )
@@ -574,6 +606,7 @@ bool PushDiscsOutOfEachOther2D( Vec2& centerA, float radiusA, Vec2& centerB, flo
 	return true;
 }
 
+//-----------------------------------------------------------------------------------------------
 bool PushDiscOutOfFixedAABB2D( Vec2& mobileDiscCenter, float discRadius, AABB2 const& fixedBox )
 {
 	Vec2 nearestPoint = fixedBox.GetNearestPoint( mobileDiscCenter );
@@ -595,7 +628,7 @@ bool PushDiscOutOfFixedAABB2D( Vec2& mobileDiscCenter, float discRadius, AABB2 c
 }
 
 // Transformations
-
+//-----------------------------------------------------------------------------------------------
 void TransformPosition2D(Vec2& posToTransform, float uniformScale, float rotationDegrees, Vec2 const& translation)
 {
 	// Scale
@@ -610,11 +643,13 @@ void TransformPosition2D(Vec2& posToTransform, float uniformScale, float rotatio
 	posToTransform.y += translation.y;
 }
 
+//-----------------------------------------------------------------------------------------------
 void TransformPosition2D( Vec2& posToTransform, Vec2 const& iBasis, Vec2 const& jBasis, Vec2 const& translation )
 {
 	posToTransform = ( posToTransform.x * iBasis ) + ( posToTransform.y * jBasis ) + translation;
 }
 
+//-----------------------------------------------------------------------------------------------
 void TransformPositionXY3D(Vec3& posToTransform, float xyScale, float zRotationDegrees, Vec2 xyTranslation)
 {
 	// Scale
@@ -629,6 +664,7 @@ void TransformPositionXY3D(Vec3& posToTransform, float xyScale, float zRotationD
 	posToTransform.y += xyTranslation.y;
 }
 
+//-----------------------------------------------------------------------------------------------
 void TransformPositionXY3D( Vec3& posToTransform, Vec2 const& iBasis, Vec2 const& jBasis, Vec2 const& translation )
 {
 	Vec3 iBasis3D = Vec3( iBasis.x, iBasis.y, 0.f );
@@ -638,6 +674,7 @@ void TransformPositionXY3D( Vec3& posToTransform, Vec2 const& iBasis, Vec2 const
 	posToTransform = ( posToTransform.x * iBasis3D ) + ( posToTransform.y * jBasis3D ) + translation3D;
 }
 
+//-----------------------------------------------------------------------------------------------
 void TransformVertexArrayXY3D( int numVerts, Vertex* verts, float scaleXY, float rotationDegreesAboutZ, Vec2 const& translationXY )
 {
 	Vec2 iBasis = Vec2( CosDegrees( rotationDegreesAboutZ ) * scaleXY, SinDegrees( rotationDegreesAboutZ ) * scaleXY );
@@ -651,22 +688,25 @@ void TransformVertexArrayXY3D( int numVerts, Vertex* verts, float scaleXY, float
 }
 
 // Dot and Cross Product
-
+//-----------------------------------------------------------------------------------------------
 float DotProduct2D( Vec2 const& a, Vec2 const& b )
 {
 	return ( a.x * b.x ) + ( a.y * b.y );
 }
 
+//-----------------------------------------------------------------------------------------------
 float DotProduct3D( Vec3 const& a, Vec3 const& b )
 {
 	return ( a.x * b.x ) + ( a.y * b.y ) + ( a.z * b.z );
 }
 
+//-----------------------------------------------------------------------------------------------
 float CrossProduct2D( Vec2 const& a, Vec2 const& b )
 {
 	return ( a.x * b.y ) - ( a.y * b.x );
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec3 CrossProduct3D( Vec3 const& a, Vec3 const& b )
 {
 	float newX = ( a.y * b.z ) - ( a.z * b.y );
@@ -677,12 +717,13 @@ Vec3 CrossProduct3D( Vec3 const& a, Vec3 const& b )
 }
 
 // Clamp and Lerp
-
+//-----------------------------------------------------------------------------------------------
 float Interpolate( float start, float end, float fractionTowardsEnd )
 {
 	return start + fractionTowardsEnd * (end - start);
 }
 
+//-----------------------------------------------------------------------------------------------
 float GetFractionWithinRange( float value, float rangeStart, float rangeEnd )
 {
 	if( rangeStart == rangeEnd )
@@ -694,6 +735,7 @@ float GetFractionWithinRange( float value, float rangeStart, float rangeEnd )
 	return ( value - rangeStart ) * denominator;
 }
 
+//-----------------------------------------------------------------------------------------------
 float RangeMap( float inValue, float inStart, float inEnd, float outStart, float outEnd )
 {
 	float valueFromZeroToOne = GetFractionWithinRange( inValue, inStart, inEnd );
@@ -702,6 +744,7 @@ float RangeMap( float inValue, float inStart, float inEnd, float outStart, float
 	return outValue;
 }
 
+//-----------------------------------------------------------------------------------------------
 float RangeMapClamped( float inValue, float inStart, float inEnd, float outStart, float outEnd )
 {
 	float valueFromZeroToOne = GetFractionWithinRange( inValue, inStart, inEnd );
@@ -711,6 +754,7 @@ float RangeMapClamped( float inValue, float inStart, float inEnd, float outStart
 	return outValue;
 }
 
+//-----------------------------------------------------------------------------------------------
 float GetClamped( float value, float minValue, float maxValue )
 {
 	if( value < minValue )
@@ -727,6 +771,7 @@ float GetClamped( float value, float minValue, float maxValue )
 	}
 }
 
+//-----------------------------------------------------------------------------------------------
 float GetClampedZeroToOne( float value )
 {
 	if( value < 0 )
@@ -743,16 +788,19 @@ float GetClampedZeroToOne( float value )
 	}
 }
 
+//-----------------------------------------------------------------------------------------------
 int RoundDownToInt( float value )
 {
 	return static_cast<int>( floor( value ) );
 }
 
+//-----------------------------------------------------------------------------------------------
 float NormalizeByte( unsigned char byteValue )
 {
 	return RangeMapClamped( static_cast<float>( byteValue ), 0.f, 255.f, 0.f, 1.f );
 }
 
+//-----------------------------------------------------------------------------------------------
 unsigned char DenormalizeByte( float zeroToOne )
 {
 	float step = 1.f / 256.f;
@@ -760,4 +808,3 @@ unsigned char DenormalizeByte( float zeroToOne )
 
 	return static_cast<unsigned char>( GetClamped( stepCount, 0.f, 255.f ) );
 }
-
