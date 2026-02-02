@@ -24,38 +24,56 @@ Vec3 EulerAngles::GetForwardDir_IFwd_JLeft_KUp() const
 //-----------------------------------------------------------------------------------------------
 void EulerAngles::GetAsVectors_IFwd_JLeft_KUp( Vec3& out_forwardIBasis, Vec3& out_leftJBasis, Vec3& out_upKBasis ) const
 {
-	float Ix = CosDegrees( m_yawDegrees ) * CosDegrees( m_pitchDegrees );
-	float Iy = SinDegrees( m_yawDegrees ) * CosDegrees( m_pitchDegrees );
-	float Iz = -SinDegrees( m_pitchDegrees );
+	float Cy = CosDegrees( m_yawDegrees );
+	float Sy = SinDegrees( m_yawDegrees );
+
+	float Cp = CosDegrees( m_pitchDegrees );
+	float Sp = SinDegrees( m_pitchDegrees );
+
+	float Cr = CosDegrees( m_rollDegrees );
+	float Sr = SinDegrees( m_rollDegrees );
+
+	float Ix = Cy * Cp;
+	float Iy = Sy * Cp;
+	float Iz = -Sp;
 	out_forwardIBasis = Vec3( Ix, Iy, Iz );
 
-	float Jx = ( CosDegrees( m_yawDegrees ) * SinDegrees( m_pitchDegrees ) * SinDegrees( m_rollDegrees ) ) - ( SinDegrees( m_yawDegrees ) * CosDegrees( m_rollDegrees ) );
-	float Jy = ( SinDegrees( m_yawDegrees ) * SinDegrees( m_pitchDegrees ) * SinDegrees( m_rollDegrees ) ) + ( CosDegrees( m_yawDegrees ) * CosDegrees( m_rollDegrees ) );
-	float Jz = CosDegrees( m_pitchDegrees ) * SinDegrees( m_rollDegrees );
+	float Jx = ( Cy * Sp * Sr ) - ( Sy * Cr );
+	float Jy = ( Sy * Sp * Sr ) + ( Cy * Cr );
+	float Jz = Cp * Sr;
 	out_leftJBasis = Vec3( Jx, Jy, Jz );
 
-	float Kx = ( CosDegrees( m_yawDegrees ) * SinDegrees( m_pitchDegrees ) * CosDegrees( m_rollDegrees ) ) + ( SinDegrees( m_yawDegrees ) * SinDegrees( m_rollDegrees ) );
-	float Ky = ( SinDegrees( m_yawDegrees ) * SinDegrees( m_pitchDegrees ) * CosDegrees( m_rollDegrees ) ) - ( CosDegrees( m_yawDegrees ) * SinDegrees( m_rollDegrees ) );
-	float Kz = CosDegrees( m_pitchDegrees ) * CosDegrees( m_rollDegrees );
+	float Kx = ( Cy * Sp * Cr ) + ( Sy * Sr );
+	float Ky = ( Sy * Sp * Cr ) - ( Cy * Sr );
+	float Kz = Cp * Cr;
 	out_upKBasis = Vec3( Kx, Ky, Kz );
 }
 
 //-----------------------------------------------------------------------------------------------
 Mat44 EulerAngles::GetAsMatrix_IFwd_JLeft_KUp() const
 {
-	float Ix = CosDegrees( m_yawDegrees ) * CosDegrees( m_pitchDegrees );
-	float Iy = SinDegrees( m_yawDegrees ) * CosDegrees( m_pitchDegrees );
-	float Iz = -SinDegrees( m_pitchDegrees );
+	float Cy = CosDegrees( m_yawDegrees );
+	float Sy = SinDegrees( m_yawDegrees );
+
+	float Cp = CosDegrees( m_pitchDegrees );
+	float Sp = SinDegrees( m_pitchDegrees );
+
+	float Cr = CosDegrees( m_rollDegrees );
+	float Sr = SinDegrees( m_rollDegrees );
+
+	float Ix = Cy * Cp;
+	float Iy = Sy * Cp;
+	float Iz = -Sp;
 	Vec3 IFwd = Vec3( Ix, Iy, Iz );
 
-	float Jx = ( CosDegrees( m_yawDegrees ) * SinDegrees( m_pitchDegrees ) * SinDegrees( m_rollDegrees ) ) - ( SinDegrees( m_yawDegrees ) * CosDegrees( m_rollDegrees ) );
-	float Jy = ( SinDegrees( m_yawDegrees ) * SinDegrees( m_pitchDegrees ) * SinDegrees( m_rollDegrees ) ) + ( CosDegrees( m_yawDegrees ) * CosDegrees( m_rollDegrees ) );
-	float Jz = CosDegrees( m_pitchDegrees ) * SinDegrees( m_rollDegrees );
+	float Jx = ( Cy * Sp * Sr ) - ( Sy * Cr );
+	float Jy = ( Sy * Sp * Sr ) + ( Cy * Cr );
+	float Jz = Cp * Sr;
 	Vec3 JLeft = Vec3( Jx, Jy, Jz );
 
-	float Kx = ( CosDegrees( m_yawDegrees ) * SinDegrees( m_pitchDegrees ) * CosDegrees( m_rollDegrees ) ) + ( SinDegrees( m_yawDegrees ) * SinDegrees( m_rollDegrees ) );
-	float Ky = ( SinDegrees( m_yawDegrees ) * SinDegrees( m_pitchDegrees ) * CosDegrees( m_rollDegrees ) ) - ( CosDegrees( m_yawDegrees ) * SinDegrees( m_rollDegrees ) );
-	float Kz = CosDegrees( m_pitchDegrees ) * CosDegrees( m_rollDegrees );
+	float Kx = ( Cy * Sp * Cr ) + ( Sy * Sr );
+	float Ky = ( Sy * Sp * Cr ) - ( Cy * Sr );
+	float Kz = Cp * Cr;
 	Vec3 Kup = Vec3( Kx, Ky, Kz );
 
 	return Mat44( IFwd, JLeft, Kup, Vec3() );
