@@ -70,6 +70,7 @@ public:
 	void BindTexture( Texture* texture );
 	void SetBlendMode( BlendMode blendMode );
 
+	Shader* CreateShader( char const* shaderName );
 	Shader* CreateShader( char const* shaderName, char const* shaderSource );
 	bool CompileShaderToByteCode( std::vector<unsigned char>& outByteCode, char const* name,
 		char const* source, char const* entryPoint, char const* target );

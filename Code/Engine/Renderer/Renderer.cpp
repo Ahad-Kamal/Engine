@@ -7,6 +7,7 @@
 #include "Engine/Core/Vertex.hpp"
 #include "Engine/Core/ErrorWarningAssert.hpp"
 #include "Engine/Core/StringUtils.hpp"
+#include "Engine/Core/FileUtils.hpp"
 #include "ThirdParty/stb/stb_image.h"
 
 #define WIN32_LEAN_AND_MEAN
@@ -29,6 +30,7 @@
 #include <dxgidebug.h>
 #pragma comment(lib, "dxguid.lib")
 #endif
+
 
 #if defined(ENGINE_DEBUG_RENDER)
 void* m_dxgiDebug = nullptr;
@@ -185,7 +187,7 @@ void Renderer::DirectX11Startup()
 	backBuffer->Release();
 
 	// Create shaders
-	m_currentShader = CreateShader( "Default", m_shaderSource );
+	m_currentShader = CreateShader( "Data/Shaders/Default" );
 	m_loadedShaders.push_back( m_currentShader );
 
 	// Bind shader
@@ -589,6 +591,19 @@ Shader* Renderer::CreateShader( char const* shaderName, char const* shaderSource
 		ERROR_AND_DIE( "Could not create vertex layout." );
 	}
 
+	return shader;
+}
+
+//-----------------------------------------------------------------------------------------------
+Shader* Renderer::CreateShader( char const* shaderName )
+{
+	std::string fileName = shaderName;
+	fileName.append( ".hlsl" );
+
+	std::string shaderSource;
+	FileReadToString( shaderSource, fileName );
+
+	Shader* shader = CreateShader( shaderName, shaderSource.c_str() );
 	return shader;
 }
 
