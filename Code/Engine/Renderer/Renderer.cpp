@@ -3,6 +3,7 @@
 #include "Engine/Renderer/Texture.hpp"
 #include "Engine/Renderer/BitmapFont.hpp"
 #include "Engine/Renderer/VertexBuffer.hpp"
+#include "Engine/Renderer/DefaultShader.hpp"
 #include "Engine/Core/Engine.hpp"
 #include "Engine/Core/Vertex.hpp"
 #include "Engine/Core/ErrorWarningAssert.hpp"
@@ -36,36 +37,6 @@
 void* m_dxgiDebug = nullptr;
 void* m_dxgiDebugModule = nullptr;
 #endif
-
-const char* m_shaderSource = R"(
-struct vs_input_t
-{
-	float3 localPosition : POSITION;
-	float4 color : COLOR;
-	float2 uv : TEXCOORD;
-};
-
-struct v2p_t
-{
-	float4 position : SV_Position;
-	float4 color : COLOR;
-	float2 uv : TEXCOORD;
-};
-
-v2p_t VertexMain(vs_input_t input)
-{
-	v2p_t v2p;
-	v2p.position = float4(input.localPosition, 1);
-	v2p.color = input.color;
-	v2p.uv = input.uv;
-	return v2p;
-}
-
-float4 PixelMain(v2p_t input) : SV_Target0
-{
-	return float4(input.color);
-}
-)";
 
 //-----------------------------------------------------------------------------------------------
 HGLRC m_apiRenderingContext = nullptr;
@@ -186,9 +157,10 @@ void Renderer::DirectX11Startup()
 
 	backBuffer->Release();
 
-	// Create shaders
-	m_currentShader = CreateShader( "Data/Shaders/Default" );
-	m_loadedShaders.push_back( m_currentShader );
+	// Create shader
+	m_defaultShader = CreateShader( "Default", g_defaultShaderSource );
+	m_loadedShaders.push_back( m_defaultShader );
+	m_currentShader = m_defaultShader;
 
 	// Bind shader
 	BindShader( m_currentShader );
@@ -655,6 +627,11 @@ bool Renderer::CompileShaderToByteCode( std::vector<unsigned char>& outByteCode,
 //-----------------------------------------------------------------------------------------------
 void Renderer::BindShader( Shader* shader )
 {
+	if( shader == nullptr )
+	{
+		shader = m_defaultShader;
+	}
+	
 	m_deviceContext->VSSetShader( shader->m_vertexShader, nullptr, 0 );
 	m_deviceContext->PSSetShader( shader->m_pixelShader, nullptr, 0 );
 	m_deviceContext->IASetInputLayout( shader->m_inputLayout );
