@@ -306,7 +306,7 @@ void Renderer::BeginCamera( [[maybe_unused]] Camera const& camera)
 	CameraConstants constantCamera;
 	constantCamera.OrthoMinX = camera.GetOrthoBottomLeft().x;
 	constantCamera.OrthoMinY = camera.GetOrthoBottomLeft().y;
-	constantCamera.OrthoMinX = 0.f;
+	constantCamera.OrthoMinZ = 0.f;
 	constantCamera.OrthoMaxX = camera.GetOrthoTopRight().x;
 	constantCamera.OrthoMaxY = camera.GetOrthoTopRight().y;
 	constantCamera.OrthoMaxZ = 1.f;
@@ -349,7 +349,6 @@ void Renderer::DrawVertexBuffer( VertexBuffer* vbo, unsigned int vertexCount )
 	// Draw
 	BindVertexBuffer( vbo );
 	m_deviceContext->Draw( vertexCount, 0 );
-
 }
 
 //-----------------------------------------------------------------------------------------------

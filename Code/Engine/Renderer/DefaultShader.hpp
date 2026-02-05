@@ -32,13 +32,16 @@ float Interpolate( float start, float end, float fractionTowardsEnd )
 
 float GetFractionWithinRange( float value, float rangeStart, float rangeEnd )
 {
+	float denominator = 1 / ( rangeEnd - rangeStart );
+
 	if( rangeStart == rangeEnd )
 	{
 		return 0.5f;
 	}
-
-	float denominator = 1 / ( rangeEnd - rangeStart );
-	return ( value - rangeStart ) * denominator;
+	else
+	{
+		return ( value - rangeStart ) * denominator;
+	}	
 }
 
 float RangeMap( float inValue, float inStart, float inEnd, float outStart, float outEnd )
@@ -60,7 +63,7 @@ v2p_t VertexMain(vs_input_t input)
 	clipPosition.w = localPosition.w;
 
 	v2p_t v2p;
-	v2p.position = float4(input.localPosition, 1);
+	v2p.position = clipPosition;
 	v2p.color = input.color;
 	v2p.uv = input.uv;
 	return v2p;
