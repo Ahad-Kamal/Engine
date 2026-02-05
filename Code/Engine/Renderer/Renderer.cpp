@@ -32,7 +32,6 @@
 #pragma comment(lib, "dxguid.lib")
 #endif
 
-
 #if defined(ENGINE_DEBUG_RENDER)
 void* m_dxgiDebug = nullptr;
 void* m_dxgiDebugModule = nullptr;
@@ -41,6 +40,20 @@ void* m_dxgiDebugModule = nullptr;
 //-----------------------------------------------------------------------------------------------
 HGLRC m_apiRenderingContext = nullptr;
 //HDC m_displayContext = nullptr;	// ...becomes void* Window::m_displayContext
+
+//-----------------------------------------------------------------------------------------------
+struct CameraConstants
+{
+	float OrthoMinX;
+	float OrthoMinY;
+	float OrthoMinZ;
+	float OrthoMaxX;
+	float OrthoMaxY;
+	float OrthoMaxZ;
+	float pad0;
+	float pad1;
+};
+static const int k_cameraConstantSlot = 2;
 
 //-----------------------------------------------------------------------------------------------
 Renderer::Renderer( RenderConfig const& config )
@@ -277,7 +290,7 @@ void Renderer::BeginCamera( [[maybe_unused]] Camera const& camera)
 {
 	//glLoadIdentity();
 	//glOrtho( camera.GetOrthoBottomLeft().x , camera.GetOrthoTopRight().x, camera.GetOrthoBottomLeft().y, camera.GetOrthoTopRight().y, 0.f, 1.f); // arguments are: xLeft, xRight, yBottom, yTop, zNear, zFar
-
+	
 	// Set viewport
 	D3D11_VIEWPORT viewport = { };
 	viewport.TopLeftX = 0.f;
@@ -288,6 +301,17 @@ void Renderer::BeginCamera( [[maybe_unused]] Camera const& camera)
 	viewport.MaxDepth = 1.f;
 
 	m_deviceContext->RSSetViewports( 1, &viewport );
+
+	// Create Camera Constants
+	CameraConstants constantCamera;
+	constantCamera.OrthoMinX = camera.GetOrthoBottomLeft().x;
+	constantCamera.OrthoMinY = camera.GetOrthoBottomLeft().y;
+	constantCamera.OrthoMinX = 0.f;
+	constantCamera.OrthoMaxX = camera.GetOrthoTopRight().x;
+	constantCamera.OrthoMaxY = camera.GetOrthoTopRight().y;
+	constantCamera.OrthoMaxZ = 1.f;
+	CopyCPUToGPU( &constantCamera, 32, m_cameraCBO );
+	BindConstantBuffer( k_cameraConstantSlot, m_cameraCBO );
 }
 
 //-----------------------------------------------------------------------------------------------

@@ -13,8 +13,52 @@ struct v2p_t
 	float2 uv : TEXCOORD;
 };
 
+cbuffer CameraConstants : register(b2)
+{
+	float OrthoMinX;
+	float OrthoMinY;
+	float OrthoMinZ;
+	float OrthoMaxX;
+	float OrthoMaxY;
+	float OrthoMaxZ;
+	float pad0;
+	float pad1;
+};
+
+float Interpolate( float start, float end, float fractionTowardsEnd )
+{
+	return start + fractionTowardsEnd * (end - start);
+}
+
+float GetFractionWithinRange( float value, float rangeStart, float rangeEnd )
+{
+	if( rangeStart == rangeEnd )
+	{
+		return 0.5f;
+	}
+
+	float denominator = 1 / ( rangeEnd - rangeStart );
+	return ( value - rangeStart ) * denominator;
+}
+
+float RangeMap( float inValue, float inStart, float inEnd, float outStart, float outEnd )
+{
+	float valueFromZeroToOne = GetFractionWithinRange( inValue, inStart, inEnd );
+	float outValue = Interpolate( outStart, outEnd, valueFromZeroToOne );
+
+	return outValue;
+}
+
 v2p_t VertexMain(vs_input_t input)
 {
+	float4 localPosition = float4(input.localPosition, 1);
+
+	float4 clipPosition;
+	clipPosition.x = RangeMap(localPosition.x, OrthoMinX, OrthoMaxX, -1.0f, 1.0f);
+	clipPosition.y = RangeMap(localPosition.y, OrthoMinY, OrthoMaxY, -1.0f, 1.0f);
+	clipPosition.z = RangeMap(localPosition.z, OrthoMinZ, OrthoMaxZ, 0.0f, 1.0f);
+	clipPosition.w = localPosition.w;
+
 	v2p_t v2p;
 	v2p.position = float4(input.localPosition, 1);
 	v2p.color = input.color;
