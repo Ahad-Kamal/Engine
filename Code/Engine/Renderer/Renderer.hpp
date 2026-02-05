@@ -2,6 +2,7 @@
 #include "Engine/Renderer/BitmapFont.hpp"
 #include "Engine/Renderer/Shader.hpp"
 #include "Engine/Renderer/VertexBuffer.hpp"
+#include "Engine/Renderer/ConstantBuffer.hpp"
 #include "Game/Framework/EngineBuildPreferences.hpp"
 #include <vector>
 
@@ -80,6 +81,10 @@ public:
 	void CopyCPUToGPU( const void* data, unsigned int size, VertexBuffer* vbo );
 	void BindVertexBuffer( VertexBuffer* vbo );
 
+	ConstantBuffer* CreateConstantBuffer( const unsigned int size );
+	void CopyCPUToGPU( const void* data, unsigned int size, ConstantBuffer* cbo );
+	void BindConstantBuffer( int slot, ConstantBuffer* cbo );
+
 private:
 	Texture* GetTextureFromFileName( char const* imageFilePath );
 	Texture* CreateTextureFromFile( char const* imageFilePath );
@@ -95,6 +100,7 @@ protected:
 	Shader* m_defaultShader = nullptr;
 	Shader* m_currentShader = nullptr;
 	VertexBuffer* m_immediateVBO = nullptr;
+	ConstantBuffer* m_cameraCBO = nullptr;
 
 	ID3D11Device* m_device = nullptr;
 	ID3D11DeviceContext* m_deviceContext = nullptr;

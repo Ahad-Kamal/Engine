@@ -169,6 +169,9 @@ void Renderer::DirectX11Startup()
 	unsigned int vertexSize = sizeof( Vertex );
 	m_immediateVBO = CreateVertexBuffer( 1, vertexSize );
 
+	// Create Constant Buffer
+	m_cameraCBO = CreateConstantBuffer( 32 );
+
 	// Set rasterizer state
 	D3D11_RASTERIZER_DESC rasterizerDesc = { };
 	rasterizerDesc.FillMode = D3D11_FILL_SOLID;
@@ -673,3 +676,35 @@ void Renderer::BindVertexBuffer( VertexBuffer* vbo )
 	m_deviceContext->IASetVertexBuffers( 0, 1, &vbo->m_buffer, &vbo->m_stride, &startOffset );
 	m_deviceContext->IASetPrimitiveTopology( D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST );
 }
+
+//-----------------------------------------------------------------------------------------------
+ConstantBuffer* Renderer::CreateConstantBuffer( const unsigned int size )
+{
+	ConstantBuffer* constantBuffer = new ConstantBuffer( m_device, size );
+	constantBuffer->Create();
+
+	return constantBuffer;
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::CopyCPUToGPU( const void* data, unsigned int size, ConstantBuffer* cbo )
+{
+	// Copy vertices
+	D3D11_MAPPED_SUBRESOURCE resource;
+	HRESULT hr = m_deviceContext->Map( cbo->m_buffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &resource );
+	if( !SUCCEEDED( hr ) )
+	{
+		ERROR_AND_DIE( "Failed to map vertex buffer" );
+	}
+
+	memcpy( resource.pData, data, size );
+	m_deviceContext->Unmap( cbo->m_buffer, 0 );
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::BindConstantBuffer( int slot, ConstantBuffer* cbo )
+{
+	m_deviceContext->VSSetConstantBuffers( slot, 1, &cbo->m_buffer );
+	m_deviceContext->PSSetConstantBuffers( slot, 1, &cbo->m_buffer );
+}
+
