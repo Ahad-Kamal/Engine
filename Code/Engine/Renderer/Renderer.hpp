@@ -30,6 +30,7 @@ struct ID3D11RenderTargetView;
 struct ID3D11Device;
 struct ID3D11DeviceContext;
 struct IDXGISwapChain;
+struct ID3D11BlendState;
 
 //-----------------------------------------------------------------------------------------------
 struct RenderConfig
@@ -38,10 +39,13 @@ struct RenderConfig
 };
 
 //-----------------------------------------------------------------------------------------------
+#undef OPAQUE
 enum class BlendMode
 {
 	ALPHA,
 	ADDITIVE,
+	OPAQUE,
+	COUNT
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -70,6 +74,7 @@ public:
 	BitmapFont* CreateOrGetBitmapFont( char const* bitmapFontFilePathWithNoExtension );
 	void BindTexture( Texture* texture );
 	void SetBlendMode( BlendMode blendMode );
+	void SetStatesIfChanged();
 
 	Shader* CreateShader( char const* shaderName );
 	Shader* CreateShader( char const* shaderName, char const* shaderSource );
@@ -107,6 +112,10 @@ protected:
 	IDXGISwapChain* m_swapChain = nullptr;
 	ID3D11RenderTargetView* m_renderTargetView = nullptr;
 	ID3D11RasterizerState* m_rasterizerState = nullptr;
+
+	ID3D11BlendState* m_blendState = nullptr;
+	BlendMode m_desiredBlendMode = BlendMode::ALPHA;
+	ID3D11BlendState* m_blendStates[ (int) ( BlendMode::COUNT ) ];
 
 private:
 	std::vector<Texture*> m_loadedTextures;

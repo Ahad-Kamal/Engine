@@ -37,6 +37,10 @@ void* m_dxgiDebug = nullptr;
 void* m_dxgiDebugModule = nullptr;
 #endif
 
+#if defined(OPAQUE)
+#undef OPAQUE
+#endif
+
 //-----------------------------------------------------------------------------------------------
 HGLRC m_apiRenderingContext = nullptr;
 //HDC m_displayContext = nullptr;	// ...becomes void* Window::m_displayContext
@@ -205,6 +209,57 @@ void Renderer::DirectX11Startup()
 	}
 
 	m_deviceContext->RSSetState( m_rasterizerState );
+
+	// Create blend states
+
+	// Opaque 
+	D3D11_BLEND_DESC blendDesc = { };
+	blendDesc.RenderTarget[0].BlendEnable = TRUE;
+	blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_ONE;
+	blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_ZERO;
+	blendDesc.RenderTarget[0].BlendOp = D3D11_BLEND_OP_ADD;
+	blendDesc.RenderTarget[0].SrcBlendAlpha = blendDesc.RenderTarget[ 0 ].SrcBlend;
+	blendDesc.RenderTarget[0].DestBlendAlpha =blendDesc.RenderTarget[ 0 ].DestBlend;
+	blendDesc.RenderTarget[0].BlendOpAlpha = blendDesc.RenderTarget[ 0 ].BlendOp;
+	blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
+
+	hr = m_device->CreateBlendState( &blendDesc, &m_blendStates[ (int) ( BlendMode::OPAQUE ) ] );
+	if( !SUCCEEDED( hr ) )
+	{
+		ERROR_AND_DIE( "CreateBlendState for BlendMode::OPAQUE failed." );
+	}
+
+	// Alpha
+	blendDesc.RenderTarget[ 0 ].BlendEnable = TRUE;
+	blendDesc.RenderTarget[ 0 ].SrcBlend = D3D11_BLEND_SRC_ALPHA;
+	blendDesc.RenderTarget[ 0 ].DestBlend = D3D11_BLEND_INV_SRC_ALPHA;
+	blendDesc.RenderTarget[ 0 ].BlendOp = D3D11_BLEND_OP_ADD;
+	blendDesc.RenderTarget[ 0 ].SrcBlendAlpha = blendDesc.RenderTarget[ 0 ].SrcBlend;
+	blendDesc.RenderTarget[ 0 ].DestBlendAlpha = blendDesc.RenderTarget[ 0 ].DestBlend;
+	blendDesc.RenderTarget[ 0 ].BlendOpAlpha = blendDesc.RenderTarget[ 0 ].BlendOp;
+	blendDesc.RenderTarget[ 0 ].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
+
+	hr = m_device->CreateBlendState( &blendDesc, &m_blendStates[ (int)( BlendMode::ALPHA ) ] );
+	if( !SUCCEEDED( hr ) )
+	{
+		ERROR_AND_DIE( "CreateBlendState for BlendMode::ALPHA failed." );
+	}
+
+	// Additive
+	blendDesc.RenderTarget[ 0 ].BlendEnable = TRUE;
+	blendDesc.RenderTarget[ 0 ].SrcBlend = D3D11_BLEND_ONE;
+	blendDesc.RenderTarget[ 0 ].DestBlend = D3D11_BLEND_ONE;
+	blendDesc.RenderTarget[ 0 ].BlendOp = D3D11_BLEND_OP_ADD;
+	blendDesc.RenderTarget[ 0 ].SrcBlendAlpha = blendDesc.RenderTarget[ 0 ].SrcBlend;
+	blendDesc.RenderTarget[ 0 ].DestBlendAlpha = blendDesc.RenderTarget[ 0 ].DestBlend;
+	blendDesc.RenderTarget[ 0 ].BlendOpAlpha = blendDesc.RenderTarget[ 0 ].BlendOp;
+	blendDesc.RenderTarget[ 0 ].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
+
+	hr = m_device->CreateBlendState( &blendDesc, &m_blendStates[ (int)( BlendMode::ADDITIVE ) ] );
+	if( !SUCCEEDED( hr ) )
+	{
+		ERROR_AND_DIE( "CreateBlendState for BlendMode::ADDITIVE failed." );
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -214,6 +269,8 @@ void Renderer::DirectX11Shutdown()
 	DX_SAFE_RELEASE( m_rasterizerState );
 	delete m_immediateVBO;
 	m_immediateVBO = nullptr;
+	delete m_cameraCBO;
+	m_cameraCBO = nullptr;
 
 	for( unsigned int index = 0; index < m_loadedShaders.size(); index++ )
 	{
@@ -227,6 +284,12 @@ void Renderer::DirectX11Shutdown()
 	DX_SAFE_RELEASE( m_deviceContext );
 	DX_SAFE_RELEASE( m_device );
 
+	for( int mode = 0; mode < (int)BlendMode::COUNT; mode++ )
+	{
+		DX_SAFE_RELEASE( m_blendStates[ mode ] );
+		m_blendStates[ mode ] = nullptr;
+	}
+	m_blendState = nullptr;
 
 	// Report error leaks and release debug module
 #if defined(ENGINE_DEBUG_RENDER)
@@ -515,19 +578,35 @@ void Renderer::BindTexture( Texture* texture )
 //-----------------------------------------------------------------------------------------------
 void Renderer::SetBlendMode( BlendMode blendMode )
 {
-	if( blendMode == BlendMode::ALPHA ) // enum class BlendMode, defined near top of Renderer.hpp
+	//if( blendMode == BlendMode::ALPHA ) // enum class BlendMode, defined near top of Renderer.hpp
+	//{
+	//	//glBlendFunc( GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA );
+	//}
+	//else if( blendMode == BlendMode::ADDITIVE )
+	//{
+	//	//glBlendFunc( GL_SRC_ALPHA, GL_ONE );
+	//}
+	//else
+	//{
+	//	ERROR_AND_DIE( Stringf( "Unknown / unsupported blend mode #%i", blendMode ) );
+	//}
+
+	m_desiredBlendMode = blendMode;
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::SetStatesIfChanged()
+{
+	if( m_blendState != m_blendStates[ (int) m_desiredBlendMode ] )
 	{
-		//glBlendFunc( GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA );
-	}
-	else if( blendMode == BlendMode::ADDITIVE )
-	{
-		//glBlendFunc( GL_SRC_ALPHA, GL_ONE );
-	}
-	else
-	{
-		ERROR_AND_DIE( Stringf( "Unknown / unsupported blend mode #%i", blendMode ) );
+		m_blendState = m_blendStates[ (int) m_desiredBlendMode ];
+
+		float blendFactor[ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+		UINT sampleMask = 0xffffffff;
+		m_deviceContext->OMSetBlendState( m_blendState, blendFactor, sampleMask );
 	}
 }
+
 
 //-----------------------------------------------------------------------------------------------
 Shader* Renderer::CreateShader( char const* shaderName, char const* shaderSource )
@@ -730,4 +809,3 @@ void Renderer::BindConstantBuffer( int slot, ConstantBuffer* cbo )
 	m_deviceContext->VSSetConstantBuffers( slot, 1, &cbo->m_buffer );
 	m_deviceContext->PSSetConstantBuffers( slot, 1, &cbo->m_buffer );
 }
-
