@@ -3,6 +3,7 @@
 #include "Engine/Renderer/Shader.hpp"
 #include "Engine/Renderer/VertexBuffer.hpp"
 #include "Engine/Renderer/ConstantBuffer.hpp"
+#include "Engine/Core/Image.hpp"
 #include "Game/Framework/EngineBuildPreferences.hpp"
 #include <vector>
 
@@ -31,6 +32,7 @@ struct ID3D11Device;
 struct ID3D11DeviceContext;
 struct IDXGISwapChain;
 struct ID3D11BlendState;
+struct ID3D11SamplerState;
 
 //-----------------------------------------------------------------------------------------------
 struct RenderConfig
@@ -45,6 +47,14 @@ enum class BlendMode
 	ALPHA,
 	ADDITIVE,
 	OPAQUE,
+	COUNT
+};
+
+//-----------------------------------------------------------------------------------------------
+enum class SamplerMode
+{
+	POINT_CLAMP,
+	BILINEAR_WRAP,
 	COUNT
 };
 
@@ -73,8 +83,11 @@ public:
 	Texture* CreateOrGetTextureFromFile( char const* imageFilePath );
 	BitmapFont* CreateOrGetBitmapFont( char const* bitmapFontFilePathWithNoExtension );
 	void BindTexture( Texture* texture );
+
 	void SetBlendMode( BlendMode blendMode );
-	void SetStatesIfChanged();
+	void SetBlendStateIfChanged();
+	void SetSamplerMode( SamplerMode samplerMode );
+	void SetSamplerStateIfChanged();
 
 	Shader* CreateShader( char const* shaderName );
 	Shader* CreateShader( char const* shaderName, char const* shaderSource );
@@ -93,7 +106,9 @@ public:
 private:
 	Texture* GetTextureFromFileName( char const* imageFilePath );
 	Texture* CreateTextureFromFile( char const* imageFilePath );
-	Texture* CreateTextureFromData( char const* name, IntVec2 dimensions, int bytesPerTexel, uint8_t* texelData );
+	Texture* CreateTextureFromData( char const* name, IntVec2 dimensions, int bytesPerTexel = 0, uint8_t* texelData = 0 );
+	Image	 CreateImageFromFile( char const* imageFilePath );
+	Texture* CreateTextureFromImage( const Image& image );
 	BitmapFont* GetBitmapFontFromFileName( char const* bitmapFontFilePathWithNoExtension );
 	BitmapFont* CreateBitmapFontFromFile( char const* bitmapFontFilePathWithNoExtension );
 
@@ -104,6 +119,7 @@ protected:
 	std::vector<Shader*> m_loadedShaders;
 	Shader* m_defaultShader = nullptr;
 	Shader* m_currentShader = nullptr;
+	Texture* m_defaultTexture = nullptr;
 	VertexBuffer* m_immediateVBO = nullptr;
 	ConstantBuffer* m_cameraCBO = nullptr;
 
@@ -116,6 +132,10 @@ protected:
 	ID3D11BlendState* m_blendState = nullptr;
 	BlendMode m_desiredBlendMode = BlendMode::ALPHA;
 	ID3D11BlendState* m_blendStates[ (int) ( BlendMode::COUNT ) ];
+
+	ID3D11SamplerState* m_samplerState = nullptr;
+	SamplerMode m_desiredSamplerMode = SamplerMode::POINT_CLAMP;
+	ID3D11SamplerState* m_samplerStates[ (int) ( SamplerMode::COUNT ) ];
 
 private:
 	std::vector<Texture*> m_loadedTextures;

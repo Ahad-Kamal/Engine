@@ -25,6 +25,9 @@ cbuffer CameraConstants : register(b2)
 	float pad1;
 };
 
+Texture2D diffuseTexture : register(t0);
+SamplerState diffuseSampler : register(s0);
+
 float Interpolate( float start, float end, float fractionTowardsEnd )
 {
 	return start + fractionTowardsEnd * (end - start);
@@ -71,6 +74,10 @@ v2p_t VertexMain(vs_input_t input)
 
 float4 PixelMain(v2p_t input) : SV_Target0
 {
-	return float4(input.color);
+	float4 textureColor = diffuseTexture.Sample(diffuseSampler, input.uv);
+	float4 vertexColor = input.color;
+	float4 color = textureColor * vertexColor;
+	clip(color.a - 0.01f);
+	return float4(color);
 }
 )";
