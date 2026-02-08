@@ -108,7 +108,7 @@ private:
 	Texture* CreateTextureFromFile( char const* imageFilePath );
 	Texture* CreateTextureFromData( char const* name, IntVec2 dimensions, int bytesPerTexel = 0, uint8_t* texelData = 0 );
 	Image	 CreateImageFromFile( char const* imageFilePath );
-	Texture* CreateTextureFromImage( const Image& image );
+	Texture* CreateTextureFromImage( const Image& image, const char* name );
 	BitmapFont* GetBitmapFontFromFileName( char const* bitmapFontFilePathWithNoExtension );
 	BitmapFont* CreateBitmapFontFromFile( char const* bitmapFontFilePathWithNoExtension );
 

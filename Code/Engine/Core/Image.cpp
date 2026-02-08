@@ -49,10 +49,7 @@ Image::Image( char const* imageFilePath )
 Image::Image( IntVec2 size, Rgba8 color )
 	:	m_dimensions( size )
 {
-	for( unsigned int index = 0; index < m_texelsData.size(); index++ )
-	{
-		m_texelsData[ index ] = color;
-	}
+	m_texelsData.resize( size.x * size.y, color );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -70,7 +67,7 @@ IntVec2 Image::GetDimensions() const
 //-----------------------------------------------------------------------------------------------
 const void* Image::GetRawData() const
 {
-	return &m_texelsData;
+	return m_texelsData.data();
 }
 
 //-----------------------------------------------------------------------------------------------

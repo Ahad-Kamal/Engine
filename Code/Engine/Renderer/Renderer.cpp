@@ -271,9 +271,9 @@ void Renderer::DirectX11Startup()
 
 	// Create default texture
 	Image defaultImage = Image( IntVec2( 2, 2 ), Rgba8() );
-	m_defaultTexture = CreateTextureFromImage( defaultImage );
-	m_defaultTexture->m_name = "Default";
-	m_defaultTexture->m_dimensions = defaultImage.GetDimensions();
+	m_defaultTexture = CreateTextureFromImage( defaultImage, defaultImage.GetImageFilePath().c_str() );
+	//m_defaultTexture->m_name = "Default";
+	//m_defaultTexture->m_dimensions = defaultImage.GetDimensions();
 
 	// Bind default texture
 	BindTexture( nullptr );
@@ -316,14 +316,14 @@ void Renderer::DirectX11Startup()
 //-----------------------------------------------------------------------------------------------
 void Renderer::DirectX11Shutdown()
 {
-	for( int index = 0; index < m_loadedFonts.size(); index++ )
+	for( unsigned int index = 0; index < m_loadedFonts.size(); index++ )
 	{
 		delete m_loadedFonts[ index ];
 		m_loadedFonts[ index ] = nullptr;
 	}
 	m_loadedFonts.clear();
 
-	for( int index = 0; index < m_loadedTextures.size(); index++ )
+	for( unsigned int index = 0; index < m_loadedTextures.size(); index++ )
 	{
 		delete m_loadedTextures[ index ];
 		m_loadedTextures[ index ] = nullptr;
@@ -552,7 +552,7 @@ Texture* Renderer::CreateTextureFromFile( char const* imageFilePath )
 }
 
 //-----------------------------------------------------------------------------------------------
-Texture* Renderer::CreateTextureFromData( char const* name, [[maybe_unused]] IntVec2 dimensions, int bytesPerTexel, uint8_t* texelData )
+Texture* Renderer::CreateTextureFromData( char const* name, [[maybe_unused]] IntVec2 dimensions, [[maybe_unused]] int bytesPerTexel, [[maybe_unused]] uint8_t* texelData )
 {
 	// Check if the load was successful
 	//GUARANTEE_OR_DIE( texelData, Stringf( "CreateTextureFromData failed for \"%s\" - texelData was null!", name ) );
@@ -560,9 +560,7 @@ Texture* Renderer::CreateTextureFromData( char const* name, [[maybe_unused]] Int
 	//GUARANTEE_OR_DIE( dimensions.x > 0 && dimensions.y > 0, Stringf( "CreateTextureFromData failed for \"%s\" - illegal texture dimensions (%i x %i)", name, dimensions.x, dimensions.y ) );
 
 	Image newImage = CreateImageFromFile( name );
-	Texture* newTexture = CreateTextureFromImage( newImage );
-	newTexture->m_name = name; // NOTE: m_name must be a std::string, otherwise it may point to temporary data!
-	newTexture->m_dimensions = newImage.GetDimensions();
+	Texture* newTexture = CreateTextureFromImage( newImage, name );
 
 	//// Enable OpenGL texturing
 	//glEnable( GL_TEXTURE_2D );
@@ -617,9 +615,11 @@ Image Renderer::CreateImageFromFile( char const* imageFilePath )
 }
 
 //-----------------------------------------------------------------------------------------------
-Texture* Renderer::CreateTextureFromImage( const Image& image )
+Texture* Renderer::CreateTextureFromImage( const Image& image, const char* name )
 {
 	Texture* newTexture = new Texture();
+	newTexture->m_name = name;
+	newTexture->m_dimensions = image.GetDimensions();
 
 	D3D11_TEXTURE2D_DESC textureDesc = { };
 	textureDesc.Width = image.GetDimensions().x;
