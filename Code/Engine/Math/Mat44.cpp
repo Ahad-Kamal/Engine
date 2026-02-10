@@ -189,6 +189,18 @@ Mat44 const Mat44::MakeXRotationDegrees( float rotationDegreesAboutX )
 }
 
 //-----------------------------------------------------------------------------------------------
+Mat44 const Mat44::MakeOrthoProjection( float left, float right, float bottom, float top, float zNear, float zFar )
+{
+	return Mat44();
+}
+
+//-----------------------------------------------------------------------------------------------
+Mat44 const Mat44::MakePerspectiveProjection( float forYDegrees, float aspect, float zNear, float zFar )
+{
+	return Mat44();
+}
+
+//-----------------------------------------------------------------------------------------------
 Vec2 const Mat44::TransformVectorQuantity2D( Vec2 const& vectorQuantityXY ) const
 {
 	float x = ( m_values[ Ix ] * vectorQuantityXY.x ) + ( m_values[ Jx ] * vectorQuantityXY.y );
@@ -316,6 +328,12 @@ Vec4 const Mat44::GetTranslation4D() const
 }
 
 //-----------------------------------------------------------------------------------------------
+Mat44 const Mat44::GetOrthonormalInverse() const
+{
+	return Mat44();
+}
+
+//-----------------------------------------------------------------------------------------------
 void Mat44::SetTranslation2D( Vec2 const& translationXY )
 {
 	m_values[ Tx ] = translationXY.x;
@@ -431,6 +449,18 @@ void Mat44::SetIJKT4D( Vec4 const& iBasis4D, Vec4 const& jBasis4D, Vec4 const& k
 	m_values[ Ty ] = translation4D.y;
 	m_values[ Tz ] = translation4D.z;
 	m_values[ Tw ] = translation4D.w;
+}
+
+//-----------------------------------------------------------------------------------------------
+void Mat44::Transpose()
+{
+
+}
+
+//-----------------------------------------------------------------------------------------------
+void Mat44::Orthonormalize_XFwd_YLeft_ZUp()
+{
+
 }
 
 //-----------------------------------------------------------------------------------------------

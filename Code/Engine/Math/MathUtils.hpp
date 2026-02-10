@@ -4,6 +4,7 @@
 struct Vec2;
 struct IntVec2;
 struct Vec3;
+struct Vec4;
 struct Vertex;
 struct AABB2;
 struct OBB2;
@@ -71,6 +72,7 @@ void TransformPositionXY3D( Vec3& posToTransform, Vec2 const& iBasis, Vec2 const
 // Dot and Cross Product
 float DotProduct2D( Vec2 const& a, Vec2 const& b );
 float DotProduct3D( Vec3 const& a, Vec3 const& b );
+float DotProduct4D( Vec4 const& a, Vec4 const& b );
 float CrossProduct2D( Vec2 const& a, Vec2 const& b );
 Vec3  CrossProduct3D( Vec3 const& a, Vec3 const& b );
 
