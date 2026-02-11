@@ -60,8 +60,10 @@ public:
 
 	DevConsoleMode GetMode() const;
 	void SetMode( DevConsoleMode mode );
-	void ToggleMode( DevConsoleMode mode );
+	void ToggleMode();
 	bool IsOpen();
+
+	void PrintCommandsToConsole();
 
 	static const Rgba8 ERRORS;
 	static const Rgba8 WARNING;

@@ -138,7 +138,7 @@ float BitmapFont::GetTextWidth( float cellHeight, std::string const& text, float
 float BitmapFont::GetLongestLineWidth( Strings const& linesOfText, float cellHeight, float cellAspectScale /*= 1.f */ )
 {
 	int longestLength = 0;
-	int longestLengthIndex = -1;
+	int longestLengthIndex = 0;
 
 	for( unsigned int lineIndex = 0; lineIndex < linesOfText.size(); lineIndex++ )
 	{

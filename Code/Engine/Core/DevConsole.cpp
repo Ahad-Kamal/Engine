@@ -33,7 +33,7 @@ void DevConsole::Shutdown()
 //-----------------------------------------------------------------------------------------------
 void DevConsole::BeginFrame()
 {
-	m_frameNumber++;
+ 	m_frameNumber++;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -56,6 +56,11 @@ void DevConsole::Execute( std::string const& consoleCommandText, [[maybe_unused]
 		{
 			Strings keyAndValue = SplitStringOnDelimiter( nameKeyPairs[ pairIndex ], '=' );
 			args.SetValue( keyAndValue[ 0 ], keyAndValue[ 1 ] );
+		}
+
+		if( echoCommand )
+		{
+			AddLine( INPUT_TEXT, consoleCommandText );
 		}
 
 		FireEvent( commandName, args );
@@ -93,18 +98,43 @@ DevConsoleMode DevConsole::GetMode() const
 void DevConsole::SetMode( DevConsoleMode mode )
 {
 	m_mode = mode;
+	if( m_mode == DevConsoleMode::OPEN_FULL )
+	{
+		m_isOpen = true;
+	}
+	else
+	{
+		m_isOpen = false;
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
-void DevConsole::ToggleMode( DevConsoleMode mode )
+void DevConsole::ToggleMode()
 {
-	m_mode = mode;
+	if( m_mode == DevConsoleMode::HIDDEN )
+	{
+		m_mode = DevConsoleMode::OPEN_FULL;
+		m_isOpen = true;
+	}
+	else
+	{
+		m_mode = DevConsoleMode::HIDDEN;
+		m_isOpen = false;
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
 bool DevConsole::IsOpen()
 {
 	return m_isOpen;
+}
+
+//-----------------------------------------------------------------------------------------------
+void DevConsole::PrintCommandsToConsole()
+{
+	AddLine( INFO_MAJOR, "List of Commands" );
+	AddLine( INFO_MINOR, " Help" );
+	AddLine( INFO_MINOR, " Clear" );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -121,7 +151,7 @@ void DevConsole::RenderOpenFull( AABB2 const& bounds, BitmapFont& font, float fo
 	float diffInHeight = ( bounds.m_maxs.y / m_config.m_linesOnScreen );
 	float height = diffInHeight;
 	int lastIndex = static_cast<int>( m_lines.size() ) - 1;
-	for( struct { int lineIndex; int lineCount; } line = { lastIndex, 0 }; line.lineIndex >= 0 && line.lineCount < 40; line.lineIndex--, line.lineCount++ )
+	for( struct { int lineIndex; int lineCount; } line = { lastIndex, 0 }; line.lineIndex >= 0 && line.lineCount < m_config.m_linesOnScreen; line.lineIndex--, line.lineCount++ )
 	{
 		VertexList textboxVerts;
 		AABB2 textBox = AABB2( 0.f, height, bounds.m_maxs.x, height + diffInHeight );
@@ -145,12 +175,34 @@ void DevConsole::RenderOpenFull( AABB2 const& bounds, BitmapFont& font, float fo
 	AddVertsForAABB2D( textboxVerts, textBox, Rgba8::DARK_GREY );
 	g_engine->m_render->BindTexture( nullptr );
 	g_engine->m_render->DrawVertexArray( textboxVerts );
+
+	VertexList textInTextboxVerts;
+	font.AddVertsForTextInBox2D( textInTextboxVerts, m_inputText, textBox, 25.f, INPUT_TEXT, fontAspect, Vec2( 0.f, 0.f ) );
+	g_engine->m_render->BindTexture( &font.GetTexture() );
+	g_engine->m_render->DrawVertexArray( textInTextboxVerts );
 }
 
 //-----------------------------------------------------------------------------------------------
 bool DevConsole::Event_KeyPressed( EventArgs& args )
 {
-	return false;
+	if( !g_engine->m_devConsole->m_isOpen )
+	{
+		return false;
+	}
+
+	unsigned char keyCode = (unsigned char) args.GetValue( "KeyCode", -1 );
+
+	if( keyCode == KEYCODE_ENTER && g_engine->m_devConsole->m_inputText.empty() )
+	{
+		g_engine->m_devConsole->SetMode( DevConsoleMode::HIDDEN );
+	}
+	else if( keyCode == KEYCODE_ENTER )
+	{
+		g_engine->m_devConsole->Execute( g_engine->m_devConsole->m_inputText );
+		g_engine->m_devConsole->m_inputText.clear();
+	}
+
+	return true;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -161,19 +213,48 @@ bool DevConsole::Event_CharInput( EventArgs& args )
 		return false;
 	}
 
+	unsigned char keyCode = (unsigned char) args.GetValue( "KeyCode", -1 );
+	int keyValue = static_cast<int>( keyCode );
+	if( keyValue >= 32 && keyValue <= 126 && keyCode != '`' && keyCode != '~' )
+	{
+		g_engine->m_devConsole->m_inputText.push_back( keyCode );
+	}
+	else if( keyCode == '`' || keyCode == '~' )
+	{
+		g_engine->m_devConsole->SetMode( DevConsoleMode::HIDDEN );
+	}
 
+
+	return true;
 }
 
 //-----------------------------------------------------------------------------------------------
-bool DevConsole::Command_Clear( EventArgs& args )
+bool DevConsole::Command_Clear( [[maybe_unused]] EventArgs& args )
 {
-	return false;
+	if( !g_engine->m_devConsole->m_isOpen )
+	{
+		return false;
+	}
+
+	g_engine->m_devConsole->m_lines.clear();
+	g_engine->m_devConsole->AddLine( INPUT_TEXT, "Clear" );
+
+	return true;
 }
 
 //-----------------------------------------------------------------------------------------------
-bool DevConsole::Command_Help( EventArgs& args )
+bool DevConsole::Command_Help( [[maybe_unused]] EventArgs& args )
 {
-	return false;
+	if( !g_engine->m_devConsole->m_isOpen )
+	{
+		return false;
+	}
+
+	g_engine->m_devConsole->AddLine( INFO_MAJOR, "List of Commands" );
+	g_engine->m_devConsole->AddLine( INFO_MINOR, " Help" );
+	g_engine->m_devConsole->AddLine( INFO_MINOR, " Clear" );
+
+	return true;
 }
 
 //-----------------------------------------------------------------------------------------------

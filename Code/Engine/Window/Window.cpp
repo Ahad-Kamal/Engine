@@ -144,9 +144,6 @@ LRESULT CALLBACK WindowsMessageHandlingProcedure( HWND windowHandle, UINT wmMess
 		// Raw physical keyboard "key-was-just-depressed" event (case-insensitive, not translated)
 		case WM_KEYDOWN:
 		{
-			/*unsigned char asKey = (unsigned char)wParam;
-			g_engine->m_input->HandleKeyPressed( asKey );*/
-
 			EventArgs args;
 			args.SetValue( "KeyCode", Stringf( "%d", (unsigned char) wParam ) );
 			FireEvent( "KeyPressed", args );
@@ -161,6 +158,13 @@ LRESULT CALLBACK WindowsMessageHandlingProcedure( HWND windowHandle, UINT wmMess
 			g_engine->m_input->HandleKeyReleased( asKey );
 
 			return 0;
+		}
+
+		case WM_CHAR:
+		{
+			EventArgs args;
+			args.SetValue( "KeyCode", Stringf( "%d", (unsigned char)wParam ) );
+			FireEvent( "CharPressed", args );
 		}
 	}
 
