@@ -213,6 +213,16 @@ bool DevConsole::Event_KeyPressed( EventArgs& args )
 		g_engine->m_devConsole->m_insertionPointPosition--;
 	}
 
+	if( keyCode == KEYCODE_ESC && g_engine->m_devConsole->m_inputText.empty() )
+	{
+		g_engine->m_devConsole->SetMode( DevConsoleMode::HIDDEN );
+	}
+	else if( keyCode == KEYCODE_ESC )
+	{
+		g_engine->m_devConsole->m_inputText.clear();
+		g_engine->m_devConsole->m_insertionPointPosition = 0;
+	}
+
 	return true;
 }
 
