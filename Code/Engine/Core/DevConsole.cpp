@@ -55,7 +55,11 @@ void DevConsole::Execute( std::string const& consoleCommandText, [[maybe_unused]
 		for( unsigned int pairIndex = 1; pairIndex < nameKeyPairs.size(); pairIndex++ )
 		{
 			Strings keyAndValue = SplitStringOnDelimiter( nameKeyPairs[ pairIndex ], '=' );
-			args.SetValue( keyAndValue[ 0 ], keyAndValue[ 1 ] );
+
+			if( keyAndValue.size() > 1 )
+			{
+				args.SetValue( keyAndValue[ 0 ], keyAndValue[ 1 ] );
+			}
 		}
 
 		if( echoCommand )
@@ -200,6 +204,13 @@ bool DevConsole::Event_KeyPressed( EventArgs& args )
 	{
 		g_engine->m_devConsole->Execute( g_engine->m_devConsole->m_inputText );
 		g_engine->m_devConsole->m_inputText.clear();
+		g_engine->m_devConsole->m_insertionPointPosition = 0;
+	}
+
+	if( keyCode == KEYCODE_BACKSPACE && !g_engine->m_devConsole->m_inputText.empty() )
+	{
+		g_engine->m_devConsole->m_inputText.erase( g_engine->m_devConsole->m_insertionPointPosition - 1 );
+		g_engine->m_devConsole->m_insertionPointPosition--;
 	}
 
 	return true;
@@ -218,6 +229,7 @@ bool DevConsole::Event_CharInput( EventArgs& args )
 	if( keyValue >= 32 && keyValue <= 126 && keyCode != '`' && keyCode != '~' )
 	{
 		g_engine->m_devConsole->m_inputText.push_back( keyCode );
+		g_engine->m_devConsole->m_insertionPointPosition++;
 	}
 	else if( keyCode == '`' || keyCode == '~' )
 	{
