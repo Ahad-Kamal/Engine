@@ -1,9 +1,12 @@
 #include "Engine/Window/Window.hpp"
+#include "Engine/Core/Engine.hpp"
 #include "Engine/Core/ErrorWarningAssert.hpp"
+#include "Engine/Core/NamedStrings.hpp"
+#include "Engine/Core/EventSystem.hpp"
+#include "Engine/Core/StringUtils.hpp"
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
-#include "Engine/Core/Engine.hpp"
 
 
 //-----------------------------------------------------------------------------------------------
@@ -141,8 +144,12 @@ LRESULT CALLBACK WindowsMessageHandlingProcedure( HWND windowHandle, UINT wmMess
 		// Raw physical keyboard "key-was-just-depressed" event (case-insensitive, not translated)
 		case WM_KEYDOWN:
 		{
-			unsigned char asKey = (unsigned char)wParam;
-			g_engine->m_input->HandleKeyPressed( asKey );
+			/*unsigned char asKey = (unsigned char)wParam;
+			g_engine->m_input->HandleKeyPressed( asKey );*/
+
+			EventArgs args;
+			args.SetValue( "KeyCode", Stringf( "%d", (unsigned char) wParam ) );
+			FireEvent( "KeyPressed", args );
 
 			return 0;
 		}

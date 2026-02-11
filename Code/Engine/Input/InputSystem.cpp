@@ -2,6 +2,8 @@
 #include <windows.h>
 #include "Engine/Input/InputSystem.hpp"
 #include "Engine/Input/KeyButtonState.hpp"
+#include "Engine/Core/Engine.hpp"
+#include "Engine/Core/NamedStrings.hpp"
 
 
 //-----------------------------------------------------------------------------------------------
@@ -14,6 +16,12 @@ unsigned char const KEYCODE_RIGHT_ARROW = VK_RIGHT;
 unsigned char const KEYCODE_ESC = VK_ESCAPE;
 unsigned char const KEYCODE_SPACE = VK_SPACE;
 unsigned char const KEYCODE_ENTER = VK_RETURN;
+unsigned char const KEYCODE_BACKSPACE = VK_BACK;
+unsigned char const KEYCODE_INSERT = VK_INSERT;
+unsigned char const KEYCODE_DELETE = VK_DELETE;
+unsigned char const KEYCODE_HOME = VK_HOME;
+unsigned char const KEYCODE_END = VK_END;
+unsigned char const KEYCODE_GRAVE_ACCENT = VK_OEM_3;
 unsigned char const KEYCODE_F1 = VK_F1; 
 unsigned char const KEYCODE_F2 = VK_F2;
 unsigned char const KEYCODE_F3 = VK_F3;
@@ -26,7 +34,6 @@ unsigned char const KEYCODE_F9 = VK_F9;
 unsigned char const KEYCODE_F10 = VK_F10;
 unsigned char const KEYCODE_F11 = VK_F11;
 unsigned char const KEYCODE_F12 = VK_F12;
-unsigned char const KEYCODE_GRAVE_ACCENT = VK_OEM_3;
 
 //-----------------------------------------------------------------------------------------------
 InputSystem::InputSystem( InputConfig const& config )
@@ -44,7 +51,7 @@ InputSystem::~InputSystem()
 //-----------------------------------------------------------------------------------------------
 void InputSystem::Startup()
 {
-
+	g_engine->m_eventSys->SubscribeEventCallbackFunction( "KeyPressed", Event_KeyPressed );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -124,5 +131,18 @@ bool InputSystem::WasKeyJustReleased( unsigned char keyCode ) const
 	}
 
 	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool InputSystem::Event_KeyPressed( EventArgs& args )
+{
+	if( !g_engine->m_input->m_config.m_isEnabled )
+	{
+		return false;
+	}
+
+	unsigned char keyCode = (unsigned char) args.GetValue( "KeyCode", -1 );
+	g_engine->m_input->HandleKeyPressed( keyCode );
+	return true;
 }
 

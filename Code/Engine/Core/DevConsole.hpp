@@ -1,17 +1,25 @@
 #pragma once
 #include "Engine/Core/Rgba8.hpp"
+#include "Engine/Core/EventSystem.hpp"
 #include "Engine/Math/AABB2.hpp"
 #include <string>
 #include <vector>
 
 
 //-----------------------------------------------------------------------------------------------
-struct Rgba8;
+class Camera;
 class BitmapFont;
+class Timer;
+struct AABB2;
 
 //-----------------------------------------------------------------------------------------------
 struct DevConsoleConfig
 {
+	std::string m_fontName = "Data/Images/SquirrelFixedFont";
+	float m_fontAspect = 0.7f;
+	int m_linesOnScreen = 40;
+	int m_maxCommandHistory = 128;
+	bool m_startOpen = false;
 	bool m_isEnabled = true;
 };
 
@@ -45,7 +53,7 @@ public:
 	void BeginFrame();
 	void EndFrame();
 
-	void Execute( std::string const& consoleCommandText );
+	void Execute( std::string const& consoleCommandText, bool echoCommand = true );
 	void AddLine( Rgba8 const& color, std::string const& text );
 	void ClearLog();
 	void Render( AABB2 const& bounds ) const;
@@ -53,11 +61,19 @@ public:
 	DevConsoleMode GetMode() const;
 	void SetMode( DevConsoleMode mode );
 	void ToggleMode( DevConsoleMode mode );
+	bool IsOpen();
 
 	static const Rgba8 ERRORS;
 	static const Rgba8 WARNING;
 	static const Rgba8 INFO_MAJOR;
 	static const Rgba8 INFO_MINOR;
+	static const Rgba8 INPUT_TEXT;
+	static const Rgba8 INPUT_INSERTION_POINT;
+
+	static bool Event_KeyPressed( EventArgs& args );
+	static bool Event_CharInput( EventArgs& args );
+	static bool Command_Clear( EventArgs& args );
+	static bool Command_Help( EventArgs& args );
 
 protected:
 	void RenderOpenFull( AABB2 const& bounds, BitmapFont& font, float fontAspect = 1.f ) const;
@@ -65,6 +81,15 @@ protected:
 protected:
 	DevConsoleConfig			m_config;
 	DevConsoleMode				m_mode = DevConsoleMode::HIDDEN;
+	std::string					m_inputText;
 	std::vector<DevConsoleLine>	m_lines;
+	std::vector<std::string>	m_commandHistory;
+
+	int m_insertionPointPosition = 0;
+	bool m_insertionPointVisible = true;
+	Timer* m_insertionPointBlinkTimer;
+
+	int							m_historyIndex = -1;
 	int							m_frameNumber = 0;
+	bool						m_isOpen = false;
 };
