@@ -19,6 +19,9 @@ void DevConsole::Startup()
 	m_commandHistory.reserve( m_config.m_maxCommandHistory );
 
 	SubscribeEventCallbackFunction( "KeyPressed", Event_KeyPressed );
+	SubscribeEventCallbackFunction( "CharPressed", Event_CharInput );
+	SubscribeEventCallbackFunction( "Clear", Command_Clear );
+	SubscribeEventCallbackFunction( "Help", Command_Help );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -98,6 +101,7 @@ void DevConsole::ToggleMode( DevConsoleMode mode )
 	m_mode = mode;
 }
 
+//-----------------------------------------------------------------------------------------------
 bool DevConsole::IsOpen()
 {
 	return m_isOpen;
@@ -114,17 +118,17 @@ void DevConsole::RenderOpenFull( AABB2 const& bounds, BitmapFont& font, float fo
 	g_engine->m_render->DrawVertexArray( boundsVerts );
 
 	// Draw Text
-	float height = 0.f;
 	float diffInHeight = ( bounds.m_maxs.y / m_config.m_linesOnScreen );
+	float height = diffInHeight;
 	int lastIndex = static_cast<int>( m_lines.size() ) - 1;
-	for( int lineIndex = lastIndex; lineIndex >= 0; lineIndex-- )
+	for( struct { int lineIndex; int lineCount; } line = { lastIndex, 0 }; line.lineIndex >= 0 && line.lineCount < 40; line.lineIndex--, line.lineCount++ )
 	{
 		VertexList textboxVerts;
 		AABB2 textBox = AABB2( 0.f, height, bounds.m_maxs.x, height + diffInHeight );
 		AddVertsForAABB2D( textboxVerts, textBox, Rgba8::TRANSPARENT_BLACK );
 
 		VertexList textInTextboxVerts;
-		font.AddVertsForTextInBox2D( textInTextboxVerts, m_lines[ lineIndex ].m_text, textBox, 25.f,  m_lines[ lineIndex ].m_color, fontAspect, Vec2( 0.f, 0.f ) );
+		font.AddVertsForTextInBox2D( textInTextboxVerts, m_lines[ line.lineIndex ].m_text, textBox, 25.f,  m_lines[ line.lineIndex ].m_color, fontAspect, Vec2( 0.f, 0.f ) );
 
 		g_engine->m_render->BindTexture( nullptr );
 		g_engine->m_render->DrawVertexArray( textboxVerts );
@@ -134,6 +138,13 @@ void DevConsole::RenderOpenFull( AABB2 const& bounds, BitmapFont& font, float fo
 
 		height += diffInHeight;
 	}
+
+	// Draw Current Line
+	VertexList textboxVerts;
+	AABB2 textBox = AABB2( 0.f, 0.f, bounds.m_maxs.x, diffInHeight );
+	AddVertsForAABB2D( textboxVerts, textBox, Rgba8::DARK_GREY );
+	g_engine->m_render->BindTexture( nullptr );
+	g_engine->m_render->DrawVertexArray( textboxVerts );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -145,7 +156,12 @@ bool DevConsole::Event_KeyPressed( EventArgs& args )
 //-----------------------------------------------------------------------------------------------
 bool DevConsole::Event_CharInput( EventArgs& args )
 {
-	return false;
+	if( !g_engine->m_devConsole->m_isOpen )
+	{
+		return false;
+	}
+
+
 }
 
 //-----------------------------------------------------------------------------------------------
