@@ -1,6 +1,8 @@
 #include "Engine/Core/DevConsole.hpp"
 #include "Engine/Core/Engine.hpp"
 #include "Engine/Core/Time.hpp"
+#include "Engine/Core/Clock.hpp"
+#include "Engine/Core/Timer.hpp"
 #include "Engine/Core/VertexUtils.hpp"
 #include "Engine/Core/StringUtils.hpp"
 #include "Engine/Core/NamedStrings.hpp"
@@ -11,6 +13,7 @@
 DevConsole::DevConsole( DevConsoleConfig const& config )
 	: m_config( config )
 {
+	m_insertionPointBlinkTimer = new Timer( 0.5, &Clock::GetSystemClock() );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -22,18 +25,25 @@ void DevConsole::Startup()
 	SubscribeEventCallbackFunction( "CharPressed", Event_CharInput );
 	SubscribeEventCallbackFunction( "Clear", Command_Clear );
 	SubscribeEventCallbackFunction( "Help", Command_Help );
+
+	m_insertionPointBlinkTimer->Start();
 }
 
 //-----------------------------------------------------------------------------------------------
 void DevConsole::Shutdown()
 {
-
+	m_insertionPointBlinkTimer->Stop();
 }
 
 //-----------------------------------------------------------------------------------------------
 void DevConsole::BeginFrame()
 {
  	m_frameNumber++;
+
+	if ( m_insertionPointBlinkTimer->DecrementPeriodIfElapsed() )
+	{
+		m_insertionPointVisible = !m_insertionPointVisible;
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -186,11 +196,14 @@ void DevConsole::RenderOpenFull( AABB2 const& bounds, BitmapFont& font, float fo
 	g_engine->m_render->DrawVertexArray( textInTextboxVerts );
 
 	// Draw Insertion Point
-	VertexList insertionVerts;
-	AABB2 insertBox = AABB2( ( m_insertionPointPosition * 20.f ) - 10.f, 0.f, ( ( m_insertionPointPosition + 1 ) * 20.f ) - 10.f, diffInHeight );
-	font.AddVertsForTextInBox2D( insertionVerts, "|", insertBox, 25.f, INPUT_TEXT, fontAspect, Vec2( 0.f, 0.0f ) );
-	g_engine->m_render->BindTexture( &font.GetTexture() );
-	g_engine->m_render->DrawVertexArray( insertionVerts );
+	if( m_insertionPointVisible )
+	{
+		VertexList insertionVerts;
+		AABB2 insertBox = AABB2( ( m_insertionPointPosition * 20.f ) - 10.f, 0.f, ( ( m_insertionPointPosition + 1 ) * 20.f ) - 10.f, diffInHeight );
+		font.AddVertsForTextInBox2D( insertionVerts, "|", insertBox, 25.f, INPUT_TEXT, fontAspect, Vec2( 0.f, 0.0f ) );
+		g_engine->m_render->BindTexture( &font.GetTexture() );
+		g_engine->m_render->DrawVertexArray( insertionVerts );
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
