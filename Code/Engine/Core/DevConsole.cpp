@@ -184,6 +184,13 @@ void DevConsole::RenderOpenFull( AABB2 const& bounds, BitmapFont& font, float fo
 	font.AddVertsForTextInBox2D( textInTextboxVerts, m_inputText, textBox, 25.f, INPUT_TEXT, fontAspect, Vec2( 0.f, 0.f ) );
 	g_engine->m_render->BindTexture( &font.GetTexture() );
 	g_engine->m_render->DrawVertexArray( textInTextboxVerts );
+
+	// Draw Insertion Point
+	VertexList insertionVerts;
+	AABB2 insertBox = AABB2( ( m_insertionPointPosition * 20.f ) - 10.f, 0.f, ( ( m_insertionPointPosition + 1 ) * 20.f ) - 10.f, diffInHeight );
+	font.AddVertsForTextInBox2D( insertionVerts, "|", insertBox, 25.f, INPUT_TEXT, fontAspect, Vec2( 0.f, 0.0f ) );
+	g_engine->m_render->BindTexture( &font.GetTexture() );
+	g_engine->m_render->DrawVertexArray( insertionVerts );
 }
 
 //-----------------------------------------------------------------------------------------------
