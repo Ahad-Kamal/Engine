@@ -13,6 +13,7 @@ public:
 
 	bool IsPaused() const;
 	void Unpause();
+	void Pause();
 	void TogglePause();
 
 	void Reset();
@@ -22,14 +23,13 @@ public:
 	double GetTimeScale() const;
 
 	double GetDeltaSeconds() const;
-	double GerTotalSeconds() const;
+	double GetTotalSeconds() const;
 	int GetFrameCount() const;
 
 	static Clock& GetSystemClock();
 	static void TickSystemClock();
 
 protected:
-	void Tick();
 	void Advance( double deltaTimeSeconds );
 
 	void AddChild( Clock* childClock );

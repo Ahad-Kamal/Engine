@@ -18,7 +18,7 @@ public:
 
 	bool IsStopped() const;
 	bool HasPeriodElapsed() const;
-	bool DecrementPeriodIfElapsed;
+	bool DecrementPeriodIfElapsed();
 
 public:
 	const Clock* m_clock = nullptr;
