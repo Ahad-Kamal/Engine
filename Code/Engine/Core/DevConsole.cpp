@@ -89,7 +89,7 @@ void DevConsole::Execute( std::string const& consoleCommandText, bool echoComman
 
 		if( echoCommand )
 		{
-			if( IsValidCommand( consoleCommandText ) )
+			if( IsValidCommand( commandName ) )
 			{
 				AddLine( INFO_MINOR, consoleCommandText );
 			}
@@ -192,7 +192,7 @@ void DevConsole::SearchCommandHistory( int increment )
 	if( increment > 0 )
 	{
 		m_historyIndex++;
-		if( m_historyIndex >= m_commandHistory.size() )
+		if( m_historyIndex >= static_cast<int>( m_commandHistory.size() ) )
 		{
 			m_historyIndex = 0;
 		}
@@ -334,7 +334,7 @@ bool DevConsole::Event_KeyPressed( EventArgs& args )
 	// Delete key
 	if( keyCode == KEYCODE_DELETE && !g_engine->m_devConsole->m_inputText.empty() )
 	{
-		if( g_engine->m_devConsole->m_insertionPointPosition < g_engine->m_devConsole->m_inputText.size() - 1 )
+		if( g_engine->m_devConsole->m_insertionPointPosition < static_cast<int>( g_engine->m_devConsole->m_inputText.size() - 1 ) )
 		{
 			g_engine->m_devConsole->m_inputText.erase( g_engine->m_devConsole->m_insertionPointPosition, 1 );
 		}

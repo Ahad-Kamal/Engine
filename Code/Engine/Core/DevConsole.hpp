@@ -79,6 +79,9 @@ public:
 	static bool Command_Clear( EventArgs& args );
 	static bool Command_Help( EventArgs& args );
 
+public:
+	std::vector<std::string>	m_validCommands;
+
 protected:
 	void RenderOpenFull( AABB2 const& bounds, BitmapFont& font, float fontAspect = 1.f ) const;
 
@@ -88,7 +91,6 @@ protected:
 	std::string					m_inputText;
 	std::vector<DevConsoleLine>	m_lines;
 	std::vector<std::string>	m_commandHistory;
-	std::vector<std::string>	m_validCommands;
 
 	int m_insertionPointPosition = 0;
 	bool m_insertionPointVisible = true;
