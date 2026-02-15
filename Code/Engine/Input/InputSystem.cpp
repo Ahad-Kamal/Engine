@@ -52,6 +52,7 @@ InputSystem::~InputSystem()
 void InputSystem::Startup()
 {
 	g_engine->m_eventSys->SubscribeEventCallbackFunction( "KeyPressed", Event_KeyPressed );
+	g_engine->m_eventSys->SubscribeEventCallbackFunction( "KeyReleased", Event_KeyReleased );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -143,6 +144,19 @@ bool InputSystem::Event_KeyPressed( EventArgs& args )
 
 	unsigned char keyCode = (unsigned char) args.GetValue( "KeyCode", -1 );
 	g_engine->m_input->HandleKeyPressed( keyCode );
+	return true;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool InputSystem::Event_KeyReleased( EventArgs& args )
+{
+	if( !g_engine->m_input->m_config.m_isEnabled )
+	{
+		return false;
+	}
+
+	unsigned char keyCode = (unsigned char)args.GetValue( "KeyCode", -1 );
+	g_engine->m_input->HandleKeyReleased( keyCode );
 	return true;
 }
 

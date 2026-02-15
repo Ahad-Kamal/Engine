@@ -64,6 +64,8 @@ public:
 	bool IsOpen();
 
 	void PrintCommandsToConsole();
+	void SearchCommandHistory( int increment );
+	bool IsValidCommand( std::string const& command );
 
 	static const Rgba8 ERRORS;
 	static const Rgba8 WARNING;
@@ -86,6 +88,7 @@ protected:
 	std::string					m_inputText;
 	std::vector<DevConsoleLine>	m_lines;
 	std::vector<std::string>	m_commandHistory;
+	std::vector<std::string>	m_validCommands;
 
 	int m_insertionPointPosition = 0;
 	bool m_insertionPointVisible = true;

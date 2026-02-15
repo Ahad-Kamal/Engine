@@ -61,6 +61,7 @@ public:
 	bool WasKeyJustReleased( unsigned char keyCode ) const;
 
 	static bool Event_KeyPressed( EventArgs& args );
+	static bool Event_KeyReleased( EventArgs& args );
 
 public:
 	KeyButtonState	m_keyStates[ NUM_KEYCODES ];

@@ -37,6 +37,8 @@ public:
 	void FireEvent( std::string const& eventName, EventArgs& args );
 	void FireEvent( std::string const& eventName );
 
+	std::vector<std::string> GetRegisteredEvents();
+
 protected:
 	EventSystemConfig							m_config;
 	std::map< std::string, SubscriptionList >	m_subscriptionListsByEventName;

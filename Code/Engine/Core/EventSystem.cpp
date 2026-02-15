@@ -89,6 +89,20 @@ void EventSystem::FireEvent( std::string const& eventName )
 }
 
 //-----------------------------------------------------------------------------------------------
+std::vector<std::string> EventSystem::GetRegisteredEvents()
+{
+	std::vector<std::string> events;
+
+	for( auto pair = m_subscriptionListsByEventName.begin(); pair != m_subscriptionListsByEventName.end(); pair++ )
+	{
+		// Add the key to the vector
+		events.push_back( pair->first );
+	}
+
+	return events;
+}
+
+//-----------------------------------------------------------------------------------------------
 void SubscribeEventCallbackFunction( std::string const& eventName, EventCallbackFunction funtionPtr )
 {
 	if( g_engine && g_engine->m_eventSys )

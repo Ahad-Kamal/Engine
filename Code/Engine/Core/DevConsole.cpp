@@ -26,6 +26,21 @@ void DevConsole::Startup()
 	SubscribeEventCallbackFunction( "Clear", Command_Clear );
 	SubscribeEventCallbackFunction( "Help", Command_Help );
 
+	m_validCommands = g_engine->m_eventSys->GetRegisteredEvents();
+	for( unsigned int index = 0; index < m_validCommands.size(); )
+	{
+		if( m_validCommands[ index ] == "KeyPressed" ||	m_validCommands[ index ] == "CharPressed" )
+		{
+			m_validCommands.erase( m_validCommands.begin() + index );
+		}
+		else
+		{
+			++index;
+		}
+	}
+	// Has to be added this way since Quit is subscribed to in App, which occurs after EventSystem and Dev Console are constructed
+	m_validCommands.push_back( "Quit" );
+
 	m_insertionPointBlinkTimer->Start();
 }
 
@@ -53,9 +68,9 @@ void DevConsole::EndFrame()
 }
 
 //-----------------------------------------------------------------------------------------------
-void DevConsole::Execute( std::string const& consoleCommandText, [[maybe_unused]] bool echoCommand )
+void DevConsole::Execute( std::string const& consoleCommandText, bool echoCommand /* = true */)
 {
-	Strings commands = SplitStringOnDelimiter( consoleCommandText, '\n' );
+	Strings commands = SplitStringOnDelimiter( consoleCommandText, '\n' ); // commands should always be size = 1?
 	for( unsigned int commandIndex = 0; commandIndex < commands.size(); commandIndex++ )
 	{
 		EventArgs args;
@@ -74,10 +89,27 @@ void DevConsole::Execute( std::string const& consoleCommandText, [[maybe_unused]
 
 		if( echoCommand )
 		{
-			AddLine( INPUT_TEXT, consoleCommandText );
+			if( IsValidCommand( consoleCommandText ) )
+			{
+				AddLine( INFO_MINOR, consoleCommandText );
+			}
+			else
+			{
+				std::string line = "ERROR, Unrecognized Command: " + consoleCommandText;
+				AddLine( ERRORS, line );
+			}
 		}
 
 		FireEvent( commandName, args );
+
+		for( unsigned int cmdIndex = 0; cmdIndex < m_validCommands.size(); cmdIndex++ )
+		{
+			if( commandName == m_validCommands[ cmdIndex ] )
+			{
+				m_commandHistory.push_back( commandName );
+				m_historyIndex = static_cast<int>( -1 );
+			}
+		}
 	}
 }
 
@@ -147,8 +179,46 @@ bool DevConsole::IsOpen()
 void DevConsole::PrintCommandsToConsole()
 {
 	AddLine( INFO_MAJOR, "List of Commands" );
-	AddLine( INFO_MINOR, " Help" );
-	AddLine( INFO_MINOR, " Clear" );
+	for( unsigned int index = 0; index < m_validCommands.size(); index++ )
+	{
+		std::string line = " " + m_validCommands[ index ];
+		AddLine( INFO_MINOR, line );
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void DevConsole::SearchCommandHistory( int increment )
+{
+	if( increment > 0 )
+	{
+		m_historyIndex++;
+		if( m_historyIndex >= m_commandHistory.size() )
+		{
+			m_historyIndex = 0;
+		}
+	}
+	else if( increment < 0 )
+	{
+		m_historyIndex--;
+		if( m_historyIndex < 0 )
+		{
+			m_historyIndex = static_cast<int>( m_commandHistory.size() - 1 );
+		}
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+bool DevConsole::IsValidCommand( std::string const& command )
+{
+	for( unsigned int index = 0; index < m_validCommands.size(); index++ )
+	{
+		if( command == m_validCommands[ index ] )
+		{
+			return true;
+		}
+	}
+
+	return false;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -199,8 +269,18 @@ void DevConsole::RenderOpenFull( AABB2 const& bounds, BitmapFont& font, float fo
 	if( m_insertionPointVisible )
 	{
 		VertexList insertionVerts;
-		AABB2 insertBox = AABB2( ( m_insertionPointPosition * 20.f ) - 10.f, 0.f, ( ( m_insertionPointPosition + 1 ) * 20.f ) - 10.f, diffInHeight );
-		font.AddVertsForTextInBox2D( insertionVerts, "|", insertBox, 25.f, INPUT_TEXT, fontAspect, Vec2( 0.f, 0.0f ) );
+		float insertOffset;
+		if( m_inputText.size() <= 80 )
+		{
+			insertOffset = 10.f;
+		}
+		else
+		{
+			insertOffset = static_cast<float>( 20 * ( m_inputText.size() - 80 ) ) + 10.f;
+		}
+		AABB2 insertBox = AABB2( ( m_insertionPointPosition * 20.f ) - insertOffset, 0.f, ( ( m_insertionPointPosition + 1 ) * 20.f ) - insertOffset, diffInHeight );
+		font.AddVertsForTextInBox2D( insertionVerts, "|", insertBox, 25.f, INPUT_INSERTION_POINT, fontAspect );
+
 		g_engine->m_render->BindTexture( &font.GetTexture() );
 		g_engine->m_render->DrawVertexArray( insertionVerts );
 	}
@@ -214,8 +294,11 @@ bool DevConsole::Event_KeyPressed( EventArgs& args )
 		return false;
 	}
 
+	g_engine->m_devConsole->m_insertionPointBlinkTimer->Stop();
+
 	unsigned char keyCode = (unsigned char) args.GetValue( "KeyCode", -1 );
 
+	// Enter key
 	if( keyCode == KEYCODE_ENTER && g_engine->m_devConsole->m_inputText.empty() )
 	{
 		g_engine->m_devConsole->SetMode( DevConsoleMode::HIDDEN );
@@ -227,12 +310,7 @@ bool DevConsole::Event_KeyPressed( EventArgs& args )
 		g_engine->m_devConsole->m_insertionPointPosition = 0;
 	}
 
-	if( keyCode == KEYCODE_BACKSPACE && !g_engine->m_devConsole->m_inputText.empty() )
-	{
-		g_engine->m_devConsole->m_inputText.erase( g_engine->m_devConsole->m_insertionPointPosition - 1 );
-		g_engine->m_devConsole->m_insertionPointPosition--;
-	}
-
+	// Esc key
 	if( keyCode == KEYCODE_ESC && g_engine->m_devConsole->m_inputText.empty() )
 	{
 		g_engine->m_devConsole->SetMode( DevConsoleMode::HIDDEN );
@@ -242,6 +320,89 @@ bool DevConsole::Event_KeyPressed( EventArgs& args )
 		g_engine->m_devConsole->m_inputText.clear();
 		g_engine->m_devConsole->m_insertionPointPosition = 0;
 	}
+
+	// Backspace key
+	if( keyCode == KEYCODE_BACKSPACE && !g_engine->m_devConsole->m_inputText.empty() )
+	{
+		if( g_engine->m_devConsole->m_insertionPointPosition != 0 )
+		{
+			g_engine->m_devConsole->m_inputText.erase( g_engine->m_devConsole->m_insertionPointPosition - 1, 1 );
+			g_engine->m_devConsole->m_insertionPointPosition--;
+		}
+	}
+
+	// Delete key
+	if( keyCode == KEYCODE_DELETE && !g_engine->m_devConsole->m_inputText.empty() )
+	{
+		if( g_engine->m_devConsole->m_insertionPointPosition < g_engine->m_devConsole->m_inputText.size() - 1 )
+		{
+			g_engine->m_devConsole->m_inputText.erase( g_engine->m_devConsole->m_insertionPointPosition, 1 );
+		}
+	}
+
+	// Arrow keys
+	if( keyCode == KEYCODE_UP_ARROW )
+	{
+		g_engine->m_devConsole->m_inputText.clear();
+
+		if( !g_engine->m_devConsole->m_commandHistory.empty() )
+		{
+			g_engine->m_devConsole->SearchCommandHistory( 1 );
+			g_engine->m_devConsole->m_inputText = g_engine->m_devConsole->m_commandHistory[ g_engine->m_devConsole->m_historyIndex ];
+			g_engine->m_devConsole->m_insertionPointPosition = static_cast<int>( g_engine->m_devConsole->m_inputText.size() );
+		}
+		else
+		{
+			g_engine->m_devConsole->m_insertionPointPosition = 0;
+		}
+	}
+	if( keyCode == KEYCODE_DOWN_ARROW )
+	{
+		g_engine->m_devConsole->m_inputText.clear();
+
+		if( !g_engine->m_devConsole->m_commandHistory.empty() )
+		{
+			g_engine->m_devConsole->SearchCommandHistory( -1 );
+			g_engine->m_devConsole->m_inputText = g_engine->m_devConsole->m_commandHistory[ g_engine->m_devConsole->m_historyIndex ];
+			g_engine->m_devConsole->m_insertionPointPosition = static_cast<int>( g_engine->m_devConsole->m_inputText.size() );
+		}
+		else
+		{
+			g_engine->m_devConsole->m_insertionPointPosition = 0;
+		}
+	}
+	if( keyCode == KEYCODE_LEFT_ARROW )
+	{
+		g_engine->m_devConsole->m_insertionPointPosition--;
+		if( g_engine->m_devConsole->m_insertionPointPosition < 0 )
+		{
+			g_engine->m_devConsole->m_insertionPointPosition = 0;
+		}
+	}
+	if( keyCode == KEYCODE_RIGHT_ARROW )
+	{
+		g_engine->m_devConsole->m_insertionPointPosition++;
+		if( g_engine->m_devConsole->m_insertionPointPosition >= static_cast<int>( g_engine->m_devConsole->m_inputText.size() ) )
+		{
+			g_engine->m_devConsole->m_insertionPointPosition = static_cast<int>( g_engine->m_devConsole->m_inputText.size() );
+		}
+	}
+
+	// Home Key
+	if( keyCode == KEYCODE_HOME )
+	{
+		g_engine->m_devConsole->m_insertionPointPosition = 0;
+	}
+
+	// End Key
+	if( keyCode == KEYCODE_END )
+	{
+		g_engine->m_devConsole->m_insertionPointPosition = static_cast<int>( g_engine->m_devConsole->m_inputText.size() );
+	}
+
+
+	g_engine->m_devConsole->m_insertionPointBlinkTimer->Start();
+	g_engine->m_devConsole->m_insertionPointVisible = true;
 
 	return true;
 }
@@ -254,11 +415,20 @@ bool DevConsole::Event_CharInput( EventArgs& args )
 		return false;
 	}
 
+	g_engine->m_devConsole->m_insertionPointBlinkTimer->Stop();
+
 	unsigned char keyCode = (unsigned char) args.GetValue( "KeyCode", -1 );
 	int keyValue = static_cast<int>( keyCode );
 	if( keyValue >= 32 && keyValue <= 126 && keyCode != '`' && keyCode != '~' )
 	{
-		g_engine->m_devConsole->m_inputText.push_back( keyCode );
+		if( g_engine->m_devConsole->m_insertionPointPosition == static_cast<int>( g_engine->m_devConsole->m_inputText.size() ) )
+		{
+			g_engine->m_devConsole->m_inputText.push_back( keyCode );
+		}
+		else
+		{
+			g_engine->m_devConsole->m_inputText.insert( g_engine->m_devConsole->m_insertionPointPosition, 1, keyCode );
+		}
 		g_engine->m_devConsole->m_insertionPointPosition++;
 	}
 	else if( keyCode == '`' || keyCode == '~' )
@@ -266,6 +436,8 @@ bool DevConsole::Event_CharInput( EventArgs& args )
 		g_engine->m_devConsole->SetMode( DevConsoleMode::HIDDEN );
 	}
 
+	g_engine->m_devConsole->m_insertionPointBlinkTimer->Start();
+	g_engine->m_devConsole->m_insertionPointVisible = true;
 
 	return true;
 }
@@ -279,7 +451,7 @@ bool DevConsole::Command_Clear( [[maybe_unused]] EventArgs& args )
 	}
 
 	g_engine->m_devConsole->m_lines.clear();
-	g_engine->m_devConsole->AddLine( INPUT_TEXT, "Clear" );
+	g_engine->m_devConsole->AddLine( INFO_MINOR, "Clear" );
 
 	return true;
 }
@@ -292,9 +464,7 @@ bool DevConsole::Command_Help( [[maybe_unused]] EventArgs& args )
 		return false;
 	}
 
-	g_engine->m_devConsole->AddLine( INFO_MAJOR, "List of Commands" );
-	g_engine->m_devConsole->AddLine( INFO_MINOR, " Help" );
-	g_engine->m_devConsole->AddLine( INFO_MINOR, " Clear" );
+	g_engine->m_devConsole->PrintCommandsToConsole();
 
 	return true;
 }
@@ -305,7 +475,7 @@ const Rgba8 DevConsole::WARNING = Rgba8( 255, 255, 0 );
 const Rgba8 DevConsole::INFO_MAJOR = Rgba8( 0, 102, 255 );
 const Rgba8 DevConsole::INFO_MINOR = Rgba8( 51, 153, 255 );
 const Rgba8 DevConsole::INPUT_TEXT = Rgba8();
-const Rgba8 DevConsole::INPUT_INSERTION_POINT = Rgba8();
+const Rgba8 DevConsole::INPUT_INSERTION_POINT = Rgba8( 200, 200, 200 );
 
 
 //-DevConsoleLine--------------------------------------------------------------------------------
