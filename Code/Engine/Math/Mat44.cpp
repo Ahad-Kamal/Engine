@@ -189,13 +189,13 @@ Mat44 const Mat44::MakeXRotationDegrees( float rotationDegreesAboutX )
 }
 
 //-----------------------------------------------------------------------------------------------
-Mat44 const Mat44::MakeOrthoProjection( float left, float right, float bottom, float top, float zNear, float zFar )
+Mat44 const Mat44::MakeOrthoProjection( [[maybe_unused]] float left, [[maybe_unused]] float right, [[maybe_unused]] float bottom, [[maybe_unused]] float top, [[maybe_unused]] float zNear, [[maybe_unused]] float zFar )
 {
 	return Mat44();
 }
 
 //-----------------------------------------------------------------------------------------------
-Mat44 const Mat44::MakePerspectiveProjection( float forYDegrees, float aspect, float zNear, float zFar )
+Mat44 const Mat44::MakePerspectiveProjection( [[maybe_unused]] float forYDegrees, [[maybe_unused]] float aspect, [[maybe_unused]] float zNear, [[maybe_unused]] float zFar )
 {
 	return Mat44();
 }
