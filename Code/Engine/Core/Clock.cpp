@@ -68,7 +68,7 @@ void Clock::StepSingleFrame()
 	{
 		m_isPaused = false;
 	}
-	Advance( m_deltaSeconds );
+	Advance( GetSystemClock().GetDeltaSeconds() );
 	m_isPaused = true;
 }
 
