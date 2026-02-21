@@ -49,14 +49,9 @@ HGLRC m_apiRenderingContext = nullptr;
 //-----------------------------------------------------------------------------------------------
 struct CameraConstants
 {
-	float OrthoMinX;
-	float OrthoMinY;
-	float OrthoMinZ;
-	float OrthoMaxX;
-	float OrthoMaxY;
-	float OrthoMaxZ;
-	float pad0;
-	float pad1;
+	Mat44 WorldToCameraTransform;	// View Transform
+	Mat44 CameraToRenderTransform;	// Non-standard transform from game to DirectX conventions
+	Mat44 RenderToClipTransform;	// Projection transform
 };
 static const int k_cameraConstantSlot = 2;
 
@@ -441,13 +436,16 @@ void Renderer::BeginCamera( [[maybe_unused]] Camera const& camera)
 
 	// Create Camera Constants
 	CameraConstants constantCamera;
-	constantCamera.OrthoMinX = camera.GetOrthoBottomLeft().x;
+	/*constantCamera.OrthoMinX = camera.GetOrthoBottomLeft().x;
 	constantCamera.OrthoMinY = camera.GetOrthoBottomLeft().y;
 	constantCamera.OrthoMinZ = 0.f;
 	constantCamera.OrthoMaxX = camera.GetOrthoTopRight().x;
 	constantCamera.OrthoMaxY = camera.GetOrthoTopRight().y;
-	constantCamera.OrthoMaxZ = 1.f;
-	CopyCPUToGPU( &constantCamera, 32, m_cameraCBO );
+	constantCamera.OrthoMaxZ = 1.f;*/
+	constantCamera.WorldToCameraTransform = camera.GetWorldToCameraTransform();
+	constantCamera.CameraToRenderTransform = camera.GetCameraToRenderTransform();
+	constantCamera.RenderToClipTransform = camera.GetRenderToClipTransform();
+	CopyCPUToGPU( &constantCamera, sizeof( CameraConstants ), m_cameraCBO );
 	BindConstantBuffer( k_cameraConstantSlot, m_cameraCBO );
 }
 

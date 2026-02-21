@@ -728,3 +728,9 @@ void Mat44::AppendScaleNonUniform3D( Vec3 const& nonUniformScaleXYZ )
 	m_values[ Kz ] = temp.m_values[ Kz ] * nonUniformScaleXYZ.z;
 	m_values[ Kw ] = temp.m_values[ Kw ] * nonUniformScaleXYZ.z;
 }
+
+const Mat44 Mat44::DirectXCameraToRenderMatrix = Mat44(
+	Vec4( 0.f, 0.f, 1.f, 0.f ),
+	Vec4( -1.f, 0.f, 0.f, 0.f ),
+	Vec4( 0.f, 1.f, 0.f, 0.f ),
+	Vec4( 0.f, 0.f, 0.f, 1.f ) );

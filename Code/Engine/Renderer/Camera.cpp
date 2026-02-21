@@ -25,6 +25,8 @@ void Camera::SetOrthoView( Vec2 const& bottomLeft, Vec2 const& topRight, float z
 	m_orthoTopRight = topRight;
 	m_orthoNear = zNear;
 	m_orthoFar = zFar;
+
+	m_mode = eMode_Orthographic;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -34,6 +36,8 @@ void Camera::SetPerspectiveView( float aspect, float fov, float zNear, float zFa
 	m_perspectiveFOV = fov;
 	m_perspectiveNear = zNear;
 	m_perspectiveFar = zFar;
+
+	m_mode = eMode_Perspective;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -143,10 +147,13 @@ Mat44 Camera::GetPerspectiveMatrix() const
 //-----------------------------------------------------------------------------------------------
 Mat44 Camera::GetProjectionMatrix() const
 {
-	return Mat44(
-		Vec4( 0.f, 0.f, 1.f, 0.f ),
-		Vec4( -1.f, 0.f, 0.f, 0.f ),
-		Vec4( 0.f, 1.f, 0.f, 0.f ),
-		Vec4( 0.f, 0.f, 0.f, 1.f )
-	);
+	if( m_mode == eMode_Perspective )
+	{
+		return GetPerspectiveMatrix();
+	}
+	else
+	{
+		return GetOrthoMatrix();
+	}
+
 }
