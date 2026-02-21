@@ -187,78 +187,14 @@ void Renderer::DirectX11Startup()
 	m_immediateVBO = CreateVertexBuffer( 1, vertexSize );
 
 	// Create Constant Buffer
-	m_cameraCBO = CreateConstantBuffer( 32 );
+	m_cameraCBO = CreateConstantBuffer( sizeof( CameraConstants ) );
 
 	// Set rasterizer state
-	D3D11_RASTERIZER_DESC rasterizerDesc = { };
-	rasterizerDesc.FillMode = D3D11_FILL_SOLID;
-	rasterizerDesc.CullMode = D3D11_CULL_NONE;
-	rasterizerDesc.FrontCounterClockwise = false;
-	rasterizerDesc.DepthBias = 0;
-	rasterizerDesc.DepthBiasClamp = 0.f;
-	rasterizerDesc.SlopeScaledDepthBias = 0.f;
-	rasterizerDesc.DepthClipEnable = true;
-	rasterizerDesc.ScissorEnable = false;
-	rasterizerDesc.MultisampleEnable = false;
-	rasterizerDesc.AntialiasedLineEnable = true;
-
-	hr = m_device->CreateRasterizerState( &rasterizerDesc, &m_rasterizerState );
-	if( !SUCCEEDED( hr ) )
-	{
-		ERROR_AND_DIE( "Could not create rasterizer state." );
-	}
-
-	m_deviceContext->RSSetState( m_rasterizerState );
+	CreateRasterizerStates();
+	m_deviceContext->RSSetState( m_rasterizerStates[ (int) RasterizerMode::SOLID_CULL_BACK ] );
 
 	// Create blend states
-	// Opaque 
-	D3D11_BLEND_DESC blendDesc = { };
-	blendDesc.RenderTarget[0].BlendEnable = TRUE;
-	blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_ONE;
-	blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_ZERO;
-	blendDesc.RenderTarget[0].BlendOp = D3D11_BLEND_OP_ADD;
-	blendDesc.RenderTarget[0].SrcBlendAlpha = blendDesc.RenderTarget[ 0 ].SrcBlend;
-	blendDesc.RenderTarget[0].DestBlendAlpha =blendDesc.RenderTarget[ 0 ].DestBlend;
-	blendDesc.RenderTarget[0].BlendOpAlpha = blendDesc.RenderTarget[ 0 ].BlendOp;
-	blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
-
-	hr = m_device->CreateBlendState( &blendDesc, &m_blendStates[ (int) ( BlendMode::OPAQUE ) ] );
-	if( !SUCCEEDED( hr ) )
-	{
-		ERROR_AND_DIE( "CreateBlendState for BlendMode::OPAQUE failed." );
-	}
-
-	// Alpha
-	blendDesc.RenderTarget[ 0 ].BlendEnable = TRUE;
-	blendDesc.RenderTarget[ 0 ].SrcBlend = D3D11_BLEND_SRC_ALPHA;
-	blendDesc.RenderTarget[ 0 ].DestBlend = D3D11_BLEND_INV_SRC_ALPHA;
-	blendDesc.RenderTarget[ 0 ].BlendOp = D3D11_BLEND_OP_ADD;
-	blendDesc.RenderTarget[ 0 ].SrcBlendAlpha = blendDesc.RenderTarget[ 0 ].SrcBlend;
-	blendDesc.RenderTarget[ 0 ].DestBlendAlpha = blendDesc.RenderTarget[ 0 ].DestBlend;
-	blendDesc.RenderTarget[ 0 ].BlendOpAlpha = blendDesc.RenderTarget[ 0 ].BlendOp;
-	blendDesc.RenderTarget[ 0 ].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
-
-	hr = m_device->CreateBlendState( &blendDesc, &m_blendStates[ (int)( BlendMode::ALPHA ) ] );
-	if( !SUCCEEDED( hr ) )
-	{
-		ERROR_AND_DIE( "CreateBlendState for BlendMode::ALPHA failed." );
-	}
-
-	// Additive
-	blendDesc.RenderTarget[ 0 ].BlendEnable = TRUE;
-	blendDesc.RenderTarget[ 0 ].SrcBlend = D3D11_BLEND_ONE;
-	blendDesc.RenderTarget[ 0 ].DestBlend = D3D11_BLEND_ONE;
-	blendDesc.RenderTarget[ 0 ].BlendOp = D3D11_BLEND_OP_ADD;
-	blendDesc.RenderTarget[ 0 ].SrcBlendAlpha = blendDesc.RenderTarget[ 0 ].SrcBlend;
-	blendDesc.RenderTarget[ 0 ].DestBlendAlpha = blendDesc.RenderTarget[ 0 ].DestBlend;
-	blendDesc.RenderTarget[ 0 ].BlendOpAlpha = blendDesc.RenderTarget[ 0 ].BlendOp;
-	blendDesc.RenderTarget[ 0 ].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
-
-	hr = m_device->CreateBlendState( &blendDesc, &m_blendStates[ (int)( BlendMode::ADDITIVE ) ] );
-	if( !SUCCEEDED( hr ) )
-	{
-		ERROR_AND_DIE( "CreateBlendState for BlendMode::ADDITIVE failed." );
-	}
+	CreateBlendStates();
 
 	// Set default blend mode
 	SetBlendMode( BlendMode::ALPHA );
@@ -274,34 +210,7 @@ void Renderer::DirectX11Startup()
 	BindTexture( nullptr );
 
 	// Create Sampler Modes
-	// Point Clamp
-	D3D11_SAMPLER_DESC samplerDesc = { };
-	samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_POINT;
-	samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
-	samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_CLAMP;
-	samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
-	samplerDesc.ComparisonFunc = D3D11_COMPARISON_NEVER;
-	samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
-
-	hr = m_device->CreateSamplerState( &samplerDesc, &m_samplerStates[ (int) SamplerMode::POINT_CLAMP ] );
-	if( !SUCCEEDED( hr ) )
-	{
-		ERROR_AND_DIE( "CreateSamplerState for SamplerMode::POINT_CLAMP failed." );
-	}
-
-	// Bilinear Wrap
-	samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
-	samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_WRAP;
-	samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_WRAP;
-	samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_WRAP;
-	samplerDesc.ComparisonFunc = D3D11_COMPARISON_NEVER;
-	samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
-
-	hr = m_device->CreateSamplerState( &samplerDesc, &m_samplerStates[ (int) SamplerMode::BILINEAR_WRAP ] );
-	if( !SUCCEEDED( hr ) )
-	{
-		ERROR_AND_DIE( "CreateSamplerState for SamplerMode::BILINEAR_WRAP failed." );
-	}
+	CreateSamplerStates();
 
 	// Set default sampler mode
 	SetSamplerMode( SamplerMode::POINT_CLAMP );
@@ -328,7 +237,13 @@ void Renderer::DirectX11Shutdown()
 	delete m_defaultTexture;
 	m_defaultTexture = nullptr;
 
-	DX_SAFE_RELEASE( m_rasterizerState );
+	for( int mode = 0; mode < (int)RasterizerMode::COUNT; mode++ )
+	{
+		DX_SAFE_RELEASE( m_rasterizerStates[ mode ] );
+		m_rasterizerStates[ mode ] = nullptr;
+	}
+	m_rasterizerState = nullptr;
+
 	delete m_immediateVBO;
 	m_immediateVBO = nullptr;
 	delete m_cameraCBO;
@@ -689,6 +604,7 @@ BitmapFont* Renderer::CreateBitmapFontFromFile( char const* bitmapFontFilePathWi
 	return newFont;
 }
 
+
 //-----------------------------------------------------------------------------------------------
 void Renderer::BindTexture( Texture* texture )
 {
@@ -954,4 +870,150 @@ void Renderer::BindConstantBuffer( int slot, ConstantBuffer* cbo )
 {
 	m_deviceContext->VSSetConstantBuffers( slot, 1, &cbo->m_buffer );
 	m_deviceContext->PSSetConstantBuffers( slot, 1, &cbo->m_buffer );
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::CreateBlendStates()
+{
+	// Opaque 
+	D3D11_BLEND_DESC blendDesc = { };
+	blendDesc.RenderTarget[ 0 ].BlendEnable = TRUE;
+	blendDesc.RenderTarget[ 0 ].SrcBlend = D3D11_BLEND_ONE;
+	blendDesc.RenderTarget[ 0 ].DestBlend = D3D11_BLEND_ZERO;
+	blendDesc.RenderTarget[ 0 ].BlendOp = D3D11_BLEND_OP_ADD;
+	blendDesc.RenderTarget[ 0 ].SrcBlendAlpha = blendDesc.RenderTarget[ 0 ].SrcBlend;
+	blendDesc.RenderTarget[ 0 ].DestBlendAlpha = blendDesc.RenderTarget[ 0 ].DestBlend;
+	blendDesc.RenderTarget[ 0 ].BlendOpAlpha = blendDesc.RenderTarget[ 0 ].BlendOp;
+	blendDesc.RenderTarget[ 0 ].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
+
+	HRESULT hr = m_device->CreateBlendState( &blendDesc, &m_blendStates[ (int)( BlendMode::OPAQUE ) ] );
+	if( !SUCCEEDED( hr ) )
+	{
+		ERROR_AND_DIE( "CreateBlendState for BlendMode::OPAQUE failed." );
+	}
+
+	// Alpha
+	blendDesc.RenderTarget[ 0 ].BlendEnable = TRUE;
+	blendDesc.RenderTarget[ 0 ].SrcBlend = D3D11_BLEND_SRC_ALPHA;
+	blendDesc.RenderTarget[ 0 ].DestBlend = D3D11_BLEND_INV_SRC_ALPHA;
+	blendDesc.RenderTarget[ 0 ].BlendOp = D3D11_BLEND_OP_ADD;
+	blendDesc.RenderTarget[ 0 ].SrcBlendAlpha = blendDesc.RenderTarget[ 0 ].SrcBlend;
+	blendDesc.RenderTarget[ 0 ].DestBlendAlpha = blendDesc.RenderTarget[ 0 ].DestBlend;
+	blendDesc.RenderTarget[ 0 ].BlendOpAlpha = blendDesc.RenderTarget[ 0 ].BlendOp;
+	blendDesc.RenderTarget[ 0 ].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
+
+	hr = m_device->CreateBlendState( &blendDesc, &m_blendStates[ (int)( BlendMode::ALPHA ) ] );
+	if( !SUCCEEDED( hr ) )
+	{
+		ERROR_AND_DIE( "CreateBlendState for BlendMode::ALPHA failed." );
+	}
+
+	// Additive
+	blendDesc.RenderTarget[ 0 ].BlendEnable = TRUE;
+	blendDesc.RenderTarget[ 0 ].SrcBlend = D3D11_BLEND_ONE;
+	blendDesc.RenderTarget[ 0 ].DestBlend = D3D11_BLEND_ONE;
+	blendDesc.RenderTarget[ 0 ].BlendOp = D3D11_BLEND_OP_ADD;
+	blendDesc.RenderTarget[ 0 ].SrcBlendAlpha = blendDesc.RenderTarget[ 0 ].SrcBlend;
+	blendDesc.RenderTarget[ 0 ].DestBlendAlpha = blendDesc.RenderTarget[ 0 ].DestBlend;
+	blendDesc.RenderTarget[ 0 ].BlendOpAlpha = blendDesc.RenderTarget[ 0 ].BlendOp;
+	blendDesc.RenderTarget[ 0 ].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
+
+	hr = m_device->CreateBlendState( &blendDesc, &m_blendStates[ (int)( BlendMode::ADDITIVE ) ] );
+	if( !SUCCEEDED( hr ) )
+	{
+		ERROR_AND_DIE( "CreateBlendState for BlendMode::ADDITIVE failed." );
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::CreateSamplerStates()
+{
+	// Point Clamp
+	D3D11_SAMPLER_DESC samplerDesc = { };
+	samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_POINT;
+	samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
+	samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_CLAMP;
+	samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
+	samplerDesc.ComparisonFunc = D3D11_COMPARISON_NEVER;
+	samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
+
+	HRESULT hr = m_device->CreateSamplerState( &samplerDesc, &m_samplerStates[ (int)SamplerMode::POINT_CLAMP ] );
+	if( !SUCCEEDED( hr ) )
+	{
+		ERROR_AND_DIE( "CreateSamplerState for SamplerMode::POINT_CLAMP failed." );
+	}
+
+	// Bilinear Wrap
+	samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
+	samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_WRAP;
+	samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_WRAP;
+	samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_WRAP;
+	samplerDesc.ComparisonFunc = D3D11_COMPARISON_NEVER;
+	samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
+
+	hr = m_device->CreateSamplerState( &samplerDesc, &m_samplerStates[ (int)SamplerMode::BILINEAR_WRAP ] );
+	if( !SUCCEEDED( hr ) )
+	{
+		ERROR_AND_DIE( "CreateSamplerState for SamplerMode::BILINEAR_WRAP failed." );
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::CreateRasterizerStates()
+{
+	// Solid Cull None
+	D3D11_RASTERIZER_DESC rasterizerDesc = { };
+	rasterizerDesc.FillMode = D3D11_FILL_SOLID;
+	rasterizerDesc.CullMode = D3D11_CULL_NONE;
+	rasterizerDesc.FrontCounterClockwise = true;
+	rasterizerDesc.DepthClipEnable = true;
+	rasterizerDesc.AntialiasedLineEnable = true;
+
+	HRESULT hr = m_device->CreateRasterizerState( &rasterizerDesc, &m_rasterizerStates[ (int) RasterizerMode::SOLID_CULL_NONE ] );
+	if( !SUCCEEDED( hr ) )
+	{
+		ERROR_AND_DIE( "CreateRasterizerState for RasterizerMode::SOLID_CULL_NONE failed." );
+	}
+
+	// Solid Cull Back
+	rasterizerDesc = { };
+	rasterizerDesc.FillMode = D3D11_FILL_SOLID;
+	rasterizerDesc.CullMode = D3D11_CULL_BACK;
+	rasterizerDesc.FrontCounterClockwise = true;
+	rasterizerDesc.DepthClipEnable = true;
+	rasterizerDesc.AntialiasedLineEnable = true;
+
+	hr = m_device->CreateRasterizerState( &rasterizerDesc, &m_rasterizerStates[ (int)RasterizerMode::SOLID_CULL_BACK ] );
+	if( !SUCCEEDED( hr ) )
+	{
+		ERROR_AND_DIE( "CreateRasterizerState for RasterizerMode::SOLID_CULL_BACK failed." );
+	}
+
+	// Wireframe Cull None
+	rasterizerDesc = { };
+	rasterizerDesc.FillMode = D3D11_FILL_WIREFRAME;
+	rasterizerDesc.CullMode = D3D11_CULL_NONE;
+	rasterizerDesc.FrontCounterClockwise = true;
+	rasterizerDesc.DepthClipEnable = true;
+	rasterizerDesc.AntialiasedLineEnable = true;
+
+	hr = m_device->CreateRasterizerState( &rasterizerDesc, &m_rasterizerStates[ (int)RasterizerMode::WIREFRAME_CULL_NONE ] );
+	if( !SUCCEEDED( hr ) )
+	{
+		ERROR_AND_DIE( "CreateRasterizerState for RasterizerMode::WIREFRAME_CULL_NONE failed." );
+	}
+
+	// Wireframe Cull Back
+	rasterizerDesc = { };
+	rasterizerDesc.FillMode = D3D11_FILL_WIREFRAME;
+	rasterizerDesc.CullMode = D3D11_CULL_BACK;
+	rasterizerDesc.FrontCounterClockwise = true;
+	rasterizerDesc.DepthClipEnable = true;
+	rasterizerDesc.AntialiasedLineEnable = true;
+
+	hr = m_device->CreateRasterizerState( &rasterizerDesc, &m_rasterizerStates[ (int)RasterizerMode::WIREFRAME_CULL_BACK ] );
+	if( !SUCCEEDED( hr ) )
+	{
+		ERROR_AND_DIE( "CreateRasterizerState for RasterizerMode::WIREFRAME_CULL_NONE failed." );
+	}
 }

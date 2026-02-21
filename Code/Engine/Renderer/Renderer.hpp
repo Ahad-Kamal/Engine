@@ -59,6 +59,16 @@ enum class SamplerMode
 };
 
 //-----------------------------------------------------------------------------------------------
+enum class RasterizerMode
+{
+	SOLID_CULL_NONE,
+	SOLID_CULL_BACK,
+	WIREFRAME_CULL_NONE,
+	WIREFRAME_CULL_BACK,
+	COUNT
+};
+
+//-----------------------------------------------------------------------------------------------
 class Renderer
 {
 public:
@@ -112,6 +122,10 @@ private:
 	BitmapFont* GetBitmapFontFromFileName( char const* bitmapFontFilePathWithNoExtension );
 	BitmapFont* CreateBitmapFontFromFile( char const* bitmapFontFilePathWithNoExtension );
 
+	void CreateBlendStates();
+	void CreateSamplerStates();
+	void CreateRasterizerStates();
+
 public:
 	RenderConfig m_config;
 
@@ -127,7 +141,10 @@ protected:
 	ID3D11DeviceContext* m_deviceContext = nullptr;
 	IDXGISwapChain* m_swapChain = nullptr;
 	ID3D11RenderTargetView* m_renderTargetView = nullptr;
+
 	ID3D11RasterizerState* m_rasterizerState = nullptr;
+	RasterizerMode m_desiredRasterizerMode = RasterizerMode::SOLID_CULL_BACK;
+	ID3D11RasterizerState* m_rasterizerStates[ (int) ( RasterizerMode::COUNT ) ];
 
 	ID3D11BlendState* m_blendState = nullptr;
 	BlendMode m_desiredBlendMode = BlendMode::ALPHA;
