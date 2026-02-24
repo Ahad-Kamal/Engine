@@ -105,8 +105,8 @@ void AddVertsForAABB2D( VertexList& verts, AABB2 const& alignedBox, Rgba8 color,
 	verts.push_back( topRight );
 
 	verts.push_back( bottomLeft );
-	verts.push_back( topLeft );
 	verts.push_back( topRight );
+	verts.push_back( topLeft );
 }
 
 void AddVertsForAABB2D( VertexList& verts, AABB2 const& alignedBox, Rgba8 color, AABB2 const& uvCoords )
@@ -153,8 +153,8 @@ void AddVertsForOBB22D( VertexList& verts, OBB2 const& orientedBox, Rgba8 color 
 	verts.push_back( topRight );
 
 	verts.push_back( bottomLeft );
-	verts.push_back( topLeft );
 	verts.push_back( topRight );	
+	verts.push_back( topLeft );
 }
 
 void AddVertsForCapsule2D( VertexList& verts, Vec2 boneStart, Vec2 boneEnd, float radius, Rgba8 color )

@@ -1,5 +1,7 @@
 #pragma once
 
+
+//-----------------------------------------------------------------------------------------------
 struct IntVec2 
 {
 public:
@@ -32,6 +34,8 @@ public:
 
 	// Operators (const)
 	IntVec2 const	operator+( IntVec2 const& vecToAdd ) const;
+	IntVec2 const	operator-( IntVec2 const& vecToSubtract ) const;
+	IntVec2 const	operator*( float uniformScale ) const;
 
 	// Operators (self-mutating / non-const)
 	void			operator=( IntVec2 const& copyFrom );

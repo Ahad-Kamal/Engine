@@ -1,8 +1,8 @@
 #include <math.h>
 #include "Engine/Math/IntVec2.hpp"
 #include "Engine/Math/MathUtils.hpp"
-#include "../Core/StringUtils.hpp"
-#include "../Core/ErrorWarningAssert.hpp"
+#include "Engine/Core/StringUtils.hpp"
+#include "Engine/Core/ErrorWarningAssert.hpp"
 
 
 //-----------------------------------------------------------------------------------------------
@@ -114,6 +114,18 @@ IntVec2 const IntVec2::operator+( IntVec2 const& vecToAdd ) const
 }
 
 //-----------------------------------------------------------------------------------------------
+IntVec2 const IntVec2::operator-( IntVec2 const& vecToSubtract ) const
+{
+	return IntVec2( x - vecToSubtract.x, y - vecToSubtract.y );
+}
+
+//-----------------------------------------------------------------------------------------------
+IntVec2 const IntVec2::operator*( float uniformScale ) const
+{
+	return IntVec2( (int)( x * uniformScale ), (int)( y * uniformScale ) );
+}
+
+//-----------------------------------------------------------------------------------------------
 void IntVec2::operator=( IntVec2 const& copyFrom )
 {
 	x = copyFrom.x;
@@ -133,4 +145,3 @@ void IntVec2::operator-=( IntVec2 const& copyFrom )
 	x = x - copyFrom.x;
 	y = y - copyFrom.y;
 }
-

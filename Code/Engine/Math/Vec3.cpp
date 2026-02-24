@@ -64,6 +64,18 @@ float Vec3::GetOrientationAboutZRadians() const
 	return ConvertDegreesToRadians(orientation);
 }
 
+//-----------------------------------------------------------------------------------------------
+Vec3 const Vec3::GetRotated90DegreesAboutZ()
+{
+	return Vec3( -y, x, z );
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec3 const Vec3::GetRotatedMinus90DegreesAboutZ()
+{
+	return Vec3( y, -x, z );
+}
+
 Vec3 const Vec3::GetRotatedAboutZDegrees(float rotationDegreesAboutZ) const
 {
 	float orientation = GetOrientationAboutZDegrees();

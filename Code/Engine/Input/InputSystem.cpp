@@ -15,6 +15,7 @@ unsigned char const KEYCODE_DOWN_ARROW = VK_DOWN;
 unsigned char const KEYCODE_RIGHT_ARROW = VK_RIGHT;
 unsigned char const KEYCODE_ESC = VK_ESCAPE;
 unsigned char const KEYCODE_SPACE = VK_SPACE;
+unsigned char const KEYCODE_SHIFT = VK_SHIFT;
 unsigned char const KEYCODE_ENTER = VK_RETURN;
 unsigned char const KEYCODE_BACKSPACE = VK_BACK;
 unsigned char const KEYCODE_INSERT = VK_INSERT;
@@ -70,6 +71,43 @@ void InputSystem::BeginFrame()
 	}*/
 	m_controllers[ 0 ].BeginFrame();
 
+	CURSORINFO cursorInfo = {};
+	cursorInfo.cbSize = sizeof( CURSORINFO );
+	GetCursorInfo( &cursorInfo );
+	if( ( cursorInfo.flags & CURSOR_SHOWING ) != 0 )
+	{
+		if( m_cursorState.m_cursorMode == CursorMode::POINTER )
+		{
+			while( ShowCursor( TRUE ) < 0 ) {}
+		}
+		else if( m_cursorState.m_cursorMode == CursorMode::FPS )
+		{
+			while( ShowCursor( FALSE ) >= 0 ) {}
+		}
+	}
+
+	IntVec2 prevCursorPosition = GetCursorClientPosition();
+	POINT cursorCoords;
+	GetCursorPos( &cursorCoords );
+	IntVec2 currentCursorPosition = IntVec2( cursorCoords.x, cursorCoords.y );
+
+	if( m_cursorState.m_cursorMode == CursorMode::FPS )
+	{
+		m_cursorState.m_cursorClientDelta = prevCursorPosition - currentCursorPosition;
+		IntVec2 centerScreen = g_engine->m_window->GetClientDimensions() * 0.5f;
+		SetCursorPos( centerScreen.x, centerScreen.y );
+	}
+	else if( m_cursorState.m_cursorMode == CursorMode::POINTER )
+	{
+		m_cursorState.m_cursorClientDelta = IntVec2();
+	}
+
+	if( !IsWindowActive() )
+	{
+		m_cursorState.m_cursorClientDelta = IntVec2();
+	}
+
+	m_cursorState.m_cursorClientPosition = currentCursorPosition;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -158,5 +196,48 @@ bool InputSystem::Event_KeyReleased( EventArgs& args )
 	unsigned char keyCode = (unsigned char)args.GetValue( "KeyCode", -1 );
 	g_engine->m_input->HandleKeyReleased( keyCode );
 	return true;
+}
+
+//-----------------------------------------------------------------------------------------------
+void InputSystem::SetCursorMode( CursorMode cursorMode )
+{
+	m_cursorState.m_cursorMode = cursorMode;
+}
+
+//-----------------------------------------------------------------------------------------------
+IntVec2 InputSystem::GetCursorClientDelta() const
+{
+	return m_cursorState.m_cursorClientDelta;
+}
+
+//-----------------------------------------------------------------------------------------------
+IntVec2 InputSystem::GetCursorClientPosition() const
+{
+	return m_cursorState.m_cursorClientPosition;
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec2 InputSystem::GetCursorNormalizedPosition() const
+{
+	HWND windowHandle = static_cast<HWND>( g_engine->m_window->GetHwnd() );
+	POINT cursorCoords;
+	RECT clientRect;
+	::GetCursorPos( &cursorCoords );
+	::ScreenToClient( windowHandle, &cursorCoords );
+	::GetClientRect( windowHandle, &clientRect );
+	float cursorX = static_cast<float>( cursorCoords.x ) / static_cast<float>( clientRect.right );
+	float cursorY = static_cast<float>( cursorCoords.y ) / static_cast<float>( clientRect.bottom );
+	return Vec2( cursorX, 1.f - cursorY );
+}
+
+//-----------------------------------------------------------------------------------------------
+bool InputSystem::IsWindowActive()
+{
+	if( GetActiveWindow() == g_engine->m_window->GetHwnd() )
+	{
+		return true;
+	}
+
+	return false;
 }
 

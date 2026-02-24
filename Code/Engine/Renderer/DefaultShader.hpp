@@ -17,38 +17,11 @@ cbuffer CameraConstants : register(b2)
 {
 	float4x4 WorldToCameraTransform;	// View Transform
 	float4x4 CameraToRenderTransform;	// Non-standard transform from game to DirectX conventions
-	float4x4 RenderToClipTransform;	// Projection transform
+	float4x4 RenderToClipTransform;		// Projection transform
 };
 
 Texture2D diffuseTexture : register(t0);
 SamplerState diffuseSampler : register(s0);
-
-float Interpolate( float start, float end, float fractionTowardsEnd )
-{
-	return start + fractionTowardsEnd * (end - start);
-}
-
-float GetFractionWithinRange( float value, float rangeStart, float rangeEnd )
-{
-	float denominator = 1 / ( rangeEnd - rangeStart );
-
-	if( rangeStart == rangeEnd )
-	{
-		return 0.5f;
-	}
-	else
-	{
-		return ( value - rangeStart ) * denominator;
-	}	
-}
-
-float RangeMap( float inValue, float inStart, float inEnd, float outStart, float outEnd )
-{
-	float valueFromZeroToOne = GetFractionWithinRange( inValue, inStart, inEnd );
-	float outValue = Interpolate( outStart, outEnd, valueFromZeroToOne );
-
-	return outValue;
-}
 
 v2p_t VertexMain(vs_input_t input)
 {

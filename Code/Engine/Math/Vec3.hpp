@@ -24,6 +24,8 @@ public:
 	float GetLengthXYSquared() const;
 	float GetOrientationAboutZDegrees() const;
 	float GetOrientationAboutZRadians() const;
+	Vec3 const GetRotated90DegreesAboutZ();
+	Vec3 const GetRotatedMinus90DegreesAboutZ();
 	Vec3 const GetRotatedAboutZDegrees( float rotationDegreesAboutZ ) const;
 	Vec3 const GetRotatedAboutZRadians( float rotationRadiansAboutZ ) const;
 	Vec3 const GetClampledToMaxLength( float maxLength ) const;

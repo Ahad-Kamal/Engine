@@ -2,6 +2,7 @@
 #include "Engine/Input/KeyButtonState.hpp"
 #include "Engine/Input/XboxController.hpp"
 #include "Engine/Core/EventSystem.hpp"
+#include "Engine/Math/IntVec2.hpp"
 
 
 //-----------------------------------------------------------------------------------------------
@@ -13,6 +14,7 @@ extern unsigned char const KEYCODE_DOWN_ARROW;
 extern unsigned char const KEYCODE_RIGHT_ARROW;
 extern unsigned char const KEYCODE_ESC;
 extern unsigned char const KEYCODE_SPACE;
+extern unsigned char const KEYCODE_SHIFT;
 extern unsigned char const KEYCODE_ENTER;
 extern unsigned char const KEYCODE_BACKSPACE;
 extern unsigned char const KEYCODE_INSERT;
@@ -35,6 +37,23 @@ extern unsigned char const KEYCODE_F12;
 
 constexpr int NUM_KEYCODES = 256;
 constexpr int NUM_XBOX_CONTROLLERS = 4;
+
+//-----------------------------------------------------------------------------------------------
+enum class CursorMode
+{
+	POINTER,
+	FPS,
+};
+
+
+//-----------------------------------------------------------------------------------------------
+struct CursorState
+{
+	IntVec2 m_cursorClientDelta;
+	IntVec2 m_cursorClientPosition;
+
+	CursorMode m_cursorMode = CursorMode::POINTER;
+};
 
 //-----------------------------------------------------------------------------------------------
 struct InputConfig
@@ -63,9 +82,17 @@ public:
 	static bool Event_KeyPressed( EventArgs& args );
 	static bool Event_KeyReleased( EventArgs& args );
 
+	void SetCursorMode( CursorMode cursorMode );
+	IntVec2 GetCursorClientDelta() const;
+	IntVec2 GetCursorClientPosition() const;
+	Vec2 GetCursorNormalizedPosition() const;
+
+	bool IsWindowActive();
+
 public:
 	KeyButtonState	m_keyStates[ NUM_KEYCODES ];
 	XboxController	m_controllers[ NUM_XBOX_CONTROLLERS ] = { 0, 1, 2, 3 };
 
 	InputConfig m_config;
+	CursorState m_cursorState;
 };
