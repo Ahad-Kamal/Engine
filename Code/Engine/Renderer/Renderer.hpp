@@ -4,6 +4,7 @@
 #include "Engine/Renderer/VertexBuffer.hpp"
 #include "Engine/Renderer/ConstantBuffer.hpp"
 #include "Engine/Core/Image.hpp"
+#include "Engine/Math/Mat44.hpp"
 #include "Game/Framework/EngineBuildPreferences.hpp"
 #include <vector>
 
@@ -98,6 +99,7 @@ public:
 	void SetBlendStateIfChanged();
 	void SetSamplerMode( SamplerMode samplerMode );
 	void SetSamplerStateIfChanged();
+	void SetModelConstants( const Mat44& modelToWorldTransform = Mat44(), const Rgba8& modelColor = Rgba8::WHITE );
 
 	Shader* CreateShader( char const* shaderName );
 	Shader* CreateShader( char const* shaderName, char const* shaderSource );
@@ -136,6 +138,7 @@ protected:
 	Texture* m_defaultTexture = nullptr;
 	VertexBuffer* m_immediateVBO = nullptr;
 	ConstantBuffer* m_cameraCBO = nullptr;
+	ConstantBuffer* m_modelCBO = nullptr;
 
 	ID3D11Device* m_device = nullptr;
 	ID3D11DeviceContext* m_deviceContext = nullptr;

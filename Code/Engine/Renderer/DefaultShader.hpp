@@ -20,6 +20,12 @@ cbuffer CameraConstants : register(b2)
 	float4x4 RenderToClipTransform;		// Projection transform
 };
 
+cbuffer ModelConstants : register(b3)
+{
+	float4x4 ModelToWorldTransform;
+	float4 ModelColor;
+}
+
 Texture2D diffuseTexture : register(t0);
 SamplerState diffuseSampler : register(s0);
 
@@ -28,13 +34,14 @@ v2p_t VertexMain(vs_input_t input)
 	float4 localPosition = float4(input.modelSpacePosition, 1);
 
 	float4 modelSpacePosition = float4(input.modelSpacePosition, 1);
-	float4 cameraSpacePosition = mul(WorldToCameraTransform, modelSpacePosition);
+	float4 worldSpacePosition = mul(ModelToWorldTransform, modelSpacePosition);
+	float4 cameraSpacePosition = mul(WorldToCameraTransform, worldSpacePosition);
 	float4 renderSpacePosition = mul(CameraToRenderTransform, cameraSpacePosition);
 	float4 clipSpacePosition = mul(RenderToClipTransform, renderSpacePosition);
 
 	v2p_t v2p;
 	v2p.clipSpacePosition = clipSpacePosition;
-	v2p.color = input.color;
+	v2p.color = input.color * ModelColor;
 	v2p.uv = input.uv;
 	return v2p;
 }

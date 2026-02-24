@@ -56,6 +56,14 @@ struct CameraConstants
 static const int k_cameraConstantSlot = 2;
 
 //-----------------------------------------------------------------------------------------------
+struct ModelConstants
+{
+	Mat44 ModelToWorldTransform;
+	float ModelColor[ 4 ];
+};
+static const int k_modelConstantsSlot = 3;
+
+//-----------------------------------------------------------------------------------------------
 Renderer::Renderer( RenderConfig const& config )
 	: m_config( config )
 {
@@ -188,6 +196,7 @@ void Renderer::DirectX11Startup()
 
 	// Create Constant Buffer
 	m_cameraCBO = CreateConstantBuffer( sizeof( CameraConstants ) );
+	m_modelCBO = CreateConstantBuffer( sizeof( ModelConstants ) );
 
 	// Set rasterizer state
 	CreateRasterizerStates();
@@ -348,6 +357,8 @@ void Renderer::BeginCamera( [[maybe_unused]] Camera const& camera)
 	viewport.MaxDepth = 1.f;
 
 	m_deviceContext->RSSetViewports( 1, &viewport );
+
+	
 
 	// Create Camera Constants
 	CameraConstants constantCamera;
@@ -668,6 +679,16 @@ void Renderer::SetSamplerStateIfChanged()
 		m_samplerState = m_samplerStates[ (int) m_desiredSamplerMode ];
 		m_deviceContext->PSSetSamplers( 0, 1, &m_samplerState );
 	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::SetModelConstants( const Mat44& modelToWorldTransform /*= Mat44()*/, const Rgba8& modelColor /*= Rgba8::WHITE */ )
+{
+	ModelConstants modelConstants;
+	modelConstants.ModelToWorldTransform = modelToWorldTransform;
+	modelColor.GetAsFloats( modelConstants.ModelColor );
+	CopyCPUToGPU( &modelConstants, sizeof( ModelConstants ), m_modelCBO );
+	BindConstantBuffer( k_modelConstantsSlot, m_modelCBO );
 }
 
 //-----------------------------------------------------------------------------------------------
