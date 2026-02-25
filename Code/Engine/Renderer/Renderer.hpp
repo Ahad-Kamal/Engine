@@ -34,6 +34,9 @@ struct ID3D11DeviceContext;
 struct IDXGISwapChain;
 struct ID3D11BlendState;
 struct ID3D11SamplerState;
+struct ID3D11Texture2D;
+struct ID3D11DepthStencilView;
+struct ID3D11DepthStencilState;
 
 //-----------------------------------------------------------------------------------------------
 struct RenderConfig
@@ -70,6 +73,16 @@ enum class RasterizerMode
 };
 
 //-----------------------------------------------------------------------------------------------
+enum class DepthMode
+{
+	DISABLED,
+	READ_ONLY_ALWAYS,
+	READ_ONLY_LESS_EQUAL,
+	READ_WRITE_LESS_EQUAL,
+	COUNT
+};
+
+//-----------------------------------------------------------------------------------------------
 class Renderer
 {
 public:
@@ -100,6 +113,8 @@ public:
 	void SetSamplerMode( SamplerMode samplerMode );
 	void SetSamplerStateIfChanged();
 	void SetModelConstants( const Mat44& modelToWorldTransform = Mat44(), const Rgba8& modelColor = Rgba8::WHITE );
+	void SetDepthMode( DepthMode depthMode );
+	void SetDepthStateIfChanged();
 
 	Shader* CreateShader( char const* shaderName );
 	Shader* CreateShader( char const* shaderName, char const* shaderSource );
@@ -127,6 +142,7 @@ private:
 	void CreateBlendStates();
 	void CreateSamplerStates();
 	void CreateRasterizerStates();
+	void CreateDepthStencilStates();
 
 public:
 	RenderConfig m_config;
@@ -156,6 +172,13 @@ protected:
 	ID3D11SamplerState* m_samplerState = nullptr;
 	SamplerMode m_desiredSamplerMode = SamplerMode::POINT_CLAMP;
 	ID3D11SamplerState* m_samplerStates[ (int) ( SamplerMode::COUNT ) ];
+
+	ID3D11Texture2D* m_depthStencilTexture = nullptr;
+	ID3D11DepthStencilView* m_depthStencilDSV= nullptr;
+
+	ID3D11DepthStencilState* m_depthStencilState = nullptr;
+	DepthMode m_desiredDepthMode = DepthMode::READ_WRITE_LESS_EQUAL;
+	ID3D11DepthStencilState* m_depthStencilStates[ (int) ( DepthMode::COUNT ) ];
 
 private:
 	std::vector<Texture*> m_loadedTextures;
