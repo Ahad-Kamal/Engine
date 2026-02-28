@@ -65,6 +65,7 @@ RaycastResult2D RaycastVsDisc2D( Vec2 rayStart, Vec2 rayFwdNormal, float rayLeng
 // Transformations
 void TransformPosition2D( Vec2& posToTransform, float uniformScale, float rotationDegrees, Vec2 const& translation );
 void TransformPositionXY3D( Vec3& posToTransform, float xyScale, float zRotationDegrees, Vec2 xyTranslation );
+void TransformPosition3D( Vec3& posToTransform, float uniformScale, float zRotationDegrees, Vec3 const& translation );
 void TransformVertexArrayXY3D( int numVerts, Vertex* verts, float scaleXY, float rotationDegreesAboutZ, Vec2 const& translationXY );
 void TransformPosition2D( Vec2& posToTransform, Vec2 const& iBasis, Vec2 const& jBasis, Vec2 const& translation );
 void TransformPositionXY3D( Vec3& posToTransform, Vec2 const& iBasis, Vec2 const& jBasis, Vec2 const& translation );

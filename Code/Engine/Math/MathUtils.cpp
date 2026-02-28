@@ -676,6 +676,23 @@ void TransformPositionXY3D( Vec3& posToTransform, Vec2 const& iBasis, Vec2 const
 }
 
 //-----------------------------------------------------------------------------------------------
+void TransformPosition3D( Vec3& posToTransform, float uniformScale, float zRotationDegrees, Vec3 const& translation )
+{
+	// Scale
+	posToTransform.x *= uniformScale;
+	posToTransform.y *= uniformScale;
+	posToTransform.z *= uniformScale;
+
+	// Rotate
+	posToTransform.RotateZDegrees( zRotationDegrees );
+
+	// Translate
+	posToTransform.x += translation.x;
+	posToTransform.y += translation.y;
+	posToTransform.z += translation.z;
+}
+
+//-----------------------------------------------------------------------------------------------
 void TransformVertexArrayXY3D( int numVerts, Vertex* verts, float scaleXY, float rotationDegreesAboutZ, Vec2 const& translationXY )
 {
 	Vec2 iBasis = Vec2( CosDegrees( rotationDegreesAboutZ ) * scaleXY, SinDegrees( rotationDegreesAboutZ ) * scaleXY );

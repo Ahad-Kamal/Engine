@@ -20,7 +20,7 @@ Vec3::Vec3( float initialX, float initialY, float initialZ )
 {
 }
 
-
+//-----------------------------------------------------------------------------------------------
 Vec3::Vec3( Vec2 const& vec2CopyFrom, float initialZ /*= 0.f */ )
 	: z( initialZ )
 {
@@ -28,6 +28,17 @@ Vec3::Vec3( Vec2 const& vec2CopyFrom, float initialZ /*= 0.f */ )
 	y = vec2CopyFrom.y;
 }
 
+//-----------------------------------------------------------------------------------------------
+Vec3 const Vec3::MakeFromPolarDegrees( float pitchDegrees, float yawDegrees, float length /*= 1.f */ )
+{
+	float newX = length * CosDegrees( yawDegrees ) * CosDegrees( pitchDegrees );
+	float newY = length * SinDegrees( yawDegrees ) * CosDegrees( pitchDegrees );
+	float newZ = length * -SinDegrees( pitchDegrees );
+
+	return Vec3( newX, newY, newZ );
+}
+
+//-----------------------------------------------------------------------------------------------
 float Vec3::GetLength() const
 {
 	float length = sqrtf((x*x) + (y*y) + (z*z));

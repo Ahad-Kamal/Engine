@@ -2,6 +2,7 @@
 #include "Engine/Math/Vec3.hpp"
 #include "Engine/Math/Mat44.hpp"
 #include "Engine/Math/MathUtils.hpp"
+#include <cmath>
 
 //-----------------------------------------------------------------------------------------------
 EulerAngles::EulerAngles( float yawDegrees, float pitchDegrees, float rollDegrees )

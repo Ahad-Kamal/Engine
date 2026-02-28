@@ -1,7 +1,9 @@
 #include "Engine/Core/VertexUtils.hpp"
 #include "Engine/Math/MathUtils.hpp"
 #include "Engine/Math/AABB2.hpp"
+#include "Engine/Math/AABB3.hpp"
 #include "Engine/Math/OBB2.hpp"
+
 
 void AddVertsForDisc2D( VertexList& verts, Vec2 discCenter, float discRadius, Rgba8 color )
 {
@@ -277,3 +279,71 @@ void AddVertsForQuad3D( std::vector<Vertex>& verts, const Vec3& bottomLeft, cons
 	verts.push_back( tL );
 }
 
+//-----------------------------------------------------------------------------------------------
+void AddVertsForCube( std::vector<Vertex>& verts, const AABB3& bounds, const Rgba8& color /*= Rgba8::WHITE*/, const AABB2 UVs /*= AABB2::ZERO_TO_ONE */ )
+{
+	// +X Face
+	AddVertsForQuad3D( verts, Vec3( bounds.m_maxs.x, bounds.m_mins.y, bounds.m_mins.z ), Vec3( bounds.m_maxs.x, bounds.m_maxs.y, bounds.m_mins.z ), bounds.m_maxs, Vec3( bounds.m_maxs.x, bounds.m_mins.y, bounds.m_maxs.z ), color, UVs );
+	// -X Face
+	AddVertsForQuad3D( verts, Vec3( bounds.m_mins.x, bounds.m_maxs.y, bounds.m_mins.z ), bounds.m_mins, Vec3( bounds.m_mins.x, bounds.m_mins.y, bounds.m_maxs.z ), Vec3( bounds.m_mins.x, bounds.m_maxs.y, bounds.m_maxs.z ), color, UVs );
+	// +Y Face
+	AddVertsForQuad3D( verts, Vec3( bounds.m_maxs.x, bounds.m_maxs.y, bounds.m_mins.z ), Vec3( bounds.m_mins.x, bounds.m_maxs.y, bounds.m_mins.z ), Vec3( bounds.m_mins.x, bounds.m_maxs.y, bounds.m_maxs.z ), bounds.m_maxs, color, UVs );
+	// -Y Face
+	AddVertsForQuad3D( verts, bounds.m_mins, Vec3( bounds.m_maxs.x, bounds.m_mins.y, bounds.m_mins.z ), Vec3( bounds.m_maxs.x, bounds.m_mins.y, bounds.m_maxs.z ), Vec3( bounds.m_mins.x, bounds.m_mins.y, bounds.m_maxs.z ), color, UVs );
+	// +Z Face
+	AddVertsForQuad3D( verts, Vec3( bounds.m_mins.x, bounds.m_maxs.y, bounds.m_maxs.z ), Vec3( bounds.m_mins.x, bounds.m_mins.y, bounds.m_maxs.z ), Vec3( bounds.m_maxs.x, bounds.m_mins.y, bounds.m_maxs.z ), bounds.m_maxs, color, UVs );
+	// -Z Face
+	AddVertsForQuad3D( verts, Vec3( bounds.m_maxs.x, bounds.m_maxs.y, bounds.m_mins.z ), Vec3( bounds.m_maxs.x, bounds.m_mins.y, bounds.m_mins.z ), bounds.m_mins, Vec3( bounds.m_mins.x, bounds.m_maxs.y, bounds.m_mins.z ), color, UVs );
+}
+
+//-----------------------------------------------------------------------------------------------
+void AddVertsForSphere( std::vector<Vertex>& verts, [[maybe_unused]] const Vec3& center, float radius, int numSlices /*= 32*/, int numStacks /*= 16*/, const Rgba8& color /*= Rgba8::WHITE*/, [[maybe_unused]] const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
+{
+	float degreesPerStack = 180 / static_cast<float>( numStacks );
+	float degreesPerSlice = 360 / static_cast<float>( numSlices );
+
+	for( int stack = 0; stack < numStacks; stack++ )
+	{
+		for( int slice = 0; slice < numSlices; slice++ )
+		{
+			float leftDegrees = slice * degreesPerSlice;
+			float rightDegrees = ( slice + 1 ) * degreesPerSlice;
+			float bottomDegrees = ( stack * degreesPerStack ) - 90.f;
+			float topDegrees = ( ( stack + 1 ) * degreesPerStack ) - 90.f;
+
+			Vec3 bottomLeft = Vec3::MakeFromPolarDegrees( bottomDegrees, leftDegrees, radius );
+			Vec3 bottomRight = Vec3::MakeFromPolarDegrees( bottomDegrees, rightDegrees, radius );
+			Vec3 topRight = Vec3::MakeFromPolarDegrees( topDegrees, rightDegrees, radius );
+			Vec3 topLeft = Vec3::MakeFromPolarDegrees( topDegrees, leftDegrees, radius );
+
+			float bottomV = 1.f - static_cast<float>( stack ) / static_cast<float>( numStacks );
+			float topV = 1.f - ( static_cast<float>( stack + 1 ) ) / static_cast<float>( numStacks );
+			float leftU = static_cast<float>( slice ) / static_cast<float>( numSlices );
+			float rightU = ( static_cast<float>( slice + 1 ) ) / static_cast<float>( numSlices );
+
+			if( stack == numStacks - 1 )
+			{
+				verts.push_back( Vertex( bottomLeft, color, Vec2( leftU, bottomV ) ) );
+				verts.push_back( Vertex( topRight, color, Vec2( rightU, topV ) ) );
+				verts.push_back( Vertex( bottomRight, color, Vec2( rightU, bottomV ) ) );
+
+			}
+			else if( stack == 0 )
+			{
+				verts.push_back( Vertex( bottomLeft, color, Vec2( leftU, bottomV ) ) );
+				verts.push_back( Vertex( topLeft, color, Vec2( leftU, topV ) ) );
+				verts.push_back( Vertex( topRight, color, Vec2( rightU, topV ) ) );
+			}
+			else
+			{
+				verts.push_back( Vertex( bottomLeft, color, Vec2( leftU, bottomV ) ) );
+				verts.push_back( Vertex( topRight, color, Vec2( rightU, topV ) ) );
+				verts.push_back( Vertex( bottomRight, color, Vec2( rightU, bottomV ) ) );
+
+				verts.push_back( Vertex( bottomLeft, color, Vec2( leftU, bottomV ) ) );
+				verts.push_back( Vertex( topLeft, color, Vec2( leftU, topV ) ) );
+				verts.push_back( Vertex( topRight, color, Vec2( rightU, topV ) ) );
+			}	
+		}
+	}
+}

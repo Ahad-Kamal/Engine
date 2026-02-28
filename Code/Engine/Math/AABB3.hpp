@@ -16,5 +16,5 @@ public:
 	explicit AABB3( Vec3 const& mins, Vec3 const& maxs );
 	~AABB3() = default;
 
-	
+	void Translate( Vec3 const& translation );
 };
