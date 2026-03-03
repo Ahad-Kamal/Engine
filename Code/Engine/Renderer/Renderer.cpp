@@ -732,6 +732,22 @@ void Renderer::SetModelConstants( const Mat44& modelToWorldTransform /*= Mat44()
 }
 
 //-----------------------------------------------------------------------------------------------
+void Renderer::SetRasterizerState( RasterizerMode rasterizerMode )
+{
+	m_desiredRasterizerMode = rasterizerMode; 
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::SetRasterizerStateIfChanged()
+{
+	if( m_rasterizerState != m_rasterizerStates[ (int)m_desiredRasterizerMode ] )
+	{
+		m_rasterizerState = m_rasterizerStates[ (int)m_desiredRasterizerMode ];
+		m_deviceContext->RSSetState( m_rasterizerStates[ (int) m_desiredRasterizerMode ] );
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
 void Renderer::SetDepthMode( DepthMode depthMode )
 {
 	m_desiredDepthMode = depthMode;

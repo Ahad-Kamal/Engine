@@ -113,6 +113,8 @@ public:
 	void SetSamplerMode( SamplerMode samplerMode );
 	void SetSamplerStateIfChanged();
 	void SetModelConstants( const Mat44& modelToWorldTransform = Mat44(), const Rgba8& modelColor = Rgba8::WHITE );
+	void SetRasterizerState( RasterizerMode rasterizerMode );
+	void SetRasterizerStateIfChanged();
 	void SetDepthMode( DepthMode depthMode );
 	void SetDepthStateIfChanged();
 

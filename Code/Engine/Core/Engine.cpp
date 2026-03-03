@@ -65,7 +65,11 @@ void Engine::BeginFrame()
 	m_window->BeginFrame();
 	m_render->BeginFrame();
 	m_input->BeginFrame();
-	m_audio->BeginFrame();
+
+	if( m_audio )
+	{
+		m_audio->BeginFrame();
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -76,5 +80,9 @@ void Engine::EndFrame()
 	m_window->EndFrame();
 	m_render->EndFrame();
 	m_input->EndFrame();
-	m_audio->EndFrame();
+
+	if( m_audio )
+	{
+		m_audio->EndFrame();
+	}
 }
