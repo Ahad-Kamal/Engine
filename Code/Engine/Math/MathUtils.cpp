@@ -406,6 +406,9 @@ Vec2 GetNearestPointOnLineSegment2D( Vec2 const& referencePosition, Vec2 const& 
 RaycastResult2D RaycastVsDisc2D( Vec2 rayStart, Vec2 rayFwdNormal, float rayLength, Vec2 discCenter, float discRadius )
 {
 	RaycastResult2D result; // defaults to miss
+	result.m_rayStartPos = rayStart;
+	result.m_rayFwdNormal = rayFwdNormal;
+	result.m_rayMaxLength = rayLength;
 
 	Vec2 rayLeftNormal = rayFwdNormal.GetRotatedBy90Degrees();
 	Vec2 startToDisc = discCenter - rayStart;
