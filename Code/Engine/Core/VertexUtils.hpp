@@ -1,9 +1,10 @@
 #pragma once
 #include "Engine/Core/Vertex.hpp"
+#include "Engine/Math/AABB2.hpp"
 #include <vector>
 
 //-----------------------------------------------------------------------------------------------
-struct AABB2;
+struct AABB3;
 struct OBB2;
 typedef  std::vector<Vertex> VertexList;
 
@@ -22,3 +23,10 @@ void AddVertsForTriangle2D( VertexList& verts, Vec2 pointA, Vec2 pointB, Vec2 po
 void AddVertsForLineSegment2D( VertexList& verts, Vec2 startPoint, Vec2 endPoint, float thickness, Rgba8 color );
 void AddVertsForSector2D( VertexList& verts, Vec2 sectorTip, float forwardDegrees, float apertureDegrees, float radius, Rgba8 color );
 void AddVertsForArrow2D( VertexList& verts, Vec2 tailPos, Vec2 tipPos, float thinkness, float arrowRadius, Rgba8 color );
+
+//-----------------------------------------------------------------------------------------------
+void AddVertsForQuad3D( std::vector<Vertex>& verts, const Vec3& bottomLeft, const Vec3& bottomRight,
+	const Vec3& topRight, const Vec3& topLeft, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
+void AddVertsForCube( std::vector<Vertex>& verts, const AABB3& bounds, const Rgba8& color = Rgba8::WHITE, const AABB2 UVs = AABB2::ZERO_TO_ONE );
+void AddVertsForSphere( std::vector<Vertex>& verts, const Vec3& center, float radius, int numSlices = 32,
+	int numStacks = 16, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
