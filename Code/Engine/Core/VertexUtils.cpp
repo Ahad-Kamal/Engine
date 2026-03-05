@@ -274,6 +274,36 @@ void TransformVertexArray3D( VertexList& verts, Mat44 const& transform )
 }
 
 //-----------------------------------------------------------------------------------------------
+AABB2 GetVertexBounds2D( const VertexList& verts )
+{
+	Vec2 mins = Vec2( verts[ 0 ].m_pos );
+	Vec2 maxs = Vec2( verts[ 0 ].m_pos );
+
+	for( unsigned int vertIndex = 1; vertIndex < verts.size(); vertIndex++ )
+	{
+		Vec2 vertPos = Vec2( verts[ vertIndex ].m_pos );
+		if( vertPos.x < mins.x )
+		{
+			mins.x = vertPos.x;
+		}
+		else if( vertPos.x > maxs.x )
+		{
+			maxs.x = vertPos.x;
+		}
+		if( vertPos.y < mins.y )
+		{
+			mins.y = vertPos.y;
+		}
+		else if( vertPos.y > maxs.y )
+		{
+			maxs.y = vertPos.y;
+		}
+	}
+
+	return AABB2( mins, maxs );
+}
+
+//-----------------------------------------------------------------------------------------------
 void AddVertsForQuad3D( std::vector<Vertex>& verts, const Vec3& bottomLeft, const Vec3& bottomRight, const Vec3& topRight, const Vec3& topLeft, const Rgba8& color /*= Rgba8::WHITE*/, const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
 {
 	Vertex bL = Vertex( bottomLeft, color, UVs.m_mins );

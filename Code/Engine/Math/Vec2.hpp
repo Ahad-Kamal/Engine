@@ -2,6 +2,7 @@
 
 //-----------------------------------------------------------------------------------------------
 struct IntVec2;
+struct Vec3;
 
 //-----------------------------------------------------------------------------------------------
 struct Vec2
@@ -18,6 +19,7 @@ public:
 	explicit Vec2( float initialX, float initialY );		// explicit constructor (from x, y)
 	explicit Vec2( int initialX, int initialY );
 	explicit Vec2( IntVec2 const& copyFrom );
+	explicit Vec2( Vec3 const& copyFrom );					// Tosses out the Z coord
 	
 	// Static methods (creation functions)
 	static Vec2 const MakeFromPolarDegrees( float orientationDegrees, float length = 1.f );
