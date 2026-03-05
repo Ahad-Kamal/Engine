@@ -3,6 +3,7 @@
 #include "Engine/Math/AABB2.hpp"
 #include "Engine/Math/AABB3.hpp"
 #include "Engine/Math/OBB2.hpp"
+#include "Engine/Math/Mat44.hpp"
 
 
 void AddVertsForDisc2D( VertexList& verts, Vec2 discCenter, float discRadius, Rgba8 color )
@@ -260,6 +261,16 @@ void AddVertsForArrow2D( VertexList& verts, Vec2 tailPos, Vec2 tipPos, float thi
 	Vec2 trianglePointC = ( tailToTipNormal.GetRotatedByMinus90Degrees() * arrowRadius ) + lineEndPos;
 
 	AddVertsForTriangle2D( verts, trianglePointA, trianglePointB, trianglePointC, color );
+}
+
+//-----------------------------------------------------------------------------------------------
+void TransformVertexArray3D( VertexList& verts, Mat44 const& transform )
+{
+	for( unsigned int vertIndex = 0; vertIndex < verts.size(); vertIndex++ )
+	{
+		Vec3& pos = verts[vertIndex].m_pos;
+		pos = transform.TransformPosition3D( pos );
+	}
 }
 
 //-----------------------------------------------------------------------------------------------

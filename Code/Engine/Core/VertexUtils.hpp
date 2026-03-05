@@ -6,6 +6,7 @@
 //-----------------------------------------------------------------------------------------------
 struct AABB3;
 struct OBB2;
+struct Mat44;
 typedef  std::vector<Vertex> VertexList;
 
 //-----------------------------------------------------------------------------------------------
@@ -25,6 +26,8 @@ void AddVertsForSector2D( VertexList& verts, Vec2 sectorTip, float forwardDegree
 void AddVertsForArrow2D( VertexList& verts, Vec2 tailPos, Vec2 tipPos, float thinkness, float arrowRadius, Rgba8 color );
 
 //-----------------------------------------------------------------------------------------------
+void TransformVertexArray3D( VertexList& verts, Mat44 const& transform );
+
 void AddVertsForQuad3D( std::vector<Vertex>& verts, const Vec3& bottomLeft, const Vec3& bottomRight,
 	const Vec3& topRight, const Vec3& topLeft, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
 void AddVertsForCube( std::vector<Vertex>& verts, const AABB3& bounds, const Rgba8& color = Rgba8::WHITE, const AABB2 UVs = AABB2::ZERO_TO_ONE );
