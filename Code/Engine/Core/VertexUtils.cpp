@@ -432,9 +432,34 @@ void AddVertsForCylinder3D( VertexList& verts, const Vec3& start, const Vec3& en
 }
 
 //-----------------------------------------------------------------------------------------------
-void AddVertsForCone3D( VertexList& verts, const Vec3& start, const Vec3& end, float radius, const Rgba8& color /*= Rgba8::WHITE*/, const AABB2& UVs /*= AABB2::ZERO_TO_ONE*/, int numSlices /*= 32 */ )
+void AddVertsForCone3D( VertexList& verts, const Vec3& start, const Vec3& end, float radius, const Rgba8& color /*= Rgba8::WHITE*/, [[maybe_unused]] const AABB2& UVs /*= AABB2::ZERO_TO_ONE*/, int numSlices /*= 32 */ )
 {
+	Mat44 lookAtMatrix = Mat44::MakeLookAtTransform( start, end );
+	float degreesPerSlice = 360.f / static_cast<float>( numSlices );
 
+	for( int sliceNum = 0; sliceNum < numSlices; sliceNum++ )
+	{
+		float leftDegrees = degreesPerSlice * static_cast<float>( sliceNum );
+		float rightDegrees = degreesPerSlice * static_cast<float>( sliceNum + 1 );
+
+		Vec3 left = ( radius * CosDegrees( leftDegrees ) * lookAtMatrix.GetJBasis3D() ) + ( radius * SinDegrees( leftDegrees ) * lookAtMatrix.GetKBasis3D() );
+		Vec3 right = ( radius * CosDegrees( rightDegrees ) * lookAtMatrix.GetJBasis3D() ) + ( radius * SinDegrees( rightDegrees ) * lookAtMatrix.GetKBasis3D() );
+
+		Vertex bottomCenter = Vertex( start, color, Vec2() );
+		Vertex point = Vertex( end, color, Vec2() );
+		Vertex bottomLeft = Vertex( Vec3( start + left ), color, Vec2() );
+		Vertex bottomRight = Vertex( Vec3( start + right ), color, Vec2() );
+
+		// Bottom
+		verts.push_back( bottomCenter );
+		verts.push_back( bottomRight );
+		verts.push_back( bottomLeft );
+
+		// Side
+		verts.push_back( bottomLeft );
+		verts.push_back( bottomRight );
+		verts.push_back( point );
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
