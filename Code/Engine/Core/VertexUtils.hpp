@@ -30,8 +30,14 @@ void TransformVertexArray3D( VertexList& verts, Mat44 const& transform );
 AABB2 GetVertexBounds2D( const VertexList& verts );
 
 //-----------------------------------------------------------------------------------------------
-void AddVertsForQuad3D( std::vector<Vertex>& verts, const Vec3& bottomLeft, const Vec3& bottomRight,
+void AddVertsForQuad3D( VertexList& verts, const Vec3& bottomLeft, const Vec3& bottomRight,
 	const Vec3& topRight, const Vec3& topLeft, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
-void AddVertsForCube( std::vector<Vertex>& verts, const AABB3& bounds, const Rgba8& color = Rgba8::WHITE, const AABB2 UVs = AABB2::ZERO_TO_ONE );
-void AddVertsForSphere( std::vector<Vertex>& verts, const Vec3& center, float radius, int numSlices = 32,
+void AddVertsForCube( VertexList& verts, const AABB3& bounds, const Rgba8& color = Rgba8::WHITE, const AABB2 UVs = AABB2::ZERO_TO_ONE );
+void AddVertsForSphere( VertexList& verts, const Vec3& center, float radius, int numSlices = 32,
 	int numStacks = 16, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
+void AddVertsForCylinder3D( VertexList& verts, const Vec3& start, const Vec3& end, float radius,
+	const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE, int numSlices = 32 );
+void AddVertsForCone3D( VertexList& verts, const Vec3& start, const Vec3& end, float radius,
+	const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE, int numSlices = 32 );
+void AddVertsForArrow3D( VertexList& verts, const Vec3& start, const Vec3& end, float radius,
+	const Rgba8& color = Rgba8::WHITE, int numSlices = 32 );

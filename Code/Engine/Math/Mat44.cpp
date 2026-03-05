@@ -3,6 +3,7 @@
 #include "Engine/Math/Vec3.hpp"
 #include "Engine/Math/Vec4.hpp"
 #include "Engine/Math/MathUtils.hpp"
+#include <math.h>
 
 //-----------------------------------------------------------------------------------------------
 Mat44::Mat44()
@@ -235,6 +236,31 @@ Mat44 const Mat44::MakePerspectiveProjection( float forYDegrees, float aspect, f
 	perspectiveProj.m_values[ Tw ] = 0.0f;
 
 	return perspectiveProj;
+}
+
+//-----------------------------------------------------------------------------------------------
+Mat44 const Mat44::MakeLookAtTransform( Vec3 const& position, Vec3 const& target )
+{
+	Vec3 iBasis = ( target - position ).GetNormalized();
+	Vec3 jBasis;
+	Vec3 kBasis;
+	Vec3 worldUp = Vec3( 0.f, 0.f, 1.f );
+
+	if( fabs( DotProduct3D( iBasis, worldUp ) ) < 0.99999f )
+	{
+		jBasis = CrossProduct3D( worldUp, iBasis ).GetNormalized();
+		kBasis = CrossProduct3D( iBasis, jBasis );
+	}
+	else
+	{
+		Vec3 worldLeft = Vec3( 0.f, 1.f, 0.f );
+		kBasis = CrossProduct3D( iBasis, worldLeft ).GetNormalized();
+		jBasis = CrossProduct3D( kBasis, iBasis );
+	}
+
+	Mat44 transform = Mat44( iBasis, jBasis, kBasis, Vec3() );
+
+	return transform;
 }
 
 //-----------------------------------------------------------------------------------------------

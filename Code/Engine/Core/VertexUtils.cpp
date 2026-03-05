@@ -304,7 +304,7 @@ AABB2 GetVertexBounds2D( const VertexList& verts )
 }
 
 //-----------------------------------------------------------------------------------------------
-void AddVertsForQuad3D( std::vector<Vertex>& verts, const Vec3& bottomLeft, const Vec3& bottomRight, const Vec3& topRight, const Vec3& topLeft, const Rgba8& color /*= Rgba8::WHITE*/, const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
+void AddVertsForQuad3D( VertexList& verts, const Vec3& bottomLeft, const Vec3& bottomRight, const Vec3& topRight, const Vec3& topLeft, const Rgba8& color /*= Rgba8::WHITE*/, const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
 {
 	Vertex bL = Vertex( bottomLeft, color, UVs.m_mins );
 	Vertex bR = Vertex( bottomRight, color, Vec2( UVs.m_maxs.x, UVs.m_mins.y ) );
@@ -321,7 +321,7 @@ void AddVertsForQuad3D( std::vector<Vertex>& verts, const Vec3& bottomLeft, cons
 }
 
 //-----------------------------------------------------------------------------------------------
-void AddVertsForCube( std::vector<Vertex>& verts, const AABB3& bounds, const Rgba8& color /*= Rgba8::WHITE*/, const AABB2 UVs /*= AABB2::ZERO_TO_ONE */ )
+void AddVertsForCube( VertexList& verts, const AABB3& bounds, const Rgba8& color /*= Rgba8::WHITE*/, const AABB2 UVs /*= AABB2::ZERO_TO_ONE */ )
 {
 	// +X Face
 	AddVertsForQuad3D( verts, Vec3( bounds.m_maxs.x, bounds.m_mins.y, bounds.m_mins.z ), Vec3( bounds.m_maxs.x, bounds.m_maxs.y, bounds.m_mins.z ), bounds.m_maxs, Vec3( bounds.m_maxs.x, bounds.m_mins.y, bounds.m_maxs.z ), color, UVs );
@@ -338,7 +338,7 @@ void AddVertsForCube( std::vector<Vertex>& verts, const AABB3& bounds, const Rgb
 }
 
 //-----------------------------------------------------------------------------------------------
-void AddVertsForSphere( std::vector<Vertex>& verts, [[maybe_unused]] const Vec3& center, float radius, int numSlices /*= 32*/, int numStacks /*= 16*/, const Rgba8& color /*= Rgba8::WHITE*/, [[maybe_unused]] const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
+void AddVertsForSphere( VertexList& verts, [[maybe_unused]] const Vec3& center, float radius, int numSlices /*= 32*/, int numStacks /*= 16*/, const Rgba8& color /*= Rgba8::WHITE*/, [[maybe_unused]] const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
 {
 	float degreesPerStack = 180 / static_cast<float>( numStacks );
 	float degreesPerSlice = 360 / static_cast<float>( numSlices );
@@ -387,4 +387,58 @@ void AddVertsForSphere( std::vector<Vertex>& verts, [[maybe_unused]] const Vec3&
 			}	
 		}
 	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void AddVertsForCylinder3D( VertexList& verts, const Vec3& start, const Vec3& end, float radius, const Rgba8& color /*= Rgba8::WHITE*/, [[maybe_unused]] const AABB2& UVs /*= AABB2::ZERO_TO_ONE*/, int numSlices /*= 32 */ )
+{
+	Mat44 lookAtMatrix = Mat44::MakeLookAtTransform( start, end );
+	float degreesPerSlice = 360.f / static_cast<float>( numSlices );
+
+	for( int sliceNum = 0; sliceNum < numSlices; sliceNum++ )
+	{
+		float leftDegrees = degreesPerSlice * static_cast<float>( sliceNum );
+		float rightDegrees = degreesPerSlice * static_cast<float>( sliceNum + 1 );
+
+		Vec3 left = ( radius * CosDegrees( leftDegrees ) * lookAtMatrix.GetJBasis3D() ) + ( radius * SinDegrees( leftDegrees ) * lookAtMatrix.GetKBasis3D() );
+		Vec3 right = ( radius * CosDegrees( rightDegrees ) * lookAtMatrix.GetJBasis3D() ) + ( radius * SinDegrees( rightDegrees ) * lookAtMatrix.GetKBasis3D() );
+
+		Vertex bottomCenter = Vertex( start, color, Vec2() );
+		Vertex topCenter = Vertex( end, color, Vec2() );
+		Vertex bottomLeft = Vertex( Vec3( start + left ), color, Vec2() );
+		Vertex bottomRight = Vertex( Vec3( start + right ), color, Vec2() );
+		Vertex topLeft = Vertex( Vec3( end + left ), color, Vec2() );
+		Vertex topRight = Vertex( Vec3( end + right ), color, Vec2() );
+
+		// Bottom
+		verts.push_back( bottomCenter );
+		verts.push_back( bottomRight );
+		verts.push_back( bottomLeft );
+
+		// Top
+		verts.push_back( topCenter );
+		verts.push_back( topLeft );
+		verts.push_back( topRight );
+
+		// Side
+		verts.push_back( bottomLeft );
+		verts.push_back( bottomRight );
+		verts.push_back( topRight );
+
+		verts.push_back( bottomLeft );
+		verts.push_back( topRight );
+		verts.push_back( topLeft );
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void AddVertsForCone3D( VertexList& verts, const Vec3& start, const Vec3& end, float radius, const Rgba8& color /*= Rgba8::WHITE*/, const AABB2& UVs /*= AABB2::ZERO_TO_ONE*/, int numSlices /*= 32 */ )
+{
+
+}
+
+//-----------------------------------------------------------------------------------------------
+void AddVertsForArrow3D( VertexList& verts, const Vec3& start, const Vec3& end, float radius, const Rgba8& color /*= Rgba8::WHITE*/, int numSlices /*= 32 */ )
+{
+
 }
