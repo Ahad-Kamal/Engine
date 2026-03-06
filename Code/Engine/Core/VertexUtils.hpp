@@ -36,8 +36,8 @@ void AddVertsForCube( VertexList& verts, const AABB3& bounds, const Rgba8& color
 void AddVertsForSphere( VertexList& verts, const Vec3& center, float radius, int numSlices = 32,
 	int numStacks = 16, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
 void AddVertsForCylinder3D( VertexList& verts, const Vec3& start, const Vec3& end, float radius,
-	const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE, int numSlices = 32 );
+	int numSlices = 32, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
 void AddVertsForCone3D( VertexList& verts, const Vec3& start, const Vec3& end, float radius,
-	const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE, int numSlices = 32 );
+	int numSlices = 32, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
 void AddVertsForArrow3D( VertexList& verts, const Vec3& start, const Vec3& end, float radius,
-	const Rgba8& color = Rgba8::WHITE, int numSlices = 32 );
+	int numSlices = 32, const Rgba8& color = Rgba8::WHITE );

@@ -390,7 +390,7 @@ void AddVertsForSphere( VertexList& verts, [[maybe_unused]] const Vec3& center, 
 }
 
 //-----------------------------------------------------------------------------------------------
-void AddVertsForCylinder3D( VertexList& verts, const Vec3& start, const Vec3& end, float radius, const Rgba8& color /*= Rgba8::WHITE*/, [[maybe_unused]] const AABB2& UVs /*= AABB2::ZERO_TO_ONE*/, int numSlices /*= 32 */ )
+void AddVertsForCylinder3D( VertexList& verts, const Vec3& start, const Vec3& end, float radius, int numSlices /*= 32 */, const Rgba8& color /*= Rgba8::WHITE*/, [[maybe_unused]] const AABB2& UVs /*= AABB2::ZERO_TO_ONE*/ )
 {
 	Mat44 lookAtMatrix = Mat44::MakeLookAtTransform( start, end );
 	float degreesPerSlice = 360.f / static_cast<float>( numSlices );
@@ -432,7 +432,7 @@ void AddVertsForCylinder3D( VertexList& verts, const Vec3& start, const Vec3& en
 }
 
 //-----------------------------------------------------------------------------------------------
-void AddVertsForCone3D( VertexList& verts, const Vec3& start, const Vec3& end, float radius, const Rgba8& color /*= Rgba8::WHITE*/, [[maybe_unused]] const AABB2& UVs /*= AABB2::ZERO_TO_ONE*/, int numSlices /*= 32 */ )
+void AddVertsForCone3D( VertexList& verts, const Vec3& start, const Vec3& end, float radius, int numSlices /*= 32 */, const Rgba8& color /*= Rgba8::WHITE*/, [[maybe_unused]] const AABB2& UVs /*= AABB2::ZERO_TO_ONE*/ )
 {
 	Mat44 lookAtMatrix = Mat44::MakeLookAtTransform( start, end );
 	float degreesPerSlice = 360.f / static_cast<float>( numSlices );
@@ -463,7 +463,11 @@ void AddVertsForCone3D( VertexList& verts, const Vec3& start, const Vec3& end, f
 }
 
 //-----------------------------------------------------------------------------------------------
-void AddVertsForArrow3D( VertexList& verts, const Vec3& start, const Vec3& end, float radius, const Rgba8& color /*= Rgba8::WHITE*/, int numSlices /*= 32 */ )
+void AddVertsForArrow3D( VertexList& verts, const Vec3& start, const Vec3& end, float radius, int numSlices /*= 32 */, const Rgba8& color /*= Rgba8::WHITE*/ )
 {
+	Vec3 halfwayPoint = ( start + end ) * 0.5f;
+	float halfRadius = radius * 0.5f;
 
+	AddVertsForCylinder3D( verts, start, halfwayPoint, halfRadius, numSlices, color );
+	AddVertsForCone3D( verts, halfwayPoint, end, radius, numSlices, color );
 }
