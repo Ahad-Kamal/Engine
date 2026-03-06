@@ -1,6 +1,7 @@
 #pragma once
 #include "Engine/Math/RaycastUtils.hpp"
 
+//-----------------------------------------------------------------------------------------------
 struct Vec2;
 struct IntVec2;
 struct Vec3;
@@ -8,7 +9,9 @@ struct Vec4;
 struct Vertex;
 struct AABB2;
 struct OBB2;
+struct Mat44;
 
+//-----------------------------------------------------------------------------------------------
 // Angle Utilities
 float ConvertDegreesToRadians( float degrees );
 float ConvertRadiansToDegrees( float radians );
@@ -89,3 +92,18 @@ int RoundDownToInt( float value );
 // Normalize Bytes
 float			NormalizeByte( unsigned char byteValue );
 unsigned char	DenormalizeByte( float zeroToOne );
+
+// Billboarding
+//-----------------------------------------------------------------------------------------------
+enum class BillboardType
+{
+	NONE = -1,
+	WORLD_UP_FACING,
+	WORLD_UP_OPPOSING,
+	FULL_FACING,
+	FULL_OPPOSING,
+	COUNT
+};
+
+Mat44 GetBillboardTransform( BillboardType billboardType, Mat44 const& targetTransform, 
+	Vec3 const& billboardPosition, Vec2 const& billboardScale = Vec2( 1.f, 1.f ) );

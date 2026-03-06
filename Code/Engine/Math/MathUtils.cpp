@@ -7,6 +7,7 @@
 #include "Engine/Math/Vec4.hpp"
 #include "Engine/Math/AABB2.hpp"
 #include "Engine/Math/OBB2.hpp"
+#include "Engine/Math/Mat44.hpp"
 #include "Engine/Core/Vertex.hpp"
 
 // Angle Utilities
@@ -821,6 +822,7 @@ int RoundDownToInt( float value )
 	return static_cast<int>( floor( value ) );
 }
 
+// Normalize Bytes
 //-----------------------------------------------------------------------------------------------
 float NormalizeByte( unsigned char byteValue )
 {
@@ -834,4 +836,11 @@ unsigned char DenormalizeByte( float zeroToOne )
 	float stepCount = zeroToOne / step;
 
 	return static_cast<unsigned char>( GetClamped( stepCount, 0.f, 255.f ) );
+}
+
+// Billboarding
+//-----------------------------------------------------------------------------------------------
+Mat44 GetBillboardTransform( BillboardType billboardType, Mat44 const& targetTransform, Vec3 const& billboardPosition, Vec2 const& billboardScale /*= Vec2( 1.f, 1.f ) */ )
+{
+	return Mat44();
 }
