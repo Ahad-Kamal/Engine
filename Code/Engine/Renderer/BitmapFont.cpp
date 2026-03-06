@@ -1,6 +1,7 @@
 #include "Engine/Renderer/BitmapFont.hpp"
 #include "Engine/Core/VertexUtils.hpp"
 #include "Engine/Core/StringUtils.hpp"
+#include "Engine/Math/Mat44.hpp"
 
 
 //-----------------------------------------------------------------------------------------------
@@ -125,6 +126,23 @@ void BitmapFont::AddVertsForTextInBox2D( std::vector<Vertex>& verts, std::string
 			lineMinY -= scaledHeight;
 		}
 	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void BitmapFont::AddVertsForText3DAtOriginXForward( VertexList& verts, Vec3 const& textCenter, float cellHeight, std::string const& text, Rgba8 const& tint /*= Rgba8::WHITE*/, float cellAspect /*= 1.f*/, [[maybe_unused]] Vec2 const& alignment /*= Vec2( 0.5f, 0.5f )*/, [[maybe_unused]] int maxGlyphsToDraw /*= 999 */ )
+{
+	AddVertsForText2D( verts, Vec2( textCenter ), cellHeight, text, tint, cellAspect );
+
+	float floats[ 16 ] = { 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f };
+	Mat44 swizzleMatrix = Mat44( floats );
+
+	float xTranslation = ( static_cast<float>( text.size() ) * cellHeight * cellAspect ) * 0.5f;
+	float yTranslation = cellHeight * cellAspect * 0.5f;
+
+	Vec2 translation = Vec2( -xTranslation, -yTranslation );
+	swizzleMatrix.AppendTranslation2D( translation );
+
+	TransformVertexArray3D( verts, swizzleMatrix );
 }
 
 //-----------------------------------------------------------------------------------------------

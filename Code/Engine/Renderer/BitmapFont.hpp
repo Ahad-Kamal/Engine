@@ -8,6 +8,7 @@
 struct Vec2;
 struct Vertex;
 class Texture;
+typedef  std::vector<Vertex> VertexList;
 
 //-----------------------------------------------------------------------------------------------
 enum class TextDrawMode
@@ -36,6 +37,8 @@ public:
 	// Adds verts for the just the text
 	void AddVertsForTextInBox2D( std::vector<Vertex>& verts, std::string const& text, AABB2 const& box, float cellHeight, Rgba8 tint = Rgba8(),
 		float cellAspectScale = 1.f, Vec2 alignment = Vec2( 0.5f, 0.5f ), TextDrawMode mode = TextDrawMode::SHRINK_TO_FIT, int maxGlyphsToDraw = 99999999 );
+	void AddVertsForText3DAtOriginXForward( VertexList& verts, Vec3 const& textCenter, float cellHeight, std::string const& text, Rgba8 const& tint = Rgba8::WHITE,
+		float cellAspect = 1.f, Vec2 const& alignment = Vec2( 0.5f, 0.5f ), int maxGlyphsToDraw = 999 );
 
 	float GetTextWidth( float cellHeight, std::string const& text, float cellAspectScale = 1.f );
 

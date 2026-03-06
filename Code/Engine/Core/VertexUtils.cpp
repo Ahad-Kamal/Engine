@@ -471,9 +471,3 @@ void AddVertsForArrow3D( VertexList& verts, const Vec3& start, const Vec3& end, 
 	AddVertsForCylinder3D( verts, start, halfwayPoint, halfRadius, numSlices, color );
 	AddVertsForCone3D( verts, halfwayPoint, end, radius, numSlices, color );
 }
-
-//-----------------------------------------------------------------------------------------------
-void AddVertsForText3DAtOriginXForward( VertexList& verts, float cellHeight, std::string const& text, Rgba8 const& color /*= Rgba8::WHITE*/, float cellAspect /*= 1.f*/, Vec2 const& alignment /*= Vec2( 0.5f, 0.5f )*/, int maxGlyphsToDraw /*= 999 */ )
-{
-
-}

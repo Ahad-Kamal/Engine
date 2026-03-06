@@ -42,5 +42,3 @@ void AddVertsForCone3D( VertexList& verts, const Vec3& start, const Vec3& end, f
 	int numSlices = 32, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
 void AddVertsForArrow3D( VertexList& verts, const Vec3& start, const Vec3& end, float radius,
 	int numSlices = 32, const Rgba8& color = Rgba8::WHITE );
-void AddVertsForText3DAtOriginXForward( VertexList& verts, float cellHeight, std::string const& text, Rgba8 const& color = Rgba8::WHITE, 
-	float cellAspect = 1.f, Vec2 const& alignment = Vec2( 0.5f, 0.5f ), int maxGlyphsToDraw = 999 );
