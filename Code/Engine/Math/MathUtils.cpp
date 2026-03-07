@@ -856,9 +856,24 @@ Mat44 GetBillboardTransform( BillboardType billboardType, Mat44 const& targetTra
 			transform = Mat44( iBasis, jBasis, kBasis, billboardPosition );
 			break;
 
+		case BillboardType::WORLD_UP_OPPOSING:
+			iBasis = -targetTransform.GetIBasis3D();
+			iBasis.z = 0.f;
+			iBasis.Normalize();
+			kBasis = Vec3( 0.f, 0.f, 1.f );
+			jBasis = CrossProduct3D( kBasis, iBasis );
+			transform = Mat44( iBasis, jBasis, kBasis, billboardPosition );
+			break;
+
 		case BillboardType::FULL_FACING:
 			transform = Mat44::MakeLookAtTransform( billboardPosition, targetTransform.GetTranslation3D() );
 			break;
+
+		case BillboardType::FULL_OPPOSING:
+			iBasis = -targetTransform.GetIBasis3D();
+			jBasis = -targetTransform.GetJBasis3D();
+			kBasis = targetTransform.GetKBasis3D();
+			transform = Mat44( iBasis, jBasis, kBasis, billboardPosition );
 	}
 
 	transform.AppendScaleNonUniform2D( billboardScale );
