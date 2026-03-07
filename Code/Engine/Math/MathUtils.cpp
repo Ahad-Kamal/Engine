@@ -843,15 +843,25 @@ unsigned char DenormalizeByte( float zeroToOne )
 Mat44 GetBillboardTransform( BillboardType billboardType, Mat44 const& targetTransform, Vec3 const& billboardPosition, Vec2 const& billboardScale /*= Vec2( 1.f, 1.f ) */ )
 {
 	Mat44 transform;
+	Vec3 iBasis, jBasis, kBasis;
 
 	switch( billboardType )
 	{
+		case BillboardType::WORLD_UP_FACING:
+			iBasis = ( targetTransform.GetTranslation3D() - billboardPosition );
+			iBasis.z = 0.f;
+			iBasis.Normalize();
+			kBasis = Vec3( 0.f, 0.f, 1.f );
+			jBasis = CrossProduct3D( kBasis, iBasis );
+			transform = Mat44( iBasis, jBasis, kBasis, billboardPosition );
+			break;
+
 		case BillboardType::FULL_FACING:
 			transform = Mat44::MakeLookAtTransform( billboardPosition, targetTransform.GetTranslation3D() );
 			break;
 	}
 
-	//transform.AppendScaleNonUniform2D( billboardScale );
+	transform.AppendScaleNonUniform2D( billboardScale );
 
 	return transform;
 }

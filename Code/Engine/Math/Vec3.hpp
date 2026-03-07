@@ -37,6 +37,7 @@ public:
 	// Mutators (non-const methods)
 	void RotateZDegrees(float rotationDegreesAboutZ);
 	void RotateZRadians(float rotationRadiansAboutZ);
+	void Normalize();
 
 	// Operators (const)
 	bool		operator==(Vec3 const& compare) const;		// vec3 == vec3

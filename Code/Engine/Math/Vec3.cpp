@@ -169,6 +169,15 @@ void Vec3::RotateZRadians(float rotationRadiansAboutZ)
 }
 
 //-----------------------------------------------------------------------------------------------
+void Vec3::Normalize()
+{
+	float length = GetLength();
+	x /= length;
+	y /= length;
+	z /= length;
+}
+
+//-----------------------------------------------------------------------------------------------
 Vec3 const Vec3::operator + ( Vec3 const& vecToAdd ) const
 {
 	return Vec3( x + vecToAdd.x, y + vecToAdd.y, z + vecToAdd.z );
