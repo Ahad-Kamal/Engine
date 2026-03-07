@@ -842,5 +842,16 @@ unsigned char DenormalizeByte( float zeroToOne )
 //-----------------------------------------------------------------------------------------------
 Mat44 GetBillboardTransform( BillboardType billboardType, Mat44 const& targetTransform, Vec3 const& billboardPosition, Vec2 const& billboardScale /*= Vec2( 1.f, 1.f ) */ )
 {
-	return Mat44();
+	Mat44 transform;
+
+	switch( billboardType )
+	{
+		case BillboardType::FULL_FACING:
+			transform = Mat44::MakeLookAtTransform( billboardPosition, targetTransform.GetTranslation3D() );
+			break;
+	}
+
+	//transform.AppendScaleNonUniform2D( billboardScale );
+
+	return transform;
 }
