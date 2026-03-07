@@ -1,10 +1,22 @@
 #include "Engine/Core/DebugRender.hpp"
+#include "Engine/Core/Vertex.hpp"
+#include <vector>
 
+
+//-----------------------------------------------------------------------------------------------
+struct RenderInfo 
+{
+	DebugRenderConfig debugConfig;
+	std::vector<Vertex> verts;
+	bool isVisible = true;
+	bool isHidden = false;
+};
+static RenderInfo renderInfo;
 
 //-----------------------------------------------------------------------------------------------
 void DebugRenderSystemStartup( const DebugRenderConfig& config )
 {
-
+	renderInfo.debugConfig = config;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -16,19 +28,21 @@ void DebugRenderSystemShutdown()
 //-----------------------------------------------------------------------------------------------
 void DebugRenderSetVisible()
 {
-
+	renderInfo.isVisible = true;
+	renderInfo.isHidden = false;
 }
 
 //-----------------------------------------------------------------------------------------------
 void DebugRenderSetHidden()
 {
-
+	renderInfo.isVisible = false;
+	renderInfo.isHidden = true;
 }
 
 //-----------------------------------------------------------------------------------------------
 void DebugRenderClear()
 {
-
+	renderInfo.verts.clear();
 }
 
 //-----------------------------------------------------------------------------------------------

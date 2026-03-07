@@ -15,7 +15,7 @@ Engine::Engine( EngineConfig const& config )
 {
 	g_engine = this;
 
-	if( config.m_eventSysConfig.m_isEnabled )		m_eventSys	= new EventSystem( config.m_eventSysConfig );
+	if( config.m_eventSysConfig.m_isEnabled )		m_eventSys = new EventSystem( config.m_eventSysConfig );
 	if( config.m_windowConfig.m_isEnabled )			m_window = new Window( config.m_windowConfig );
 	if( config.m_renderConfig.m_isEnabled )			m_render = new Renderer( config.m_renderConfig );
 	if( config.m_inputConfig.m_isEnabled )			m_input = new InputSystem( config.m_inputConfig );
@@ -29,6 +29,7 @@ Engine::Engine( EngineConfig const& config )
 	if(	m_input )		m_input->Startup();
 	if( m_audio )		m_audio->Startup();
 }
+
 //-----------------------------------------------------------------------------------------------
 Engine::~Engine()
 {
