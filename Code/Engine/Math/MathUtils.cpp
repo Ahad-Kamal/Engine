@@ -470,6 +470,63 @@ RaycastResult2D RaycastVsDisc2D( Vec2 rayStart, Vec2 rayFwdNormal, float rayLeng
 }
 
 //-----------------------------------------------------------------------------------------------
+RaycastResult2D RaycastVsLines2D( Vec2 rayStart, Vec2 rayFwdNormal, float rayLength, Vec2 lineStart, Vec2 lineEnd )
+{
+	RaycastResult2D result; // defaults to miss
+	result.m_rayStartPos = rayStart;
+	result.m_rayFwdNormal = rayFwdNormal;
+	result.m_rayMaxLength = rayLength;
+
+	Vec2 rayLeftNormal = rayFwdNormal.GetRotatedBy90Degrees();
+	Vec2 rayStartToLineStart = lineStart - rayStart;
+	Vec2 rayStartToLineEnd = lineEnd - rayStart;
+
+	// Check if both line points are to the right or left of the ray
+	float rayLeftProjStart = DotProduct2D( rayStartToLineStart, rayLeftNormal );
+	float rayLeftProjEnd = DotProduct2D( rayStartToLineEnd, rayLeftNormal );
+	if( rayLeftProjStart * rayLeftProjEnd >= 0.f )
+	{
+		return result; // miss too far left or right
+	}
+
+	// Check if both points are in front or behind the ray
+	float rayFwdProjStart = DotProduct2D( rayStartToLineStart, rayFwdNormal );
+	float rayFwdProjEnd = DotProduct2D( rayStartToLineEnd, rayFwdNormal );
+	if( rayFwdProjStart >= rayLength && rayFwdProjEnd >= rayLength )
+	{
+		return result; // miss too far in front
+	}
+	if( rayFwdProjStart <= 0.f && rayFwdProjEnd <= 0.f )
+	{
+		return result; // miss too far behind
+	}
+
+	// Check for near miss
+	float lineSegHitFraction = rayLeftProjStart / ( rayLeftProjStart - rayLeftProjEnd );
+	float impactDistance = rayFwdProjStart + ( lineSegHitFraction * ( rayFwdProjEnd - rayFwdProjStart ) );
+	if( impactDistance >= rayLength )
+	{
+		return result; // miss slightly in front
+	}
+	if( impactDistance <= 0.f )
+	{
+		return result; // miss slightly behind
+	}
+
+	result.m_didImpact = true;
+	result.m_implactDist = impactDistance;
+	result.m_impactPos = rayStart + ( rayFwdNormal * impactDistance );
+	result.m_impactNormal = ( lineEnd - lineStart ).GetNormalized().GetRotatedBy90Degrees();
+
+	if( DotProduct2D( result.m_impactNormal, rayFwdNormal ) > 0.f )
+	{
+		result.m_impactNormal *= -1.f;
+	}
+
+	return result;
+}
+
+//-----------------------------------------------------------------------------------------------
 Vec2 GetNearestPointOnCapsule2D( Vec2 const& referencePosition, Vec2 const& boneStart, Vec2 const& boneEnd, float radius )
 {
 	Vec2 boneStartToRef = referencePosition - boneStart;

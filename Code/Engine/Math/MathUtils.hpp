@@ -64,6 +64,7 @@ Vec2 GetNearestPointOnLineSegment2D( Vec2 const& referencePosition, Vec2 const& 
 
 // Raycasts
 RaycastResult2D RaycastVsDisc2D( Vec2 rayStart, Vec2 rayFwdNormal, float rayLength, Vec2 discCenter, float discRadius );
+RaycastResult2D RaycastVsLines2D( Vec2 rayStart, Vec2 rayFwdNormal, float rayLength, Vec2 lineStart, Vec2 lineEnd );
 
 // Transformations
 void TransformPosition2D( Vec2& posToTransform, float uniformScale, float rotationDegrees, Vec2 const& translation );
