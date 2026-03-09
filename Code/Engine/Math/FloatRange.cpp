@@ -43,6 +43,12 @@ bool FloatRange::IsOverlappingWith( FloatRange const& rangeToCompare ) const
 }
 
 //-----------------------------------------------------------------------------------------------
+float FloatRange::GetDifference()
+{
+	return m_max - m_min;
+}
+
+//-----------------------------------------------------------------------------------------------
 bool FloatRange::operator==( FloatRange const& compare ) const
 {
 	if( m_min == compare.m_min && m_max == compare.m_max )

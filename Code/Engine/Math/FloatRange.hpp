@@ -19,6 +19,8 @@ public:
 	bool IsOnRange( float num ) const;
 	bool IsOverlappingWith( FloatRange const& rangeToCompare ) const;
 
+	float GetDifference();
+
 	// Operators (const)
 	bool operator==( FloatRange const& compare ) const;
 	bool operator!=( FloatRange const& compare ) const;

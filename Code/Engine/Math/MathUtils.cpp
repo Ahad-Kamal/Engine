@@ -3,6 +3,7 @@
 #include "Engine/Math/MathUtils.hpp"
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Math/IntVec2.hpp"
+#include "Engine/Math/FloatRange.hpp"
 #include "Engine/Math/Vec3.hpp"
 #include "Engine/Math/Vec4.hpp"
 #include "Engine/Math/AABB2.hpp"
@@ -186,6 +187,17 @@ bool DoSpheresOverlap(Vec3 const& centerA, float radiusA, Vec3 const& centerB, f
 	{
 		return false;
 	}
+}
+
+//-----------------------------------------------------------------------------------------------
+bool DoAABB2sOverlap( AABB2 const& boxA, AABB2 const& boxB )
+{
+	if( boxA.m_maxs.x < boxB.m_mins.x || boxA.m_mins.x > boxB.m_maxs.x || boxA.m_maxs.y < boxB.m_mins.y || boxA.m_mins.y > boxB.m_maxs.y )
+	{
+		return false;
+	}
+
+	return true;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -521,6 +533,51 @@ RaycastResult2D RaycastVsLines2D( Vec2 rayStart, Vec2 rayFwdNormal, float rayLen
 	if( DotProduct2D( result.m_impactNormal, rayFwdNormal ) > 0.f )
 	{
 		result.m_impactNormal *= -1.f;
+	}
+
+	return result;
+}
+
+//-----------------------------------------------------------------------------------------------
+RaycastResult2D RaycastVsAABB2D( Vec2 rayStart, Vec2 rayFwdNormal, float rayLength, AABB2 const& box )
+{
+	RaycastResult2D result; // defaults to miss
+	result.m_rayStartPos = rayStart;
+	result.m_rayFwdNormal = rayFwdNormal;
+	result.m_rayMaxLength = rayLength;
+
+	// Check if ray is even near the box
+	AABB2 rayBox = AABB2( rayStart, rayStart );
+	Vec2 rayEnd = rayStart + rayFwdNormal * rayLength;
+	rayBox.StretchToIncludePoint( rayEnd );
+	if( !DoAABB2sOverlap( box, rayBox ) )
+	{
+		return result;
+	}
+
+	// Get ray as a float range across x and y
+	FloatRange rayX = FloatRange( rayStart.x, rayEnd.x );
+	float rayXDiff = rayX.GetDifference();
+	FloatRange rayY = FloatRange( rayStart.y, rayEnd.y );
+	float rayYDiff = rayY.GetDifference();
+
+	// Get the ranges when the ray's axis enter the box's
+	float rayXToBoxMinX = box.m_mins.x - rayX.m_min;
+	float rayXToBoxMaxX = box.m_maxs.x - rayX.m_min;
+	float tXEnter = rayXToBoxMinX / rayXDiff;
+	float tXExit = rayXToBoxMaxX / rayXDiff;
+
+	float rayYToBoxMinY = box.m_mins.y - rayY.m_min;
+	float rayYToBoxMaxY = box.m_maxs.y - rayY.m_min;
+	float tYEnter = rayYToBoxMinY / rayYDiff;
+	float tYExit = rayYToBoxMaxY / rayYDiff;
+
+	// If the ranges overlap, there was an impact
+	if( ( tYEnter > tXEnter && tYEnter < tXExit ) || ( tXEnter > tYEnter && tXEnter < tYExit ) )
+	{
+		result.m_didImpact = true;
+
+		return result;
 	}
 
 	return result;
