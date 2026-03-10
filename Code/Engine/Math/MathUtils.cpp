@@ -1,5 +1,3 @@
-#define _USE_MATH_DEFINES
-#include <math.h>
 #include "Engine/Math/MathUtils.hpp"
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Math/IntVec2.hpp"
@@ -10,6 +8,9 @@
 #include "Engine/Math/OBB2.hpp"
 #include "Engine/Math/Mat44.hpp"
 #include "Engine/Core/Vertex.hpp"
+#define _USE_MATH_DEFINES
+#include <math.h>
+#include <algorithm>
 
 // Angle Utilities
 //-----------------------------------------------------------------------------------------------
@@ -555,31 +556,65 @@ RaycastResult2D RaycastVsAABB2D( Vec2 rayStart, Vec2 rayFwdNormal, float rayLeng
 		return result;
 	}
 
-	// Get ray as a float range across x and y
-	FloatRange rayX = FloatRange( rayStart.x, rayEnd.x );
-	float rayXDiff = rayX.GetDifference();
-	FloatRange rayY = FloatRange( rayStart.y, rayEnd.y );
-	float rayYDiff = rayY.GetDifference();
-
 	// Get the ranges when the ray's axis enter the box's
-	float rayXToBoxMinX = box.m_mins.x - rayX.m_min;
-	float rayXToBoxMaxX = box.m_maxs.x - rayX.m_min;
-	float tXEnter = rayXToBoxMinX / rayXDiff;
-	float tXExit = rayXToBoxMaxX / rayXDiff;
+	Vec2 rayDir = rayFwdNormal * rayLength;
 
-	float rayYToBoxMinY = box.m_mins.y - rayY.m_min;
-	float rayYToBoxMaxY = box.m_maxs.y - rayY.m_min;
-	float tYEnter = rayYToBoxMinY / rayYDiff;
-	float tYExit = rayYToBoxMaxY / rayYDiff;
+	float tXEnter = ( box.m_mins.x - rayStart.x ) / rayDir.x;
+	float tXExit = ( box.m_maxs.x - rayStart.x ) / rayDir.x;
+
+	float tYEnter = ( box.m_mins.y - rayStart.y ) / rayDir.y;
+	float tYExit = ( box.m_maxs.y - rayStart.y ) / rayDir.y;
+
+	if( tXEnter > tXExit )
+	{
+		std::swap( tXEnter, tXExit );
+	}
+	if( tYEnter > tYExit )
+	{
+		std::swap( tYEnter, tYExit );
+	}
+	float tEnter = std::max( tXEnter, tYEnter );
 
 	// If the ranges overlap, there was an impact
-	if( ( tYEnter > tXEnter && tYEnter < tXExit ) || ( tXEnter > tYEnter && tXEnter < tYExit ) )
+	if( tYEnter > tXEnter && tYEnter < tXExit )
 	{
 		result.m_didImpact = true;
+		result.m_impactPos = rayStart + rayDir * tEnter;
+
+		if( box.m_mins.y >= rayStart.y )
+		{
+			result.m_impactNormal = Vec2( 0.f, -1.f );
+		}
+		else
+		{
+			result.m_impactNormal = Vec2( 0.f, 1.f );
+		}
+
+		result.m_implactDist = GetDistance2D( rayStart, result.m_impactPos );
 
 		return result;
 	}
 
+	if( ( tXEnter > tYEnter && tXEnter < tYExit ) )
+	{
+		result.m_didImpact = true;
+		result.m_impactPos = rayStart + rayDir * tEnter;
+
+		if( box.m_mins.x >= rayStart.x )
+		{
+			result.m_impactNormal = Vec2( -1.f, 0.f );
+		}
+		else
+		{
+			result.m_impactNormal = Vec2( 1.f, 0.f );
+		}
+
+		result.m_implactDist = GetDistance2D( rayStart, result.m_impactPos );
+
+		return result;
+	}
+
+	// The ray does not enter both the box's x and y zones at the same time
 	return result;
 }
 
