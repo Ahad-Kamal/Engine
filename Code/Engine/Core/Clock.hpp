@@ -26,6 +26,8 @@ public:
 	double GetTotalSeconds() const;
 	int GetFrameCount() const;
 
+	void SetParent( Clock& parent );
+
 	static Clock& GetSystemClock();
 	static void TickSystemClock();
 

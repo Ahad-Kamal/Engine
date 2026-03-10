@@ -103,6 +103,13 @@ int Clock::GetFrameCount() const
 }
 
 //-----------------------------------------------------------------------------------------------
+void Clock::SetParent( Clock& parent )
+{
+	m_parent = &parent;
+	parent.AddChild( this );
+}
+
+//-----------------------------------------------------------------------------------------------
 Clock& Clock::GetSystemClock()
 {
 	return *s_systemClock;

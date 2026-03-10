@@ -422,6 +422,15 @@ void Renderer::EndCamera( [[maybe_unused]] Camera const& camera)
 }
 
 //-----------------------------------------------------------------------------------------------
+void Renderer::RenderSetup( Texture* texture /*= nullptr*/, BlendMode blendMode /*= BlendMode::OPAQUE*/, Mat44 const& modelToWorld /*= Mat44()*/, Rgba8 const& color /*= Rgba8::WHITE */ )
+{
+	SetModelConstants( modelToWorld, color );
+	SetBlendMode( BlendMode::OPAQUE );
+	SetBlendStateIfChanged();
+	BindTexture( texture );
+}
+
+//-----------------------------------------------------------------------------------------------
 void Renderer::DrawVertexArray( int numVertexes, Vertex const* vertexes )
 {
 	//glBegin(GL_TRIANGLES);

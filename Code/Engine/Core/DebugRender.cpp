@@ -1,60 +1,164 @@
 #include "Engine/Core/DebugRender.hpp"
+#include "Engine/Core/Engine.hpp"
 #include "Engine/Core/Vertex.hpp"
+#include "Engine/Core/Clock.hpp"
+#include "Engine/Core/Timer.hpp"
+#include "Engine/Core/VertexUtils.hpp"
+#include "Engine/Renderer/Camera.hpp"
 #include <vector>
 
 
 //-----------------------------------------------------------------------------------------------
-struct RenderInfo 
+struct DebugShape
+{
+	std::vector<Vertex> m_verts;
+	Vec3 m_position = Vec3();
+	EulerAngles m_orientation = EulerAngles();
+	bool m_isVisible = true;
+	bool m_isHidden = false;
+	float m_duration;
+	Rgba8 m_startColor = Rgba8::WHITE;
+	Rgba8 m_endColor = Rgba8::WHITE;
+	DebugRenderMode m_renderMode = DebugRenderMode::USE_DEPTH;
+	RasterizerMode m_rasterizerMode = RasterizerMode::SOLID_CULL_BACK;
+	Timer m_timer;
+
+	DebugShape( Vec3 position, EulerAngles orientation, float duration, Rgba8 startColor, Rgba8 endColor, DebugRenderMode renderMode = DebugRenderMode::USE_DEPTH, RasterizerMode rasterizerMode = RasterizerMode::SOLID_CULL_BACK );
+};
+static Clock* debugClock = new Clock();
+
+//-----------------------------------------------------------------------------------------------
+DebugShape::DebugShape( Vec3 position, EulerAngles orientation, float duration, Rgba8 startColor, Rgba8 endColor, DebugRenderMode renderMode /*= DebugRenderMode::USE_DEPTH*/, RasterizerMode rasterizerMode /*= RasterizerMode::SOLID_CULL_BACK */ )
+	:	m_position( position )
+	,	m_orientation( orientation )
+	,	m_duration( duration )
+	,	m_startColor( startColor )
+	,	m_endColor( endColor )
+	,	m_renderMode( renderMode )
+	,	m_rasterizerMode( rasterizerMode )
+	,	m_timer( static_cast<double>( duration ), debugClock )
+{
+}
+
+//-----------------------------------------------------------------------------------------------
+struct DebugConfig
 {
 	DebugRenderConfig debugConfig;
-	std::vector<Vertex> verts;
-	bool isVisible = true;
-	bool isHidden = false;
 };
-static RenderInfo renderInfo;
+
+//-----------------------------------------------------------------------------------------------
+static DebugConfig debugConfig;
+static std::vector<DebugShape*> debugShapes;
 
 //-----------------------------------------------------------------------------------------------
 void DebugRenderSystemStartup( const DebugRenderConfig& config )
 {
-	renderInfo.debugConfig = config;
+	debugConfig.debugConfig = config;
+	debugClock->SetParent( Clock::GetSystemClock() );
 }
 
 //-----------------------------------------------------------------------------------------------
 void DebugRenderSystemShutdown()
 {
-
+	debugShapes.clear();
+	for( unsigned int debugIndex = 0; debugIndex < debugShapes.size(); debugIndex++ )
+	{
+		debugShapes[ debugIndex ] = nullptr;
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
 void DebugRenderSetVisible()
 {
-	renderInfo.isVisible = true;
-	renderInfo.isHidden = false;
+	for( unsigned int debugIndex = 0; debugIndex < debugShapes.size(); debugIndex++ )
+	{
+		debugShapes[ debugIndex ]->m_isVisible = true;
+		debugShapes[ debugIndex ]->m_isHidden = false;
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
 void DebugRenderSetHidden()
 {
-	renderInfo.isVisible = false;
-	renderInfo.isHidden = true;
+	for( unsigned int debugIndex = 0; debugIndex < debugShapes.size(); debugIndex++ )
+	{
+		debugShapes[ debugIndex ]->m_isVisible = false;
+		debugShapes[ debugIndex ]->m_isHidden = true;
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
 void DebugRenderClear()
 {
-	renderInfo.verts.clear();
+	debugShapes.clear();
+	for( unsigned int debugIndex = 0; debugIndex < debugShapes.size(); debugIndex++ )
+	{
+		debugShapes[ debugIndex ] = nullptr;
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
 void DebugRenderBeginFrame()
 {
+	for( unsigned int debugIndex = 0; debugIndex < debugShapes.size(); debugIndex++ )
+	{
+		if( debugShapes[ debugIndex ] == nullptr )
+		{
+			continue;
+		}
 
+		Rgba8 currentColor = Rgba8::InterpolateValues( debugShapes[ debugIndex ]->m_startColor, debugShapes[ debugIndex ]->m_endColor, (float) debugShapes[ debugIndex ]->m_timer.GetElaspedFraction() );
+
+		for( unsigned int vertIndex = 0; vertIndex < debugShapes[ debugIndex ]->m_verts.size(); vertIndex++ )
+		{
+			debugShapes[ debugIndex ]->m_verts[ vertIndex ].m_color = currentColor;
+		}
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
-void DebugRenderWorld( const Camera& camera )
+void DebugRenderWorld( [[maybe_unused]] const Camera& camera )
 {
+	for( unsigned int debugIndex = 0; debugIndex < debugShapes.size(); debugIndex++ )
+	{
+		if( debugShapes[ debugIndex ] == nullptr )
+		{
+			continue;
+		}
 
+		Mat44 modelMatrix;
+		switch( debugShapes[ debugIndex ]->m_renderMode )
+		{
+			case DebugRenderMode::ALWAYS:
+				g_engine->m_render->SetDepthMode( DepthMode::READ_ONLY_ALWAYS );
+				g_engine->m_render->SetDepthStateIfChanged();
+				break;
+
+			case DebugRenderMode::USE_DEPTH:
+				g_engine->m_render->SetDepthMode( DepthMode::READ_WRITE_LESS_EQUAL );
+				g_engine->m_render->SetDepthStateIfChanged();
+				
+				g_engine->m_render->SetRasterizerState( debugShapes[ debugIndex ]->m_rasterizerMode );
+				g_engine->m_render->SetRasterizerStateIfChanged();
+
+				modelMatrix.AppendTranslation3D( debugShapes[ debugIndex ]->m_position );
+				modelMatrix.Append( debugShapes[ debugIndex ]->m_orientation.GetAsMatrix_IFwd_JLeft_KUp() );
+				g_engine->m_render->RenderSetup( nullptr, BlendMode::OPAQUE, modelMatrix );
+				g_engine->m_render->DrawVertexArray( debugShapes[ debugIndex ]->m_verts );
+
+				break;
+
+			case DebugRenderMode::X_RAY:
+				g_engine->m_render->SetDepthMode( DepthMode::READ_ONLY_LESS_EQUAL );
+				g_engine->m_render->SetDepthStateIfChanged();
+				break;
+		}
+	}
+
+	g_engine->m_render->SetDepthMode( DepthMode::READ_WRITE_LESS_EQUAL );
+	g_engine->m_render->SetDepthStateIfChanged();
+	g_engine->m_render->SetRasterizerState( RasterizerMode::SOLID_CULL_BACK );
+	g_engine->m_render->SetRasterizerStateIfChanged();
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -66,13 +170,27 @@ void DebugRenderScreen( const Camera& camera )
 //-----------------------------------------------------------------------------------------------
 void DebugRenderEndFrame()
 {
+	for( unsigned int debugIndex = 0; debugIndex < debugShapes.size(); debugIndex++ )
+	{
+		if( debugShapes[ debugIndex ] == nullptr )
+		{
+			continue;
+		}
 
+		if( debugShapes[ debugIndex ]->m_timer.HasPeriodElapsed() )
+		{
+			debugShapes.erase( debugShapes.begin() + debugIndex);
+		}
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
 void DebugAddWorldSphere( const Vec3& center, float radius, float duration, const Rgba8& startColor /*= Rgba8::WHITE*/, const Rgba8& endColor /*= Rgba8::WHITE*/, DebugRenderMode mode /*= DebugRenderMode::USE_DEPTH */ )
 {
-
+	DebugShape* sphere = new DebugShape( center, EulerAngles(), duration, startColor, endColor, mode, RasterizerMode::SOLID_CULL_BACK );
+	AddVertsForSphere( sphere->m_verts, center, radius , 32, 16, startColor );
+	debugShapes.push_back( sphere );
+	sphere->m_timer.Start();
 }
 
 //-----------------------------------------------------------------------------------------------
