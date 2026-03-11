@@ -5,6 +5,8 @@
 #include "Engine/Core/Timer.hpp"
 #include "Engine/Core/VertexUtils.hpp"
 #include "Engine/Renderer/Camera.hpp"
+#include "Engine/Renderer/BitmapFont.hpp"
+#include "Engine/Math/MathUtils.hpp"
 #include <vector>
 
 
@@ -21,14 +23,17 @@ struct DebugShape
 	Rgba8 m_endColor = Rgba8::WHITE;
 	DebugRenderMode m_renderMode = DebugRenderMode::USE_DEPTH;
 	RasterizerMode m_rasterizerMode = RasterizerMode::SOLID_CULL_BACK;
+	bool m_isText = false;
+	bool m_isBillboard = false;
+	Mat44 m_lookAtTransform = Mat44();
 	Timer m_timer;
 
-	DebugShape( Vec3 position, EulerAngles orientation, float duration, Rgba8 startColor, Rgba8 endColor, DebugRenderMode renderMode = DebugRenderMode::USE_DEPTH, RasterizerMode rasterizerMode = RasterizerMode::SOLID_CULL_BACK );
+	DebugShape( Vec3 position, EulerAngles orientation, float duration, Rgba8 startColor, Rgba8 endColor, DebugRenderMode renderMode = DebugRenderMode::USE_DEPTH, RasterizerMode rasterizerMode = RasterizerMode::SOLID_CULL_BACK, bool isText = false, Mat44 lookAtTransform = Mat44() );
 };
 static Clock* debugClock = new Clock();
 
 //-----------------------------------------------------------------------------------------------
-DebugShape::DebugShape( Vec3 position, EulerAngles orientation, float duration, Rgba8 startColor, Rgba8 endColor, DebugRenderMode renderMode /*= DebugRenderMode::USE_DEPTH*/, RasterizerMode rasterizerMode /*= RasterizerMode::SOLID_CULL_BACK */ )
+DebugShape::DebugShape( Vec3 position, EulerAngles orientation, float duration, Rgba8 startColor, Rgba8 endColor, DebugRenderMode renderMode /*= DebugRenderMode::USE_DEPTH*/, RasterizerMode rasterizerMode /*= RasterizerMode::SOLID_CULL_BACK */, bool isText /*= false */, Mat44 lookAtTransform /*= Mat44() */ )
 	:	m_position( position )
 	,	m_orientation( orientation )
 	,	m_duration( duration )
@@ -36,6 +41,8 @@ DebugShape::DebugShape( Vec3 position, EulerAngles orientation, float duration, 
 	,	m_endColor( endColor )
 	,	m_renderMode( renderMode )
 	,	m_rasterizerMode( rasterizerMode )
+	,	m_isText( isText )
+	,	m_lookAtTransform( lookAtTransform )
 	,	m_timer( static_cast<double>( duration ), debugClock )
 {
 }
@@ -138,7 +145,24 @@ void DebugRenderWorld( [[maybe_unused]] const Camera& camera )
 
 				modelMatrix.AppendTranslation3D( debugShapes[ debugIndex ]->m_position );
 				modelMatrix.Append( debugShapes[ debugIndex ]->m_orientation.GetAsMatrix_IFwd_JLeft_KUp() );
-				g_engine->m_render->RenderSetup( nullptr, BlendMode::OPAQUE, modelMatrix );
+
+				if( debugShapes[ debugIndex ]->m_isText )
+				{
+					BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Images/SquirrelFixedFont" );
+
+					std::vector<Vertex> tempVerts = debugShapes[ debugIndex ]->m_verts;
+					Mat44 transform = GetBillboardTransform( BillboardType::FULL_OPPOSING, camera.GetCameraToWorldTransform(), debugShapes[ debugIndex ]->m_position );
+					TransformVertexArray3D( tempVerts, transform );
+
+					g_engine->m_render->RenderSetup( &font->GetTexture(), BlendMode::OPAQUE, Mat44() );
+					g_engine->m_render->DrawVertexArray( tempVerts );
+				}
+				else
+				{
+					g_engine->m_render->RenderSetup( nullptr, BlendMode::OPAQUE, modelMatrix );
+					g_engine->m_render->DrawVertexArray( debugShapes[ debugIndex ]->m_verts );
+				}
+
 				g_engine->m_render->DrawVertexArray( debugShapes[ debugIndex ]->m_verts );
 
 				break;
@@ -152,8 +176,24 @@ void DebugRenderWorld( [[maybe_unused]] const Camera& camera )
 
 				modelMatrix.AppendTranslation3D( debugShapes[ debugIndex ]->m_position );
 				modelMatrix.Append( debugShapes[ debugIndex ]->m_orientation.GetAsMatrix_IFwd_JLeft_KUp() );
-				g_engine->m_render->RenderSetup( nullptr, BlendMode::OPAQUE, modelMatrix );
-				g_engine->m_render->DrawVertexArray( debugShapes[ debugIndex ]->m_verts );
+
+				if( debugShapes[ debugIndex ]->m_isText )
+				{
+					BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Images/SquirrelFixedFont" );
+
+					std::vector<Vertex> tempVerts = debugShapes[ debugIndex ]->m_verts;
+
+					Mat44 transform = GetBillboardTransform( BillboardType::FULL_OPPOSING, camera.GetCameraToWorldTransform(), debugShapes[ debugIndex ]->m_position );
+					TransformVertexArray3D( tempVerts, transform );	
+
+					g_engine->m_render->RenderSetup( &font->GetTexture(), BlendMode::OPAQUE, Mat44() );
+					g_engine->m_render->DrawVertexArray( tempVerts );
+				}
+				else
+				{
+					g_engine->m_render->RenderSetup( nullptr, BlendMode::OPAQUE, modelMatrix );
+					g_engine->m_render->DrawVertexArray( debugShapes[ debugIndex ]->m_verts );
+				}
 
 				break;
 
@@ -166,7 +206,24 @@ void DebugRenderWorld( [[maybe_unused]] const Camera& camera )
 
 				modelMatrix.AppendTranslation3D( debugShapes[ debugIndex ]->m_position );
 				modelMatrix.Append( debugShapes[ debugIndex ]->m_orientation.GetAsMatrix_IFwd_JLeft_KUp() );
-				g_engine->m_render->RenderSetup( nullptr, BlendMode::ALPHA, modelMatrix );
+				
+				if( debugShapes[ debugIndex ]->m_isText )
+				{
+					BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Images/SquirrelFixedFont" );
+
+					std::vector<Vertex> tempVerts = debugShapes[ debugIndex ]->m_verts;
+					Mat44 transform = GetBillboardTransform( BillboardType::FULL_OPPOSING, camera.GetCameraToWorldTransform(), debugShapes[ debugIndex ]->m_position );
+					TransformVertexArray3D( tempVerts, transform );
+
+					g_engine->m_render->RenderSetup( &font->GetTexture(), BlendMode::OPAQUE, Mat44() );
+					g_engine->m_render->DrawVertexArray( tempVerts );
+				}
+				else
+				{
+					g_engine->m_render->RenderSetup( nullptr, BlendMode::OPAQUE, modelMatrix );
+					g_engine->m_render->DrawVertexArray( debugShapes[ debugIndex ]->m_verts );
+				}
+
 				g_engine->m_render->DrawVertexArray( debugShapes[ debugIndex ]->m_verts );
 
 				break;
@@ -317,13 +374,28 @@ void DebugAddWorldBasis( const Mat44& transform, float duration, DebugRenderMode
 //-----------------------------------------------------------------------------------------------
 void DebugAddWorldText( const std::string& text, const Mat44& transform, float textHeight, const Vec2& alignment, float duration, const Rgba8& startColor /*= Rgba8::WHITE*/, const Rgba8& endColor /*= Rgba8::WHITE*/, DebugRenderMode mode /*= DebugRenderMode::USE_DEPTH */ )
 {
-
+	DebugShape* worldText = new DebugShape( transform.GetTranslation3D(), EulerAngles(), duration, startColor, endColor, mode, RasterizerMode::SOLID_CULL_BACK, true, transform);
+	BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Images/SquirrelFixedFont" );
+	font->AddVertsForText3DAtOriginXForward( worldText->m_verts, Vec3(), textHeight, text, startColor, 1.f, alignment);
+	debugShapes.push_back( worldText );
+	if( duration >= 0 )
+	{
+		worldText->m_timer.Start();
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
 void DebugAddWorldBillboardText( const std::string& text, const Vec3& origin, float textHeight, const Vec2& alignment, float duration, const Rgba8& startColor /*= Rgba8::WHITE*/, const Rgba8& endColor /*= Rgba8::WHITE*/, DebugRenderMode mode /*= DebugRenderMode::USE_DEPTH */ )
 {
-
+	Vec3 center = origin;
+	DebugShape* worldText = new DebugShape( center, EulerAngles(), duration, startColor, endColor, mode, RasterizerMode::SOLID_CULL_BACK, true );
+	BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Images/SquirrelFixedFont" );
+	font->AddVertsForText3DAtOriginXForward( worldText->m_verts, Vec3(), textHeight, text, startColor, 1.f, alignment );
+	debugShapes.push_back( worldText );
+	if( duration >= 0 )
+	{
+		worldText->m_timer.Start();
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
