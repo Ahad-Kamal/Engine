@@ -132,6 +132,15 @@ void DebugRenderWorld( [[maybe_unused]] const Camera& camera )
 			case DebugRenderMode::ALWAYS:
 				g_engine->m_render->SetDepthMode( DepthMode::READ_ONLY_ALWAYS );
 				g_engine->m_render->SetDepthStateIfChanged();
+
+				g_engine->m_render->SetRasterizerState( debugShapes[ debugIndex ]->m_rasterizerMode );
+				g_engine->m_render->SetRasterizerStateIfChanged();
+
+				modelMatrix.AppendTranslation3D( debugShapes[ debugIndex ]->m_position );
+				modelMatrix.Append( debugShapes[ debugIndex ]->m_orientation.GetAsMatrix_IFwd_JLeft_KUp() );
+				g_engine->m_render->RenderSetup( nullptr, BlendMode::OPAQUE, modelMatrix );
+				g_engine->m_render->DrawVertexArray( debugShapes[ debugIndex ]->m_verts );
+
 				break;
 
 			case DebugRenderMode::USE_DEPTH:
@@ -151,6 +160,15 @@ void DebugRenderWorld( [[maybe_unused]] const Camera& camera )
 			case DebugRenderMode::X_RAY:
 				g_engine->m_render->SetDepthMode( DepthMode::READ_ONLY_LESS_EQUAL );
 				g_engine->m_render->SetDepthStateIfChanged();
+
+				g_engine->m_render->SetRasterizerState( debugShapes[ debugIndex ]->m_rasterizerMode );
+				g_engine->m_render->SetRasterizerStateIfChanged();
+
+				modelMatrix.AppendTranslation3D( debugShapes[ debugIndex ]->m_position );
+				modelMatrix.Append( debugShapes[ debugIndex ]->m_orientation.GetAsMatrix_IFwd_JLeft_KUp() );
+				g_engine->m_render->RenderSetup( nullptr, BlendMode::ALPHA, modelMatrix );
+				g_engine->m_render->DrawVertexArray( debugShapes[ debugIndex ]->m_verts );
+
 				break;
 		}
 	}
@@ -196,7 +214,10 @@ void DebugAddWorldSphere( const Vec3& center, float radius, float duration, cons
 //-----------------------------------------------------------------------------------------------
 void DebugAddWorldWireSphere( const Vec3& center, float radius, float duration, const Rgba8& startColor /*= Rgba8::WHITE*/, const Rgba8& endColor /*= Rgba8::WHITE*/, DebugRenderMode mode /*= DebugRenderMode::USE_DEPTH */ )
 {
-
+	DebugShape* wireSphere = new DebugShape( center, EulerAngles(), duration, startColor, endColor, mode, RasterizerMode::WIREFRAME_CULL_BACK );
+	AddVertsForSphere( wireSphere->m_verts, center, radius, 32, 16, startColor );
+	debugShapes.push_back( wireSphere );
+	wireSphere->m_timer.Start();
 }
 
 //-----------------------------------------------------------------------------------------------
