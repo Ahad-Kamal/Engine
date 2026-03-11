@@ -214,7 +214,7 @@ void DebugAddWorldSphere( const Vec3& center, float radius, float duration, cons
 //-----------------------------------------------------------------------------------------------
 void DebugAddWorldWireSphere( const Vec3& center, float radius, float duration, const Rgba8& startColor /*= Rgba8::WHITE*/, const Rgba8& endColor /*= Rgba8::WHITE*/, DebugRenderMode mode /*= DebugRenderMode::USE_DEPTH */ )
 {
-	DebugShape* wireSphere = new DebugShape( center, EulerAngles(), duration, startColor, endColor, mode, RasterizerMode::WIREFRAME_CULL_BACK );
+	DebugShape* wireSphere = new DebugShape( center, EulerAngles(), duration, startColor, endColor, mode, RasterizerMode::WIREFRAME_CULL_NONE );
 	AddVertsForSphere( wireSphere->m_verts, center, radius, 32, 16, startColor );
 	debugShapes.push_back( wireSphere );
 	wireSphere->m_timer.Start();
@@ -223,13 +223,19 @@ void DebugAddWorldWireSphere( const Vec3& center, float radius, float duration, 
 //-----------------------------------------------------------------------------------------------
 void DebugAddWorldCylinder( const Vec3& start, const Vec3& end, float radius, float duration, const Rgba8& startColor /*= Rgba8::WHITE*/, const Rgba8& endColor /*= Rgba8::WHITE*/, DebugRenderMode mode /*= DebugRenderMode::USE_DEPTH */ )
 {
-
+	DebugShape* cylinder = new DebugShape( Vec3(), EulerAngles(), duration, startColor, endColor, mode, RasterizerMode::SOLID_CULL_BACK);
+	AddVertsForCylinder3D( cylinder->m_verts, start, end, radius, 32, startColor );
+	debugShapes.push_back( cylinder );
+	cylinder->m_timer.Start();
 }
 
 //-----------------------------------------------------------------------------------------------
 void DebugAddWorldWireCylinder( const Vec3& start, const Vec3& end, float radius, float duration, const Rgba8& startColor /*= Rgba8::WHITE*/, const Rgba8& endColor /*= Rgba8::WHITE*/, DebugRenderMode mode /*= DebugRenderMode::USE_DEPTH */ )
 {
-
+	DebugShape* wireCylinder = new DebugShape( Vec3(), EulerAngles(), duration, startColor, endColor, mode, RasterizerMode::WIREFRAME_CULL_NONE);
+	AddVertsForCylinder3D( wireCylinder->m_verts, start, end, radius, 32, startColor );
+	debugShapes.push_back( wireCylinder );
+	wireCylinder->m_timer.Start();
 }
 
 //-----------------------------------------------------------------------------------------------
