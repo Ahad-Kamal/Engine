@@ -52,6 +52,14 @@ Rgba8 const Rgba8::MakeFromText( char const* text )
 }
 
 //-----------------------------------------------------------------------------------------------
+void Rgba8::ScaleColor( float colorMultiplier )
+{
+	r = static_cast<unsigned char> ( colorMultiplier * static_cast<float>( r ) );
+	g = static_cast<unsigned char> ( colorMultiplier * static_cast<float>( g ) );
+	b = static_cast<unsigned char> ( colorMultiplier * static_cast<float>( b ) );
+}
+
+//-----------------------------------------------------------------------------------------------
 void Rgba8::ScaleAlpha( float alphaMultiplier )
 {
 	a = static_cast<unsigned char> ( alphaMultiplier * static_cast<float>( a ) );

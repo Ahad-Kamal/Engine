@@ -265,19 +265,53 @@ void DebugAddWorldArrow( const Vec3& start, const Vec3& end, float radius, float
 //-----------------------------------------------------------------------------------------------
 void DebugAddWorldWireArrow( const Vec3& start, const Vec3& end, float radius, float duration, const Rgba8& startColor /*= Rgba8::WHITE*/, const Rgba8& endColor /*= Rgba8::WHITE*/, DebugRenderMode mode /*= DebugRenderMode::USE_DEPTH */ )
 {
-
+	DebugShape* arrow = new DebugShape( Vec3(), EulerAngles(), duration, startColor, endColor, mode, RasterizerMode::WIREFRAME_CULL_NONE );
+	AddVertsForArrow3D( arrow->m_verts, start, end, radius, 32, startColor );
+	debugShapes.push_back( arrow );
+	if( duration >= 0 )
+	{
+		arrow->m_timer.Start();
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
 void DebugAddBasis( const Mat44& transform, float duration, float length, float radius, float colorScale /*= 1.f*/, float alphaScale /*= 1.f*/, DebugRenderMode mode /*= DebugRenderMode::USE_DEPTH */ )
 {
+	Vec3 start = transform.GetTranslation3D();
+	Vec3 iEnd = start + ( transform.GetIBasis3D() * length );
+	Rgba8 iColor = Rgba8::RED;
+	iColor.ScaleColor( colorScale );
+	iColor.ScaleAlpha( alphaScale );
+	DebugAddWorldArrow( start, iEnd, radius, duration, iColor, iColor, mode );
 
+	Vec3 jEnd = start + ( transform.GetJBasis3D() * length );
+	Rgba8 jColor = Rgba8::GREEN;
+	jColor.ScaleColor( colorScale );
+	jColor.ScaleAlpha( alphaScale );
+	DebugAddWorldArrow( start, jEnd, radius, duration, jColor, jColor, mode );
+
+	Vec3 kEnd = start + ( transform.GetKBasis3D() * length );
+	Rgba8 kColor = Rgba8::BLUE;
+	kColor.ScaleColor( colorScale );
+	kColor.ScaleAlpha( alphaScale );
+	DebugAddWorldArrow( start, kEnd, radius, duration, kColor, kColor, mode );
 }
 
 //-----------------------------------------------------------------------------------------------
 void DebugAddWorldBasis( const Mat44& transform, float duration, DebugRenderMode mode /*= DebugRenderMode::USE_DEPTH */ )
 {
+	Vec3 start = transform.GetTranslation3D();
+	Vec3 iEnd = start + Vec3( 1.5f, 0.f, 0.f );
+	Rgba8 iColor = Rgba8::RED;
+	DebugAddWorldArrow( start, iEnd, 0.25f, duration, iColor, iColor, mode );
 
+	Vec3 jEnd = start + Vec3( 0.f, 1.5f, 0.f );
+	Rgba8 jColor = Rgba8::GREEN;
+	DebugAddWorldArrow( start, jEnd, 0.25f, duration, jColor, jColor, mode );
+
+	Vec3 kEnd = start + Vec3( 0.f, 0.f, 1.5f );
+	Rgba8 kColor = Rgba8::BLUE;
+	DebugAddWorldArrow( start, kEnd, 0.25f, duration, kColor, kColor, mode );
 }
 
 //-----------------------------------------------------------------------------------------------

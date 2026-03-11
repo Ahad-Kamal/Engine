@@ -14,6 +14,7 @@ public:
 	static float NormalizeByte( unsigned char value );
 	static unsigned char DenormalizeByte( float value );
 
+	void ScaleColor( float colorMultiplier );
 	void ScaleAlpha( float alphaMultiplier );
 	void SetFromText( char const* text );
 	void GetAsFloats( float* colorAsFloats ) const;
