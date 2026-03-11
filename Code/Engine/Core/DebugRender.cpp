@@ -16,8 +16,6 @@ struct DebugShape
 	std::vector<Vertex> m_verts;
 	Vec3 m_position = Vec3();
 	EulerAngles m_orientation = EulerAngles();
-	bool m_isVisible = true;
-	bool m_isHidden = false;
 	float m_duration;
 	Rgba8 m_startColor = Rgba8::WHITE;
 	Rgba8 m_endColor = Rgba8::WHITE;
@@ -50,18 +48,24 @@ DebugShape::DebugShape( Vec3 position, EulerAngles orientation, float duration, 
 //-----------------------------------------------------------------------------------------------
 struct DebugConfig
 {
-	DebugRenderConfig debugConfig;
+	DebugRenderConfig m_debugConfig;
+	bool m_isVisible = true;
 };
 
 //-----------------------------------------------------------------------------------------------
 static DebugConfig debugConfig;
 static std::vector<DebugShape*> debugShapes;
+static std::vector<DebugShape*> debugScreenTextPerm;
+static std::vector<DebugShape*> debugScreenTextTemp;
 
 //-----------------------------------------------------------------------------------------------
 void DebugRenderSystemStartup( const DebugRenderConfig& config )
 {
-	debugConfig.debugConfig = config;
+	debugConfig.m_debugConfig = config;
 	debugClock->SetParent( Clock::GetSystemClock() );
+
+	SubscribeEventCallbackFunction( "DebugClear", Command_DebugRenderClear );
+	SubscribeEventCallbackFunction( "DebugToggle", Command_DebugRenderToggle );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -72,26 +76,30 @@ void DebugRenderSystemShutdown()
 	{
 		debugShapes[ debugIndex ] = nullptr;
 	}
+
+	debugScreenTextPerm.clear();
+	for( unsigned int debugIndex = 0; debugIndex < debugScreenTextPerm.size(); debugIndex++ )
+	{
+		debugScreenTextPerm[ debugIndex ] = nullptr;
+	}
+
+	debugScreenTextTemp.clear();
+	for( unsigned int debugIndex = 0; debugIndex < debugScreenTextTemp.size(); debugIndex++ )
+	{
+		debugScreenTextTemp[ debugIndex ] = nullptr;
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
 void DebugRenderSetVisible()
 {
-	for( unsigned int debugIndex = 0; debugIndex < debugShapes.size(); debugIndex++ )
-	{
-		debugShapes[ debugIndex ]->m_isVisible = true;
-		debugShapes[ debugIndex ]->m_isHidden = false;
-	}
+	debugConfig.m_isVisible = true;
 }
 
 //-----------------------------------------------------------------------------------------------
 void DebugRenderSetHidden()
 {
-	for( unsigned int debugIndex = 0; debugIndex < debugShapes.size(); debugIndex++ )
-	{
-		debugShapes[ debugIndex ]->m_isVisible = false;
-		debugShapes[ debugIndex ]->m_isHidden = true;
-	}
+	debugConfig.m_isVisible = false;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -101,6 +109,18 @@ void DebugRenderClear()
 	for( unsigned int debugIndex = 0; debugIndex < debugShapes.size(); debugIndex++ )
 	{
 		debugShapes[ debugIndex ] = nullptr;
+	}
+
+	debugScreenTextPerm.clear();
+	for( unsigned int debugIndex = 0; debugIndex < debugScreenTextPerm.size(); debugIndex++ )
+	{
+		debugScreenTextPerm[ debugIndex ] = nullptr;
+	}
+
+	debugScreenTextTemp.clear();
+	for( unsigned int debugIndex = 0; debugIndex < debugScreenTextTemp.size(); debugIndex++ )
+	{
+		debugScreenTextTemp[ debugIndex ] = nullptr;
 	}
 }
 
@@ -126,6 +146,11 @@ void DebugRenderBeginFrame()
 //-----------------------------------------------------------------------------------------------
 void DebugRenderWorld( [[maybe_unused]] const Camera& camera )
 {
+	if( !debugConfig.m_isVisible )
+	{
+		return;
+	}
+
 	for( unsigned int debugIndex = 0; debugIndex < debugShapes.size(); debugIndex++ )
 	{
 		if( debugShapes[ debugIndex ] == nullptr )
@@ -220,18 +245,18 @@ void DebugRenderWorld( [[maybe_unused]] const Camera& camera )
 				}
 				else
 				{
-					std::vector<Vertex> fadedVerts = debugShapes[ debugIndex ]->m_verts;
+					std::vector<Vertex> transparentVerts = debugShapes[ debugIndex ]->m_verts;
 
-					for( Vertex& vert : fadedVerts )
+					for( Vertex& vert : transparentVerts )
 					{
 						vert.m_color.r = static_cast<unsigned char>( (float) vert.m_color.r * 0.7f );
 						vert.m_color.g = static_cast<unsigned char>( (float) vert.m_color.g * 0.7f );
 						vert.m_color.b = static_cast<unsigned char>( (float) vert.m_color.b * 0.7f );
-						vert.m_color.a = 60; 
+						vert.m_color.a = 150; 
 					}
 
 					g_engine->m_render->RenderSetup( nullptr, BlendMode::ALPHA, modelMatrix );
-					g_engine->m_render->DrawVertexArray( fadedVerts );
+					g_engine->m_render->DrawVertexArray( transparentVerts );
 
 					// PASS 2 — visible part
 					g_engine->m_render->SetDepthMode( DepthMode::READ_WRITE_LESS_EQUAL );
@@ -254,7 +279,39 @@ void DebugRenderWorld( [[maybe_unused]] const Camera& camera )
 //-----------------------------------------------------------------------------------------------
 void DebugRenderScreen( const Camera& camera )
 {
+	if( !debugConfig.m_isVisible )
+	{
+		return;
+	}
 
+	g_engine->m_render->BeginCamera( camera );
+	BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Images/SquirrelFixedFont" );
+
+	for( unsigned int debugIndex = 0; debugIndex < debugScreenTextPerm.size(); debugIndex++ )
+	{
+		if( debugScreenTextPerm[ debugIndex ] == nullptr )
+		{
+			continue;
+		}
+
+		std::vector<Vertex> tempVerts = debugScreenTextPerm[ debugIndex ]->m_verts;
+
+		g_engine->m_render->RenderSetup( &font->GetTexture(), BlendMode::OPAQUE, Mat44() );
+		g_engine->m_render->DrawVertexArray( tempVerts );
+	}
+
+	for( unsigned int debugIndex = 0; debugIndex < debugScreenTextTemp.size(); debugIndex++ )
+	{
+		if( debugScreenTextTemp[ debugIndex ] == nullptr )
+		{
+			continue;
+		}
+
+		std::vector<Vertex> tempVerts = debugScreenTextTemp[ debugIndex ]->m_verts;
+
+		g_engine->m_render->RenderSetup( &font->GetTexture(), BlendMode::OPAQUE, Mat44() );
+		g_engine->m_render->DrawVertexArray( tempVerts );
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -270,6 +327,19 @@ void DebugRenderEndFrame()
 		if( debugShapes[ debugIndex ]->m_timer.HasPeriodElapsed() )
 		{
 			debugShapes.erase( debugShapes.begin() + debugIndex);
+		}
+	}
+
+	for( unsigned int debugIndex = 0; debugIndex < debugScreenTextTemp.size(); debugIndex++ )
+	{
+		if( debugScreenTextTemp[ debugIndex ] == nullptr )
+		{
+			continue;
+		}
+
+		if( debugScreenTextTemp[ debugIndex ]->m_timer.HasPeriodElapsed() )
+		{
+			debugScreenTextTemp.erase( debugScreenTextTemp.begin() + debugIndex );
 		}
 	}
 }
@@ -416,24 +486,66 @@ void DebugAddWorldBillboardText( const std::string& text, const Vec3& origin, fl
 //-----------------------------------------------------------------------------------------------
 void DebugAddScreenText( const std::string& text, const AABB2& box, float textHeight, const Vec2& alignment, float duration, const Rgba8& startColor /*= Rgba8::WHITE*/, const Rgba8& endColor /*= Rgba8::WHITE */ )
 {
+	BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Images/SquirrelFixedFont" );
+	DebugShape* screenText = new DebugShape( Vec3(), EulerAngles(), duration, startColor, endColor );
 
+	int lineIndex = (int)debugScreenTextPerm.size() + (int)debugScreenTextTemp.size();
+	AABB2 shiftedBox = box;
+	float offset = textHeight * lineIndex;
+	shiftedBox.Translate( Vec2( 0.f, -offset ) );
+
+	font->AddVertsForTextInBox2D( screenText->m_verts, text, shiftedBox, textHeight, startColor, 1.f, alignment );
+
+	if( duration >= 0 )
+	{
+		debugScreenTextTemp.push_back( screenText );
+		screenText->m_timer.Start();
+	}
+	else
+	{
+		debugScreenTextPerm.push_back( screenText );
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
 void DebugAddMessage( const std::string& text, float duration, const Rgba8& startColor /*= Rgba8::WHITE*/, const Rgba8& endColor /*= Rgba8::WHITE */ )
 {
+	BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Images/SquirrelFixedFont" );
+	DebugShape* screenText = new DebugShape( Vec3(), EulerAngles(), duration, startColor, endColor );
 
+	font->AddVertsForText2D( screenText->m_verts, Vec2(), 10.f, text, startColor, 1.f );
+
+	if( duration >= 0 )
+	{
+		debugScreenTextTemp.push_back( screenText );
+		screenText->m_timer.Start();
+	}
+	else
+	{
+		debugScreenTextPerm.push_back( screenText );
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
-bool Command_DebugRenderClear( EventArgs& args )
+bool Command_DebugRenderClear( [[maybe_unused]] EventArgs& args )
 {
-	return false;
+	DebugRenderClear();
+
+	return true;
 }
 
 //-----------------------------------------------------------------------------------------------
-bool Command_DebugRenderToggle( EventArgs& args )
+bool Command_DebugRenderToggle( [[maybe_unused]] EventArgs& args )
 {
-	return false;
+	if( debugConfig.m_isVisible )
+	{
+		DebugRenderSetHidden();
+	}
+	else
+	{
+		DebugRenderSetVisible();
+	}
+
+	return true;
 }
 

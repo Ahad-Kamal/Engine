@@ -40,6 +40,8 @@ void DevConsole::Startup()
 	}
 	// Has to be added this way since Quit is subscribed to in App, which occurs after EventSystem and Dev Console are constructed
 	m_validCommands.push_back( "Quit" );
+	m_validCommands.push_back( "DebugClear" );
+	m_validCommands.push_back( "DebugToggle" );
 
 	m_insertionPointBlinkTimer->Start();
 }
