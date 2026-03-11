@@ -198,7 +198,7 @@ void DebugRenderWorld( [[maybe_unused]] const Camera& camera )
 				break;
 
 			case DebugRenderMode::X_RAY:
-				g_engine->m_render->SetDepthMode( DepthMode::READ_ONLY_LESS_EQUAL );
+				g_engine->m_render->SetDepthMode( DepthMode::READ_ONLY_ALWAYS  );
 				g_engine->m_render->SetDepthStateIfChanged();
 
 				g_engine->m_render->SetRasterizerState( debugShapes[ debugIndex ]->m_rasterizerMode );
@@ -220,11 +220,26 @@ void DebugRenderWorld( [[maybe_unused]] const Camera& camera )
 				}
 				else
 				{
+					std::vector<Vertex> fadedVerts = debugShapes[ debugIndex ]->m_verts;
+
+					for( Vertex& vert : fadedVerts )
+					{
+						vert.m_color.r = static_cast<unsigned char>( (float) vert.m_color.r * 0.7f );
+						vert.m_color.g = static_cast<unsigned char>( (float) vert.m_color.g * 0.7f );
+						vert.m_color.b = static_cast<unsigned char>( (float) vert.m_color.b * 0.7f );
+						vert.m_color.a = 60; 
+					}
+
+					g_engine->m_render->RenderSetup( nullptr, BlendMode::ALPHA, modelMatrix );
+					g_engine->m_render->DrawVertexArray( fadedVerts );
+
+					// PASS 2 — visible part
+					g_engine->m_render->SetDepthMode( DepthMode::READ_WRITE_LESS_EQUAL );
+					g_engine->m_render->SetDepthStateIfChanged();
+
 					g_engine->m_render->RenderSetup( nullptr, BlendMode::OPAQUE, modelMatrix );
 					g_engine->m_render->DrawVertexArray( debugShapes[ debugIndex ]->m_verts );
 				}
-
-				g_engine->m_render->DrawVertexArray( debugShapes[ debugIndex ]->m_verts );
 
 				break;
 		}
