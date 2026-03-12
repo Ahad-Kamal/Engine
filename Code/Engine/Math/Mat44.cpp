@@ -3,6 +3,7 @@
 #include "Engine/Math/Vec3.hpp"
 #include "Engine/Math/Vec4.hpp"
 #include "Engine/Math/MathUtils.hpp"
+#include "Engine/Math/EulerAngles.hpp"
 #include <math.h>
 
 //-----------------------------------------------------------------------------------------------
@@ -364,6 +365,16 @@ Vec3 const Mat44::GetKBasis3D() const
 Vec3 const Mat44::GetTranslation3D() const
 {
 	return Vec3( m_values[ Tx ], m_values[ Ty ], m_values[ Tz ] );
+}
+
+//-----------------------------------------------------------------------------------------------
+EulerAngles const Mat44::GetEulerAngles() const
+{
+	float yaw = Atan2Degrees( m_values[ Iy ], m_values[ Ix ] );
+	float pitch = Atan2Degrees( -m_values[ Iz ], sqrtf( m_values[ Ix ] * m_values[ Ix ] + m_values[ Iy ] * m_values[ Iy ] ) );
+	float roll = Atan2Degrees( m_values[ Jz ], m_values[ Kz ] );
+
+	return EulerAngles( yaw, pitch, roll );
 }
 
 //-----------------------------------------------------------------------------------------------

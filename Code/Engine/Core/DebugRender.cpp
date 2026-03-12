@@ -26,12 +26,12 @@ struct DebugShape
 	Mat44 m_lookAtTransform = Mat44();
 	Timer m_timer;
 
-	DebugShape( Vec3 position, EulerAngles orientation, float duration, Rgba8 startColor, Rgba8 endColor, DebugRenderMode renderMode = DebugRenderMode::USE_DEPTH, RasterizerMode rasterizerMode = RasterizerMode::SOLID_CULL_BACK, bool isText = false, Mat44 lookAtTransform = Mat44() );
+	DebugShape( Vec3 position, EulerAngles orientation, float duration, Rgba8 startColor, Rgba8 endColor, DebugRenderMode renderMode = DebugRenderMode::USE_DEPTH, RasterizerMode rasterizerMode = RasterizerMode::SOLID_CULL_BACK, bool isText = false, bool isBillbaord = false, Mat44 lookAtTransform = Mat44() );
 };
 static Clock* debugClock = new Clock();
 
 //-----------------------------------------------------------------------------------------------
-DebugShape::DebugShape( Vec3 position, EulerAngles orientation, float duration, Rgba8 startColor, Rgba8 endColor, DebugRenderMode renderMode /*= DebugRenderMode::USE_DEPTH*/, RasterizerMode rasterizerMode /*= RasterizerMode::SOLID_CULL_BACK */, bool isText /*= false */, Mat44 lookAtTransform /*= Mat44() */ )
+DebugShape::DebugShape( Vec3 position, EulerAngles orientation, float duration, Rgba8 startColor, Rgba8 endColor, DebugRenderMode renderMode /*= DebugRenderMode::USE_DEPTH*/, RasterizerMode rasterizerMode /*= RasterizerMode::SOLID_CULL_BACK */, bool isText /*= false */, bool isBillboard /*= false */, Mat44 lookAtTransform /*= Mat44() */ )
 	:	m_position( position )
 	,	m_orientation( orientation )
 	,	m_duration( duration )
@@ -40,6 +40,7 @@ DebugShape::DebugShape( Vec3 position, EulerAngles orientation, float duration, 
 	,	m_renderMode( renderMode )
 	,	m_rasterizerMode( rasterizerMode )
 	,	m_isText( isText )
+	,	m_isBillboard( isBillboard )
 	,	m_lookAtTransform( lookAtTransform )
 	,	m_timer( static_cast<double>( duration ), debugClock )
 {
@@ -209,10 +210,17 @@ void DebugRenderWorld( [[maybe_unused]] const Camera& camera )
 
 					std::vector<Vertex> tempVerts = debugShapes[ debugIndex ]->m_verts;
 
-					Mat44 transform = GetBillboardTransform( BillboardType::FULL_OPPOSING, camera.GetCameraToWorldTransform(), debugShapes[ debugIndex ]->m_position );
-					TransformVertexArray3D( tempVerts, transform );	
+					if( debugShapes[ debugIndex ]->m_isBillboard )
+					{
+						Mat44 transform = GetBillboardTransform( BillboardType::FULL_OPPOSING, camera.GetCameraToWorldTransform(), debugShapes[ debugIndex ]->m_position );
+						TransformVertexArray3D( tempVerts, transform );	
+						g_engine->m_render->RenderSetup( &font->GetTexture(), BlendMode::OPAQUE, Mat44() );
+					}
+					else
+					{
+						g_engine->m_render->RenderSetup( &font->GetTexture(), BlendMode::OPAQUE, modelMatrix );
+					}
 
-					g_engine->m_render->RenderSetup( &font->GetTexture(), BlendMode::OPAQUE, Mat44() );
 					g_engine->m_render->DrawVertexArray( tempVerts );
 				}
 				else
@@ -470,15 +478,15 @@ void DebugAddBasis( const Mat44& transform, float duration, float length, float 
 void DebugAddWorldBasis( const Mat44& transform, float duration, DebugRenderMode mode /*= DebugRenderMode::USE_DEPTH */ )
 {
 	Vec3 start = transform.GetTranslation3D();
-	Vec3 iEnd = start + Vec3( 1.5f, 0.f, 0.f );
+	Vec3 iEnd = start + Vec3( 3.f, 0.f, 0.f );
 	Rgba8 iColor = Rgba8::RED;
 	DebugAddWorldArrow( start, iEnd, 0.25f, duration, iColor, iColor, mode );
 
-	Vec3 jEnd = start + Vec3( 0.f, 1.5f, 0.f );
+	Vec3 jEnd = start + Vec3( 0.f, 3.f, 0.f );
 	Rgba8 jColor = Rgba8::GREEN;
 	DebugAddWorldArrow( start, jEnd, 0.25f, duration, jColor, jColor, mode );
 
-	Vec3 kEnd = start + Vec3( 0.f, 0.f, 1.5f );
+	Vec3 kEnd = start + Vec3( 0.f, 0.f, 3.f );
 	Rgba8 kColor = Rgba8::BLUE;
 	DebugAddWorldArrow( start, kEnd, 0.25f, duration, kColor, kColor, mode );
 }
@@ -486,7 +494,8 @@ void DebugAddWorldBasis( const Mat44& transform, float duration, DebugRenderMode
 //-----------------------------------------------------------------------------------------------
 void DebugAddWorldText( const std::string& text, const Mat44& transform, float textHeight, const Vec2& alignment, float duration, const Rgba8& startColor /*= Rgba8::WHITE*/, const Rgba8& endColor /*= Rgba8::WHITE*/, DebugRenderMode mode /*= DebugRenderMode::USE_DEPTH */ )
 {
-	DebugShape* worldText = new DebugShape( transform.GetTranslation3D(), EulerAngles(), duration, startColor, endColor, mode, RasterizerMode::SOLID_CULL_BACK, true, transform);
+	EulerAngles orientation = transform.GetEulerAngles();
+	DebugShape* worldText = new DebugShape( transform.GetTranslation3D(), orientation, duration, startColor, endColor, mode, RasterizerMode::SOLID_CULL_NONE, true );
 	BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Images/SquirrelFixedFont" );
 	font->AddVertsForText3DAtOriginXForward( worldText->m_verts, Vec3(), textHeight, text, startColor, 1.f, alignment);
 	debugShapes.push_back( worldText );
@@ -500,7 +509,7 @@ void DebugAddWorldText( const std::string& text, const Mat44& transform, float t
 void DebugAddWorldBillboardText( const std::string& text, const Vec3& origin, float textHeight, const Vec2& alignment, float duration, const Rgba8& startColor /*= Rgba8::WHITE*/, const Rgba8& endColor /*= Rgba8::WHITE*/, DebugRenderMode mode /*= DebugRenderMode::USE_DEPTH */ )
 {
 	Vec3 center = origin;
-	DebugShape* worldText = new DebugShape( center, EulerAngles(), duration, startColor, endColor, mode, RasterizerMode::SOLID_CULL_BACK, true );
+	DebugShape* worldText = new DebugShape( center, EulerAngles(), duration, startColor, endColor, mode, RasterizerMode::SOLID_CULL_NONE, true, true );
 	BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Images/SquirrelFixedFont" );
 	font->AddVertsForText3DAtOriginXForward( worldText->m_verts, Vec3(), textHeight, text, startColor, 1.f, alignment );
 	debugShapes.push_back( worldText );
@@ -515,7 +524,6 @@ void DebugAddScreenText( const std::string& text, const AABB2& box, float textHe
 {
 	BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Images/SquirrelFixedFont" );
 	DebugShape* screenText = new DebugShape( Vec3(), EulerAngles(), duration, startColor, endColor );
-
 
 	if( duration != 0.f )
 	{

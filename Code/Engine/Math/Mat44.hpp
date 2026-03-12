@@ -5,6 +5,7 @@
 struct Vec2;
 struct Vec3;
 struct Vec4;
+struct EulerAngles;
 
 //----------------------------------------------------------------------------------------------
 struct Mat44
@@ -52,6 +53,7 @@ struct Mat44
 	Vec4 const	GetKBasis4D() const;
 	Vec4 const	GetTranslation4D() const;
 	Mat44 const GetOrthonormalInverse() const;
+	EulerAngles const	GetEulerAngles() const;
 
 	void	SetTranslation2D( Vec2 const& translationXY );
 	void	SetTranslation3D( Vec3 const& translationXYZ );
