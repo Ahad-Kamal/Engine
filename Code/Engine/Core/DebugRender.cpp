@@ -55,6 +55,7 @@ struct DebugConfig
 //-----------------------------------------------------------------------------------------------
 static DebugConfig debugConfig;
 static std::vector<DebugShape*> debugShapes;
+static std::vector<DebugShape*> debugScreenText;
 static std::vector<DebugShape*> debugScreenTextPerm;
 static std::vector<DebugShape*> debugScreenTextTemp;
 
@@ -287,6 +288,19 @@ void DebugRenderScreen( const Camera& camera )
 	g_engine->m_render->BeginCamera( camera );
 	BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Images/SquirrelFixedFont" );
 
+	for( unsigned int debugIndex = 0; debugIndex < debugScreenText.size(); debugIndex++ )
+	{
+		if( debugScreenText[ debugIndex ] == nullptr )
+		{
+			continue;
+		}
+
+		std::vector<Vertex> tempVerts = debugScreenText[ debugIndex ]->m_verts;
+
+		g_engine->m_render->RenderSetup( &font->GetTexture(), BlendMode::OPAQUE, Mat44() );
+		g_engine->m_render->DrawVertexArray( tempVerts );
+	}
+
 	for( unsigned int debugIndex = 0; debugIndex < debugScreenTextPerm.size(); debugIndex++ )
 	{
 		if( debugScreenTextPerm[ debugIndex ] == nullptr )
@@ -342,6 +356,19 @@ void DebugRenderEndFrame()
 			debugScreenTextTemp.erase( debugScreenTextTemp.begin() + debugIndex );
 		}
 	}
+
+	for( unsigned int debugIndex = 0; debugIndex < debugScreenText.size(); debugIndex++ )
+	{
+		if( debugScreenText[ debugIndex ] == nullptr )
+		{
+			continue;
+		}
+
+		if( debugScreenText[ debugIndex ]->m_timer.HasPeriodElapsed() )
+		{
+			debugScreenText.erase( debugScreenText.begin() + debugIndex );
+		}
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -350,7 +377,7 @@ void DebugAddWorldSphere( const Vec3& center, float radius, float duration, cons
 	DebugShape* sphere = new DebugShape( center, EulerAngles(), duration, startColor, endColor, mode, RasterizerMode::SOLID_CULL_BACK );
 	AddVertsForSphere( sphere->m_verts, center, radius , 32, 16, startColor );
 	debugShapes.push_back( sphere );
-	if( duration >= 0 )
+	if( duration >= 0.f )
 	{
 		sphere->m_timer.Start();
 	}
@@ -362,7 +389,7 @@ void DebugAddWorldWireSphere( const Vec3& center, float radius, float duration, 
 	DebugShape* wireSphere = new DebugShape( center, EulerAngles(), duration, startColor, endColor, mode, RasterizerMode::WIREFRAME_CULL_NONE );
 	AddVertsForSphere( wireSphere->m_verts, center, radius, 32, 16, startColor );
 	debugShapes.push_back( wireSphere );
-	if( duration >= 0 )
+	if( duration >= 0.f )
 	{
 		wireSphere->m_timer.Start();
 	}
@@ -386,7 +413,7 @@ void DebugAddWorldWireCylinder( const Vec3& start, const Vec3& end, float radius
 	DebugShape* wireCylinder = new DebugShape( Vec3(), EulerAngles(), duration, startColor, endColor, mode, RasterizerMode::WIREFRAME_CULL_NONE);
 	AddVertsForCylinder3D( wireCylinder->m_verts, start, end, radius, 32, startColor );
 	debugShapes.push_back( wireCylinder );
-	if( duration >= 0 )
+	if( duration >= 0.f )
 	{ 
 		wireCylinder->m_timer.Start();
 	}
@@ -398,7 +425,7 @@ void DebugAddWorldArrow( const Vec3& start, const Vec3& end, float radius, float
 	DebugShape* arrow = new DebugShape( Vec3(), EulerAngles(), duration, startColor, endColor, mode, RasterizerMode::SOLID_CULL_BACK);
 	AddVertsForArrow3D( arrow->m_verts, start, end, radius, 32, startColor );
 	debugShapes.push_back( arrow );
-	if( duration >= 0 )
+	if( duration >= 0.f )
 	{
 		arrow->m_timer.Start();
 	}
@@ -410,7 +437,7 @@ void DebugAddWorldWireArrow( const Vec3& start, const Vec3& end, float radius, f
 	DebugShape* arrow = new DebugShape( Vec3(), EulerAngles(), duration, startColor, endColor, mode, RasterizerMode::WIREFRAME_CULL_NONE );
 	AddVertsForArrow3D( arrow->m_verts, start, end, radius, 32, startColor );
 	debugShapes.push_back( arrow );
-	if( duration >= 0 )
+	if( duration >= 0.f )
 	{
 		arrow->m_timer.Start();
 	}
@@ -463,7 +490,7 @@ void DebugAddWorldText( const std::string& text, const Mat44& transform, float t
 	BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Images/SquirrelFixedFont" );
 	font->AddVertsForText3DAtOriginXForward( worldText->m_verts, Vec3(), textHeight, text, startColor, 1.f, alignment);
 	debugShapes.push_back( worldText );
-	if( duration >= 0 )
+	if( duration >= 0.f )
 	{
 		worldText->m_timer.Start();
 	}
@@ -477,7 +504,7 @@ void DebugAddWorldBillboardText( const std::string& text, const Vec3& origin, fl
 	BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Images/SquirrelFixedFont" );
 	font->AddVertsForText3DAtOriginXForward( worldText->m_verts, Vec3(), textHeight, text, startColor, 1.f, alignment );
 	debugShapes.push_back( worldText );
-	if( duration >= 0 )
+	if( duration >= 0.f )
 	{
 		worldText->m_timer.Start();
 	}
@@ -489,21 +516,33 @@ void DebugAddScreenText( const std::string& text, const AABB2& box, float textHe
 	BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Images/SquirrelFixedFont" );
 	DebugShape* screenText = new DebugShape( Vec3(), EulerAngles(), duration, startColor, endColor );
 
-	int lineIndex = (int)debugScreenTextPerm.size() + (int)debugScreenTextTemp.size();
-	AABB2 shiftedBox = box;
-	float offset = textHeight * lineIndex;
-	shiftedBox.Translate( Vec2( 0.f, -offset ) );
 
-	font->AddVertsForTextInBox2D( screenText->m_verts, text, shiftedBox, textHeight, startColor, 1.f, alignment );
+	if( duration != 0.f )
+	{
+		int lineIndex = (int)debugScreenTextPerm.size() + (int)debugScreenTextTemp.size();
+		AABB2 shiftedBox = box;
+		float offset = textHeight * lineIndex;
+		shiftedBox.Translate( Vec2( 0.f, -offset ) );
+		font->AddVertsForTextInBox2D( screenText->m_verts, text, shiftedBox, textHeight, startColor, 1.f, alignment );
+	}
+	else
+	{
+		font->AddVertsForTextInBox2D( screenText->m_verts, text, box, textHeight, startColor, 1.f, alignment );
+	}
 
-	if( duration >= 0 )
+	if( duration > 0.f )
 	{
 		debugScreenTextTemp.push_back( screenText );
 		screenText->m_timer.Start();
 	}
-	else
+	else if( duration < 0.f )
 	{
 		debugScreenTextPerm.push_back( screenText );
+	}
+	else
+	{
+		debugScreenText.push_back( screenText );
+		screenText->m_timer.Start();
 	}
 }
 
