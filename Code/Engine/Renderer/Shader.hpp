@@ -16,6 +16,14 @@ struct ShaderConfig
 };
 
 //-----------------------------------------------------------------------------------------------
+enum class VertexType
+{
+	VERTEX_PCU,
+	VERTEX_PCUTBN,
+	COUNT
+};
+
+//-----------------------------------------------------------------------------------------------
 class Shader
 {
 	friend class Renderer;
@@ -29,6 +37,7 @@ public:
 
 private:
 	ShaderConfig m_config;
+	VertexType m_vertexType = VertexType::VERTEX_PCU;
 	ID3D11VertexShader* m_vertexShader = nullptr;
 	ID3D11PixelShader* m_pixelShader = nullptr;
 	ID3D11InputLayout* m_inputLayout = nullptr;

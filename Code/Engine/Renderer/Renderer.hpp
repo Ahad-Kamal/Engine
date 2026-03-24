@@ -119,8 +119,9 @@ public:
 	void SetDepthMode( DepthMode depthMode );
 	void SetDepthStateIfChanged();
 
-	Shader* CreateShader( char const* shaderName );
-	Shader* CreateShader( char const* shaderName, char const* shaderSource );
+	Shader* CreateOrGetShader( const char* shaderName, VertexType vertexType = VertexType::VERTEX_PCU );
+	Shader* CreateShader( char const* shaderName, VertexType vertexType = VertexType::VERTEX_PCU );
+	Shader* CreateShader( char const* shaderName, char const* shaderSource, VertexType = VertexType::VERTEX_PCU  );
 	bool CompileShaderToByteCode( std::vector<unsigned char>& outByteCode, char const* name,
 		char const* source, char const* entryPoint, char const* target );
 	void BindShader( Shader* shader );
@@ -141,6 +142,7 @@ private:
 	Texture* CreateTextureFromImage( const Image& image, const char* name );
 	BitmapFont* GetBitmapFontFromFileName( char const* bitmapFontFilePathWithNoExtension );
 	BitmapFont* CreateBitmapFontFromFile( char const* bitmapFontFilePathWithNoExtension );
+	Shader* GetShaderFromFileName( char const* imageFilePath );
 
 	void CreateBlendStates();
 	void CreateSamplerStates();

@@ -4,6 +4,7 @@
 #include "Engine/Renderer/BitmapFont.hpp"
 #include "Engine/Renderer/VertexBuffer.hpp"
 #include "Engine/Renderer/DefaultShader.hpp"
+#include "Engine/Renderer/Shader.hpp"
 #include "Engine/Core/Engine.hpp"
 #include "Engine/Core/Vertex.hpp"
 #include "Engine/Core/Image.hpp"
@@ -664,6 +665,19 @@ BitmapFont* Renderer::CreateBitmapFontFromFile( char const* bitmapFontFilePathWi
 	return newFont;
 }
 
+//-----------------------------------------------------------------------------------------------
+Shader* Renderer::GetShaderFromFileName( char const* imageFilePath )
+{
+	for( unsigned int shaderIndex = 0; shaderIndex < m_loadedShaders.size(); shaderIndex++ )
+	{
+		if( m_loadedShaders[ shaderIndex ]->GetName() == imageFilePath )
+		{
+			return m_loadedShaders[ shaderIndex ];
+		}
+	}
+
+	return nullptr;
+}
 
 //-----------------------------------------------------------------------------------------------
 void Renderer::BindTexture( Texture* texture )
@@ -773,12 +787,26 @@ void Renderer::SetDepthStateIfChanged()
 }
 
 //-----------------------------------------------------------------------------------------------
-Shader* Renderer::CreateShader( char const* shaderName, char const* shaderSource )
+Shader* Renderer::CreateOrGetShader( const char* shaderName, VertexType vertexType /*= VertexType::VERTEX_PCU */ )
+{
+	Shader* existingShader = GetShaderFromFileName( shaderName );
+	if( existingShader )
+	{
+		return existingShader;
+	}
+	
+	Shader* newShader = CreateShader( shaderName, vertexType );
+	return newShader;
+}
+
+//-----------------------------------------------------------------------------------------------
+Shader* Renderer::CreateShader( char const* shaderName, char const* shaderSource, VertexType vertexType /*= VertexType::Vertex_PCU*/ )
 {
 	ShaderConfig config;
 	config.m_name = shaderName;
 
 	Shader* shader = new Shader( config );
+	shader->m_vertexType = vertexType;
 
 	// Compile vertex shader
 	std::vector<uint8_t> vertexShaderBytes;
@@ -810,33 +838,61 @@ Shader* Renderer::CreateShader( char const* shaderName, char const* shaderSource
 		ERROR_AND_DIE( "Could not create pixel shader." );
 	}
 
-	// Create Input Layout
-	D3D11_INPUT_ELEMENT_DESC inputElementDesc[] = {
-		{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT,
-		0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0},
-		{"COLOR", 0, DXGI_FORMAT_R8G8B8A8_UNORM,
-		0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
-		{"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,
-		0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
-	};
-
-	UINT numElements = ARRAYSIZE( inputElementDesc );
-	hr = m_device->CreateInputLayout(
-		inputElementDesc, numElements,
-		vertexShaderBytes.data(),
-		vertexShaderBytes.size(),
-		&shader->m_inputLayout
-	);
-	if( !SUCCEEDED( hr ) )
+	if( vertexType == VertexType::VERTEX_PCU )
 	{
-		ERROR_AND_DIE( "Could not create vertex layout." );
+		// Create Input Layout
+		D3D11_INPUT_ELEMENT_DESC inputElementDesc[] = {
+			{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0},
+			{"COLOR", 0, DXGI_FORMAT_R8G8B8A8_UNORM, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+			{"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+		};
+
+		UINT numElements = ARRAYSIZE( inputElementDesc );
+		hr = m_device->CreateInputLayout(
+			inputElementDesc, numElements,
+			vertexShaderBytes.data(),
+			vertexShaderBytes.size(),
+			&shader->m_inputLayout
+		);
+		if( !SUCCEEDED( hr ) )
+		{
+			ERROR_AND_DIE( "Could not create vertex layout: Vertex_PCU." );
+		}
 	}
+	else if( vertexType == VertexType::VERTEX_PCUTBN )
+	{
+		D3D11_INPUT_ELEMENT_DESC inputElementDesc[] = {
+			{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0},
+			{"COLOR", 0, DXGI_FORMAT_R8G8B8A8_UNORM, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+			{"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+			{"TANGENT", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+			{"BITANGENT", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+			{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0}
+		};
+
+		UINT numElements = ARRAYSIZE( inputElementDesc );
+		hr = m_device->CreateInputLayout(
+			inputElementDesc, numElements,
+			vertexShaderBytes.data(),
+			vertexShaderBytes.size(),
+			&shader->m_inputLayout
+		);
+		if( !SUCCEEDED( hr ) )
+		{
+			ERROR_AND_DIE( "Could not create vertex layout: Vertex_PCUTBN." );
+		}
+	}
+	else
+	{
+		ERROR_AND_DIE( "Create Shader: Invalid Vertex Type." );
+	}
+
 
 	return shader;
 }
 
 //-----------------------------------------------------------------------------------------------
-Shader* Renderer::CreateShader( char const* shaderName )
+Shader* Renderer::CreateShader( char const* shaderName, VertexType vertexType /*= VertexType::Vertex_PCU*/ )
 {
 	std::string fileName = shaderName;
 	fileName.append( ".hlsl" );
@@ -845,6 +901,7 @@ Shader* Renderer::CreateShader( char const* shaderName )
 	FileReadToString( shaderSource, fileName );
 
 	Shader* shader = CreateShader( shaderName, shaderSource.c_str() );
+	shader->m_vertexType = vertexType;
 	return shader;
 }
 

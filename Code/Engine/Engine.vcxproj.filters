@@ -366,5 +366,8 @@
     <ClInclude Include="Core\DebugRender.hpp">
       <Filter>Core</Filter>
     </ClInclude>
+    <ClInclude Include="Core\Vertex_PCUTBN.hpp">
+      <Filter>Core</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

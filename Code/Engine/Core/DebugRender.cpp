@@ -175,7 +175,7 @@ void DebugRenderWorld( [[maybe_unused]] const Camera& camera )
 
 				if( debugShapes[ debugIndex ]->m_isText )
 				{
-					BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Images/SquirrelFixedFont" );
+					BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Fonts/SquirrelFixedFont" );
 
 					std::vector<Vertex> tempVerts = debugShapes[ debugIndex ]->m_verts;
 					Mat44 transform = GetBillboardTransform( BillboardType::FULL_OPPOSING, camera.GetCameraToWorldTransform(), debugShapes[ debugIndex ]->m_position );
@@ -206,7 +206,7 @@ void DebugRenderWorld( [[maybe_unused]] const Camera& camera )
 
 				if( debugShapes[ debugIndex ]->m_isText )
 				{
-					BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Images/SquirrelFixedFont" );
+					BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Fonts/SquirrelFixedFont" );
 
 					std::vector<Vertex> tempVerts = debugShapes[ debugIndex ]->m_verts;
 
@@ -243,7 +243,7 @@ void DebugRenderWorld( [[maybe_unused]] const Camera& camera )
 				
 				if( debugShapes[ debugIndex ]->m_isText )
 				{
-					BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Images/SquirrelFixedFont" );
+					BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Fonts/SquirrelFixedFont" );
 
 					std::vector<Vertex> tempVerts = debugShapes[ debugIndex ]->m_verts;
 					Mat44 transform = GetBillboardTransform( BillboardType::FULL_OPPOSING, camera.GetCameraToWorldTransform(), debugShapes[ debugIndex ]->m_position );
@@ -294,7 +294,7 @@ void DebugRenderScreen( const Camera& camera )
 	}
 
 	g_engine->m_render->BeginCamera( camera );
-	BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Images/SquirrelFixedFont" );
+	BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Fonts/SquirrelFixedFont" );
 
 	for( unsigned int debugIndex = 0; debugIndex < debugScreenText.size(); debugIndex++ )
 	{
@@ -496,7 +496,7 @@ void DebugAddWorldText( const std::string& text, const Mat44& transform, float t
 {
 	EulerAngles orientation = transform.GetEulerAngles();
 	DebugShape* worldText = new DebugShape( transform.GetTranslation3D(), orientation, duration, startColor, endColor, mode, RasterizerMode::SOLID_CULL_NONE, true );
-	BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Images/SquirrelFixedFont" );
+	BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Fonts/SquirrelFixedFont" );
 	font->AddVertsForText3DAtOriginXForward( worldText->m_verts, Vec3(), textHeight, text, startColor, 1.f, alignment);
 	debugShapes.push_back( worldText );
 	if( duration >= 0.f )
@@ -510,7 +510,7 @@ void DebugAddWorldBillboardText( const std::string& text, const Vec3& origin, fl
 {
 	Vec3 center = origin;
 	DebugShape* worldText = new DebugShape( center, EulerAngles(), duration, startColor, endColor, mode, RasterizerMode::SOLID_CULL_NONE, true, true );
-	BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Images/SquirrelFixedFont" );
+	BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Fonts/SquirrelFixedFont" );
 	font->AddVertsForText3DAtOriginXForward( worldText->m_verts, Vec3(), textHeight, text, startColor, 1.f, alignment );
 	debugShapes.push_back( worldText );
 	if( duration >= 0.f )
@@ -522,7 +522,7 @@ void DebugAddWorldBillboardText( const std::string& text, const Vec3& origin, fl
 //-----------------------------------------------------------------------------------------------
 void DebugAddScreenText( const std::string& text, const AABB2& box, float textHeight, const Vec2& alignment, float duration, const Rgba8& startColor /*= Rgba8::WHITE*/, const Rgba8& endColor /*= Rgba8::WHITE */ )
 {
-	BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Images/SquirrelFixedFont" );
+	BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Fonts/SquirrelFixedFont" );
 	DebugShape* screenText = new DebugShape( Vec3(), EulerAngles(), duration, startColor, endColor );
 
 	if( duration != 0.f )
@@ -557,7 +557,7 @@ void DebugAddScreenText( const std::string& text, const AABB2& box, float textHe
 //-----------------------------------------------------------------------------------------------
 void DebugAddMessage( const std::string& text, float duration, const Rgba8& startColor /*= Rgba8::WHITE*/, const Rgba8& endColor /*= Rgba8::WHITE */ )
 {
-	BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Images/SquirrelFixedFont" );
+	BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Fonts/SquirrelFixedFont" );
 	DebugShape* screenText = new DebugShape( Vec3(), EulerAngles(), duration, startColor, endColor );
 
 	font->AddVertsForText2D( screenText->m_verts, Vec2(), 10.f, text, startColor, 1.f );
