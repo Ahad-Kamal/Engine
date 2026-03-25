@@ -2,6 +2,7 @@
 #include "Engine/Renderer/BitmapFont.hpp"
 #include "Engine/Renderer/Shader.hpp"
 #include "Engine/Renderer/VertexBuffer.hpp"
+#include "Engine/Renderer/IndexBuffer.hpp"
 #include "Engine/Renderer/ConstantBuffer.hpp"
 #include "Engine/Core/Image.hpp"
 #include "Engine/Math/Mat44.hpp"
@@ -103,7 +104,10 @@ public:
 	void RenderSetup(  Texture* texture = nullptr, BlendMode blendMode = BlendMode::OPAQUE, Mat44 const& modelToWorld = Mat44(), Rgba8 const& color = Rgba8::WHITE );
 	void DrawVertexArray( int numVertexes, Vertex const* vertexes );	
 	void DrawVertexArray( std::vector<Vertex> const& verts );
+	void DrawVertexArray( std::vector<Vertex> const& verts, std::vector<unsigned int> const& indexes );
+	void DrawVertexArray( int numVertexes, int numIndexes, Vertex const* vertexes, unsigned int const* indexes );
 	void DrawVertexBuffer( VertexBuffer* vbo, unsigned int vertexCount );
+	void DrawIndexedVertexBuffer( VertexBuffer* vbo, IndexBuffer* ibo, unsigned int indexCount );
 
 	Texture* CreateOrGetTextureFromFile( char const* imageFilePath );
 	BitmapFont* CreateOrGetBitmapFont( char const* bitmapFontFilePathWithNoExtension );
@@ -127,8 +131,11 @@ public:
 	void BindShader( Shader* shader );
 
 	VertexBuffer* CreateVertexBuffer( const unsigned int size, unsigned int stride );
+	IndexBuffer* CreateIndexBuffer( const unsigned int size );
 	void CopyCPUToGPU( const void* data, unsigned int size, VertexBuffer* vbo );
+	void CopyCPUToGPU( const void* data, unsigned int size, IndexBuffer* ibo );
 	void BindVertexBuffer( VertexBuffer* vbo );
+	void BindIndexBuffer( IndexBuffer* ibo );
 
 	ConstantBuffer* CreateConstantBuffer( const unsigned int size );
 	void CopyCPUToGPU( const void* data, unsigned int size, ConstantBuffer* cbo );
@@ -158,6 +165,7 @@ protected:
 	Shader* m_currentShader = nullptr;
 	Texture* m_defaultTexture = nullptr;
 	VertexBuffer* m_immediateVBO = nullptr;
+	IndexBuffer* m_immediateIBO = nullptr;
 	ConstantBuffer* m_cameraCBO = nullptr;
 	ConstantBuffer* m_modelCBO = nullptr;
 

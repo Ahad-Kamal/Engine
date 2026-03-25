@@ -8,7 +8,8 @@
 struct AABB3;
 struct OBB2;
 struct Mat44;
-typedef  std::vector<Vertex> VertexList;
+typedef std::vector<Vertex> VertexList;
+typedef	std::vector<unsigned int> IndexList; 
 
 //-----------------------------------------------------------------------------------------------
 constexpr int DISC_VERTS = 3 * 32;
@@ -33,7 +34,12 @@ AABB2 GetVertexBounds2D( const VertexList& verts );
 //-----------------------------------------------------------------------------------------------
 void AddVertsForQuad3D( VertexList& verts, const Vec3& bottomLeft, const Vec3& bottomRight,
 	const Vec3& topRight, const Vec3& topLeft, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
-void AddVertsForCube( VertexList& verts, const AABB3& bounds, const Rgba8& color = Rgba8::WHITE, const AABB2 UVs = AABB2::ZERO_TO_ONE );
+void AddVertsForQuad3D( VertexList& verts, IndexList& indexes, const Vec3& bottomLeft, const Vec3& bottomRight,
+	const Vec3& topRight, const Vec3& topLeft, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
+void AddVertsForCube( VertexList& verts, const AABB3& bounds, 
+	const Rgba8& color = Rgba8::WHITE, const AABB2 UVs = AABB2::ZERO_TO_ONE );
+void AddVertsForCube( VertexList& verts, IndexList& indexes, AABB3& bounds,
+	const Rgba8& color = Rgba8::WHITE, const AABB2 UVs = AABB2::ZERO_TO_ONE );
 void AddVertsForSphere( VertexList& verts, const Vec3& center, float radius, int numSlices = 32,
 	int numStacks = 16, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
 void AddVertsForCylinder3D( VertexList& verts, const Vec3& start, const Vec3& end, float radius,

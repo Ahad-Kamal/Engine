@@ -195,6 +195,9 @@ void Renderer::DirectX11Startup()
 	unsigned int vertexSize = sizeof( Vertex );
 	m_immediateVBO = CreateVertexBuffer( 1, vertexSize );
 
+	// Create Index Buffer
+	m_immediateIBO = CreateIndexBuffer( 1 );
+
 	// Create Constant Buffer
 	m_cameraCBO = CreateConstantBuffer( sizeof( CameraConstants ) );
 	m_modelCBO = CreateConstantBuffer( sizeof( ModelConstants ) );
@@ -444,7 +447,7 @@ void Renderer::DrawVertexArray( int numVertexes, Vertex const* vertexes )
 	//}
 	//glEnd(); // GL_TRIANGLES
 
-	CopyCPUToGPU( vertexes, numVertexes * sizeof( Vertex ), m_immediateVBO);
+	CopyCPUToGPU( vertexes, numVertexes * sizeof( Vertex ), m_immediateVBO );
 	DrawVertexBuffer( m_immediateVBO, numVertexes );
 }
 
@@ -455,11 +458,34 @@ void Renderer::DrawVertexArray( std::vector<Vertex> const& verts )
 }
 
 //-----------------------------------------------------------------------------------------------
+void Renderer::DrawVertexArray( int numVertexes, int numIndexes, Vertex const* vertexes, unsigned int const* indexes )
+{
+	CopyCPUToGPU( vertexes, numVertexes * sizeof( Vertex ), m_immediateVBO );
+	CopyCPUToGPU( indexes, numIndexes * sizeof( unsigned int ), m_immediateIBO );
+	DrawIndexedVertexBuffer( m_immediateVBO, m_immediateIBO, numIndexes );
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::DrawVertexArray( std::vector<Vertex> const& verts, std::vector<unsigned int> const& indexes )
+{
+	DrawVertexArray( static_cast<int>( verts.size() ), static_cast<int>( indexes.size() ), verts.data(), indexes.data() );
+}
+
+//-----------------------------------------------------------------------------------------------
 void Renderer::DrawVertexBuffer( VertexBuffer* vbo, unsigned int vertexCount )
 {
 	// Draw
 	BindVertexBuffer( vbo );
 	m_deviceContext->Draw( vertexCount, 0 );
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::DrawIndexedVertexBuffer( VertexBuffer* vbo, IndexBuffer* ibo, unsigned int indexCount )
+{
+	// Draw
+	BindVertexBuffer( vbo );
+	BindIndexBuffer( ibo );
+	m_deviceContext->DrawIndexed( indexCount, 0, 0 );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -973,6 +999,15 @@ VertexBuffer* Renderer::CreateVertexBuffer( const unsigned int size, unsigned in
 }
 
 //-----------------------------------------------------------------------------------------------
+IndexBuffer* Renderer::CreateIndexBuffer( const unsigned int size )
+{
+	IndexBuffer* indexBuffer = new IndexBuffer( m_device, size );
+	indexBuffer->Create();
+
+	return indexBuffer;
+}
+
+//-----------------------------------------------------------------------------------------------
 void Renderer::CopyCPUToGPU( const void* data, unsigned int size, VertexBuffer* vbo )
 {
 	if( size > vbo->GetSize() )
@@ -993,11 +1028,37 @@ void Renderer::CopyCPUToGPU( const void* data, unsigned int size, VertexBuffer* 
 }
 
 //-----------------------------------------------------------------------------------------------
+void Renderer::CopyCPUToGPU( const void* data, unsigned int size, IndexBuffer* ibo )
+{
+	if( size > ibo->GetSize() )
+	{
+		ibo->Resize( size );
+	}
+
+	// Copy vertices
+	D3D11_MAPPED_SUBRESOURCE resource;
+	HRESULT hr = m_deviceContext->Map( ibo->m_buffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &resource );
+	if( !SUCCEEDED( hr ) )
+	{
+		ERROR_AND_DIE( "Failed to map vertex buffer" );
+	}
+
+	memcpy( resource.pData, data, size );
+	m_deviceContext->Unmap( ibo->m_buffer, 0 );
+}
+
+//-----------------------------------------------------------------------------------------------
 void Renderer::BindVertexBuffer( VertexBuffer* vbo )
 {
 	UINT startOffset = 0;
 	m_deviceContext->IASetVertexBuffers( 0, 1, &vbo->m_buffer, &vbo->m_stride, &startOffset );
 	m_deviceContext->IASetPrimitiveTopology( D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST );
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::BindIndexBuffer( IndexBuffer* ibo )
+{
+	m_deviceContext->IASetIndexBuffer( ibo->m_buffer, DXGI_FORMAT_R32_UINT, 0 );
 }
 
 //-----------------------------------------------------------------------------------------------
