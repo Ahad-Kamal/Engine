@@ -17,6 +17,7 @@ struct Rgba8;
 struct Vec2;
 struct IntVec2;
 struct Vec3;
+struct IntVec3;
 
 //-----------------------------------------------------------------------------------------------
 int ParseXmlAttribute( XmlElement const& element, char const* attributeName, int defaultValue );
@@ -26,7 +27,7 @@ float ParseXmlAttribute( XmlElement const& element, char const* attributeName, f
 Rgba8 ParseXmlAttribute( XmlElement const& element, char const* attributeName, Rgba8 const& defaultValue );
 Vec2 ParseXmlAttribute( XmlElement const& element, char const* attributeName, Vec2 const& defaultValue );
 IntVec2 ParseXmlAttribute( XmlElement const& element, char const* attributeName, IntVec2 const& defaultValue );
-Vec3 ParseXmlAttribute( XmlElement const& element, char const* attributeName, Vec3 const& defaultValue );
+IntVec3 ParseXmlAttribute( XmlElement const& element, char const* attributeName, IntVec3 const& defaultValue );
 std::string ParseXmlAttribute( XmlElement const& element, char const* attributeName, std::string const& defaultValue );
 std::string ParseXmlAttribute( XmlElement const& element, char const* attributeName, char const* defaultValue );
 Strings ParseXmlAttribute( XmlElement const& element, char const* attributeName, Strings const& defaultValues, char delimiter = ',' );

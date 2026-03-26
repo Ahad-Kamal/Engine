@@ -4,6 +4,7 @@
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Math/IntVec2.hpp"
 #include "Engine/Math/Vec3.hpp"
+#include "Engine/Math/IntVec3.hpp"
 
 
 //-----------------------------------------------------------------------------------------------
@@ -142,6 +143,26 @@ Vec3 ParseXmlAttribute( XmlElement const& element, char const* attributeName, Ve
 
 	Vec3 vec = Vec3::MakeFromText( value );
 	return vec;
+}
+
+//-----------------------------------------------------------------------------------------------
+IntVec3 ParseXmlAttribute( XmlElement const& element, char const* attributeName, IntVec3 const& defaultValue )
+{
+	const XmlAttribute* attribute = element.FindAttribute( attributeName );
+
+	if( !attribute )
+	{
+		return defaultValue;
+	}
+
+	char const* value = attribute->Value();
+	if( !value )
+	{
+		return defaultValue;
+	}
+
+	IntVec3 intVec = IntVec3::MakeFromText( value );
+	return intVec;
 }
 
 //-----------------------------------------------------------------------------------------------

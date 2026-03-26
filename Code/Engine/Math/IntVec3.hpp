@@ -1,0 +1,19 @@
+#pragma once
+
+
+//-----------------------------------------------------------------------------------------------
+struct IntVec3
+{
+public:
+	int x = 0;
+	int y = 0;
+	int z = 0;
+
+	~IntVec3() {}												// destructor (do nothing)
+	IntVec3() {}												// default constructor (do nothing)
+	IntVec3( IntVec3 const& copyFrom );							// copy constructor (from another vec3)
+	explicit IntVec3( int initialX, int initialY, int initialZ = 0.f );		// explicit constructor (from x, y, z)
+
+	// Static methods (creation functions)
+	static IntVec3 const MakeFromText( char const* text );
+};

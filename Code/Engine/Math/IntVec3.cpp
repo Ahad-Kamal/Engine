@@ -1,0 +1,36 @@
+#include "Engine/Math/IntVec3.hpp"
+#include "Engine/Core/StringUtils.hpp"
+#include "Engine/Core/ErrorWarningAssert.hpp"
+
+
+//-----------------------------------------------------------------------------------------------
+IntVec3::IntVec3( IntVec3 const& copyFrom )
+	: x( copyFrom.x )
+	, y( copyFrom.y )
+	, z( copyFrom.z )
+{
+}
+
+//-----------------------------------------------------------------------------------------------
+IntVec3::IntVec3( int initialX, int initialY, int initialZ /*= 0.f */ )
+	: x( initialX )
+	, y( initialY )
+	, z( initialZ )
+{
+}
+
+//-----------------------------------------------------------------------------------------------
+IntVec3 const IntVec3::MakeFromText( char const* text )
+{
+	std::vector<std::string> splitText = SplitStringOnDelimiter( text, ',' );
+	GUARANTEE_OR_DIE( splitText.size() == 3, "Error Vec3 SetFromText: invalid input" );
+
+	char const* xValue = splitText[ 0 ].c_str();
+	char const* yValue = splitText[ 1 ].c_str();
+	char const* zValue = splitText[ 2 ].c_str();
+	int newX = static_cast<int>( atoi( xValue ) );
+	int newY = static_cast<int>( atoi( yValue ) );
+	int newZ = static_cast<int>( atoi( zValue ) );
+
+	return IntVec3( newX, newY, newZ );
+}
