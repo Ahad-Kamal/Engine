@@ -348,6 +348,38 @@ void AddVertsForQuad3D( VertexList& verts, IndexList& indexes, const Vec3& botto
 }
 
 //-----------------------------------------------------------------------------------------------
+void AddVertsForQuad3D( VertexPCUTBNList& verts, IndexList& indexes, const Vec3& bottomLeft, const Vec3& bottomRight, const Vec3& topRight, const Vec3& topLeft, const Rgba8& color /*= Rgba8::WHITE*/, const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
+{
+	Vertex_PCUTBN bL = Vertex( bottomLeft, color, UVs.m_mins );
+	Vertex_PCUTBN bR = Vertex( bottomRight, color, Vec2( UVs.m_maxs.x, UVs.m_mins.y ) );
+	Vertex_PCUTBN tR = Vertex( topRight, color, UVs.m_maxs );
+	Vertex_PCUTBN tL = Vertex( topLeft, color, Vec2( UVs.m_mins.x, UVs.m_maxs.y ) );
+
+	bL.m_normal = CrossProduct3D( ( bottomRight - bottomLeft ), ( topLeft - bottomLeft) ).GetNormalized();
+	bR.m_normal = CrossProduct3D( ( topRight - bottomRight ), ( bottomLeft - bottomRight) ).GetNormalized();
+	tR.m_normal = CrossProduct3D( ( topLeft - topRight ), ( bottomRight - topRight) ).GetNormalized();
+	bL.m_normal = CrossProduct3D( ( bottomLeft - topLeft ), ( topRight- topLeft) ).GetNormalized();
+
+	unsigned int startIndex = static_cast<unsigned int>( verts.size() );
+
+	verts.push_back( bL );
+	unsigned int bLVertIndex = startIndex;
+	verts.push_back( bR );
+	unsigned int bRVertIndex = startIndex + 1;
+	verts.push_back( tR );
+	unsigned int tRVertIndex = startIndex + 2;
+	verts.push_back( tL );
+	unsigned int tLVertIndex = startIndex + 3;
+
+	indexes.push_back( bLVertIndex );
+	indexes.push_back( bRVertIndex );
+	indexes.push_back( tRVertIndex );
+	indexes.push_back( bLVertIndex );
+	indexes.push_back( tRVertIndex );
+	indexes.push_back( tLVertIndex );
+}
+
+//-----------------------------------------------------------------------------------------------
 void AddVertsForCube( VertexList& verts, const AABB3& bounds, const Rgba8& color /*= Rgba8::WHITE*/, const AABB2 UVs /*= AABB2::ZERO_TO_ONE */ )
 {
 	// +X Face

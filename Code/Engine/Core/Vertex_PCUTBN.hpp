@@ -1,7 +1,8 @@
 #pragma once
-#include <Engine/Math/Vec3.hpp>
-#include "Rgba8.hpp"
-#include <Engine/Math/Vec2.hpp>
+#include "Engine/Math/Vec2.hpp"
+#include "Engine/Math/Vec3.hpp"
+#include "Engine/Core/Rgba8.hpp"
+#include "Engine/Core/Vertex.hpp"
 
 struct Vertex_PCUTBN
 {
@@ -19,7 +20,7 @@ struct Vertex_PCUTBN
 		, m_color( color )
 		, m_uvTexCoords( uvTexCoords )
 		, m_tangent( tangent )
-		, m_bitangent( m_bitangent )
+		, m_bitangent( bitangent )
 		, m_normal( normal )
 	{
 	}
@@ -34,8 +35,15 @@ struct Vertex_PCUTBN
 		, m_color( r, g, b, a )
 		, m_uvTexCoords( u, v )
 		, m_tangent( tx, ty, tz )
-		, m_bitangent( tx, ty, tz )
+		, m_bitangent( bx, by, bz )
 		, m_normal( nx, ny, nz )
+	{
+	}
+
+	Vertex_PCUTBN( Vertex const& copyFrom )
+		: m_position( copyFrom.m_pos )
+		, m_color( copyFrom.m_color )
+		, m_uvTexCoords( copyFrom.m_uvTexCoords )
 	{
 	}
 };

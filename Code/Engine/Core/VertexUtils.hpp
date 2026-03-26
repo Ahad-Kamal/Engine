@@ -1,5 +1,6 @@
 #pragma once
 #include "Engine/Core/Vertex.hpp"
+#include "Engine/Core/Vertex_PCUTBN.hpp"
 #include "Engine/Math/AABB2.hpp"
 #include <vector>
 #include <string>
@@ -9,6 +10,7 @@ struct AABB3;
 struct OBB2;
 struct Mat44;
 typedef std::vector<Vertex> VertexList;
+typedef std::vector<Vertex_PCUTBN> VertexPCUTBNList;
 typedef	std::vector<unsigned int> IndexList; 
 
 //-----------------------------------------------------------------------------------------------
@@ -48,3 +50,7 @@ void AddVertsForCone3D( VertexList& verts, const Vec3& start, const Vec3& end, f
 	int numSlices = 32, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
 void AddVertsForArrow3D( VertexList& verts, const Vec3& start, const Vec3& end, float radius,
 	int numSlices = 32, const Rgba8& color = Rgba8::WHITE );
+
+//-----------------------------------------------------------------------------------------------
+void AddVertsForQuad3D( VertexPCUTBNList& verts, IndexList& indexes, const Vec3& bottomLeft, const Vec3& bottomRight,
+	const Vec3& topRight, const Vec3& topLeft, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
