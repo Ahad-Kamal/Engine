@@ -19,6 +19,7 @@ public:
 
 	// Static methods (creation functions)
 	static Vec3 const MakeFromPolarDegrees( float pitchDegrees, float yawDegrees, float length = 1.f );
+	static Vec3 const MakeFromText( char const* text );
 
 	// Accessors (const methods)
 	float GetLength() const;

@@ -2,6 +2,8 @@
 #include "Engine/Math/MathUtils.hpp"
 #include "Engine/Math/Vec3.hpp"
 #include "Engine/Math/Vec2.hpp"
+#include "Engine/Core/StringUtils.hpp"
+#include "Engine/Core/ErrorWarningAssert.hpp"
 
 //-----------------------------------------------------------------------------------------------
 Vec3::Vec3( Vec3 const& copy )
@@ -34,6 +36,22 @@ Vec3 const Vec3::MakeFromPolarDegrees( float pitchDegrees, float yawDegrees, flo
 	float newX = length * CosDegrees( yawDegrees ) * CosDegrees( pitchDegrees );
 	float newY = length * SinDegrees( yawDegrees ) * CosDegrees( pitchDegrees );
 	float newZ = length * -SinDegrees( pitchDegrees );
+
+	return Vec3( newX, newY, newZ );
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec3 const Vec3::MakeFromText( char const* text )
+{
+	std::vector<std::string> splitText = SplitStringOnDelimiter( text, ',' );
+	GUARANTEE_OR_DIE( splitText.size() == 3, "Error Vec3 SetFromText: invalid input" );
+
+	char const* xValue = splitText[ 0 ].c_str();
+	char const* yValue = splitText[ 1 ].c_str();
+	char const* zValue = splitText[ 2 ].c_str();
+	float newX = static_cast<float>( atof( xValue ) );
+	float newY = static_cast<float>( atof( yValue ) );
+	float newZ = static_cast<float>( atof( zValue ) );
 
 	return Vec3( newX, newY, newZ );
 }

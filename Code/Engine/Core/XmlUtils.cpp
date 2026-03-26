@@ -3,7 +3,10 @@
 #include "Engine/Core/StringUtils.hpp"
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Math/IntVec2.hpp"
+#include "Engine/Math/Vec3.hpp"
 
+
+//-----------------------------------------------------------------------------------------------
 int ParseXmlAttribute( XmlElement const& element, char const* attributeName, int defaultValue )
 {
 	const XmlAttribute* attribute = element.FindAttribute( attributeName );
@@ -16,6 +19,7 @@ int ParseXmlAttribute( XmlElement const& element, char const* attributeName, int
 	return attribute->IntValue();
 }
 
+//-----------------------------------------------------------------------------------------------
 char ParseXmlAttribute( XmlElement const& element, char const* attributeName, char defaultValue )
 {
 	const XmlAttribute* attribute = element.FindAttribute( attributeName );
@@ -34,6 +38,7 @@ char ParseXmlAttribute( XmlElement const& element, char const* attributeName, ch
 	return value[ 0 ];
 }
 
+//-----------------------------------------------------------------------------------------------
 bool ParseXmlAttribute( XmlElement const& element, char const* attributeName, bool defaultValue )
 {
 	const XmlAttribute* attribute = element.FindAttribute( attributeName );
@@ -46,6 +51,7 @@ bool ParseXmlAttribute( XmlElement const& element, char const* attributeName, bo
 	return attribute->BoolValue();
 }
 
+//-----------------------------------------------------------------------------------------------
 float ParseXmlAttribute( XmlElement const& element, char const* attributeName, float defaultValue )
 {
 	const XmlAttribute* attribute = element.FindAttribute( attributeName );
@@ -58,6 +64,7 @@ float ParseXmlAttribute( XmlElement const& element, char const* attributeName, f
 	return attribute->FloatValue();
 }
 
+//-----------------------------------------------------------------------------------------------
 Rgba8 ParseXmlAttribute( XmlElement const& element, char const* attributeName, Rgba8 const& defaultValue )
 {
 	const XmlAttribute* attribute = element.FindAttribute( attributeName );
@@ -77,6 +84,7 @@ Rgba8 ParseXmlAttribute( XmlElement const& element, char const* attributeName, R
 	return color;
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec2 ParseXmlAttribute( XmlElement const& element, char const* attributeName, Vec2 const& defaultValue )
 {
 	const XmlAttribute* attribute = element.FindAttribute( attributeName );
@@ -96,6 +104,7 @@ Vec2 ParseXmlAttribute( XmlElement const& element, char const* attributeName, Ve
 	return vec;
 }
 
+//-----------------------------------------------------------------------------------------------
 IntVec2 ParseXmlAttribute( XmlElement const& element, char const* attributeName, IntVec2 const& defaultValue )
 {
 	const XmlAttribute* attribute = element.FindAttribute( attributeName );
@@ -115,6 +124,27 @@ IntVec2 ParseXmlAttribute( XmlElement const& element, char const* attributeName,
 	return intVec;
 }
 
+//-----------------------------------------------------------------------------------------------
+Vec3 ParseXmlAttribute( XmlElement const& element, char const* attributeName, Vec3 const& defaultValue )
+{
+	const XmlAttribute* attribute = element.FindAttribute( attributeName );
+
+	if( !attribute )
+	{
+		return defaultValue;
+	}
+
+	char const* value = attribute->Value();
+	if( !value )
+	{
+		return defaultValue;
+	}
+
+	Vec3 vec = Vec3::MakeFromText( value );
+	return vec;
+}
+
+//-----------------------------------------------------------------------------------------------
 std::string ParseXmlAttribute( XmlElement const& element, char const* attributeName, std::string const& defaultValue )
 {
 	const XmlAttribute* attribute = element.FindAttribute( attributeName );
@@ -133,7 +163,7 @@ std::string ParseXmlAttribute( XmlElement const& element, char const* attributeN
 	return value;
 }
 
-
+//-----------------------------------------------------------------------------------------------
 std::string ParseXmlAttribute( XmlElement const& element, char const* attributeName, char const* defaultValue )
 {
 	const XmlAttribute* attribute = element.FindAttribute( attributeName );
@@ -152,6 +182,7 @@ std::string ParseXmlAttribute( XmlElement const& element, char const* attributeN
 	return value;
 }
 
+//-----------------------------------------------------------------------------------------------
 Strings ParseXmlAttribute( XmlElement const& element, char const* attributeName, Strings const& defaultValues, char delimiter /*= ',' */ )
 {
 	const XmlAttribute* attribute = element.FindAttribute( attributeName );
