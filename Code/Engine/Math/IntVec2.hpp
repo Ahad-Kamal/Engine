@@ -33,6 +33,8 @@ public:
 	void SetFromText( char const* text );
 
 	// Operators (const)
+	bool		operator==( IntVec2 const& compare ) const;
+	bool		operator!=( IntVec2 const& compare ) const;
 	IntVec2 const	operator+( IntVec2 const& vecToAdd ) const;
 	IntVec2 const	operator-( IntVec2 const& vecToSubtract ) const;
 	IntVec2 const	operator*( float uniformScale ) const;

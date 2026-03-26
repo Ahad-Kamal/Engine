@@ -108,6 +108,18 @@ void IntVec2::SetFromText( char const* text )
 }
 
 //-----------------------------------------------------------------------------------------------
+bool IntVec2::operator==( IntVec2 const& compare ) const
+{
+	return ( x == compare.x && y == compare.y );
+}
+
+//-----------------------------------------------------------------------------------------------
+bool IntVec2::operator!=( IntVec2 const& compare ) const
+{
+	return ( x != compare.x || y != compare.y );
+}
+
+//-----------------------------------------------------------------------------------------------
 IntVec2 const IntVec2::operator+( IntVec2 const& vecToAdd ) const
 {
 	return IntVec2( x + vecToAdd.x, y + vecToAdd.y );
