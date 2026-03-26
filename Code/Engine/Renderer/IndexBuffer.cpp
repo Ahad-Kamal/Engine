@@ -15,7 +15,7 @@ IndexBuffer::IndexBuffer( ID3D11Device* device, unsigned int size )
 //-----------------------------------------------------------------------------------------------
 IndexBuffer::~IndexBuffer()
 {
-	DX_SAFE_RELEASE( m_buffer );
+ 	DX_SAFE_RELEASE( m_buffer );
 }
 
 //-----------------------------------------------------------------------------------------------

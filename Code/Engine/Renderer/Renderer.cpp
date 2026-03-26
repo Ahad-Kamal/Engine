@@ -288,6 +288,8 @@ void Renderer::DirectX11Shutdown()
 
 	delete m_immediateVBO;
 	m_immediateVBO = nullptr;
+	delete m_immediateIBO;
+	m_immediateIBO = nullptr;
 	delete m_cameraCBO;
 	m_cameraCBO = nullptr;
 	delete m_modelCBO;
@@ -822,6 +824,7 @@ Shader* Renderer::CreateOrGetShader( const char* shaderName, VertexType vertexTy
 	}
 	
 	Shader* newShader = CreateShader( shaderName, vertexType );
+	m_loadedShaders.push_back( newShader );
 	return newShader;
 }
 
@@ -913,7 +916,6 @@ Shader* Renderer::CreateShader( char const* shaderName, char const* shaderSource
 		ERROR_AND_DIE( "Create Shader: Invalid Vertex Type." );
 	}
 
-
 	return shader;
 }
 
@@ -926,7 +928,7 @@ Shader* Renderer::CreateShader( char const* shaderName, VertexType vertexType /*
 	std::string shaderSource;
 	FileReadToString( shaderSource, fileName );
 
-	Shader* shader = CreateShader( shaderName, shaderSource.c_str() );
+	Shader* shader = CreateShader( shaderName, shaderSource.c_str(), vertexType );
 	shader->m_vertexType = vertexType;
 	return shader;
 }
@@ -982,11 +984,13 @@ void Renderer::BindShader( Shader* shader )
 	if( shader == nullptr )
 	{
 		shader = m_defaultShader;
+		m_currentShader = m_defaultShader;
 	}
 	
 	m_deviceContext->VSSetShader( shader->m_vertexShader, nullptr, 0 );
 	m_deviceContext->PSSetShader( shader->m_pixelShader, nullptr, 0 );
 	m_deviceContext->IASetInputLayout( shader->m_inputLayout );
+	m_currentShader = shader;
 }
 
 //-----------------------------------------------------------------------------------------------
