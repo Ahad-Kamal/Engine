@@ -7,6 +7,10 @@
 struct Rgba8;
 struct Vec2;
 struct IntVec2;
+struct Vec3;
+struct IntVec3;
+
+//-----------------------------------------------------------------------------------------------
 namespace tinyxml2 { class XMLElement; }
 typedef tinyxml2::XMLElement XmlElement;
 
@@ -24,6 +28,8 @@ public:
 	Rgba8			GetValue( std::string const& keyName, Rgba8 const& defaultValue ) const;
 	Vec2			GetValue( std::string const& keyName, Vec2 const& defaultValue ) const;
 	IntVec2			GetValue( std::string const& keyName, IntVec2 const& defaultValue ) const;
+	Vec3			GetValue( std::string const& keyName, Vec3 const& defaultValue ) const;
+	IntVec3			GetValue( std::string const& keyName, IntVec3 const& defaultValue ) const;
 
 private:
 	std::map< std::string, std::string > m_keyValuePairs;

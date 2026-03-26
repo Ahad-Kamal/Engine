@@ -3,6 +3,8 @@
 #include "Engine/Core/Rgba8.hpp"
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Math/IntVec2.hpp"
+#include "Engine/Math/Vec3.hpp"
+#include "Engine/Math/IntVec3.hpp"
 
 
 //-----------------------------------------------------------------------------------------------
@@ -127,5 +129,26 @@ IntVec2 NamedStrings::GetValue( std::string const& keyName, IntVec2 const& defau
 	}
 
 	return IntVec2::MakeFromText( m_keyValuePairs.at( keyName ).c_str() );
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec3 NamedStrings::GetValue( std::string const& keyName, Vec3 const& defaultValue ) const
+{
+	if( m_keyValuePairs.count( keyName ) == 0 )
+	{
+		return defaultValue;
+	}
+
+	return Vec3::MakeFromText( m_keyValuePairs.at( keyName ).c_str() );
+}
+
+IntVec3 NamedStrings::GetValue( std::string const& keyName, IntVec3 const& defaultValue ) const
+{
+	if( m_keyValuePairs.count( keyName ) == 0 )
+	{
+		return defaultValue;
+	}
+
+	return IntVec3::MakeFromText( m_keyValuePairs.at( keyName ).c_str() );
 }
 
