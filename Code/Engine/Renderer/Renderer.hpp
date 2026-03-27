@@ -23,6 +23,7 @@
 //-----------------------------------------------------------------------------------------------
 struct Rgba8;
 struct Vertex;
+struct Vertex_PCUTBN;
 struct IntVec2;
 class Camera;
 class Texture;
@@ -102,10 +103,13 @@ public:
 	void BeginCamera( Camera const& camera );
 	void EndCamera( Camera const& camera );
 	void RenderSetup(  Texture* texture = nullptr, BlendMode blendMode = BlendMode::OPAQUE, Mat44 const& modelToWorld = Mat44(), Rgba8 const& color = Rgba8::WHITE );
+
 	void DrawVertexArray( int numVertexes, Vertex const* vertexes );	
 	void DrawVertexArray( std::vector<Vertex> const& verts );
 	void DrawVertexArray( std::vector<Vertex> const& verts, std::vector<unsigned int> const& indexes );
 	void DrawVertexArray( int numVertexes, int numIndexes, Vertex const* vertexes, unsigned int const* indexes );
+	void DrawVertexArray( std::vector<Vertex_PCUTBN> const& verts, std::vector<unsigned int> const& indexes, VertexBuffer* vbo, IndexBuffer* ibo );
+	void DrawVertexArray( int numVertexes, int numIndexes, Vertex_PCUTBN const* vertexes, unsigned int const* indexes, VertexBuffer* vbo, IndexBuffer* ibo );
 	void DrawVertexBuffer( VertexBuffer* vbo, unsigned int vertexCount );
 	void DrawIndexedVertexBuffer( VertexBuffer* vbo, IndexBuffer* ibo, unsigned int indexCount );
 
@@ -140,6 +144,8 @@ public:
 	ConstantBuffer* CreateConstantBuffer( const unsigned int size );
 	void CopyCPUToGPU( const void* data, unsigned int size, ConstantBuffer* cbo );
 	void BindConstantBuffer( int slot, ConstantBuffer* cbo );
+
+	ID3D11Device* GetDevice();
 
 private:
 	Texture* GetTextureFromFileName( char const* imageFilePath );

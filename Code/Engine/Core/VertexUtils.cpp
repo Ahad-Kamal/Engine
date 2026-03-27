@@ -355,10 +355,12 @@ void AddVertsForQuad3D( VertexPCUTBNList& verts, IndexList& indexes, const Vec3&
 	Vertex_PCUTBN tR = Vertex( topRight, color, UVs.m_maxs );
 	Vertex_PCUTBN tL = Vertex( topLeft, color, Vec2( UVs.m_mins.x, UVs.m_maxs.y ) );
 
-	bL.m_normal = CrossProduct3D( ( bottomRight - bottomLeft ), ( topLeft - bottomLeft) ).GetNormalized();
-	bR.m_normal = CrossProduct3D( ( topRight - bottomRight ), ( bottomLeft - bottomRight) ).GetNormalized();
-	tR.m_normal = CrossProduct3D( ( topLeft - topRight ), ( bottomRight - topRight) ).GetNormalized();
-	bL.m_normal = CrossProduct3D( ( bottomLeft - topLeft ), ( topRight- topLeft) ).GetNormalized();
+	Vec3 normal = CrossProduct3D( ( bottomRight - bottomLeft ), ( topLeft - bottomLeft) ).GetNormalized();
+
+	bL.m_normal = normal;
+	bR.m_normal = normal;
+	tR.m_normal = normal;
+	tL.m_normal = normal;
 
 	unsigned int startIndex = static_cast<unsigned int>( verts.size() );
 
