@@ -431,7 +431,7 @@ void Renderer::EndCamera( [[maybe_unused]] Camera const& camera)
 //-----------------------------------------------------------------------------------------------
 void Renderer::RenderSetup( Texture* texture /*= nullptr*/, BlendMode blendMode /*= BlendMode::OPAQUE*/, Mat44 const& modelToWorld /*= Mat44()*/, Rgba8 const& color /*= Rgba8::WHITE */ )
 {
-	SetModelConstants( modelToWorld, color );
+ 	SetModelConstants( modelToWorld, color );
 	SetBlendMode( blendMode );
 	SetBlendStateIfChanged();
 	BindTexture( texture );
@@ -479,7 +479,7 @@ void Renderer::DrawVertexArray( int numVertexes, int numIndexes, Vertex_PCUTBN c
 {
 	CopyCPUToGPU( vertexes, numVertexes * sizeof( Vertex_PCUTBN ), vbo );
 	CopyCPUToGPU( indexes, numIndexes * sizeof( unsigned int ), ibo );
-	DrawIndexedVertexBuffer( m_immediateVBO, m_immediateIBO, numIndexes );
+	DrawIndexedVertexBuffer( vbo, ibo, numIndexes );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -1044,6 +1044,7 @@ void Renderer::CopyCPUToGPU( const void* data, unsigned int size, VertexBuffer* 
 
 	memcpy( resource.pData, data, size );
 	m_deviceContext->Unmap( vbo->m_buffer, 0 );
+
 }
 
 //-----------------------------------------------------------------------------------------------
