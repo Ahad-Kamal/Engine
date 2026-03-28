@@ -16,4 +16,6 @@ public:
 
 	// Static methods (creation functions)
 	static IntVec3 const MakeFromText( char const* text );
+
+	IntVec3 const	operator+( int intToAdd ) const;
 };

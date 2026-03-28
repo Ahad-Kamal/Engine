@@ -168,4 +168,17 @@ void AABB2::StretchToIncludePoint( Vec2 const& point )
 	}
 }
 
+//-----------------------------------------------------------------------------------------------
 const AABB2 AABB2::ZERO_TO_ONE = AABB2( 0.f, 0.f, 1.f, 1.f );
+
+//-----------------------------------------------------------------------------------------------
+bool AABB2::operator==( AABB2 const& compare ) const
+{
+	return ( m_mins.x == compare.m_mins.x && m_mins.y == compare.m_mins.y && m_maxs.x == compare.m_maxs.x && m_maxs.y == compare.m_maxs.y );
+}
+
+//-----------------------------------------------------------------------------------------------
+bool AABB2::operator!=( AABB2 const& compare ) const
+{
+	return ( m_mins.x != compare.m_mins.x || m_mins.y != compare.m_mins.y || m_maxs.x != compare.m_maxs.x || m_maxs.y != compare.m_maxs.y );
+}

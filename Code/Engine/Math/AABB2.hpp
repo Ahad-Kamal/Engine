@@ -33,4 +33,8 @@ public:
 	void StretchToIncludePoint( Vec2 const& point );
 
 	static const AABB2 ZERO_TO_ONE;
+
+	// Operators
+	bool		operator==( AABB2 const& compare ) const;
+	bool		operator!=( AABB2 const& compare ) const;
 };

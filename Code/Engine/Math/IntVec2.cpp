@@ -1,5 +1,6 @@
 #include <math.h>
 #include "Engine/Math/IntVec2.hpp"
+#include "Engine/Math/IntVec3.hpp"
 #include "Engine/Math/MathUtils.hpp"
 #include "Engine/Core/StringUtils.hpp"
 #include "Engine/Core/ErrorWarningAssert.hpp"
@@ -17,6 +18,13 @@ IntVec2::IntVec2( int initialX, int initialY )
 {
 	x = initialX;
 	y = initialY;
+}
+
+//-----------------------------------------------------------------------------------------------
+IntVec2::IntVec2( IntVec3 const& copyFrom )
+{
+	x = copyFrom.x;
+	y = copyFrom.y;
 }
 
 //-----------------------------------------------------------------------------------------------

@@ -1,6 +1,7 @@
 #pragma once
 
 struct Vec2;
+struct IntVec3;
 
 struct Vec3
 {
@@ -16,6 +17,7 @@ public:
 	Vec3( Vec3 const& copyFrom );							// copy constructor (from another vec3)
 	explicit Vec3( float initialX, float initialY, float initialZ = 0.f );		// explicit constructor (from x, y, z)
 	explicit Vec3( Vec2 const& vec2CopyFrom, float initialZ = 0.f );		// explicit constructor (from Vec2)
+	explicit Vec3( IntVec3 const& copyFrom );
 
 	// Static methods (creation functions)
 	static Vec3 const MakeFromPolarDegrees( float pitchDegrees, float yawDegrees, float length = 1.f );

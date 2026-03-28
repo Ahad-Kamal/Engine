@@ -2,6 +2,7 @@
 #include "Engine/Math/MathUtils.hpp"
 #include "Engine/Math/Vec3.hpp"
 #include "Engine/Math/Vec2.hpp"
+#include "Engine/Math/IntVec3.hpp"
 #include "Engine/Core/StringUtils.hpp"
 #include "Engine/Core/ErrorWarningAssert.hpp"
 
@@ -28,6 +29,14 @@ Vec3::Vec3( Vec2 const& vec2CopyFrom, float initialZ /*= 0.f */ )
 {
 	x = vec2CopyFrom.x;
 	y = vec2CopyFrom.y;
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec3::Vec3( IntVec3 const& copyFrom )
+	: x( copyFrom.x )
+	, y( copyFrom.y )
+	, z( copyFrom.z )
+{
 }
 
 //-----------------------------------------------------------------------------------------------

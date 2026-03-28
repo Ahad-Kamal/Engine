@@ -2,6 +2,9 @@
 
 
 //-----------------------------------------------------------------------------------------------
+struct IntVec3;
+
+//-----------------------------------------------------------------------------------------------
 struct IntVec2 
 {
 public:
@@ -13,6 +16,7 @@ public:
 	IntVec2() {};
 	IntVec2( IntVec2 const& copyFrom );
 	explicit IntVec2( int initialX, int initialY );
+	IntVec2( IntVec3 const& copyFrom );
 	~IntVec2() {};
 
 	// Static methods (creation functions)

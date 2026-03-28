@@ -34,3 +34,10 @@ IntVec3 const IntVec3::MakeFromText( char const* text )
 
 	return IntVec3( newX, newY, newZ );
 }
+
+//-----------------------------------------------------------------------------------------------
+IntVec3 const IntVec3::operator+( int intToAdd ) const
+{
+	return IntVec3( x + intToAdd, y + intToAdd, z + intToAdd );
+}
+
