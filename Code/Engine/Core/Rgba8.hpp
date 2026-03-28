@@ -35,6 +35,10 @@ public:
 	static const Rgba8 PURPLE;
 	static const Rgba8 BROWN;
 
+	// Operators
+	bool		operator==( Rgba8 const& compare ) const;
+	bool		operator!=( Rgba8 const& compare ) const;
+
 public:
 	Rgba8();
 	explicit Rgba8( unsigned redByte, unsigned greenByte, unsigned blueByte, unsigned alphaByte=255 );

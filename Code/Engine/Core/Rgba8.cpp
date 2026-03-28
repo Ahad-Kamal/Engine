@@ -137,3 +137,13 @@ const Rgba8 Rgba8::MAGENTA = Rgba8( 255, 0, 255 );
 const Rgba8 Rgba8::ORANGE = Rgba8( 255, 102, 0 );
 const Rgba8 Rgba8::PURPLE = Rgba8( 153, 0, 255 );
 const Rgba8 Rgba8::BROWN = Rgba8( 128, 64, 0 );
+
+bool Rgba8::operator==( Rgba8 const& compare ) const
+{
+	return( r == compare.r && g == compare.g && b == compare.b && a == compare.a );
+}
+
+bool Rgba8::operator!=( Rgba8 const& compare ) const
+{
+	return( r != compare.r || g != compare.g || b != compare.b || a != compare.a );
+}
