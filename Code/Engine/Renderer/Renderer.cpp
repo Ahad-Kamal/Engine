@@ -49,6 +49,16 @@ HGLRC m_apiRenderingContext = nullptr;
 //HDC m_displayContext = nullptr;	// ...becomes void* Window::m_displayContext
 
 //-----------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------
+struct LightConstants
+{
+	float SunDirection[ 3 ];
+	float SunIntensity;
+	float AmbientIntensity;
+};
+static const int k_lightConstantSlot = 1;
+
+//-----------------------------------------------------------------------------------------------
 struct CameraConstants
 {
 	Mat44 WorldToCameraTransform;	// View Transform
@@ -199,7 +209,8 @@ void Renderer::DirectX11Startup()
 	// Create Index Buffer
 	m_immediateIBO = CreateIndexBuffer( 1 );
 
-	// Create Constant Buffer
+	// Create Constant Buffers
+	m_lightCBO = CreateConstantBuffer( 32 );
 	m_cameraCBO = CreateConstantBuffer( sizeof( CameraConstants ) );
 	m_modelCBO = CreateConstantBuffer( sizeof( ModelConstants ) );
 
@@ -291,6 +302,8 @@ void Renderer::DirectX11Shutdown()
 	m_immediateVBO = nullptr;
 	delete m_immediateIBO;
 	m_immediateIBO = nullptr;
+	delete m_lightCBO;
+	m_lightCBO = nullptr;
 	delete m_cameraCBO;
 	m_cameraCBO = nullptr;
 	delete m_modelCBO;
@@ -785,6 +798,19 @@ void Renderer::SetSamplerStateIfChanged()
 		m_samplerState = m_samplerStates[ (int) m_desiredSamplerMode ];
 		m_deviceContext->PSSetSamplers( 0, 1, &m_samplerState );
 	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::SetLightConstants( const Vec3& sunDirection, float sunIntensity, float ambientIntensity )
+{
+	LightConstants lightConstants;
+	lightConstants.SunDirection[ 0 ] = sunDirection.x;
+	lightConstants.SunDirection[ 1 ] = sunDirection.y;
+	lightConstants.SunDirection[ 2 ] = sunDirection.z;
+	lightConstants.SunIntensity = sunIntensity;
+	lightConstants.AmbientIntensity = ambientIntensity;
+	CopyCPUToGPU( &lightConstants, sizeof( LightConstants), m_lightCBO );
+	BindConstantBuffer( k_lightConstantSlot, m_lightCBO );
 }
 
 //-----------------------------------------------------------------------------------------------

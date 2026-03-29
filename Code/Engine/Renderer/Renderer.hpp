@@ -121,6 +121,7 @@ public:
 	void SetBlendStateIfChanged();
 	void SetSamplerMode( SamplerMode samplerMode );
 	void SetSamplerStateIfChanged();
+	void SetLightConstants( const Vec3& sunDirection, float sunIntensity, float ambientIntensity );
 	void SetModelConstants( const Mat44& modelToWorldTransform = Mat44(), const Rgba8& modelColor = Rgba8::WHITE );
 	void SetRasterizerState( RasterizerMode rasterizerMode );
 	void SetRasterizerStateIfChanged();
@@ -172,6 +173,7 @@ protected:
 	Texture* m_defaultTexture = nullptr;
 	VertexBuffer* m_immediateVBO = nullptr;
 	IndexBuffer* m_immediateIBO = nullptr;
+	ConstantBuffer* m_lightCBO = nullptr;
 	ConstantBuffer* m_cameraCBO = nullptr;
 	ConstantBuffer* m_modelCBO = nullptr;
 

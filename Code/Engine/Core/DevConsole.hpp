@@ -15,7 +15,7 @@ struct AABB2;
 //-----------------------------------------------------------------------------------------------
 struct DevConsoleConfig
 {
-	std::string m_fontName = "Data/Images/SquirrelFixedFont";
+	std::string m_fontName = "Data/Fonts/SquirrelFixedFont";
 	float m_fontAspect = 0.7f;
 	int m_linesOnScreen = 40;
 	int m_maxCommandHistory = 128;
