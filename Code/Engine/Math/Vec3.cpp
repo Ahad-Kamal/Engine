@@ -33,9 +33,9 @@ Vec3::Vec3( Vec2 const& vec2CopyFrom, float initialZ /*= 0.f */ )
 
 //-----------------------------------------------------------------------------------------------
 Vec3::Vec3( IntVec3 const& copyFrom )
-	: x( copyFrom.x )
-	, y( copyFrom.y )
-	, z( copyFrom.z )
+	: x( (float)copyFrom.x )
+	, y( (float)copyFrom.y )
+	, z( (float)copyFrom.z )
 {
 }
 
