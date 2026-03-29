@@ -294,6 +294,7 @@ void DebugRenderScreen( const Camera& camera )
 	}
 
 	g_engine->m_render->BeginCamera( camera );
+	g_engine->m_render->SetLightConstants( Vec3(), 0.f, 1.f );
 	BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Fonts/SquirrelFixedFont" );
 
 	for( unsigned int debugIndex = 0; debugIndex < debugScreenText.size(); debugIndex++ )
