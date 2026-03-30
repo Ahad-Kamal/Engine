@@ -742,6 +742,62 @@ bool PushDiscOutOfFixedDisc2D( Vec2& mobileDiscCenter, float mobileDiscRadius, V
 }
 
 //-----------------------------------------------------------------------------------------------
+bool PushCylinderOutOfFixedCylinder( Vec3& mobileDiscCenter, float mobileDiscHeight, float mobileDiscRadius, Vec3 const& fixedDiscCenter, float fixedDiscHeight, float fixedDiscRadius )
+{
+	// XY
+	Vec2 mobileCenterXY = Vec2( mobileDiscCenter );
+	Vec2 fixedCenterXY = Vec2( fixedDiscCenter );
+
+	if( !DoDiscsOverlap( mobileCenterXY, mobileDiscRadius, fixedCenterXY, fixedDiscRadius ) )
+	{
+		return false;
+	}
+
+	Vec2 pushVectorNormalizied = ( mobileCenterXY - fixedCenterXY ).GetNormalized();
+	Vec3 pushVectorNormaliziedXY = Vec3( pushVectorNormalizied.x, pushVectorNormalizied.y, 0.f );
+
+	float overlapDepthXY = mobileDiscRadius + fixedDiscRadius - GetDistance2D( mobileCenterXY, fixedCenterXY );
+
+	// Z
+	float mobileTop = mobileDiscCenter.z + mobileDiscHeight;
+	float fixedTop = fixedDiscCenter.z + fixedDiscHeight;
+	float overlapDepthZ;
+
+	if( mobileTop > fixedDiscCenter.z && mobileTop <= fixedTop )
+	{
+		overlapDepthZ = mobileTop - fixedDiscCenter.z;
+	}
+	else if( fixedTop > mobileDiscCenter.z && fixedTop <= mobileTop )
+	{
+		overlapDepthZ = fixedTop - mobileDiscCenter.z;
+	}
+	else
+	{
+		return false;
+	}
+
+	if( overlapDepthXY < overlapDepthZ )
+	{
+		Vec3 pushVector = pushVectorNormaliziedXY * overlapDepthXY;
+		mobileDiscCenter += pushVector;
+	}
+	else
+	{
+		float pushAmount = overlapDepthZ;
+		if( mobileDiscCenter.z < fixedDiscCenter.z )
+		{
+			mobileDiscCenter.z -= pushAmount;
+		}
+		else
+		{
+			mobileDiscCenter.z += pushAmount;
+		}
+	}
+
+	return true;
+}
+
+//-----------------------------------------------------------------------------------------------
 bool PushDiscsOutOfEachOther2D( Vec2& centerA, float radiusA, Vec2& centerB, float radiusB )
 {
 	if( !DoDiscsOverlap( centerA, radiusA, centerB, radiusB ) )
@@ -783,14 +839,6 @@ bool PushCylindersOutOfEachOther( Vec3& centerA, float heightA, float radiusA, V
 	float bTop = centerB.z + heightB;
 	float overlapDepthZ;
 
-	//if( centerA.z > centerB.z && aTop < bTop )
-	//{
-	//	overlapDepthZ = 0.f;
-	//}
-	//else if( centerB.z > centerA.z && bTop < aTop )
-	//{
-	//	overlapDepthZ = 0.f;
-	//}
 	if( aTop > centerB.z && aTop <= bTop )
 	{
 		overlapDepthZ = aTop - centerB.z;
@@ -804,7 +852,7 @@ bool PushCylindersOutOfEachOther( Vec3& centerA, float heightA, float radiusA, V
 		return false;
 	}
 
-	if( overlapDepthXY < fabsf( overlapDepthZ ) )
+	if( overlapDepthXY < overlapDepthZ )
 	{
 		Vec3 pushVector = pushVectorNormaliziedXY * overlapDepthXY * 0.5f;
 		centerA += pushVector;
