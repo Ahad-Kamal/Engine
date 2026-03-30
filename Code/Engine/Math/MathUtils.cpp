@@ -781,6 +781,29 @@ bool PushDiscOutOfFixedAABB2D( Vec2& mobileDiscCenter, float discRadius, AABB2 c
 	return true;
 }
 
+//-----------------------------------------------------------------------------------------------
+bool PushDiscOutOfFixedAABB2D( Vec3& mobileDiscCenter, float discRadius, AABB2 const& fixedBox )
+{
+	Vec2 nearestPoint = fixedBox.GetNearestPointXY( mobileDiscCenter );
+	Vec2 mobileDiscCenterXY = Vec2( mobileDiscCenter.x, mobileDiscCenter.y );
+
+	if( !IsPointInsideDisc2D( nearestPoint, mobileDiscCenterXY, discRadius) )
+	{
+		return false;
+	}
+
+	Vec2 pushVectorNormalizied = ( mobileDiscCenterXY - nearestPoint ).GetNormalized();
+	Vec3 pushVectorNormalizied3D = Vec3( pushVectorNormalizied.x, pushVectorNormalizied.y, 0.f );
+
+	float overlapDistance = discRadius - GetDistance2D( mobileDiscCenterXY, nearestPoint );
+
+	Vec3 pushVector = pushVectorNormalizied3D * overlapDistance;
+
+	mobileDiscCenter += pushVector;
+
+	return true;
+}
+
 // Transformations
 //-----------------------------------------------------------------------------------------------
 void TransformPosition2D(Vec2& posToTransform, float uniformScale, float rotationDegrees, Vec2 const& translation)

@@ -88,6 +88,16 @@ Vec2 const AABB2::GetNearestPoint( Vec2 const& referencePoint ) const
 }
 
 //-----------------------------------------------------------------------------------------------
+Vec2 const AABB2::GetNearestPointXY( Vec3 const& referencePoint ) const
+{
+	Vec2 closestPoint;
+	closestPoint.x = GetClamped( referencePoint.x, m_mins.x, m_maxs.x );
+	closestPoint.y = GetClamped( referencePoint.y, m_mins.y, m_maxs.y );
+
+	return closestPoint;
+}
+
+//-----------------------------------------------------------------------------------------------
 Vec2 const AABB2::GetPointAtUV( Vec2 const& uv ) const
 {
 	float pointX = Interpolate( m_mins.x, m_maxs.x, uv.x );

@@ -23,6 +23,7 @@ public:
 	Vec2 const GetCenter() const;
 	Vec2 const GetDimensions() const;
 	Vec2 const GetNearestPoint( Vec2 const& referencePoint ) const;
+	Vec2 const GetNearestPointXY( Vec3 const& referencePoint ) const;
 	Vec2 const GetPointAtUV( Vec2 const& uv ) const;
 	Vec2 const GetUVForPoint( Vec2 const& point ) const;
 
