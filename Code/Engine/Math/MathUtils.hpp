@@ -43,8 +43,9 @@ bool DoAABB2sOverlap( AABB2 const& boxA, AABB2 const& boxB );
 bool PushDiscOutOfFixedPoint2D( Vec2& mobileDiscCenter, float discRadius, Vec2 const& fixedPoint );
 bool PushDiscOutOfFixedDisc2D( Vec2& mobileDiscCenter, float mobileDiscRadius, Vec2 const& fixedDiscCenter, float fixedDiscRadius );
 bool PushDiscsOutOfEachOther2D( Vec2& centerA, float radiusA, Vec2& centerB, float radiusB );
+bool PushCylindersOutOfEachOther( Vec3& centerA, float heightA, float radiusA, Vec3& centerB, float heightB, float radiusB );
 bool PushDiscOutOfFixedAABB2D( Vec2& mobileDiscCenter, float discRadius, AABB2 const& fixedBox );
-bool PushDiscOutOfFixedAABB2D( Vec3& mobileDiscCenter, float discRadius, AABB2 const& fixedBox );
+bool PushCylinderOutOfFixedAABB2D( Vec3& mobileDiscCenter, float discRadius, AABB2 const& fixedBox );
 
 // Is Point Inside 2D
 bool IsPointInsideDisc2D( Vec2 const& point, Vec2 const& discCenter, float discRadius );

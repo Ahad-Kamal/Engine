@@ -11,6 +11,7 @@
 #define _USE_MATH_DEFINES
 #include <math.h>
 #include <algorithm>
+#include <cmath>
 
 // Angle Utilities
 //-----------------------------------------------------------------------------------------------
@@ -761,6 +762,73 @@ bool PushDiscsOutOfEachOther2D( Vec2& centerA, float radiusA, Vec2& centerB, flo
 }
 
 //-----------------------------------------------------------------------------------------------
+bool PushCylindersOutOfEachOther( Vec3& centerA, float heightA, float radiusA, Vec3& centerB, float heightB, float radiusB )
+{
+	// XY
+	Vec2 centerAXY = Vec2( centerA );
+	Vec2 centerBXY = Vec2( centerB );
+
+	if( !DoDiscsOverlap( centerAXY, radiusA, centerBXY, radiusB ) )
+	{
+		return false;
+	}
+
+	Vec2 pushVectorNormalizied = ( centerAXY - centerBXY ).GetNormalized();
+	Vec3 pushVectorNormaliziedXY = Vec3( pushVectorNormalizied.x, pushVectorNormalizied.y, 0.f );
+
+	float overlapDepthXY = radiusA + radiusB - GetDistance2D( centerAXY, centerBXY );
+
+	// Z
+	float aTop = centerA.z + heightA;
+	float bTop = centerB.z + heightB;
+	float overlapDepthZ;
+
+	//if( centerA.z > centerB.z && aTop < bTop )
+	//{
+	//	overlapDepthZ = 0.f;
+	//}
+	//else if( centerB.z > centerA.z && bTop < aTop )
+	//{
+	//	overlapDepthZ = 0.f;
+	//}
+	if( aTop > centerB.z && aTop <= bTop )
+	{
+		overlapDepthZ = aTop - centerB.z;
+	}
+	else if( bTop > centerA.z && bTop <= aTop )
+	{
+		overlapDepthZ = bTop - centerA.z;
+	}
+	else
+	{
+		return false;
+	}
+
+	if( overlapDepthXY < fabsf( overlapDepthZ ) )
+	{
+		Vec3 pushVector = pushVectorNormaliziedXY * overlapDepthXY * 0.5f;
+		centerA += pushVector;
+		centerB -= pushVector;
+	}
+	else
+	{
+		float pushAmount = overlapDepthZ * 0.5f;
+		if( centerA.z < centerB.z )
+		{
+			centerA.z -= pushAmount;
+			centerB.z += pushAmount;
+		}
+		else
+		{
+			centerA.z += pushAmount;
+			centerB.z -= pushAmount;
+		}
+	}	
+
+	return true;
+}
+
+//-----------------------------------------------------------------------------------------------
 bool PushDiscOutOfFixedAABB2D( Vec2& mobileDiscCenter, float discRadius, AABB2 const& fixedBox )
 {
 	Vec2 nearestPoint = fixedBox.GetNearestPoint( mobileDiscCenter );
@@ -782,7 +850,7 @@ bool PushDiscOutOfFixedAABB2D( Vec2& mobileDiscCenter, float discRadius, AABB2 c
 }
 
 //-----------------------------------------------------------------------------------------------
-bool PushDiscOutOfFixedAABB2D( Vec3& mobileDiscCenter, float discRadius, AABB2 const& fixedBox )
+bool PushCylinderOutOfFixedAABB2D( Vec3& mobileDiscCenter, float discRadius, AABB2 const& fixedBox )
 {
 	Vec2 nearestPoint = fixedBox.GetNearestPointXY( mobileDiscCenter );
 	Vec2 mobileDiscCenterXY = Vec2( mobileDiscCenter.x, mobileDiscCenter.y );
