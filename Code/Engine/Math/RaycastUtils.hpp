@@ -2,6 +2,8 @@
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Math/Vec3.hpp"
 
+
+//-----------------------------------------------------------------------------------------------
 struct RaycastResult2D
 {
 public:
@@ -19,6 +21,7 @@ public:
 	RaycastResult2D( Vec2 const& rayStartPos, Vec2 const& rayFwdNormal, float rayMaxLength );
 };
 
+//-----------------------------------------------------------------------------------------------
 struct RaycastResult3D
 {
 public:
@@ -34,4 +37,5 @@ public:
 public:
 	RaycastResult3D() = default;
 	RaycastResult3D( Vec3 const& rayStartPos, Vec3 const& rayFwdNormal, float rayMaxLength );
+	RaycastResult3D( RaycastResult2D raycastResult2D );
 };

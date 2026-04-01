@@ -156,6 +156,18 @@ float GetDistanceXYSquared3D(Vec3 const& positionA, Vec3 const& positionB)
 	return distanceSquared;
 }
 
+//-----------------------------------------------------------------------------------------------
+Vec3 GetProjectedVector3D( Vec3 const& vectorToProject, Vec3 const& vectorToProjectOnto )
+{
+	Vec3 projectedOntoNormalized = vectorToProjectOnto / vectorToProjectOnto.GetLength();
+
+	float projection = DotProduct3D( vectorToProject, projectedOntoNormalized );
+
+	Vec3 projectedVector = projection * projectedOntoNormalized;
+
+	return projectedVector;
+}
+
 // Geometric Querys
 //-----------------------------------------------------------------------------------------------
 bool DoDiscsOverlap(Vec2 const& centerA, float radiusA, Vec2 const& centerB, float radiusB)
@@ -618,6 +630,76 @@ RaycastResult2D RaycastVsAABB2D( Vec2 rayStart, Vec2 rayFwdNormal, float rayLeng
 	// The ray does not enter both the box's x and y zones at the same time
 	return result;
 }
+
+
+//-----------------------------------------------------------------------------------------------
+RaycastResult3D RaycastVsCylinder( Vec3 rayStart, Vec3 rayFwdNormal, float rayLength, Vec3 cylinderStart, float cylinderRadius, float cylinderHeight )
+{
+	RaycastResult3D result; // defaults to miss
+	result.m_rayStartPos = rayStart;
+	result.m_rayFwdNormal = rayFwdNormal;
+	result.m_rayMaxLength = rayLength;
+
+	Vec3 rayEnd = rayStart + ( rayFwdNormal * rayLength );
+
+	// Raycast along XY
+	float zDiff = rayEnd.z - rayStart.z;
+	float rayXYLength = sqrtf( ( rayLength * rayLength ) - ( zDiff * zDiff ) );
+
+	RaycastResult2D resultXY = RaycastVsDisc2D( Vec2( rayStart.x, rayStart.y ), Vec2( rayFwdNormal.x, rayFwdNormal.y ), rayXYLength, Vec2( cylinderStart.x, cylinderStart.y ), cylinderRadius );
+
+	bool hitSide = resultXY.m_didImpact;
+	Vec3 cylinderEnd = Vec3( cylinderStart.x, cylinderStart.y, cylinderStart.z + cylinderHeight );
+	
+	// Raycast along Z
+	// if we hit the side of the cylinder
+	if( hitSide )
+	{
+		// Check if ray is entirely below cylinder (NOTE: might not work on oriented cylinders?)
+		if( rayStart.z < cylinderStart.z && rayEnd.z < cylinderStart.z )
+		{
+			return result;
+		}
+		// Check if ray is entirely above cylinder (NOTE: might not work on oriented cylinders?)
+		if( rayStart.z > cylinderEnd.z && rayEnd.z > cylinderEnd.z )
+		{
+			return result;
+		}
+
+		float impactZ = rayStart.z + ( rayFwdNormal.z * resultXY.m_implactDist );
+
+		// Check for near miss
+		if( impactZ < cylinderStart.z || impactZ > cylinderEnd.z )
+		{
+			return result;
+		}
+
+		result.m_didImpact = true;
+		result.m_implactDist = resultXY.m_implactDist;
+		result.m_impactPos = rayStart + ( rayFwdNormal * resultXY.m_implactDist );
+		result.m_impactNormal = Vec3( resultXY.m_impactNormal.x, resultXY.m_impactNormal.y, 0.f );
+
+		return result;
+	}
+
+	// Check if hitting top of cylinder
+	float tTop = ( cylinderEnd.z - rayStart.z ) / rayFwdNormal.z;
+	if( tTop >= 0.f && tTop <= rayLength )
+	{
+		Vec3 impactPos = rayStart + ( rayFwdNormal * tTop );
+		if( IsPointInsideDisc2D( Vec2( impactPos.x, impactPos.y ), Vec2( cylinderStart.x, cylinderStart.y ), cylinderRadius ) )
+		{
+			result.m_didImpact = true;
+			result.m_implactDist = tTop;
+			result.m_impactPos = impactPos;
+			result.m_impactNormal = Vec3( 0.f, 0.f, 1.f );
+		}
+	}
+
+	return result;
+}
+
+
 
 //-----------------------------------------------------------------------------------------------
 Vec2 GetNearestPointOnCapsule2D( Vec2 const& referencePosition, Vec2 const& boneStart, Vec2 const& boneEnd, float radius )
