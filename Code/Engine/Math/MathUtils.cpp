@@ -12,6 +12,7 @@
 #include <math.h>
 #include <algorithm>
 #include <cmath>
+#include "../Core/DebugRender.hpp"
 
 // Angle Utilities
 //-----------------------------------------------------------------------------------------------
@@ -474,7 +475,7 @@ RaycastResult2D RaycastVsDisc2D( Vec2 rayStart, Vec2 rayFwdNormal, float rayLeng
 
 	// Calculate adjustment from impact point to nearest point to ray using Pythagorean theorem
 	float adjustmentDistance = sqrtf( ( discRadius * discRadius ) - ( leftDistRayToDisc * leftDistRayToDisc ) );
-	float impactDistance = fwdDistRayToDisc - adjustmentDistance; 
+ 	float impactDistance = fwdDistRayToDisc - adjustmentDistance; 
 
 	// Check if slightly far front or back
 	if( impactDistance >= rayLength )
@@ -641,17 +642,29 @@ RaycastResult3D RaycastVsCylinder( Vec3 rayStart, Vec3 rayFwdNormal, float rayLe
 	result.m_rayMaxLength = rayLength;
 
 	Vec3 rayEnd = rayStart + ( rayFwdNormal * rayLength );
+	Vec3 cylinderEnd = Vec3( cylinderStart.x, cylinderStart.y, cylinderStart.z + cylinderHeight );
 
 	// Raycast along XY
 	float zDiff = rayEnd.z - rayStart.z;
+
+	// Get projected ray length
 	float rayXYLength = sqrtf( ( rayLength * rayLength ) - ( zDiff * zDiff ) );
 
-	RaycastResult2D resultXY = RaycastVsDisc2D( Vec2( rayStart.x, rayStart.y ), Vec2( rayFwdNormal.x, rayFwdNormal.y ), rayXYLength, Vec2( cylinderStart.x, cylinderStart.y ), cylinderRadius );
+	// Renormalize projected forward vector
+	Vec2 rayXYFwd = Vec2( rayFwdNormal.x, rayFwdNormal.y ).GetNormalized();
 
+	RaycastResult2D resultXY = RaycastVsDisc2D( Vec2( rayStart.x, rayStart.y ), rayXYFwd, rayXYLength, Vec2( cylinderStart.x, cylinderStart.y ), cylinderRadius );
+	
+	//-----------------------------------------------------------------------------------------------
+
+	float tXYEnter = resultXY.m_implactDist / rayXYLength;
+	float actualDist = tXYEnter * rayLength;
+	//float tXYExit = ( impactDistance + adjustmentDistance ) / rayXYLength;
+
+	//-----------------------------------------------------------------------------------------------
 	// Raycast along Z
 	if( resultXY.m_didImpact )
 	{
-		Vec3 cylinderEnd = Vec3( cylinderStart.x, cylinderStart.y, cylinderStart.z + cylinderHeight );
 		// Check if ray is entirely below cylinder (NOTE: might not work on oriented cylinders?)
 		if( rayStart.z < cylinderStart.z && rayEnd.z < cylinderStart.z )
 		{
@@ -664,17 +677,17 @@ RaycastResult3D RaycastVsCylinder( Vec3 rayStart, Vec3 rayFwdNormal, float rayLe
 		}
 
 		// Check if we hit the cylinder from the side
-		float impactZ = rayStart.z + ( rayFwdNormal.z * resultXY.m_implactDist );
+		float impactZ = rayStart.z + ( rayFwdNormal.z * actualDist );
 		if( impactZ >= cylinderStart.z && impactZ <= cylinderEnd.z )
 		{
 			result.m_didImpact = true;
-			result.m_implactDist = resultXY.m_implactDist;
-			result.m_impactPos = rayStart + ( rayFwdNormal * resultXY.m_implactDist );
+			result.m_implactDist = actualDist;
+			result.m_impactPos = rayStart + ( rayFwdNormal * actualDist );
 			result.m_impactNormal = Vec3( resultXY.m_impactNormal.x, resultXY.m_impactNormal.y, 0.f );
 
 			return result;
 		}
-
+	}
 		// Check if we hit the cylinder from the top
 		float tTop = ( cylinderEnd.z - rayStart.z ) / rayFwdNormal.z;
 		Vec3 impactPos = rayStart + ( rayFwdNormal * tTop );
@@ -690,7 +703,7 @@ RaycastResult3D RaycastVsCylinder( Vec3 rayStart, Vec3 rayFwdNormal, float rayLe
 
 		float tBottom = ( cylinderStart.z - rayStart.z ) / rayFwdNormal.z;
 		impactPos = rayStart + ( rayFwdNormal * tBottom );
-		if( IsPointInsideDisc2D( Vec2( impactPos.x, impactPos.y ), Vec2( cylinderStart.x, cylinderEnd.y ), cylinderRadius ) )
+		if( IsPointInsideDisc2D( Vec2( impactPos.x, impactPos.y ), Vec2( cylinderStart.x, cylinderStart.y ), cylinderRadius ) )
 		{
 			result.m_didImpact = true;
 			result.m_implactDist = tBottom;
@@ -698,14 +711,20 @@ RaycastResult3D RaycastVsCylinder( Vec3 rayStart, Vec3 rayFwdNormal, float rayLe
 			result.m_impactNormal = Vec3( 0.f, 0.f, -1.f );
 
 			return result;
-		}
-
-		return result;
-	}
+		}	
 
 	return result;
 }
-
+//Vec2 startToDisc = Vec2( cylinderStart - rayStart );
+//Vec2 rayLeftNormal = Vec2( rayFwdNormal ).GetRotatedBy90Degrees();
+//float leftDistRayToDisc = DotProduct2D( startToDisc, rayLeftNormal );
+//float fwdDistRayToDisc = DotProduct2D( startToDisc, Vec2( rayFwdNormal ) );
+//float adjustmentDistance = sqrtf( ( cylinderRadius * cylinderRadius ) - ( leftDistRayToDisc * leftDistRayToDisc ) );
+//float impactDistance = fwdDistRayToDisc - adjustmentDistance;
+//Vec3 impactEnter = rayStart + ( rayFwdNormal * tXYEnter * rayXYLength );
+//Vec3 impactExit = rayStart + ( rayFwdNormal * tXYExit * rayXYLength );
+//DebugAddWorldSphere( impactEnter, 0.02, 10, Rgba8::RED, Rgba8::RED, DebugRenderMode::X_RAY );
+//DebugAddWorldSphere( impactExit, 0.02, 10, Rgba8::BLUE, Rgba8::BLUE, DebugRenderMode::X_RAY  );
 
 
 //-----------------------------------------------------------------------------------------------
