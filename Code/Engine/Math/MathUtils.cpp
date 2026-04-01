@@ -648,13 +648,10 @@ RaycastResult3D RaycastVsCylinder( Vec3 rayStart, Vec3 rayFwdNormal, float rayLe
 
 	RaycastResult2D resultXY = RaycastVsDisc2D( Vec2( rayStart.x, rayStart.y ), Vec2( rayFwdNormal.x, rayFwdNormal.y ), rayXYLength, Vec2( cylinderStart.x, cylinderStart.y ), cylinderRadius );
 
-	bool hitSide = resultXY.m_didImpact;
-	Vec3 cylinderEnd = Vec3( cylinderStart.x, cylinderStart.y, cylinderStart.z + cylinderHeight );
-	
 	// Raycast along Z
-	// if we hit the side of the cylinder
-	if( hitSide )
+	if( resultXY.m_didImpact )
 	{
+		Vec3 cylinderEnd = Vec3( cylinderStart.x, cylinderStart.y, cylinderStart.z + cylinderHeight );
 		// Check if ray is entirely below cylinder (NOTE: might not work on oriented cylinders?)
 		if( rayStart.z < cylinderStart.z && rayEnd.z < cylinderStart.z )
 		{
@@ -666,34 +663,44 @@ RaycastResult3D RaycastVsCylinder( Vec3 rayStart, Vec3 rayFwdNormal, float rayLe
 			return result;
 		}
 
+		// Check if we hit the cylinder from the side
 		float impactZ = rayStart.z + ( rayFwdNormal.z * resultXY.m_implactDist );
-
-		// Check for near miss
-		if( impactZ < cylinderStart.z || impactZ > cylinderEnd.z )
+		if( impactZ >= cylinderStart.z && impactZ <= cylinderEnd.z )
 		{
+			result.m_didImpact = true;
+			result.m_implactDist = resultXY.m_implactDist;
+			result.m_impactPos = rayStart + ( rayFwdNormal * resultXY.m_implactDist );
+			result.m_impactNormal = Vec3( resultXY.m_impactNormal.x, resultXY.m_impactNormal.y, 0.f );
+
 			return result;
 		}
 
-		result.m_didImpact = true;
-		result.m_implactDist = resultXY.m_implactDist;
-		result.m_impactPos = rayStart + ( rayFwdNormal * resultXY.m_implactDist );
-		result.m_impactNormal = Vec3( resultXY.m_impactNormal.x, resultXY.m_impactNormal.y, 0.f );
-
-		return result;
-	}
-
-	// Check if hitting top of cylinder
-	float tTop = ( cylinderEnd.z - rayStart.z ) / rayFwdNormal.z;
-	if( tTop >= 0.f && tTop <= rayLength )
-	{
+		// Check if we hit the cylinder from the top
+		float tTop = ( cylinderEnd.z - rayStart.z ) / rayFwdNormal.z;
 		Vec3 impactPos = rayStart + ( rayFwdNormal * tTop );
-		if( IsPointInsideDisc2D( Vec2( impactPos.x, impactPos.y ), Vec2( cylinderStart.x, cylinderStart.y ), cylinderRadius ) )
+		if( IsPointInsideDisc2D( Vec2( impactPos.x, impactPos.y ), Vec2( cylinderEnd.x, cylinderEnd.y ), cylinderRadius ) )
 		{
 			result.m_didImpact = true;
 			result.m_implactDist = tTop;
 			result.m_impactPos = impactPos;
 			result.m_impactNormal = Vec3( 0.f, 0.f, 1.f );
+
+			return result;
 		}
+
+		float tBottom = ( cylinderStart.z - rayStart.z ) / rayFwdNormal.z;
+		impactPos = rayStart + ( rayFwdNormal * tBottom );
+		if( IsPointInsideDisc2D( Vec2( impactPos.x, impactPos.y ), Vec2( cylinderStart.x, cylinderEnd.y ), cylinderRadius ) )
+		{
+			result.m_didImpact = true;
+			result.m_implactDist = tBottom;
+			result.m_impactPos = impactPos;
+			result.m_impactNormal = Vec3( 0.f, 0.f, -1.f );
+
+			return result;
+		}
+
+		return result;
 	}
 
 	return result;
