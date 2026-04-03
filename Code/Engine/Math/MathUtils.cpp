@@ -715,17 +715,6 @@ RaycastResult3D RaycastVsCylinder( Vec3 rayStart, Vec3 rayFwdNormal, float rayLe
 
 	return result;
 }
-//Vec2 startToDisc = Vec2( cylinderStart - rayStart );
-//Vec2 rayLeftNormal = Vec2( rayFwdNormal ).GetRotatedBy90Degrees();
-//float leftDistRayToDisc = DotProduct2D( startToDisc, rayLeftNormal );
-//float fwdDistRayToDisc = DotProduct2D( startToDisc, Vec2( rayFwdNormal ) );
-//float adjustmentDistance = sqrtf( ( cylinderRadius * cylinderRadius ) - ( leftDistRayToDisc * leftDistRayToDisc ) );
-//float impactDistance = fwdDistRayToDisc - adjustmentDistance;
-//Vec3 impactEnter = rayStart + ( rayFwdNormal * tXYEnter * rayXYLength );
-//Vec3 impactExit = rayStart + ( rayFwdNormal * tXYExit * rayXYLength );
-//DebugAddWorldSphere( impactEnter, 0.02, 10, Rgba8::RED, Rgba8::RED, DebugRenderMode::X_RAY );
-//DebugAddWorldSphere( impactExit, 0.02, 10, Rgba8::BLUE, Rgba8::BLUE, DebugRenderMode::X_RAY  );
-
 
 //-----------------------------------------------------------------------------------------------
 Vec2 GetNearestPointOnCapsule2D( Vec2 const& referencePosition, Vec2 const& boneStart, Vec2 const& boneEnd, float radius )
