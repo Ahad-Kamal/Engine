@@ -16,5 +16,10 @@ public:
 	explicit AABB3( Vec3 const& mins, Vec3 const& maxs );
 	~AABB3() = default;
 
+	bool IsPointInside( Vec3 const& point ) const;
+	Vec3 GetCenter() const;
+	Vec3 GetDimensions() const;
+	Vec3 GetNearestPoint( Vec3 const& referencePoint ) const;
+	
 	void Translate( Vec3 const& translation ); // TO-DO use better transform position
 };

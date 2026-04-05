@@ -5,6 +5,7 @@
 #include "Engine/Math/Vec3.hpp"
 #include "Engine/Math/Vec4.hpp"
 #include "Engine/Math/AABB2.hpp"
+#include "Engine/Math/AABB3.hpp"
 #include "Engine/Math/OBB2.hpp"
 #include "Engine/Math/Mat44.hpp"
 #include "Engine/Core/Vertex.hpp"
@@ -13,6 +14,7 @@
 #include <algorithm>
 #include <cmath>
 #include "../Core/DebugRender.hpp"
+
 
 // Angle Utilities
 //-----------------------------------------------------------------------------------------------
@@ -226,7 +228,6 @@ bool IsPointInsideDisc2D( Vec2 const& point, Vec2 const& discCenter, float discR
 	}
 	
 	return false;
-
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -428,6 +429,53 @@ Vec2 GetNearestPointOnLineSegment2D( Vec2 const& referencePosition, Vec2 const& 
 
 	// Region 3: between start and end points
 	return GetNearestPointOnInfiniteLine2D( referencePosition, startPoint, endPoint );
+}
+
+//-----------------------------------------------------------------------------------------------
+bool IsPointInsideSphere( Vec3 const& point, Vec3 const& center, float radius )
+{
+	float distanceFromCenterToPointSquared = GetDistanceSquared3D( center, point );
+
+	if( distanceFromCenterToPointSquared < ( radius * radius ) )
+	{
+		return true;
+	}
+
+	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool IsPointInsideAABB3D( Vec3 const& point, AABB3 const& alignedBox )
+{
+	return alignedBox.IsPointInside( point );
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec3 GetNearestPointOnSphere( Vec3 const& referencePosition, Vec3 const& center, float radius )
+{
+	if( IsPointInsideSphere( referencePosition, center, radius ) )
+	{
+		return referencePosition;
+	}
+
+	Vec3 nearestPoint = center + ( ( referencePosition - center ).GetNormalized() ) * radius;
+
+	return nearestPoint;
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec3 GetNearestPointOnAABB3D( Vec3 const& referencePosition, AABB3 const& alignedBox )
+{
+	return alignedBox.GetNearestPoint( referencePosition );
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec3 GetNearestPointOnZCylinder( Vec3 const& referencePosition, Vec3 const& bottomCenter, float radius, float height )
+{
+	Vec2 nearestPointXY = GetNearestPointOnDisc2D( Vec2( referencePosition.x, referencePosition.y ), Vec2( bottomCenter.x, bottomCenter.y ), radius );
+	float nearestPointZ = GetClamped( referencePosition.z, bottomCenter.z, bottomCenter.z + height );
+
+	return Vec3( nearestPointXY.x, nearestPointXY.y, nearestPointZ );
 }
 
 //-----------------------------------------------------------------------------------------------

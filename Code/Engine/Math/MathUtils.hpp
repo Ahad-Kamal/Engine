@@ -8,6 +8,7 @@ struct Vec3;
 struct Vec4;
 struct Vertex;
 struct AABB2;
+struct AABB3;
 struct OBB2;
 struct Mat44;
 
@@ -66,6 +67,15 @@ Vec2 GetNearestPointOnCapsule2D( Vec2 const& referencePosition, Vec2 const& bone
 Vec2 GetNearestPointOnTriangle2D( Vec2 const& referencePosition, Vec2 const& pointA, Vec2 const& pointB, Vec2 const& pointC ); // Counter Clockwise order
 Vec2 GetNearestPointOnInfiniteLine2D( Vec2 const& referencePosition, Vec2 const& pointOnLine, Vec2 const& anotherPointOnLine );
 Vec2 GetNearestPointOnLineSegment2D( Vec2 const& referencePosition, Vec2 const& startPoint, Vec2 const& endPoint );
+
+// Is Point Inside 3D
+bool IsPointInsideSphere( Vec3 const& point, Vec3 const& center, float radius );
+bool IsPointInsideAABB3D( Vec3 const& point, AABB3 const& alignedBox );
+
+// Get Nearest Point On 3D
+Vec3 GetNearestPointOnSphere( Vec3 const& referencePosition, Vec3 const& center, float radius );
+Vec3 GetNearestPointOnAABB3D( Vec3 const& referencePosition, AABB3 const& alignedBox );
+Vec3 GetNearestPointOnZCylinder( Vec3 const& referencePosition, Vec3 const& bottomCenter, float radius, float height );
 
 // Raycasts
 RaycastResult2D RaycastVsDisc2D( Vec2 rayStart, Vec2 rayFwdNormal, float rayLength, Vec2 discCenter, float discRadius );
