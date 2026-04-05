@@ -74,16 +74,14 @@ void InputSystem::BeginFrame()
 	CURSORINFO cursorInfo = {};
 	cursorInfo.cbSize = sizeof( CURSORINFO );
 	GetCursorInfo( &cursorInfo );
-	if( ( cursorInfo.flags & CURSOR_SHOWING ) != 0 )
+
+	if( m_cursorState.m_cursorMode == CursorMode::POINTER )
 	{
-		if( m_cursorState.m_cursorMode == CursorMode::POINTER )
-		{
-			while( ShowCursor( TRUE ) < 0 ) {}
-		}
-		else if( m_cursorState.m_cursorMode == CursorMode::FPS )
-		{
-			while( ShowCursor( FALSE ) >= 0 ) {}
-		}
+		while( ShowCursor( TRUE ) < 0 ) {}
+	}
+	else if( m_cursorState.m_cursorMode == CursorMode::FPS )
+	{
+		while( ShowCursor( FALSE ) >= 0 ) {}
 	}
 
 	IntVec2 prevCursorPosition = GetCursorClientPosition();
