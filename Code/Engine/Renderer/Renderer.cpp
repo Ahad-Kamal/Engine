@@ -856,6 +856,34 @@ void Renderer::SetDepthStateIfChanged()
 }
 
 //-----------------------------------------------------------------------------------------------
+void Renderer::ChangeBlendMode( BlendMode blendMode )
+{
+	SetBlendMode( blendMode );
+	SetBlendStateIfChanged();
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::ChangeSamplerMode( SamplerMode samplerMode )
+{
+	SetSamplerMode( samplerMode );
+	SetSamplerStateIfChanged();
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::ChangeRasterizerState( RasterizerMode rasterizerMode )
+{
+	SetRasterizerState( rasterizerMode );
+	SetRasterizerStateIfChanged();
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::ChangeDepthMode( DepthMode depthMode )
+{
+	SetDepthMode( depthMode );
+	SetDepthStateIfChanged();
+}
+
+//-----------------------------------------------------------------------------------------------
 Shader* Renderer::CreateOrGetShader( const char* shaderName, VertexType vertexType /*= VertexType::VERTEX_PCU */ )
 {
 	Shader* existingShader = GetShaderFromFileName( shaderName );

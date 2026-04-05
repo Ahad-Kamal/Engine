@@ -128,6 +128,11 @@ public:
 	void SetDepthMode( DepthMode depthMode );
 	void SetDepthStateIfChanged();
 
+	void ChangeBlendMode( BlendMode blendMode );
+	void ChangeSamplerMode( SamplerMode samplerMode );
+	void ChangeRasterizerState( RasterizerMode rasterizerMode );
+	void ChangeDepthMode( DepthMode depthMode );
+
 	Shader* CreateOrGetShader( const char* shaderName, VertexType vertexType = VertexType::VERTEX_PCU );
 	Shader* CreateShader( char const* shaderName, VertexType vertexType = VertexType::VERTEX_PCU );
 	Shader* CreateShader( char const* shaderName, char const* shaderSource, VertexType = VertexType::VERTEX_PCU  );
