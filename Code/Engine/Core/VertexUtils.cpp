@@ -468,7 +468,7 @@ void AddVertsForSphere( VertexList& verts, [[maybe_unused]] const Vec3& center, 
 }
 
 //-----------------------------------------------------------------------------------------------
-void AddVertsForCylinder3D( VertexList& verts, const Vec3& start, const Vec3& end, float radius, int numSlices /*= 32 */, const Rgba8& color /*= Rgba8::WHITE*/, [[maybe_unused]] const AABB2& UVs /*= AABB2::ZERO_TO_ONE*/ )
+void AddVertsForCylinder3D( VertexList& verts, const Vec3& start, const Vec3& end, float radius, int numSlices /*= 32 */, const Rgba8& color /*= Rgba8::WHITE*/, const AABB2& UVs /*= AABB2::ZERO_TO_ONE*/ )
 {
 	Mat44 lookAtMatrix = Mat44::MakeLookAtTransform( start, end );
 	float degreesPerSlice = 360.f / static_cast<float>( numSlices );
@@ -478,8 +478,13 @@ void AddVertsForCylinder3D( VertexList& verts, const Vec3& start, const Vec3& en
 		float leftDegrees = degreesPerSlice * static_cast<float>( sliceNum );
 		float rightDegrees = degreesPerSlice * static_cast<float>( sliceNum + 1 );
 
-		Vec3 left = ( radius * CosDegrees( leftDegrees ) * lookAtMatrix.GetJBasis3D() ) + ( radius * SinDegrees( leftDegrees ) * lookAtMatrix.GetKBasis3D() );
-		Vec3 right = ( radius * CosDegrees( rightDegrees ) * lookAtMatrix.GetJBasis3D() ) + ( radius * SinDegrees( rightDegrees ) * lookAtMatrix.GetKBasis3D() );
+		float leftDegCos = CosDegrees( leftDegrees );
+		float leftDegSin = SinDegrees( leftDegrees );
+		float rightDegCos = CosDegrees( rightDegrees );
+		float rightDegSin = SinDegrees( rightDegrees );
+
+		Vec3 left = ( radius * leftDegCos * lookAtMatrix.GetJBasis3D() ) + ( radius * leftDegSin * lookAtMatrix.GetKBasis3D() );
+		Vec3 right = ( radius * rightDegCos * lookAtMatrix.GetJBasis3D() ) + ( radius * rightDegSin * lookAtMatrix.GetKBasis3D() );
 
 		Vertex bottomCenter = Vertex( start, color, Vec2() );
 		Vertex topCenter = Vertex( end, color, Vec2() );
@@ -487,6 +492,24 @@ void AddVertsForCylinder3D( VertexList& verts, const Vec3& start, const Vec3& en
 		Vertex bottomRight = Vertex( Vec3( start + right ), color, Vec2() );
 		Vertex topLeft = Vertex( Vec3( end + left ), color, Vec2() );
 		Vertex topRight = Vertex( Vec3( end + right ), color, Vec2() );
+
+		// Cap UVs
+		float leftU = leftDegCos;
+		leftU = RangeMapClamped( leftU, -1.f, 1.f, UVs.m_mins.x, UVs.m_maxs.x );
+		float leftV = leftDegSin;
+		leftV = RangeMapClamped( leftV, -1.f, 1.f, UVs.m_mins.y, UVs.m_maxs.y );
+		float rightU = rightDegCos;
+		rightU = RangeMapClamped( rightU, -1.f, 1.f, UVs.m_mins.x, UVs.m_maxs.x );
+		float rightV = rightDegSin;
+		rightV = RangeMapClamped( rightV, -1.f, 1.f, UVs.m_mins.y, UVs.m_maxs.y );
+
+		topCenter.m_uvTexCoords = UVs.GetCenter();
+		topLeft.m_uvTexCoords = Vec2( leftU, leftV );
+		topRight.m_uvTexCoords = Vec2( rightU, rightV );
+
+		bottomCenter.m_uvTexCoords = UVs.GetCenter();
+		bottomLeft.m_uvTexCoords = Vec2( leftU, 1.f - leftV );
+		bottomRight.m_uvTexCoords = Vec2( rightU, 1.f - rightV );
 
 		// Bottom
 		verts.push_back( bottomCenter );
@@ -497,6 +520,15 @@ void AddVertsForCylinder3D( VertexList& verts, const Vec3& start, const Vec3& en
 		verts.push_back( topCenter );
 		verts.push_back( topLeft );
 		verts.push_back( topRight );
+
+		// Side UVs
+		leftU = static_cast<float>( sliceNum ) / static_cast<float>( numSlices );
+		rightU = static_cast<float>( sliceNum + 1 ) / static_cast<float>( numSlices );
+
+		bottomLeft.m_uvTexCoords = Vec2( leftU, 0.f );
+		topLeft.m_uvTexCoords = Vec2( leftU, 1.f );
+		bottomRight.m_uvTexCoords = Vec2( rightU, 0.f );
+		topRight.m_uvTexCoords = Vec2( rightU, 1.f );
 
 		// Side
 		verts.push_back( bottomLeft );
