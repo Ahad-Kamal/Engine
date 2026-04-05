@@ -707,7 +707,6 @@ RaycastResult3D RaycastVsCylinder( Vec3 rayStart, Vec3 rayFwdNormal, float rayLe
 
 	float tXYEnter = resultXY.m_implactDist / rayXYLength;
 	float actualDist = tXYEnter * rayLength;
-	//float tXYExit = ( impactDistance + adjustmentDistance ) / rayXYLength;
 
 	//-----------------------------------------------------------------------------------------------
 	// Raycast along Z
