@@ -430,10 +430,10 @@ void AddVertsForSphere( VertexList& verts, [[maybe_unused]] const Vec3& center, 
 			float bottomDegrees = ( stack * degreesPerStack ) - 90.f;
 			float topDegrees = ( ( stack + 1 ) * degreesPerStack ) - 90.f;
 
-			Vec3 bottomLeft = Vec3::MakeFromPolarDegrees( bottomDegrees, leftDegrees, radius );
-			Vec3 bottomRight = Vec3::MakeFromPolarDegrees( bottomDegrees, rightDegrees, radius );
-			Vec3 topRight = Vec3::MakeFromPolarDegrees( topDegrees, rightDegrees, radius );
-			Vec3 topLeft = Vec3::MakeFromPolarDegrees( topDegrees, leftDegrees, radius );
+			Vec3 bottomLeft = center + Vec3::MakeFromPolarDegrees( bottomDegrees, leftDegrees, radius );
+			Vec3 bottomRight = center + Vec3::MakeFromPolarDegrees( bottomDegrees, rightDegrees, radius );
+			Vec3 topRight =	center + Vec3::MakeFromPolarDegrees( topDegrees, rightDegrees, radius );
+			Vec3 topLeft = center + Vec3::MakeFromPolarDegrees( topDegrees, leftDegrees, radius );
 
 			float bottomV = 1.f - static_cast<float>( stack ) / static_cast<float>( numStacks );
 			float topV = 1.f - ( static_cast<float>( stack + 1 ) ) / static_cast<float>( numStacks );
