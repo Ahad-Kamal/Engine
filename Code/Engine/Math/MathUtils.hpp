@@ -81,6 +81,7 @@ Vec3 GetNearestPointOnZCylinder( Vec3 const& referencePosition, Vec3 const& bott
 RaycastResult2D RaycastVsDisc2D( Vec2 rayStart, Vec2 rayFwdNormal, float rayLength, Vec2 discCenter, float discRadius );
 RaycastResult2D RaycastVsLines2D( Vec2 rayStart, Vec2 rayFwdNormal, float rayLength, Vec2 lineStart, Vec2 lineEnd );
 RaycastResult2D RaycastVsAABB2D( Vec2 rayStart, Vec2 rayFwdNormal, float rayLength, AABB2 const& box );
+RaycastResult3D RaycastVsAABB3D( Vec3 rayStart, Vec3 rayFwdNormal, float rayLength, AABB3 const& box );
 RaycastResult3D RaycastVsCylinder( Vec3 rayStart, Vec3 rayFwdNormal, float rayLength, Vec3 cylinderStart, float cylinderRadius, float cylinderHeight );
 
 // Transformations
