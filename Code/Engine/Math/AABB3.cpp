@@ -40,6 +40,23 @@ void AABB3::Translate( Vec3 const& translation )
 }
 
 //-----------------------------------------------------------------------------------------------
+void AABB3::SetCenter( Vec3 const& newCenter )
+{
+	Vec3 dimensions = GetDimensions();
+	float dimensionsHalfX = dimensions.x * 0.5f;
+	float dimensionsHalfY = dimensions.y * 0.5f;
+	float dimensionsHalfZ = dimensions.z * 0.5f;
+
+	m_mins.x = newCenter.x - dimensionsHalfX;
+	m_mins.y = newCenter.y - dimensionsHalfY;
+	m_mins.z = newCenter.z - dimensionsHalfZ;
+
+	m_maxs.x = newCenter.x + dimensionsHalfX;
+	m_maxs.y = newCenter.y + dimensionsHalfY;
+	m_maxs.z = newCenter.z + dimensionsHalfZ;
+}
+
+//-----------------------------------------------------------------------------------------------
 bool AABB3::IsPointInside( Vec3 const& point ) const
 {
 	if( point.x > m_mins.x && point.x < m_maxs.x && 

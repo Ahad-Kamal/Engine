@@ -22,4 +22,5 @@ public:
 	Vec3 GetNearestPoint( Vec3 const& referencePoint ) const;
 	
 	void Translate( Vec3 const& translation ); // TO-DO use better transform position
+	void SetCenter( Vec3 const& newCenter );
 };
