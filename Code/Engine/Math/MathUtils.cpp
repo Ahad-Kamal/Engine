@@ -800,7 +800,7 @@ RaycastResult3D RaycastVsAABB3D( Vec3 const& rayStart, Vec3 const& rayFwdNormal,
 	// Check if we hit the AABB3 from the top
 	float tTop = ( box.m_maxs.z - rayStart.z ) / rayFwdNormal.z;
 	Vec3 impactPos = rayStart + ( rayFwdNormal * tTop );
-	if( IsPointInsideAABB2D( Vec2( impactPos.x, impactPos.y ), box2D ) && tTop <= 1.f )
+	if( IsPointInsideAABB2D( Vec2( impactPos.x, impactPos.y ), box2D ) && tTop <= rayLength )
 	{
 		result.m_didImpact = true;
 		result.m_implactDist = tTop;
@@ -813,7 +813,7 @@ RaycastResult3D RaycastVsAABB3D( Vec3 const& rayStart, Vec3 const& rayFwdNormal,
 	// Check if we hit the AABB3 from the bottom
 	float tBottom = ( box.m_mins.z - rayStart.z ) / rayFwdNormal.z;
 	impactPos = rayStart + ( rayFwdNormal * tBottom );
-	if( IsPointInsideAABB2D( Vec2( impactPos.x, impactPos.y ), box2D ) && tBottom <= 1.f )
+	if( IsPointInsideAABB2D( Vec2( impactPos.x, impactPos.y ), box2D ) && tBottom <= rayLength )
 	{
 		result.m_didImpact = true;
 		result.m_implactDist = tBottom;
@@ -884,7 +884,7 @@ RaycastResult3D RaycastVsCylinder( Vec3 const& rayStart, Vec3 const& rayFwdNorma
 	// Check if we hit the cylinder from the top
 	float tTop = ( cylinderEnd.z - rayStart.z ) / rayFwdNormal.z;
 	Vec3 impactPos = rayStart + ( rayFwdNormal * tTop );
-	if( IsPointInsideDisc2D( Vec2( impactPos.x, impactPos.y ), Vec2( cylinderEnd.x, cylinderEnd.y ), cylinderRadius ) && tTop <= 1.f )
+	if( IsPointInsideDisc2D( Vec2( impactPos.x, impactPos.y ), Vec2( cylinderEnd.x, cylinderEnd.y ), cylinderRadius ) && tTop <= rayLength )
 	{
 		result.m_didImpact = true;
 		result.m_implactDist = tTop;
@@ -897,7 +897,7 @@ RaycastResult3D RaycastVsCylinder( Vec3 const& rayStart, Vec3 const& rayFwdNorma
 	// Check if we hit the cylinder from the bottom
 	float tBottom = ( cylinderStart.z - rayStart.z ) / rayFwdNormal.z;
 	impactPos = rayStart + ( rayFwdNormal * tBottom );
-	if( IsPointInsideDisc2D( Vec2( impactPos.x, impactPos.y ), Vec2( cylinderStart.x, cylinderStart.y ), cylinderRadius ) && tBottom <= 1.f )
+	if( IsPointInsideDisc2D( Vec2( impactPos.x, impactPos.y ), Vec2( cylinderStart.x, cylinderStart.y ), cylinderRadius ) && tBottom <= rayLength )
 	{
 		result.m_didImpact = true;
 		result.m_implactDist = tBottom;
