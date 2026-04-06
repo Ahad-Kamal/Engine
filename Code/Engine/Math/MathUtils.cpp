@@ -171,52 +171,6 @@ Vec3 GetProjectedVector3D( Vec3 const& vectorToProject, Vec3 const& vectorToProj
 	return projectedVector;
 }
 
-// Geometric Querys
-//-----------------------------------------------------------------------------------------------
-bool DoDiscsOverlap(Vec2 const& centerA, float radiusA, Vec2 const& centerB, float radiusB)
-{
-	float distanceBetweenCenters = GetDistance2D(centerA, centerB);
-	
-	if (distanceBetweenCenters <= radiusA - radiusB ||
-		distanceBetweenCenters <= radiusB - radiusA ||
-		distanceBetweenCenters < radiusA + radiusB)
-	{
-		return true;
-	}
-	else
-	{
-		return false;
-	}	
-}
-
-//-----------------------------------------------------------------------------------------------
-bool DoSpheresOverlap(Vec3 const& centerA, float radiusA, Vec3 const& centerB, float radiusB)
-{
-	float distanceBetweenCenters = GetDistance3D(centerA, centerB);
-
-	if (distanceBetweenCenters <= radiusA - radiusB ||
-		distanceBetweenCenters <= radiusB - radiusA ||
-		distanceBetweenCenters < radiusA + radiusB)
-	{
-		return true;
-	}
-	else
-	{
-		return false;
-	}
-}
-
-//-----------------------------------------------------------------------------------------------
-bool DoAABB2sOverlap( AABB2 const& boxA, AABB2 const& boxB )
-{
-	if( boxA.m_maxs.x < boxB.m_mins.x || boxA.m_mins.x > boxB.m_maxs.x || boxA.m_maxs.y < boxB.m_mins.y || boxA.m_mins.y > boxB.m_maxs.y )
-	{
-		return false;
-	}
-
-	return true;
-}
-
 //-----------------------------------------------------------------------------------------------
 bool IsPointInsideDisc2D( Vec2 const& point, Vec2 const& discCenter, float discRadius )
 {
@@ -994,6 +948,36 @@ Vec2 GetNearestPointOnTriangle2D( Vec2 const& referencePosition, Vec2 const& poi
 	return referencePosition;
 }
 
+// Geometric Querys 2D
+//-----------------------------------------------------------------------------------------------
+bool DoDiscsOverlap( Vec2 const& centerA, float radiusA, Vec2 const& centerB, float radiusB )
+{
+	float distanceBetweenCenters = GetDistance2D( centerA, centerB );
+
+	if( distanceBetweenCenters <= radiusA - radiusB ||
+		distanceBetweenCenters <= radiusB - radiusA ||
+		distanceBetweenCenters < radiusA + radiusB )
+	{
+		return true;
+	}
+	else
+	{
+		return false;
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+bool DoAABB2sOverlap( AABB2 const& boxA, AABB2 const& boxB )
+{
+	if( boxA.m_maxs.x < boxB.m_mins.x || boxA.m_mins.x > boxB.m_maxs.x || boxA.m_maxs.y < boxB.m_mins.y || boxA.m_mins.y > boxB.m_maxs.y )
+	{
+		return false;
+	}
+
+	return true;
+}
+
+// Push Out Of 2D
 //-----------------------------------------------------------------------------------------------
 bool PushDiscOutOfFixedPoint2D( Vec2& mobileDiscCenter, float discRadius, Vec2 const& fixedPoint )
 {
@@ -1032,6 +1016,96 @@ bool PushDiscOutOfFixedDisc2D( Vec2& mobileDiscCenter, float mobileDiscRadius, V
 	return true;
 }
 
+//-----------------------------------------------------------------------------------------------
+bool PushDiscsOutOfEachOther2D( Vec2& centerA, float radiusA, Vec2& centerB, float radiusB )
+{
+	if( !DoDiscsOverlap( centerA, radiusA, centerB, radiusB ) )
+	{
+		return false;
+	}
+
+	Vec2 pushVectorNormalizied = ( centerA - centerB ).GetNormalized();
+
+	float overlapDepth = radiusA + radiusB - GetDistance2D( centerA, centerB );
+
+	Vec2 pushVector = pushVectorNormalizied * overlapDepth * 0.5f;
+
+	centerA += pushVector;
+	centerB -= pushVector;
+
+	return true;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool PushDiscOutOfFixedAABB2D( Vec2& mobileDiscCenter, float discRadius, AABB2 const& fixedBox )
+{
+	Vec2 nearestPoint = fixedBox.GetNearestPoint( mobileDiscCenter );
+
+	if( !IsPointInsideDisc2D( nearestPoint, mobileDiscCenter, discRadius ) )
+	{
+		return false;
+	}
+
+	Vec2 pushVectorNormalizied = ( mobileDiscCenter - nearestPoint ).GetNormalized();
+
+	float overlapDistance = discRadius - GetDistance2D( mobileDiscCenter, nearestPoint );
+
+	Vec2 pushVector = pushVectorNormalizied * overlapDistance;
+
+	mobileDiscCenter += pushVector;
+
+	return true;
+}
+
+// Geometric Querys 3D
+//-----------------------------------------------------------------------------------------------
+bool DoAABB3sOverlap( AABB3 const& boxA, AABB3 const& boxB )
+{
+	return false;
+}
+
+// //-----------------------------------------------------------------------------------------------
+bool DoSpheresOverlap( Vec3 const& centerA, float radiusA, Vec3 const& centerB, float radiusB )
+{
+	float distanceBetweenCenters = GetDistance3D( centerA, centerB );
+
+	if( distanceBetweenCenters <= radiusA - radiusB ||
+		distanceBetweenCenters <= radiusB - radiusA ||
+		distanceBetweenCenters < radiusA + radiusB )
+	{
+		return true;
+	}
+	else
+	{
+		return false;
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+bool DoZCylindersOverlap( Vec3 const& bottomCenterA, float radiusA, float heightA, Vec3 const& bottomCenterB, float radiusB, float heightB )
+{
+	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool DoAABB3AndSphereOverlap( AABB3 const& box, Vec3 const& sphereCenter, float sphereRadius )
+{
+	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool DoAAABB3AndZCylinderOverlap( AABB3 const& box, Vec3 const& cylinderBottomCenter, float cylinderRadius, float cylinderHeight )
+{
+	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool DoSphereAndZCylinderOverlap( Vec3 const& sphereCenter, float sphereRadius, Vec3 const& cylinderBottomCenter, float cylinderRadius, float cylinderHeight )
+{
+	return false;
+}
+
+// Push Out Of 3D
 //-----------------------------------------------------------------------------------------------
 bool PushCylinderOutOfFixedCylinder( Vec3& mobileDiscCenter, float mobileDiscHeight, float mobileDiscRadius, Vec3 const& fixedDiscCenter, float fixedDiscHeight, float fixedDiscRadius )
 {
@@ -1084,26 +1158,6 @@ bool PushCylinderOutOfFixedCylinder( Vec3& mobileDiscCenter, float mobileDiscHei
 			mobileDiscCenter.z += pushAmount;
 		}
 	}
-
-	return true;
-}
-
-//-----------------------------------------------------------------------------------------------
-bool PushDiscsOutOfEachOther2D( Vec2& centerA, float radiusA, Vec2& centerB, float radiusB )
-{
-	if( !DoDiscsOverlap( centerA, radiusA, centerB, radiusB ) )
-	{
-		return false;
-	}
-
-	Vec2 pushVectorNormalizied = ( centerA - centerB ).GetNormalized();
-
-	float overlapDepth = radiusA + radiusB - GetDistance2D( centerA, centerB );
-
-	Vec2 pushVector = pushVectorNormalizied * overlapDepth * 0.5f;
-
-	centerA += pushVector;
-	centerB -= pushVector;
 
 	return true;
 }
@@ -1162,28 +1216,7 @@ bool PushCylindersOutOfEachOther( Vec3& centerA, float heightA, float radiusA, V
 			centerA.z += pushAmount;
 			centerB.z -= pushAmount;
 		}
-	}	
-
-	return true;
-}
-
-//-----------------------------------------------------------------------------------------------
-bool PushDiscOutOfFixedAABB2D( Vec2& mobileDiscCenter, float discRadius, AABB2 const& fixedBox )
-{
-	Vec2 nearestPoint = fixedBox.GetNearestPoint( mobileDiscCenter );
-
-	if( !IsPointInsideDisc2D( nearestPoint, mobileDiscCenter, discRadius ) )
-	{
-		return false;
 	}
-
-	Vec2 pushVectorNormalizied = ( mobileDiscCenter - nearestPoint ).GetNormalized();
-
-	float overlapDistance = discRadius - GetDistance2D( mobileDiscCenter, nearestPoint );
-
-	Vec2 pushVector = pushVectorNormalizied * overlapDistance;
-
-	mobileDiscCenter += pushVector;
 
 	return true;
 }
@@ -1194,7 +1227,7 @@ bool PushCylinderOutOfFixedAABB2D( Vec3& mobileDiscCenter, float discRadius, AAB
 	Vec2 nearestPoint = fixedBox.GetNearestPointXY( mobileDiscCenter );
 	Vec2 mobileDiscCenterXY = Vec2( mobileDiscCenter.x, mobileDiscCenter.y );
 
-	if( !IsPointInsideDisc2D( nearestPoint, mobileDiscCenterXY, discRadius) )
+	if( !IsPointInsideDisc2D( nearestPoint, mobileDiscCenterXY, discRadius ) )
 	{
 		return false;
 	}

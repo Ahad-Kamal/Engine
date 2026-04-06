@@ -38,16 +38,27 @@ float GetDistanceSquared3D( Vec3 const& positionA, Vec3 const& positionB );
 float GetDistanceXYSquared3D( Vec3 const& positionA, Vec3 const& positionB );
 Vec3  GetProjectedVector3D( Vec3 const& vectorToProject, Vec3 const& vectorToProjectOnto );
 
-// Geometric Querys
+// Geometric Querys 2D
 bool DoDiscsOverlap( Vec2 const& centerA, float radiusA, Vec2 const& centerB, float radiusB );
-bool DoSpheresOverlap( Vec3 const& centerA, float radiusA, Vec3 const& centerB, float radiusB );
 bool DoAABB2sOverlap( AABB2 const& boxA, AABB2 const& boxB );
+
+// Push Out Of 2D
 bool PushDiscOutOfFixedPoint2D( Vec2& mobileDiscCenter, float discRadius, Vec2 const& fixedPoint );
 bool PushDiscOutOfFixedDisc2D( Vec2& mobileDiscCenter, float mobileDiscRadius, Vec2 const& fixedDiscCenter, float fixedDiscRadius );
-bool PushCylinderOutOfFixedCylinder( Vec3& mobileDiscCenter, float mobileDiscHeight ,float mobileDiscRadius, Vec3 const& fixedDiscCenter, float fixedDiscHeight, float fixedDiscRadius );
 bool PushDiscsOutOfEachOther2D( Vec2& centerA, float radiusA, Vec2& centerB, float radiusB );
-bool PushCylindersOutOfEachOther( Vec3& centerA, float heightA, float radiusA, Vec3& centerB, float heightB, float radiusB );
 bool PushDiscOutOfFixedAABB2D( Vec2& mobileDiscCenter, float discRadius, AABB2 const& fixedBox );
+
+// Geometric Querys 3D
+bool DoAABB3sOverlap( AABB3 const& boxA, AABB3 const& boxB );
+bool DoSpheresOverlap( Vec3 const& centerA, float radiusA, Vec3 const& centerB, float radiusB );
+bool DoZCylindersOverlap( Vec3 const& bottomCenterA, float radiusA, float heightA, Vec3 const& bottomCenterB, float radiusB, float heightB );
+bool DoAABB3AndSphereOverlap( AABB3 const& box, Vec3 const& sphereCenter, float sphereRadius );
+bool DoAAABB3AndZCylinderOverlap( AABB3 const& box, Vec3 const& cylinderBottomCenter, float cylinderRadius, float cylinderHeight );
+bool DoSphereAndZCylinderOverlap( Vec3 const& sphereCenter, float sphereRadius, Vec3 const& cylinderBottomCenter, float cylinderRadius, float cylinderHeight );
+
+// Push Out Of 3D
+bool PushCylinderOutOfFixedCylinder( Vec3& mobileDiscCenter, float mobileDiscHeight ,float mobileDiscRadius, Vec3 const& fixedDiscCenter, float fixedDiscHeight, float fixedDiscRadius );
+bool PushCylindersOutOfEachOther( Vec3& centerA, float heightA, float radiusA, Vec3& centerB, float heightB, float radiusB );
 bool PushCylinderOutOfFixedAABB2D( Vec3& mobileDiscCenter, float discRadius, AABB2 const& fixedBox );
 
 // Is Point Inside 2D
