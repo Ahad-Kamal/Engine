@@ -540,8 +540,7 @@ RaycastResult2D RaycastVsDisc2D( Vec2 rayStart, Vec2 rayFwdNormal, float rayLeng
 	result.m_impactPos = rayStart + ( rayFwdNormal * impactDistance );
 	result.m_impactNormal = ( result.m_impactPos - discCenter ).GetNormalized();
 
-	return result;
-	
+	return result;	
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -681,7 +680,73 @@ RaycastResult2D RaycastVsAABB2D( Vec2 rayStart, Vec2 rayFwdNormal, float rayLeng
 }
 
 //-----------------------------------------------------------------------------------------------
-RaycastResult3D RaycastVsAABB3D( Vec3 rayStart, Vec3 rayFwdNormal, float rayLength, AABB3 const& box )
+RaycastResult3D RaycastVsSphere( Vec3 const& rayStart, Vec3 const& rayFwdNormal, float rayLength, Vec3 const& center, float radius )
+{
+	RaycastResult3D result; // defaults to miss
+	result.m_rayStartPos = rayStart;
+	result.m_rayFwdNormal = rayFwdNormal;
+	result.m_rayMaxLength = rayLength;
+
+	Vec3 startToSphere = center - rayStart;
+	Vec3 rayCrossSphere = CrossProduct3D( rayFwdNormal, startToSphere );
+	Vec3 rayLeftNormal = CrossProduct3D( rayCrossSphere, rayFwdNormal );
+
+	// Check if too far left or right
+	float leftDistRayToDisc = DotProduct3D( startToSphere, rayLeftNormal );
+	if( leftDistRayToDisc >= radius )
+	{
+		return result; // miss on the left
+	}
+	if( leftDistRayToDisc <= -radius )
+	{
+		return result; // miss on the right
+	}
+
+	// Check if too far front or back
+	float fwdDistRayToDisc = DotProduct3D( startToSphere, rayFwdNormal );
+	if( fwdDistRayToDisc >= rayLength + radius )
+	{
+		return result; // miss in front
+	}
+	if( fwdDistRayToDisc <= -radius )
+	{
+		return result; // miss in back
+	}
+
+	// Check if starting inside disc
+	if( IsPointInsideSphere( rayStart, center, radius ) )
+	{
+		result.m_didImpact = true;
+		result.m_implactDist = 0.f;
+		result.m_impactPos = rayStart;
+		result.m_impactNormal = -rayFwdNormal;
+		return result;
+	}
+
+	// Calculate adjustment from impact point to nearest point to ray using Pythagorean theorem
+	float adjustmentDistance = sqrtf( ( radius * radius ) - ( leftDistRayToDisc * leftDistRayToDisc ) );
+	float impactDistance = fwdDistRayToDisc - adjustmentDistance;
+
+	// Check if slightly far front or back
+	if( impactDistance >= rayLength )
+	{
+		return result; // miss slightly in front
+	}
+	if( impactDistance <= 0.f )
+	{
+		return result; // miss slightly in the back
+	}
+
+	result.m_didImpact = true;
+	result.m_implactDist = impactDistance;
+	result.m_impactPos = rayStart + ( rayFwdNormal * impactDistance );
+	result.m_impactNormal = ( result.m_impactPos - center ).GetNormalized();
+
+	return result;
+}
+
+//-----------------------------------------------------------------------------------------------
+RaycastResult3D RaycastVsAABB3D( Vec3 const& rayStart, Vec3 const& rayFwdNormal, float rayLength, AABB3 const& box )
 {
 	RaycastResult3D result;
 	result.m_rayStartPos = rayStart;
@@ -735,7 +800,7 @@ RaycastResult3D RaycastVsAABB3D( Vec3 rayStart, Vec3 rayFwdNormal, float rayLeng
 	// Check if we hit the AABB3 from the top
 	float tTop = ( box.m_maxs.z - rayStart.z ) / rayFwdNormal.z;
 	Vec3 impactPos = rayStart + ( rayFwdNormal * tTop );
-	if( IsPointInsideAABB2D( Vec2( impactPos.x, impactPos.y ), box2D ) )
+	if( IsPointInsideAABB2D( Vec2( impactPos.x, impactPos.y ), box2D ) && tTop <= 1.f )
 	{
 		result.m_didImpact = true;
 		result.m_implactDist = tTop;
@@ -748,7 +813,7 @@ RaycastResult3D RaycastVsAABB3D( Vec3 rayStart, Vec3 rayFwdNormal, float rayLeng
 	// Check if we hit the AABB3 from the bottom
 	float tBottom = ( box.m_mins.z - rayStart.z ) / rayFwdNormal.z;
 	impactPos = rayStart + ( rayFwdNormal * tBottom );
-	if( IsPointInsideAABB2D( Vec2( impactPos.x, impactPos.y ), box2D ) )
+	if( IsPointInsideAABB2D( Vec2( impactPos.x, impactPos.y ), box2D ) && tBottom <= 1.f )
 	{
 		result.m_didImpact = true;
 		result.m_implactDist = tBottom;
@@ -762,7 +827,7 @@ RaycastResult3D RaycastVsAABB3D( Vec3 rayStart, Vec3 rayFwdNormal, float rayLeng
 }
 
 //-----------------------------------------------------------------------------------------------
-RaycastResult3D RaycastVsCylinder( Vec3 rayStart, Vec3 rayFwdNormal, float rayLength, Vec3 cylinderStart, float cylinderRadius, float cylinderHeight )
+RaycastResult3D RaycastVsCylinder( Vec3 const& rayStart, Vec3 const& rayFwdNormal, float rayLength, Vec3 const& cylinderStart, float cylinderRadius, float cylinderHeight )
 {
 	RaycastResult3D result; // defaults to miss
 	result.m_rayStartPos = rayStart;
@@ -819,7 +884,7 @@ RaycastResult3D RaycastVsCylinder( Vec3 rayStart, Vec3 rayFwdNormal, float rayLe
 	// Check if we hit the cylinder from the top
 	float tTop = ( cylinderEnd.z - rayStart.z ) / rayFwdNormal.z;
 	Vec3 impactPos = rayStart + ( rayFwdNormal * tTop );
-	if( IsPointInsideDisc2D( Vec2( impactPos.x, impactPos.y ), Vec2( cylinderEnd.x, cylinderEnd.y ), cylinderRadius ) )
+	if( IsPointInsideDisc2D( Vec2( impactPos.x, impactPos.y ), Vec2( cylinderEnd.x, cylinderEnd.y ), cylinderRadius ) && tTop <= 1.f )
 	{
 		result.m_didImpact = true;
 		result.m_implactDist = tTop;
@@ -832,7 +897,7 @@ RaycastResult3D RaycastVsCylinder( Vec3 rayStart, Vec3 rayFwdNormal, float rayLe
 	// Check if we hit the cylinder from the bottom
 	float tBottom = ( cylinderStart.z - rayStart.z ) / rayFwdNormal.z;
 	impactPos = rayStart + ( rayFwdNormal * tBottom );
-	if( IsPointInsideDisc2D( Vec2( impactPos.x, impactPos.y ), Vec2( cylinderStart.x, cylinderStart.y ), cylinderRadius ) )
+	if( IsPointInsideDisc2D( Vec2( impactPos.x, impactPos.y ), Vec2( cylinderStart.x, cylinderStart.y ), cylinderRadius ) && tBottom <= 1.f )
 	{
 		result.m_didImpact = true;
 		result.m_implactDist = tBottom;
