@@ -1,4 +1,5 @@
 #include "Engine/Math/AABB2.hpp"
+#include "Engine/Math/AABB3.hpp"
 #include "Engine/Math/MathUtils.hpp"
 
 
@@ -46,6 +47,13 @@ AABB2::AABB2( IntVec2 const& mins, IntVec2 const& maxs )
 {
 	m_mins = Vec2( mins );
 	m_maxs = Vec2( maxs );
+}
+
+//-----------------------------------------------------------------------------------------------
+AABB2::AABB2( AABB3 const& copyFrom )
+{
+	m_mins = Vec2( copyFrom.m_mins.x, copyFrom.m_mins.y );
+	m_maxs = Vec2( copyFrom.m_maxs.x, copyFrom.m_maxs.y );
 }
 
 //-----------------------------------------------------------------------------------------------

@@ -1092,7 +1092,7 @@ bool DoSpheresOverlap( Vec3 const& centerA, float radiusA, Vec3 const& centerB, 
 bool DoZCylindersOverlap( Vec3 const& bottomCenterA, float radiusA, float heightA, Vec3 const& bottomCenterB, float radiusB, float heightB )
 {
 	// Check for XY Overlap
-	if( !DoDiscsOverlap( Vec2( bottomCenterA.x, bottomCenterA.y ), radiusA, Vec2( bottomCenterB.x, bottomCenterB.y ), radiusB ) )
+	if( !DoDiscsOverlap( Vec2( bottomCenterA ), radiusA, Vec2( bottomCenterB ), radiusB ) )
 	{
 		return false;
 	}
@@ -1113,7 +1113,22 @@ bool DoZCylindersOverlap( Vec3 const& bottomCenterA, float radiusA, float height
 //-----------------------------------------------------------------------------------------------
 bool DoAABB3AndSphereOverlap( AABB3 const& box, Vec3 const& sphereCenter, float sphereRadius )
 {
+	Vec3 nearestPoint = box.GetNearestPoint( sphereCenter );
+	if( IsPointInsideSphere( nearestPoint, sphereCenter, sphereRadius ) )
+	{
+		return true;
+	}
+
 	return false;
+
+	// Check for XY Overlap
+	/*Vec2 nearestPointXY = GetNearestPointOnAABB2D( Vec2( sphereCenter ), AABB2( box ) );
+	if( !IsPointInsideDisc2D( nearestPointXY, Vec2( sphereCenter ), sphereRadius ) )
+	{
+		return false;
+	}*/
+
+	// Check for Z Overlap
 }
 
 //-----------------------------------------------------------------------------------------------
