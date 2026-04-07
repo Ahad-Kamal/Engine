@@ -1152,6 +1152,12 @@ bool DoAAABB3AndZCylinderOverlap( AABB3 const& box, Vec3 const& cylinderBottomCe
 //-----------------------------------------------------------------------------------------------
 bool DoSphereAndZCylinderOverlap( Vec3 const& sphereCenter, float sphereRadius, Vec3 const& cylinderBottomCenter, float cylinderRadius, float cylinderHeight )
 {
+	Vec3 nearestPoint = GetNearestPointOnZCylinder( sphereCenter, cylinderBottomCenter, cylinderRadius, cylinderHeight );
+	if( IsPointInsideSphere( nearestPoint, sphereCenter, sphereRadius ) )
+	{
+		return true;
+	}
+
 	return false;
 }
 
