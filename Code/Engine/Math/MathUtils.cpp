@@ -642,8 +642,8 @@ RaycastResult3D RaycastVsSphere( Vec3 const& rayStart, Vec3 const& rayFwdNormal,
 	result.m_rayMaxLength = rayLength;
 
 	Vec3 startToSphere = center - rayStart;
-	Vec3 rayUpNormal = CrossProduct3D( rayFwdNormal, startToSphere ).GetNormalized();
-	Vec3 rayLeftNormal = CrossProduct3D( rayUpNormal, rayFwdNormal ).GetNormalized();
+	Vec3 rayCrossSphere = CrossProduct3D( rayFwdNormal, startToSphere );
+	Vec3 rayLeftNormal = CrossProduct3D( rayCrossSphere, rayFwdNormal ).GetNormalized();
 
 	// Check if too far left or right
 	float leftDistRayToDisc = DotProduct3D( startToSphere, rayLeftNormal );
@@ -1061,10 +1061,17 @@ bool PushDiscOutOfFixedAABB2D( Vec2& mobileDiscCenter, float discRadius, AABB2 c
 //-----------------------------------------------------------------------------------------------
 bool DoAABB3sOverlap( AABB3 const& boxA, AABB3 const& boxB )
 {
-	return false;
+	if( boxA.m_maxs.x < boxB.m_mins.x || boxA.m_mins.x > boxB.m_maxs.x || 
+		boxA.m_maxs.y < boxB.m_mins.y || boxA.m_mins.y > boxB.m_maxs.y ||
+		boxA.m_maxs.z < boxB.m_mins.z || boxA.m_mins.z > boxB.m_maxs.z )
+	{
+		return false;
+	}
+
+	return true;
 }
 
-// //-----------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------
 bool DoSpheresOverlap( Vec3 const& centerA, float radiusA, Vec3 const& centerB, float radiusB )
 {
 	float distanceBetweenCenters = GetDistance3D( centerA, centerB );
