@@ -1091,6 +1091,22 @@ bool DoSpheresOverlap( Vec3 const& centerA, float radiusA, Vec3 const& centerB, 
 //-----------------------------------------------------------------------------------------------
 bool DoZCylindersOverlap( Vec3 const& bottomCenterA, float radiusA, float heightA, Vec3 const& bottomCenterB, float radiusB, float heightB )
 {
+	// Check for XY Overlap
+	if( !DoDiscsOverlap( Vec2( bottomCenterA.x, bottomCenterA.y ), radiusA, Vec2( bottomCenterB.x, bottomCenterB.y ), radiusB ) )
+	{
+		return false;
+	}
+
+	// Check for Z Overlap
+	if( bottomCenterA.z > bottomCenterB.z && bottomCenterA.z < bottomCenterB.z + heightB )
+	{
+		return true;
+	}
+	if( bottomCenterB.z > bottomCenterA.z && bottomCenterB.z < bottomCenterA.z + heightA )
+	{
+		return true;
+	}
+
 	return false;
 }
 
