@@ -1120,20 +1120,32 @@ bool DoAABB3AndSphereOverlap( AABB3 const& box, Vec3 const& sphereCenter, float 
 	}
 
 	return false;
-
-	// Check for XY Overlap
-	/*Vec2 nearestPointXY = GetNearestPointOnAABB2D( Vec2( sphereCenter ), AABB2( box ) );
-	if( !IsPointInsideDisc2D( nearestPointXY, Vec2( sphereCenter ), sphereRadius ) )
-	{
-		return false;
-	}*/
-
-	// Check for Z Overlap
 }
 
 //-----------------------------------------------------------------------------------------------
 bool DoAAABB3AndZCylinderOverlap( AABB3 const& box, Vec3 const& cylinderBottomCenter, float cylinderRadius, float cylinderHeight )
 {
+	// Check for XY Overlap
+	Vec2 nearestPointXY = GetNearestPointOnAABB2D( Vec2( cylinderBottomCenter ), AABB2( box ) );
+	if( !IsPointInsideDisc2D( nearestPointXY, Vec2( cylinderBottomCenter ), cylinderRadius ) )
+	{
+		return false;
+	}
+
+	// Check for Z Overlap
+	if( box.m_mins.z > cylinderBottomCenter.z && box.m_mins.z < cylinderBottomCenter.z + cylinderHeight )
+	{
+		return true;
+	}
+	if( box.m_maxs.z > cylinderBottomCenter.z && box.m_maxs.z < cylinderBottomCenter.z + cylinderHeight )
+	{
+		return true;
+	}
+	if( cylinderBottomCenter.z > box.m_mins.z && cylinderBottomCenter.z + cylinderHeight < box.m_maxs.z )
+	{
+		return true;
+	}
+
 	return false;
 }
 
