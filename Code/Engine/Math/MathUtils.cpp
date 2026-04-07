@@ -642,8 +642,8 @@ RaycastResult3D RaycastVsSphere( Vec3 const& rayStart, Vec3 const& rayFwdNormal,
 	result.m_rayMaxLength = rayLength;
 
 	Vec3 startToSphere = center - rayStart;
-	Vec3 rayCrossSphere = CrossProduct3D( rayFwdNormal, startToSphere );
-	Vec3 rayLeftNormal = CrossProduct3D( rayCrossSphere, rayFwdNormal );
+	Vec3 rayUpNormal = CrossProduct3D( rayFwdNormal, startToSphere ).GetNormalized();
+	Vec3 rayLeftNormal = CrossProduct3D( rayUpNormal, rayFwdNormal ).GetNormalized();
 
 	// Check if too far left or right
 	float leftDistRayToDisc = DotProduct3D( startToSphere, rayLeftNormal );
