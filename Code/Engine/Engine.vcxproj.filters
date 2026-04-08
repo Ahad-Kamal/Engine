@@ -29,7 +29,7 @@
     <Filter Include="ThirdParty\TinyXML2">
       <UniqueIdentifier>{c08908e2-cc91-4d1d-accb-f64abff7a3e8}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Math\Renderer">
+    <Filter Include="Renderer">
       <UniqueIdentifier>{91ce7207-040f-4e56-9b8d-55ad33e2522f}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
@@ -47,7 +47,7 @@
       <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="Renderer\Camera.cpp">
-      <Filter>Math\Renderer</Filter>
+      <Filter>Renderer</Filter>
     </ClCompile>
     <ClCompile Include="Math\MathUtils.cpp">
       <Filter>Math</Filter>
@@ -65,7 +65,7 @@
       <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="Renderer\Renderer.cpp">
-      <Filter>Math\Renderer</Filter>
+      <Filter>Renderer</Filter>
     </ClCompile>
     <ClCompile Include="Core\Time.cpp">
       <Filter>Core</Filter>
@@ -92,7 +92,7 @@
       <Filter>Audio</Filter>
     </ClCompile>
     <ClCompile Include="Renderer\SimpleTriangleFont.cpp">
-      <Filter>Math\Renderer</Filter>
+      <Filter>Renderer</Filter>
     </ClCompile>
     <ClCompile Include="Window\Window.cpp">
       <Filter>Window</Filter>
@@ -113,19 +113,19 @@
       <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="Renderer\Texture.cpp">
-      <Filter>Math\Renderer</Filter>
+      <Filter>Renderer</Filter>
     </ClCompile>
     <ClCompile Include="Math\RaycastUtils.cpp">
       <Filter>Math</Filter>
     </ClCompile>
     <ClCompile Include="Renderer\SpriteDefinition.cpp">
-      <Filter>Math\Renderer</Filter>
+      <Filter>Renderer</Filter>
     </ClCompile>
     <ClCompile Include="Renderer\SpriteSheet.cpp">
-      <Filter>Math\Renderer</Filter>
+      <Filter>Renderer</Filter>
     </ClCompile>
     <ClCompile Include="Renderer\BitmapFont.cpp">
-      <Filter>Math\Renderer</Filter>
+      <Filter>Renderer</Filter>
     </ClCompile>
     <ClCompile Include="..\ThirdParty\TinyXML2\tinyxml2.cpp">
       <Filter>ThirdParty\TinyXML2</Filter>
@@ -152,16 +152,16 @@
       <Filter>Math</Filter>
     </ClCompile>
     <ClCompile Include="Renderer\SpriteAnimDefinition.cpp">
-      <Filter>Math\Renderer</Filter>
+      <Filter>Renderer</Filter>
     </ClCompile>
     <ClCompile Include="Core\DevConsole.cpp">
       <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="Renderer\Shader.cpp">
-      <Filter>Math\Renderer</Filter>
+      <Filter>Renderer</Filter>
     </ClCompile>
     <ClCompile Include="Renderer\VertexBuffer.cpp">
-      <Filter>Math\Renderer</Filter>
+      <Filter>Renderer</Filter>
     </ClCompile>
     <ClCompile Include="Math\EulerAngles.cpp">
       <Filter>Math</Filter>
@@ -170,7 +170,7 @@
       <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="Renderer\ConstantBuffer.cpp">
-      <Filter>Math\Renderer</Filter>
+      <Filter>Renderer</Filter>
     </ClCompile>
     <ClCompile Include="Core\Clock.cpp">
       <Filter>Core</Filter>
@@ -185,7 +185,7 @@
       <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="Renderer\IndexBuffer.cpp">
-      <Filter>Math\Renderer</Filter>
+      <Filter>Renderer</Filter>
     </ClCompile>
     <ClCompile Include="Math\IntVec3.cpp">
       <Filter>Math</Filter>
@@ -205,7 +205,7 @@
       <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="Renderer\Camera.hpp">
-      <Filter>Math\Renderer</Filter>
+      <Filter>Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Math\MathUtils.hpp">
       <Filter>Math</Filter>
@@ -223,7 +223,7 @@
       <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="Renderer\Renderer.hpp">
-      <Filter>Math\Renderer</Filter>
+      <Filter>Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Core\Time.hpp">
       <Filter>Core</Filter>
@@ -274,7 +274,7 @@
       <Filter>ThirdParty\fmod</Filter>
     </ClInclude>
     <ClInclude Include="Renderer\SimpleTriangleFont.hpp">
-      <Filter>Math\Renderer</Filter>
+      <Filter>Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Window\Window.hpp">
       <Filter>Window</Filter>
@@ -298,19 +298,19 @@
       <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="Renderer\Texture.hpp">
-      <Filter>Math\Renderer</Filter>
+      <Filter>Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Math\RaycastUtils.hpp">
       <Filter>Math</Filter>
     </ClInclude>
     <ClInclude Include="Renderer\SpriteDefinition.hpp">
-      <Filter>Math\Renderer</Filter>
+      <Filter>Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Renderer\SpriteSheet.hpp">
-      <Filter>Math\Renderer</Filter>
+      <Filter>Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Renderer\BitmapFont.hpp">
-      <Filter>Math\Renderer</Filter>
+      <Filter>Renderer</Filter>
     </ClInclude>
     <ClInclude Include="..\ThirdParty\TinyXML2\tinyxml2.h">
       <Filter>ThirdParty\TinyXML2</Filter>
@@ -337,16 +337,16 @@
       <Filter>Math</Filter>
     </ClInclude>
     <ClInclude Include="Renderer\SpriteAnimDefinition.hpp">
-      <Filter>Math\Renderer</Filter>
+      <Filter>Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Core\DevConsole.hpp">
       <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="Renderer\Shader.hpp">
-      <Filter>Math\Renderer</Filter>
+      <Filter>Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Renderer\VertexBuffer.hpp">
-      <Filter>Math\Renderer</Filter>
+      <Filter>Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Math\EulerAngles.hpp">
       <Filter>Math</Filter>
@@ -355,10 +355,10 @@
       <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="Renderer\DefaultShader.hpp">
-      <Filter>Math\Renderer</Filter>
+      <Filter>Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Renderer\ConstantBuffer.hpp">
-      <Filter>Math\Renderer</Filter>
+      <Filter>Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Core\Clock.hpp">
       <Filter>Core</Filter>
@@ -376,7 +376,7 @@
       <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="Renderer\IndexBuffer.hpp">
-      <Filter>Math\Renderer</Filter>
+      <Filter>Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Math\IntVec3.hpp">
       <Filter>Math</Filter>
