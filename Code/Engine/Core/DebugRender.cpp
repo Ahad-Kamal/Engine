@@ -384,7 +384,7 @@ void DebugRenderEndFrame()
 void DebugAddWorldSphere( const Vec3& center, float radius, float duration, const Rgba8& startColor /*= Rgba8::WHITE*/, const Rgba8& endColor /*= Rgba8::WHITE*/, DebugRenderMode mode /*= DebugRenderMode::USE_DEPTH */ )
 {
 	DebugShape* sphere = new DebugShape( center, EulerAngles(), duration, startColor, endColor, mode, RasterizerMode::SOLID_CULL_BACK );
-	AddVertsForSphere( sphere->m_verts, center, radius , 32, 16, startColor );
+	AddVertsForSphere( sphere->m_verts, Vec3(), radius, 32, 16, startColor);
 	debugShapes.push_back( sphere );
 	if( duration >= 0.f )
 	{
@@ -396,7 +396,7 @@ void DebugAddWorldSphere( const Vec3& center, float radius, float duration, cons
 void DebugAddWorldWireSphere( const Vec3& center, float radius, float duration, const Rgba8& startColor /*= Rgba8::WHITE*/, const Rgba8& endColor /*= Rgba8::WHITE*/, DebugRenderMode mode /*= DebugRenderMode::USE_DEPTH */ )
 {
 	DebugShape* wireSphere = new DebugShape( center, EulerAngles(), duration, startColor, endColor, mode, RasterizerMode::WIREFRAME_CULL_NONE );
-	AddVertsForSphere( wireSphere->m_verts, center, radius, 32, 16, startColor );
+	AddVertsForSphere( wireSphere->m_verts, Vec3(), radius, 32, 16, startColor);
 	debugShapes.push_back( wireSphere );
 	if( duration >= 0.f )
 	{
