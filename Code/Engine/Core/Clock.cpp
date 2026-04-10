@@ -119,7 +119,12 @@ Clock& Clock::GetSystemClock()
 void Clock::TickSystemClock()
 {
 	double currentTime = GetCurrentTimeSeconds();
-	s_systemClock->m_deltaSeconds = currentTime - s_systemClock->m_lastUpdateTimeInSeconds;
+	while( s_systemClock->m_deltaSeconds < s_systemClock->m_maxFrameRate )
+	{
+		currentTime = GetCurrentTimeSeconds();
+		s_systemClock->m_deltaSeconds = currentTime - s_systemClock->m_lastUpdateTimeInSeconds;
+	}
+
 	s_systemClock->m_lastUpdateTimeInSeconds = currentTime;
 
 	s_systemClock->Advance( s_systemClock->m_deltaSeconds );

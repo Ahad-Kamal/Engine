@@ -48,6 +48,7 @@ protected:
 
 	double m_timeScale = 1.0;
 	double m_maxDeltaSeconds = 0.1;
+	double m_maxFrameRate = 1.0 / 120.0;
 	bool m_isPaused = false;
 	bool m_stepSingleFrame = false;
 };
