@@ -81,11 +81,39 @@ Mat44 EulerAngles::GetAsMatrix_IFwd_JLeft_KUp() const
 }
 
 //-----------------------------------------------------------------------------------------------
+EulerAngles const EulerAngles::operator+( EulerAngles const& anglesToAdd )
+{
+	float yaw = m_yawDegrees + anglesToAdd.m_yawDegrees;
+	float pitch = m_pitchDegrees + anglesToAdd.m_pitchDegrees;
+	float roll = m_rollDegrees + anglesToAdd.m_rollDegrees;
+
+	return EulerAngles( yaw, pitch, roll );
+}
+
+//-----------------------------------------------------------------------------------------------
 void EulerAngles::operator+=( EulerAngles const& anglesToAdd )
 {
 	m_yawDegrees += anglesToAdd.m_yawDegrees;
 	m_pitchDegrees += anglesToAdd.m_pitchDegrees;
 	m_rollDegrees += anglesToAdd.m_rollDegrees;
+}
+
+//-----------------------------------------------------------------------------------------------
+EulerAngles const EulerAngles::operator-( EulerAngles const& anglesToSubtract )
+{
+	float yaw = m_yawDegrees - anglesToSubtract.m_yawDegrees;
+	float pitch = m_pitchDegrees - anglesToSubtract.m_pitchDegrees;
+	float roll = m_rollDegrees - anglesToSubtract.m_rollDegrees;
+
+	return EulerAngles( yaw, pitch, roll );
+}
+
+//-----------------------------------------------------------------------------------------------
+void EulerAngles::operator-=( EulerAngles const& anglesToSubtract )
+{
+	m_yawDegrees -= anglesToSubtract.m_yawDegrees;
+	m_pitchDegrees -= anglesToSubtract.m_pitchDegrees;
+	m_rollDegrees -= anglesToSubtract.m_rollDegrees;
 }
 
 //-----------------------------------------------------------------------------------------------

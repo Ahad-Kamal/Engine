@@ -671,6 +671,14 @@ void Mat44::AppendXRotation( float degreesRotationAboutX )
 }
 
 //-----------------------------------------------------------------------------------------------
+void Mat44::AppendRotation( EulerAngles const& rotationDegrees )
+{
+	AppendXRotation( rotationDegrees.m_rollDegrees );
+	AppendYRotation( rotationDegrees.m_pitchDegrees );
+	AppendZRotation( rotationDegrees.m_yawDegrees );
+}
+
+//-----------------------------------------------------------------------------------------------
 void Mat44::AppendTranslation2D( Vec2 const& translationXY )
 {
 	Mat44 temp = Mat44( m_values );

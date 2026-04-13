@@ -581,3 +581,12 @@ void AddVertsForArrow3D( VertexList& verts, const Vec3& start, const Vec3& end, 
 	AddVertsForCylinder3D( verts, start, halfwayPoint, halfRadius, numSlices, color );
 	AddVertsForCone3D( verts, halfwayPoint, end, radius, numSlices, color );
 }
+
+//-----------------------------------------------------------------------------------------------
+void AddVertsForArrow3D( VertexList& verts, Vec3 const& start, Vec3 const& midpoint, Vec3 const& end, float radius, int numSlices /*= 32*/, Rgba8 const& color /*= Rgba8::WHITE */ )
+{
+	float halfRadius = radius * 0.5f;
+
+	AddVertsForCylinder3D( verts, start, midpoint, halfRadius, numSlices, color );
+	AddVertsForCone3D( verts, midpoint, end, radius, numSlices, color );
+}

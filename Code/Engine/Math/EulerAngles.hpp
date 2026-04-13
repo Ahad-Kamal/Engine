@@ -18,7 +18,10 @@ public:
 	Mat44 GetAsMatrix_IFwd_JLeft_KUp() const;
 //	Mat44 GetAsMatrix_IRight_JUp_KFwd() const;
 
-	void operator+=( EulerAngles const& anglesToAdd );
+	EulerAngles const operator+( EulerAngles const& anglesToAdd );
+	EulerAngles const operator-( EulerAngles const& anglesToAdd );
+	void operator+=( EulerAngles const& anglesToSubtract );
+	void operator-=( EulerAngles const& anglesToSubtract );
 
 	friend EulerAngles const Interpolate( EulerAngles const& from, EulerAngles const& to, float lerpFraction );
 

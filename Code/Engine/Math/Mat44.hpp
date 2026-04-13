@@ -69,6 +69,7 @@ struct Mat44
 	void	AppendZRotation( float degreesRotationAboutZ );
 	void	AppendYRotation( float degreesRotationAboutY );
 	void	AppendXRotation( float degreesRotationAboutX );
+	void	AppendRotation( EulerAngles const& rotationDegrees );
 	void	AppendTranslation2D( Vec2 const& translationXY );
 	void	AppendTranslation3D( Vec3 const& translationXYZ );
 	void	AppendScaleUniform2D( float uniformScaleXY );
