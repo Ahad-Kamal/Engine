@@ -39,6 +39,15 @@ double Timer::GetElaspedFraction() const
 }
 
 //-----------------------------------------------------------------------------------------------
+void Timer::ElaspePeriod()
+{
+	if( m_startTime != -1.0 )
+	{
+		m_startTime = m_clock->GetTotalSeconds() - m_period;
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
 bool Timer::IsStopped() const
 {
 	if( m_startTime < 0 )
@@ -52,7 +61,7 @@ bool Timer::IsStopped() const
 //-----------------------------------------------------------------------------------------------
 bool Timer::HasPeriodElapsed() const
 {
-	if( !IsStopped() && ( GetElaspedTime() > m_period ) )
+	if( !IsStopped() && ( GetElaspedTime() >= m_period ) )
 	{
 		return true;
 	}
@@ -63,12 +72,19 @@ bool Timer::HasPeriodElapsed() const
 //-----------------------------------------------------------------------------------------------
 bool Timer::DecrementPeriodIfElapsed()
 {
-	if( HasPeriodElapsed() )
+	/*if( HasPeriodElapsed() )
 	{
 		m_startTime += m_period;
 		return true;
+	}*/
+	bool didElapse = false;
+
+	while( GetElaspedTime() >= m_period )
+	{
+		m_startTime += m_period;
+		didElapse = true;
 	}
 
-	return false;
+	return didElapse;
 }
 

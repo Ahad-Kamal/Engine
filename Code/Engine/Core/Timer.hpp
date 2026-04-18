@@ -16,6 +16,8 @@ public:
 	double GetElaspedTime() const;
 	double GetElaspedFraction() const;
 
+	void ElaspePeriod();
+
 	bool IsStopped() const;
 	bool HasPeriodElapsed() const;
 	bool DecrementPeriodIfElapsed();
