@@ -124,6 +124,13 @@ int RoundDownToInt( float value );
 float ComputeCubicBezier1D( float A, float B, float C, float D, float t );
 float ComputeQuinticBezier1D( float A, float B, float C, float D, float E, float F, float t );
 
+// Easing Functions
+float SmoothStart2( float t );
+float SmoothStart3( float t );
+float SmoothStart4( float t );
+float SmoothStart5( float t );
+float SmoothStart6( float t );
+
 // Normalize Bytes
 float			NormalizeByte( unsigned char byteValue );
 unsigned char	DenormalizeByte( float zeroToOne );

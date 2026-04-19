@@ -1490,7 +1490,7 @@ int RoundDownToInt( float value )
 	return static_cast<int>( floor( value ) );
 }
 
-
+// Bezier Functions
 //-----------------------------------------------------------------------------------------------
 float ComputeCubicBezier1D( float A, float B, float C, float D, float t )
 {
@@ -1530,6 +1530,37 @@ float ComputeQuinticBezier1D( float A, float B, float C, float D, float E, float
 	float U = Interpolate( S, T, t );
 
 	return U;
+}
+
+// Easing Functions
+//-----------------------------------------------------------------------------------------------
+float SmoothStart2( float t )
+{
+	return t * t;
+}
+
+//-----------------------------------------------------------------------------------------------
+float SmoothStart3( float t )
+{
+	return t * t * t;
+}
+
+//-----------------------------------------------------------------------------------------------
+float SmoothStart4( float t )
+{
+	return t * t * t * t;
+}
+
+//-----------------------------------------------------------------------------------------------
+float SmoothStart5( float t )
+{
+	return t * t * t * t * t;
+}
+
+//-----------------------------------------------------------------------------------------------
+float SmoothStart6( float t )
+{
+	return t * t * t * t * t * t;
 }
 
 // Normalize Bytes
