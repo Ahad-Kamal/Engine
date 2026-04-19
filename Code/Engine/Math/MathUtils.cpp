@@ -1490,6 +1490,48 @@ int RoundDownToInt( float value )
 	return static_cast<int>( floor( value ) );
 }
 
+
+//-----------------------------------------------------------------------------------------------
+float ComputeCubicBezier1D( float A, float B, float C, float D, float t )
+{
+	float E = Interpolate( A, B, t );
+	float F = Interpolate( B, C, t );
+	float G = Interpolate( C, D, t );
+
+	float H = Interpolate( E, F, t );
+	float I = Interpolate( F, G, t );
+
+	float J = Interpolate( H, I, t );
+	
+	return J;
+}
+
+//-----------------------------------------------------------------------------------------------
+float ComputeQuinticBezier1D( float A, float B, float C, float D, float E, float F, float t )
+{
+	float G = Interpolate( A, B, t );
+	float H = Interpolate( B, C, t );
+	float I = Interpolate( C, D, t );
+	float J = Interpolate( D, E, t );
+	float K = Interpolate( E, F, t );
+
+	float L = Interpolate( G, H, t );
+	float M = Interpolate( H, I, t );
+	float N = Interpolate( I, J, t );
+	float O = Interpolate( J, K, t );
+
+	float P = Interpolate( L, M, t );
+	float Q = Interpolate( M, N, t );
+	float R = Interpolate( N, O, t );
+
+	float S = Interpolate( P, Q, t );
+	float T = Interpolate( Q, R, t );
+
+	float U = Interpolate( S, T, t );
+
+	return U;
+}
+
 // Normalize Bytes
 //-----------------------------------------------------------------------------------------------
 float NormalizeByte( unsigned char byteValue )

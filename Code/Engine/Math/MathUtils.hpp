@@ -120,6 +120,10 @@ float GetClamped( float value, float minValue, float maxValue );
 float GetClampedZeroToOne( float value );
 int RoundDownToInt( float value );
 
+// Bezier Functions
+float ComputeCubicBezier1D( float A, float B, float C, float D, float t );
+float ComputeQuinticBezier1D( float A, float B, float C, float D, float E, float F, float t );
+
 // Normalize Bytes
 float			NormalizeByte( unsigned char byteValue );
 unsigned char	DenormalizeByte( float zeroToOne );
