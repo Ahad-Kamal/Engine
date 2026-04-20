@@ -1563,6 +1563,78 @@ float SmoothStart6( float t )
 	return t * t * t * t * t * t;
 }
 
+//-----------------------------------------------------------------------------------------------
+float SmoothStop2( float t )
+{
+	float oneMinusT = 1 - t;
+	return 1 - oneMinusT * oneMinusT;
+}
+
+//-----------------------------------------------------------------------------------------------
+float SmoothStop3( float t )
+{
+	float oneMinusT = 1 - t;
+	return 1 - oneMinusT * oneMinusT * oneMinusT;
+}
+
+//-----------------------------------------------------------------------------------------------
+float SmoothStop4( float t )
+{
+	float oneMinusT = 1 - t;
+	return 1 - oneMinusT * oneMinusT * oneMinusT * oneMinusT;
+}
+
+//-----------------------------------------------------------------------------------------------
+float SmoothStop5( float t )
+{
+	float oneMinusT = 1 - t;
+	return 1 - oneMinusT * oneMinusT * oneMinusT * oneMinusT * oneMinusT;
+}
+
+//-----------------------------------------------------------------------------------------------
+float SmoothStop6( float t )
+{
+	float oneMinusT = 1 - t;
+	return 1 - oneMinusT * oneMinusT * oneMinusT * oneMinusT * oneMinusT * oneMinusT;
+}
+
+//-----------------------------------------------------------------------------------------------
+float SmoothStep3( float t )
+{
+	float C = 3 * ( t * t ) * ( 1 - t );
+	float D = t * t * t;
+	return C + D;
+}
+
+//-----------------------------------------------------------------------------------------------
+float SmoothStep5( float t )
+{
+	float oneMinusT = 1 - t;
+	float D = 10 * ( t * t * t ) * ( oneMinusT * oneMinusT );
+	float E = 5 * ( t * t * t * t ) * oneMinusT;
+	float F = t * t * t * t * t;
+	return D + E + F;
+}
+
+//-----------------------------------------------------------------------------------------------
+float Hesitate3( float t )
+{
+	float oneMinusT = 1 - t;
+	float B = 3 * t * ( oneMinusT * oneMinusT );
+	float D = t * t * t;
+	return B + D;
+}
+
+//-----------------------------------------------------------------------------------------------
+float Hesitate5( float t )
+{
+	float oneMinusT = 1 - t;
+	float B = 5 * t * ( oneMinusT * oneMinusT * oneMinusT * oneMinusT );
+	float D = 10 * ( t * t * t ) * ( oneMinusT * oneMinusT );
+	float F = t * t * t * t * t;
+	return B + D + F;
+}
+
 // Normalize Bytes
 //-----------------------------------------------------------------------------------------------
 float NormalizeByte( unsigned char byteValue )
