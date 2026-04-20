@@ -1494,42 +1494,27 @@ int RoundDownToInt( float value )
 //-----------------------------------------------------------------------------------------------
 float ComputeCubicBezier1D( float A, float B, float C, float D, float t )
 {
-	float E = Interpolate( A, B, t );
-	float F = Interpolate( B, C, t );
-	float G = Interpolate( C, D, t );
+	float oneMinusT = 1 - t;
+	float partA = A * ( oneMinusT * oneMinusT * oneMinusT );
+	float partB = 3 * B * t * ( oneMinusT * oneMinusT );
+	float partC = 3 * C * ( t * t ) * oneMinusT;
+	float partD = D * ( t * t * t );
 
-	float H = Interpolate( E, F, t );
-	float I = Interpolate( F, G, t );
-
-	float J = Interpolate( H, I, t );
-	
-	return J;
+	return partA + partB + partC + partD;
 }
 
 //-----------------------------------------------------------------------------------------------
 float ComputeQuinticBezier1D( float A, float B, float C, float D, float E, float F, float t )
 {
-	float G = Interpolate( A, B, t );
-	float H = Interpolate( B, C, t );
-	float I = Interpolate( C, D, t );
-	float J = Interpolate( D, E, t );
-	float K = Interpolate( E, F, t );
+	float oneMinusT = 1 - t;
+	float partA = A * ( oneMinusT * oneMinusT * oneMinusT * oneMinusT * oneMinusT );
+	float partB = 5 * B * t * ( oneMinusT * oneMinusT * oneMinusT * oneMinusT );
+	float partC = 10 * C * ( t * t ) * ( oneMinusT * oneMinusT * oneMinusT );
+	float partD = 10 * D * ( t * t * t ) * ( oneMinusT * oneMinusT );
+	float partE = 5 * E * ( t * t * t * t ) * oneMinusT;
+	float partF = F * ( t * t * t * t * t );
 
-	float L = Interpolate( G, H, t );
-	float M = Interpolate( H, I, t );
-	float N = Interpolate( I, J, t );
-	float O = Interpolate( J, K, t );
-
-	float P = Interpolate( L, M, t );
-	float Q = Interpolate( M, N, t );
-	float R = Interpolate( N, O, t );
-
-	float S = Interpolate( P, Q, t );
-	float T = Interpolate( Q, R, t );
-
-	float U = Interpolate( S, T, t );
-
-	return U;
+	return partA + partB + partC + partD + partE + partF;
 }
 
 // Easing Functions
@@ -1601,38 +1586,38 @@ float SmoothStop6( float t )
 //-----------------------------------------------------------------------------------------------
 float SmoothStep3( float t )
 {
-	float C = 3 * ( t * t ) * ( 1 - t );
-	float D = t * t * t;
-	return C + D;
+	float partC = 3 * ( t * t ) * ( 1 - t );
+	float partD = t * t * t;
+	return partC + partD;
 }
 
 //-----------------------------------------------------------------------------------------------
 float SmoothStep5( float t )
 {
 	float oneMinusT = 1 - t;
-	float D = 10 * ( t * t * t ) * ( oneMinusT * oneMinusT );
-	float E = 5 * ( t * t * t * t ) * oneMinusT;
-	float F = t * t * t * t * t;
-	return D + E + F;
+	float partD = 10 * ( t * t * t ) * ( oneMinusT * oneMinusT );
+	float partE = 5 * ( t * t * t * t ) * oneMinusT;
+	float partF = t * t * t * t * t;
+	return partD + partE + partF;
 }
 
 //-----------------------------------------------------------------------------------------------
 float Hesitate3( float t )
 {
 	float oneMinusT = 1 - t;
-	float B = 3 * t * ( oneMinusT * oneMinusT );
-	float D = t * t * t;
-	return B + D;
+	float partB = 3 * t * ( oneMinusT * oneMinusT );
+	float partD = t * t * t;
+	return partB + partD;
 }
 
 //-----------------------------------------------------------------------------------------------
 float Hesitate5( float t )
 {
 	float oneMinusT = 1 - t;
-	float B = 5 * t * ( oneMinusT * oneMinusT * oneMinusT * oneMinusT );
-	float D = 10 * ( t * t * t ) * ( oneMinusT * oneMinusT );
-	float F = t * t * t * t * t;
-	return B + D + F;
+	float partB = 5 * t * ( oneMinusT * oneMinusT * oneMinusT * oneMinusT );
+	float partD = 10 * ( t * t * t ) * ( oneMinusT * oneMinusT );
+	float partF = t * t * t * t * t;
+	return partB + partD + partF;
 }
 
 // Normalize Bytes
