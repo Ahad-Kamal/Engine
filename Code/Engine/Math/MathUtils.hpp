@@ -136,7 +136,7 @@ float SmoothStop4( float t );
 float SmoothStop5( float t );
 float SmoothStop6( float t );
 float SmoothStep3( float t );
-float SmoothStep4( float t );
+float SmoothStep5( float t );
 float Hesitate3( float t );
 float Hesitate5( float t );
 
