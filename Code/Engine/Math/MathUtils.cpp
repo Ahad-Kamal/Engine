@@ -1420,6 +1420,12 @@ float Interpolate( float start, float end, float fractionTowardsEnd )
 }
 
 //-----------------------------------------------------------------------------------------------
+Vec2 Interpolate( Vec2 startPoint, Vec2 endPoint, float fractionTowardsEnd )
+{
+	return startPoint + fractionTowardsEnd * ( endPoint - startPoint );
+}
+
+//-----------------------------------------------------------------------------------------------
 float GetFractionWithinRange( float value, float rangeStart, float rangeEnd )
 {
 	if( rangeStart == rangeEnd )

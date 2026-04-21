@@ -23,11 +23,44 @@ Vec2 CubicBezierCurve2D::EvaluateAtParametric( float parametricZeroToOne ) const
 //-----------------------------------------------------------------------------------------------
 float CubicBezierCurve2D::GetApproximateLength( int numSubdivisions /*= 64 */ ) const
 {
-	return 0.f;
+	float distance = 0.f;
+	for( int segmentIndex = 0; segmentIndex < numSubdivisions; segmentIndex++ )
+	{
+		float currentT = RangeMap( static_cast<float>( segmentIndex ), 0.f, static_cast<float>( numSubdivisions ), 0.f, 1.f );
+		float nextT = RangeMap( static_cast<float>( segmentIndex + 1 ), 0.f, static_cast<float>( numSubdivisions ), 0.f, 1.f );
+
+		Vec2 currentPos = EvaluateAtParametric( currentT );
+		Vec2 nextPos = EvaluateAtParametric( nextT );
+
+		distance += GetDistance2D( currentPos, nextPos );
+	}
+
+	return distance;
 }
 
 //-----------------------------------------------------------------------------------------------
 Vec2 CubicBezierCurve2D::EvaluateAtApproximateDistance( float distanceAlongCurve, int numSubdivisions /*= 64 */ )
 {
-	return Vec2();
+	float currentDist = 0.f;
+
+	for( int segmentIndex = 0; segmentIndex < numSubdivisions; segmentIndex++ )
+	{
+		float currentT = RangeMap( static_cast<float>( segmentIndex ), 0.f, static_cast<float>( numSubdivisions ), 0.f, 1.f );
+		float nextT = RangeMap( static_cast<float>( segmentIndex + 1 ), 0.f, static_cast<float>( numSubdivisions ), 0.f, 1.f );
+
+		Vec2 currentPos = EvaluateAtParametric( currentT );
+		Vec2 nextPos = EvaluateAtParametric( nextT );
+
+		float segmentLength = GetDistance2D( currentPos, nextPos );
+		if( currentDist + segmentLength >= distanceAlongCurve )
+		{
+			float remainingDist = distanceAlongCurve - currentDist;
+			float distFraction = remainingDist / segmentLength;
+			return Interpolate( currentPos, nextPos, distFraction );
+		}
+
+		currentDist += segmentLength;
+	}
+
+	return EvaluateAtParametric( 1.f );
 }
