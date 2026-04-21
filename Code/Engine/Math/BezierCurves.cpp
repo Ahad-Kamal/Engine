@@ -1,4 +1,5 @@
 #include "Engine/Math/BezierCurves.hpp"
+#include "Engine/Math/MathUtils.hpp"
 
 
 //-----------------------------------------------------------------------------------------------
@@ -13,7 +14,10 @@ CubicBezierCurve2D::CubicBezierCurve2D( Vec2 startPos, Vec2 guidePos1, Vec2 guid
 //-----------------------------------------------------------------------------------------------
 Vec2 CubicBezierCurve2D::EvaluateAtParametric( float parametricZeroToOne ) const
 {
-	return Vec2();
+	float xPos = ComputeCubicBezier1D( m_startPos.x, m_guidePos1.x, m_guidePos2.x, m_endPos.x, parametricZeroToOne );
+	float yPos = ComputeCubicBezier1D( m_startPos.y, m_guidePos1.y, m_guidePos2.y, m_endPos.y, parametricZeroToOne );
+
+	return Vec2( xPos, yPos );
 }
 
 //-----------------------------------------------------------------------------------------------
