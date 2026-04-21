@@ -177,6 +177,11 @@ CubicHermiteSpline2D::CubicHermiteSpline2D( std::vector<Vec2> positions )
 	CubicHermiteCurve2D firstHermiteCurve = CubicHermiteCurve2D( positions[ 0 ], Vec2(), positions[ 1 ], -firstVel );
 	m_hermiteCurves.push_back( firstHermiteCurve );
 
+	/*for( int curveIndex = 1; curveIndex < size - 2; curveIndex++ )
+	{
+
+	}*/
+
 	// Ending Curve
 	Vec2 lastVel = ( positions[ size - 1 ] - positions[ size - 3 ] ) * 0.5f;
 	CubicHermiteCurve2D lastHermiteCurve = CubicHermiteCurve2D( positions[ size - 2 ], lastVel, positions[ size - 1], Vec2() );
