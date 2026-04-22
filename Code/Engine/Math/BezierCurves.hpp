@@ -49,6 +49,7 @@ class CubicHermiteSpline2D
 public:
 	CubicHermiteSpline2D() = default;
 	CubicHermiteSpline2D( std::vector<Vec2> positions );
+	Vec2 EvaluateAtParametric( float parametricValue ) const;
 
 public:
 	std::vector<CubicHermiteCurve2D> m_hermiteCurves;

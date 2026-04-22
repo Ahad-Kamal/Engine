@@ -189,3 +189,11 @@ CubicHermiteSpline2D::CubicHermiteSpline2D( std::vector<Vec2> positions )
 	CubicHermiteCurve2D lastHermiteCurve = CubicHermiteCurve2D( positions[ size - 2 ], lastVel, positions[ size - 1], Vec2() );
 	m_hermiteCurves.push_back( lastHermiteCurve );
 }
+
+//-----------------------------------------------------------------------------------------------
+Vec2 CubicHermiteSpline2D::EvaluateAtParametric( float parametricValue ) const
+{
+	int curveNum = static_cast<int>( floorf( parametricValue ) );
+	float parametricZeroToOne = fmodf( parametricValue, 1.f );
+	return m_hermiteCurves[ curveNum ].EvaluateAtParametric( parametricZeroToOne );
+}
