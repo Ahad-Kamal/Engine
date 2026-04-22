@@ -197,3 +197,57 @@ Vec2 CubicHermiteSpline2D::EvaluateAtParametric( float parametricValue ) const
 	float parametricZeroToOne = fmodf( parametricValue, 1.f );
 	return m_hermiteCurves[ curveNum ].EvaluateAtParametric( parametricZeroToOne );
 }
+
+//-----------------------------------------------------------------------------------------------
+float CubicHermiteSpline2D::GetApproximateLength( int numSubdivisions /*= 64 */ ) const
+{
+	float distance = 0.f;
+
+	for( unsigned int curveIndex = 0; curveIndex < m_hermiteCurves.size(); curveIndex++ )
+	{
+		CubicBezierCurve2D bezierCurve = CubicBezierCurve2D( m_hermiteCurves[ curveIndex ] );
+		for( int segmentIndex = 0; segmentIndex < numSubdivisions; segmentIndex++ )
+		{
+			float currentT = RangeMap( static_cast<float>( segmentIndex ), 0.f, static_cast<float>( numSubdivisions ), 0.f, 1.f );
+			float nextT = RangeMap( static_cast<float>( segmentIndex + 1 ), 0.f, static_cast<float>( numSubdivisions ), 0.f, 1.f );
+
+			Vec2 currentPos = bezierCurve.EvaluateAtParametric( currentT );
+			Vec2 nextPos = bezierCurve.EvaluateAtParametric( nextT );
+
+			distance += GetDistance2D( currentPos, nextPos );
+		}
+	}
+	
+	return distance;
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec2 CubicHermiteSpline2D::EvaluateAtApproximateDistance( float distanceAlongCurve, int numSubdivisions /*= 64 */ )
+{
+	float currentDist = 0.f;
+
+	for( unsigned int curveIndex = 0; curveIndex < m_hermiteCurves.size(); curveIndex++ )
+	{
+		CubicBezierCurve2D bezierCurve = CubicBezierCurve2D( m_hermiteCurves[ curveIndex ] );
+		for( int segmentIndex = 0; segmentIndex < numSubdivisions; segmentIndex++ )
+		{
+			float currentT = RangeMap( static_cast<float>( segmentIndex ), 0.f, static_cast<float>( numSubdivisions ), 0.f, 1.f );
+			float nextT = RangeMap( static_cast<float>( segmentIndex + 1 ), 0.f, static_cast<float>( numSubdivisions ), 0.f, 1.f );
+
+			Vec2 currentPos = bezierCurve.EvaluateAtParametric( currentT );
+			Vec2 nextPos = bezierCurve.EvaluateAtParametric( nextT );
+
+			float segmentLength = GetDistance2D( currentPos, nextPos );
+			if( currentDist + segmentLength >= distanceAlongCurve )
+			{
+				float remainingDist = distanceAlongCurve - currentDist;
+				float distFraction = remainingDist / segmentLength;
+				return Interpolate( currentPos, nextPos, distFraction );
+			}
+
+			currentDist += segmentLength;
+		}
+	}
+
+	return EvaluateAtParametric( static_cast<float>( m_hermiteCurves.size() ) );
+}

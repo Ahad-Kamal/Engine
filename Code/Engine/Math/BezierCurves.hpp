@@ -50,6 +50,8 @@ public:
 	CubicHermiteSpline2D() = default;
 	CubicHermiteSpline2D( std::vector<Vec2> positions );
 	Vec2 EvaluateAtParametric( float parametricValue ) const;
+	float GetApproximateLength( int numSubdivisions = 64 ) const;
+	Vec2 EvaluateAtApproximateDistance( float distanceAlongCurve, int numSubdivisions = 64 );
 
 public:
 	std::vector<CubicHermiteCurve2D> m_hermiteCurves;
