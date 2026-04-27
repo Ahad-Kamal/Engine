@@ -1,5 +1,6 @@
 #pragma once
 #include "Engine/Math/RaycastUtils.hpp"
+#include <string>
 
 //-----------------------------------------------------------------------------------------------
 struct Vec2;
@@ -159,3 +160,4 @@ enum class BillboardType
 
 Mat44 GetBillboardTransform( BillboardType billboardType, Mat44 const& targetTransform, 
 	Vec3 const& billboardPosition, Vec2 const& billboardScale = Vec2( 1.f, 1.f ) );
+BillboardType GetBillboardTypeFromString( std::string billboardType );

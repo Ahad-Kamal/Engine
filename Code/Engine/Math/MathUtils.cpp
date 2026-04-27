@@ -1684,3 +1684,28 @@ Mat44 GetBillboardTransform( BillboardType billboardType, Mat44 const& targetTra
 
 	return transform;
 }
+
+//-----------------------------------------------------------------------------------------------
+BillboardType GetBillboardTypeFromString( std::string billboardType )
+{
+	if( billboardType == "WORLD_UP_FACING" || billboardType == "World_Up_Facing" || billboardType == "world_up_facing" || billboardType == "WorldUpFacing" )
+	{
+		return BillboardType::WORLD_UP_FACING;
+	}
+	if( billboardType == "WORLD_UP_OPPOSING" || billboardType == "World_Up_Opposing" || billboardType == "world_up_opposing" || billboardType == "WorldUpOpposing" )
+	{
+		return BillboardType::WORLD_UP_OPPOSING;
+	}
+	if( billboardType == "FULL_FACING" || billboardType == "Full_Facing" || billboardType == "full_facing" || billboardType == "FullFacing" )
+	{
+		return BillboardType::FULL_FACING;
+	}
+	if( billboardType == "FULL_OPPOSING" || billboardType == "Full_Opposing" || billboardType == "full_opposing" || billboardType == "FullOpposing" )
+	{
+		return BillboardType::FULL_OPPOSING;
+	}
+	else
+	{
+		return BillboardType::NONE;
+	}
+}

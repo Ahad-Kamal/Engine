@@ -28,3 +28,5 @@ private:
 	float					m_framesPerSecond = 1.f;
 	SpriteAnimPlaybackType	m_playbackType = SpriteAnimPlaybackType::LOOP;
 };
+
+SpriteAnimPlaybackType GetPlaybackTypeFromString( std::string playbackType );

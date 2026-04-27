@@ -51,3 +51,17 @@ SpriteDefinition const& SpriteAnimDefinition::GetSpriteDefAtTime( float seconds 
 	return m_spriteSheet.GetSpriteDef( currentSpriteIndex );
 }
 
+//-----------------------------------------------------------------------------------------------
+SpriteAnimPlaybackType GetPlaybackTypeFromString( std::string playbackType )
+{
+	if( playbackType == "ONCE" || playbackType == "Once" || playbackType == "once" )
+	{
+		return SpriteAnimPlaybackType::ONCE;
+	}
+	if( playbackType == "PINGPONG" || playbackType == "PingPong" || playbackType == "Pingpong" || playbackType == "pingpong" )
+	{
+		return SpriteAnimPlaybackType::PINGPONG;
+	}
+
+	return SpriteAnimPlaybackType::LOOP;
+}
