@@ -225,14 +225,14 @@ bool IsPointInsideCapsule2D( Vec2 const& point, Vec2 const& boneStartPoint, Vec2
 	Vec2 boneStartToEnd = boneEndPoint - boneStartPoint;
 
 	// Region 1: First Semi Circle
-	if( DotProduct2D( boneStartToEnd, boneStartToPoint ) <= radius )
+	if( DotProduct2D( boneStartToEnd, boneStartToPoint ) <= 1.f )
 	{
 		return false;
 	}
 	
 	// Region 2: Second Semi Circle
 	Vec2 boneEndToPoint = point - boneEndPoint;
-	if( DotProduct2D( boneStartToEnd, boneEndToPoint ) >= radius )
+	if( DotProduct2D( boneStartToEnd, boneEndToPoint ) >= 1.f )
 	{
 		return false;
 	}
