@@ -32,7 +32,10 @@ SpriteDefinition const& SpriteAnimDefinition::GetSpriteDefAtTime( float seconds 
 	{
 		float fpsFraction = 1 / m_framesPerSecond;
 		int numFramesIn = static_cast<int>( floorf( seconds / fpsFraction ) );
-		numFramesIn = numFramesIn % ( m_endSpriteIndex - m_startSpriteIndex );
+		if( m_endSpriteIndex - m_startSpriteIndex != 0 )
+		{
+			numFramesIn = numFramesIn % ( m_endSpriteIndex - m_startSpriteIndex );
+		}
 		currentSpriteIndex = m_startSpriteIndex + numFramesIn;
 	}
 	else if( m_playbackType == SpriteAnimPlaybackType::PINGPONG )
