@@ -106,10 +106,13 @@ public:
 
 	void DrawVertexArray( int numVertexes, Vertex const* vertexes );	
 	void DrawVertexArray( std::vector<Vertex> const& verts );
+
 	void DrawVertexArray( std::vector<Vertex> const& verts, std::vector<unsigned int> const& indexes );
 	void DrawVertexArray( int numVertexes, int numIndexes, Vertex const* vertexes, unsigned int const* indexes );
+
 	void DrawVertexArray( std::vector<Vertex_PCUTBN> const& verts, std::vector<unsigned int> const& indexes, VertexBuffer* vbo, IndexBuffer* ibo );
 	void DrawVertexArray( int numVertexes, int numIndexes, Vertex_PCUTBN const* vertexes, unsigned int const* indexes, VertexBuffer* vbo, IndexBuffer* ibo );
+
 	void DrawVertexBuffer( VertexBuffer* vbo, unsigned int vertexCount );
 	void DrawIndexedVertexBuffer( VertexBuffer* vbo, IndexBuffer* ibo, unsigned int indexCount );
 

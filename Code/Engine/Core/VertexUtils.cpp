@@ -274,6 +274,16 @@ void TransformVertexArray3D( VertexList& verts, Mat44 const& transform )
 }
 
 //-----------------------------------------------------------------------------------------------
+void TransformVertexArray3D( VertexPCUTBNList& verts, Mat44 const& transform )
+{
+	for( unsigned int vertIndex = 0; vertIndex < verts.size(); vertIndex++ )
+	{
+		Vec3& pos = verts[ vertIndex ].m_position;
+		pos = transform.TransformPosition3D( pos );
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
 AABB2 GetVertexBounds2D( const VertexList& verts )
 {
 	Vec2 mins = Vec2( verts[ 0 ].m_pos );
@@ -379,6 +389,55 @@ void AddVertsForQuad3D( VertexPCUTBNList& verts, IndexList& indexes, const Vec3&
 	indexes.push_back( bLVertIndex );
 	indexes.push_back( tRVertIndex );
 	indexes.push_back( tLVertIndex );
+}
+
+//-----------------------------------------------------------------------------------------------
+void AddVertsForDoubleQuad3D( VertexPCUTBNList& verts, IndexList& indexes, const Vec3& bottomLeft, const Vec3& bottomRight, const Vec3& topRight, const Vec3& topLeft, const Rgba8& color /*= Rgba8::WHITE*/, const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
+{
+	Vec3 bottomMiddle = ( ( bottomRight - bottomLeft ) * 0.5f ) + bottomLeft;
+	Vec3 topMiddle = ( ( topRight - topLeft ) * 0.5f ) + topLeft;
+	Vec2 bottomMiddleUVs = Vec2( UVs.GetCenter().x, UVs.m_mins.y );
+	Vec2 topMiddleUVs = Vec2( UVs.GetCenter().x, UVs.m_maxs.y );
+
+	Vec3 normal = CrossProduct3D( ( bottomRight - bottomLeft ), ( topLeft - bottomLeft ) ).GetNormalized();
+	Vec3 rightNormal = normal.GetRotated90DegreesAboutZ();
+	Vec3 leftNormal = -rightNormal;
+
+	Vertex_PCUTBN bL = Vertex_PCUTBN( bottomLeft, color, UVs.m_mins, Vec3(), Vec3(), leftNormal );
+	Vertex_PCUTBN bM = Vertex_PCUTBN( bottomMiddle, color, bottomMiddleUVs, Vec3(), Vec3(), normal );
+	Vertex_PCUTBN bR = Vertex_PCUTBN( bottomRight, color, Vec2( UVs.m_maxs.x, UVs.m_mins.y ), Vec3(), Vec3(), rightNormal );
+	Vertex_PCUTBN tR = Vertex_PCUTBN( topRight, color, UVs.m_maxs, Vec3(), Vec3(), rightNormal );
+	Vertex_PCUTBN tM = Vertex_PCUTBN( topMiddle, color, topMiddleUVs, Vec3(), Vec3(), normal );
+	Vertex_PCUTBN tL = Vertex_PCUTBN( topLeft, color, Vec2( UVs.m_mins.x, UVs.m_maxs.y ), Vec3(), Vec3(), leftNormal );
+
+	verts.push_back( bL );
+	verts.push_back( bM );
+	verts.push_back( tM );
+
+	verts.push_back( bL );
+	verts.push_back( tM );
+	verts.push_back( tL );
+
+	verts.push_back( bM );
+	verts.push_back( bR );
+	verts.push_back( tR );
+
+	verts.push_back( bM );
+	verts.push_back( tR );
+	verts.push_back( tM );
+
+	indexes.push_back( 0 );
+	indexes.push_back( 1 );
+	indexes.push_back( 2 );
+	indexes.push_back( 3 );
+	indexes.push_back( 4 );
+	indexes.push_back( 5 );
+	indexes.push_back( 6 );
+	indexes.push_back( 7 );
+	indexes.push_back( 8 );
+	indexes.push_back( 9 );
+	indexes.push_back( 10 );
+	indexes.push_back( 11 );
 }
 
 //-----------------------------------------------------------------------------------------------
