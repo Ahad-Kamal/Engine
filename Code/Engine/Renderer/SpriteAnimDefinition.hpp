@@ -20,6 +20,8 @@ public:
 		float framesPerSecond, SpriteAnimPlaybackType playbackType = SpriteAnimPlaybackType::LOOP );
 
 	SpriteDefinition const& GetSpriteDefAtTime( float seconds ) const; // Most of the logic for this class is done here!
+	int GetStartIndex();
+	int GetEndIndex();
 
 private:
 	SpriteSheet const&		m_spriteSheet;

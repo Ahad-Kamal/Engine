@@ -59,6 +59,18 @@ SpriteDefinition const& SpriteAnimDefinition::GetSpriteDefAtTime( float seconds 
 }
 
 //-----------------------------------------------------------------------------------------------
+int SpriteAnimDefinition::GetStartIndex()
+{
+	return m_startSpriteIndex;
+}
+
+//-----------------------------------------------------------------------------------------------
+int SpriteAnimDefinition::GetEndIndex()
+{
+	return m_endSpriteIndex;
+}
+
+//-----------------------------------------------------------------------------------------------
 SpriteAnimPlaybackType GetPlaybackTypeFromString( std::string playbackType )
 {
 	if( playbackType == "ONCE" || playbackType == "Once" || playbackType == "once" )
