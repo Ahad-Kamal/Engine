@@ -5,6 +5,7 @@
 #include "Engine/Renderer/IndexBuffer.hpp"
 #include "Engine/Renderer/ConstantBuffer.hpp"
 #include "Engine/Core/Image.hpp"
+#include "Engine/Math/Vec3.hpp"
 #include "Engine/Math/Mat44.hpp"
 #include "Game/Framework/EngineBuildPreferences.hpp"
 #include <vector>
@@ -44,6 +45,17 @@ struct ID3D11DepthStencilState;
 struct RenderConfig
 {
 	bool m_isEnabled = true;
+};
+
+//-----------------------------------------------------------------------------------------------
+struct LightSettings
+{
+	LightSettings() = default;
+	LightSettings( Vec3 sunDirection, float sunIntensity, float ambientIntesity );
+
+	Vec3 m_sunDirection = Vec3();
+	float m_sunIntensity = 0.f;
+	float m_ambientIntensity = 1.f;
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -102,7 +114,8 @@ public:
 	void ClearScreen( Rgba8 const& clearColor );
 	void BeginCamera( Camera const& camera );
 	void EndCamera( Camera const& camera );
-	void RenderSetup(  Texture* texture = nullptr, BlendMode blendMode = BlendMode::OPAQUE, Mat44 const& modelToWorld = Mat44(), Rgba8 const& color = Rgba8::WHITE );
+	void RenderSetup( Texture* texture = nullptr, BlendMode blendMode = BlendMode::OPAQUE, Mat44 const& modelToWorld = Mat44(), Rgba8 const& color = Rgba8::WHITE,
+					LightSettings const& lightConstants = LightSettings() );
 
 	void DrawVertexArray( int numVertexes, Vertex const* vertexes );	
 	void DrawVertexArray( std::vector<Vertex> const& verts );
