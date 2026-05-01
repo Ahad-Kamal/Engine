@@ -38,6 +38,7 @@ public:
 
 	Vec2 GetOrthoBottomLeft() const;
 	Vec2 GetOrthoTopRight() const;
+	Vec2 GetCenter() const;
 	void Translate2D( Vec2 const& translation );
 
 	Mat44 GetOrthoMatrix() const;

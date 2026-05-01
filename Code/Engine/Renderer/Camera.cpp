@@ -126,6 +126,15 @@ Vec2 Camera::GetOrthoTopRight() const
 }
 
 //-----------------------------------------------------------------------------------------------
+Vec2 Camera::GetCenter() const
+{
+	float centerX = ( m_orthoTopRight.x - m_orthoBottomLeft.x ) * 0.5f;
+	float centerY = ( m_orthoTopRight.y - m_orthoBottomLeft.y ) * 0.5f;
+
+	return Vec2( centerX, centerY );
+}
+
+//-----------------------------------------------------------------------------------------------
 void Camera::Translate2D( Vec2 const& translation )
 {
 	m_orthoBottomLeft += translation;
