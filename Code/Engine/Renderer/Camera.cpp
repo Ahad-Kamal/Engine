@@ -130,8 +130,8 @@ Vec2 Camera::GetOrthoTopRight() const
 //-----------------------------------------------------------------------------------------------
 Vec2 Camera::GetCenter() const
 {
-	float centerX = ( m_orthoTopRight.x - m_orthoBottomLeft.x ) * 0.5f;
-	float centerY = ( m_orthoTopRight.y - m_orthoBottomLeft.y ) * 0.5f;
+	float centerX = ( m_orthoTopRight.x - m_orthoBottomLeft.x ) * 0.5f + m_orthoBottomLeft.x;
+	float centerY = ( m_orthoTopRight.y - m_orthoBottomLeft.y ) * 0.5f + m_orthoBottomLeft.y;
 
 	return Vec2( centerX, centerY );
 }
