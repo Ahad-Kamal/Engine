@@ -135,6 +135,18 @@ Vec2 Camera::GetCenter() const
 }
 
 //-----------------------------------------------------------------------------------------------
+float Camera::GetWidth() const
+{
+	return m_orthoTopRight.x - m_orthoBottomLeft.x;
+}
+
+//-----------------------------------------------------------------------------------------------
+float Camera::GetHeight() const
+{
+	return m_orthoTopRight.y - m_orthoBottomLeft.y;
+}
+
+//-----------------------------------------------------------------------------------------------
 void Camera::Translate2D( Vec2 const& translation )
 {
 	m_orthoBottomLeft += translation;

@@ -113,6 +113,7 @@ public:
 	void CreateRenderingContext();
 	void ClearScreen( Rgba8 const& clearColor );
 	void BeginCamera( Camera const& camera );
+	void BeginCamera( Camera const& camera, float topLeftY, float height );
 	void EndCamera( Camera const& camera );
 	void RenderSetup( Texture* texture = nullptr, BlendMode blendMode = BlendMode::OPAQUE, Mat44 const& modelToWorld = Mat44(), Rgba8 const& color = Rgba8::WHITE,
 					LightSettings const& lightConstants = LightSettings() );

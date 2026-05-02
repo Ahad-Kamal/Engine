@@ -404,7 +404,7 @@ void Renderer::ClearScreen( Rgba8 const& clearColor)
 }
 
 //-----------------------------------------------------------------------------------------------
-void Renderer::BeginCamera( [[maybe_unused]] Camera const& camera)
+void Renderer::BeginCamera( Camera const& camera )
 {
 	//glLoadIdentity();
 	//glOrtho( camera.GetOrthoBottomLeft().x , camera.GetOrthoTopRight().x, camera.GetOrthoBottomLeft().y, camera.GetOrthoTopRight().y, 0.f, 1.f); // arguments are: xLeft, xRight, yBottom, yTop, zNear, zFar
@@ -436,7 +436,30 @@ void Renderer::BeginCamera( [[maybe_unused]] Camera const& camera)
 }
 
 //-----------------------------------------------------------------------------------------------
-void Renderer::EndCamera( [[maybe_unused]] Camera const& camera)
+void Renderer::BeginCamera( Camera const& camera, float topLeftY, float height )
+{
+	// Set viewport
+	D3D11_VIEWPORT viewport = { };
+	viewport.TopLeftX = 0.f;
+	viewport.TopLeftY = topLeftY;
+	viewport.Width = static_cast<float>( g_engine->m_window->GetClientDimensions().x );
+	viewport.Height = height;
+	viewport.MinDepth = 0.f;
+	viewport.MaxDepth = 1.f;
+
+	m_deviceContext->RSSetViewports( 1, &viewport );
+
+	// Create Camera Constants
+	CameraConstants constantCamera;
+	constantCamera.WorldToCameraTransform = camera.GetWorldToCameraTransform();
+	constantCamera.CameraToRenderTransform = camera.GetCameraToRenderTransform();
+	constantCamera.RenderToClipTransform = camera.GetRenderToClipTransform();
+	CopyCPUToGPU( &constantCamera, sizeof( CameraConstants ), m_cameraCBO );
+	BindConstantBuffer( k_cameraConstantSlot, m_cameraCBO );
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::EndCamera( [[maybe_unused]] Camera const& camera )
 {
 
 }
