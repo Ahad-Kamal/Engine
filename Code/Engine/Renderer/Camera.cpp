@@ -1,6 +1,8 @@
 #include "Engine/Renderer/Camera.hpp"
 #include "Engine/Math/Vec2.hpp"
 #include "Engine/Math/Vec4.hpp"
+#include "Engine/Math/MathUtils.hpp"
+#include "../Core/Engine.hpp"
 
 
 //-----------------------------------------------------------------------------------------------
@@ -144,6 +146,48 @@ float Camera::GetWidth() const
 float Camera::GetHeight() const
 {
 	return m_orthoTopRight.y - m_orthoBottomLeft.y;
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec2 Camera::GetOrthoTopLeftInViewportSpace( float screenSizeX, float screenSizeY )
+{
+	float xPos = RangeMap( m_orthoBottomLeft.x, 0.f, screenSizeX, 0.f, (float)g_engine->m_window->GetClientDimensions().x );
+	float yPos = RangeMap( m_orthoTopRight.y, 0.f, screenSizeY, (float)g_engine->m_window->GetClientDimensions().y, 0.f );
+
+	return Vec2( xPos, yPos );
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec2 Camera::GetTopLeftInViewportSpace( AABB2 const& cameraBounds, float screenSizeX, float screenSizeY )
+{
+	float xPos = RangeMap( cameraBounds.m_mins.x, 0.f, screenSizeX, 0.f, (float)g_engine->m_window->GetClientDimensions().x );
+	float yPos = RangeMap( cameraBounds.m_maxs.y, 0.f, screenSizeY, (float)g_engine->m_window->GetClientDimensions().y, 0.f );
+
+	return Vec2( xPos, yPos );
+}
+
+//-----------------------------------------------------------------------------------------------
+float Camera::GetViewportWidthFromOrtho( float screenSizeY )
+{
+	return RangeMap( GetWidth(), 0.f, screenSizeY, 0.f, (float)g_engine->m_window->GetClientDimensions().x );
+}
+
+//-----------------------------------------------------------------------------------------------
+float Camera::GetViewportWidth( AABB2 const& cameraBounds, float screenSizeX )
+{
+	return RangeMap( cameraBounds.m_maxs.x - cameraBounds.m_mins.x, 0.f, screenSizeX, 0.f, (float)g_engine->m_window->GetClientDimensions().x );
+}
+
+//-----------------------------------------------------------------------------------------------
+float Camera::GetViewportHeightFromOrtho( float screenSizeY )
+{
+	return RangeMap( GetHeight(), 0.f, screenSizeY, 0.f, (float)g_engine->m_window->GetClientDimensions().y );
+}
+
+//-----------------------------------------------------------------------------------------------
+float Camera::GetViewportHeight( AABB2 const& cameraBounds, float screenSizeY )
+{
+	return RangeMap( cameraBounds.m_maxs.y - cameraBounds.m_mins.y, 0.f, screenSizeY, 0.f, (float)g_engine->m_window->GetClientDimensions().y );
 }
 
 //-----------------------------------------------------------------------------------------------

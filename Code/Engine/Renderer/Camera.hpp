@@ -3,6 +3,7 @@
 #include "Engine/Math/Vec3.hpp"
 #include "Engine/Math/Mat44.hpp"
 #include "Engine/Math/EulerAngles.hpp"
+#include "Engine/Math/AABB2.hpp"
 
 
 //-----------------------------------------------------------------------------------------------
@@ -41,6 +42,13 @@ public:
 	Vec2 GetCenter() const;
 	float GetWidth() const;
 	float GetHeight() const;
+
+	Vec2 GetOrthoTopLeftInViewportSpace( float screenSizeX, float screenSizeY );
+	static Vec2 GetTopLeftInViewportSpace( AABB2 const& cameraBounds, float screenSizeX, float screenSizeY );
+	float GetViewportWidthFromOrtho( float screenSizeY );
+	static float GetViewportWidth( AABB2 const& cameraBounds, float screenSizeX );
+	float GetViewportHeightFromOrtho( float screenSizeY );
+	static float GetViewportHeight( AABB2 const& cameraBounds, float screenSizeY );
 
 	void Translate2D( Vec2 const& translation );
 

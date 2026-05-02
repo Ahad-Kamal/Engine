@@ -436,13 +436,13 @@ void Renderer::BeginCamera( Camera const& camera )
 }
 
 //-----------------------------------------------------------------------------------------------
-void Renderer::BeginCamera( Camera const& camera, float topLeftY, float height )
+void Renderer::BeginCamera( Camera const& camera, Vec2 topLeft, float width, float height )
 {
 	// Set viewport
 	D3D11_VIEWPORT viewport = { };
-	viewport.TopLeftX = 0.f;
-	viewport.TopLeftY = topLeftY;
-	viewport.Width = static_cast<float>( g_engine->m_window->GetClientDimensions().x );
+	viewport.TopLeftX = topLeft.x;
+	viewport.TopLeftY = topLeft.y;
+	viewport.Width = width;
 	viewport.Height = height;
 	viewport.MinDepth = 0.f;
 	viewport.MaxDepth = 1.f;
