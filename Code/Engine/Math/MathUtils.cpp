@@ -225,27 +225,28 @@ bool IsPointInsideCapsule2D( Vec2 const& point, Vec2 const& boneStartPoint, Vec2
 	Vec2 boneStartToEnd = boneEndPoint - boneStartPoint;
 
 	// Region 1: First Semi Circle
-	if( DotProduct2D( boneStartToEnd, boneStartToPoint ) <= 1.f )
+	if( boneStartToPoint.GetLengthSquared() < ( radius * radius ) )
 	{
-		return false;
+		return true;
 	}
 	
 	// Region 2: Second Semi Circle
 	Vec2 boneEndToPoint = point - boneEndPoint;
-	if( DotProduct2D( boneStartToEnd, boneEndToPoint ) >= 1.f )
+	if( boneEndToPoint.GetLengthSquared() < ( radius * radius ) )
 	{
-		return false;
+		return true;
 	}
 
 	// Region 3: Bone Area
-	Vec2 projFromPointToBone = GetProjectedVector2D( boneStartToPoint, boneStartToEnd );
-	Vec2 nearestPointOnBone = boneStartPoint + projFromPointToBone;
-	if( GetDistance2D( point, nearestPointOnBone ) > radius )
+	float pointDotBone = DotProduct2D( boneStartToPoint, boneStartToEnd ) / boneStartToEnd.GetLengthSquared();
+	pointDotBone = GetClamped( pointDotBone, 0.f, 1.f );
+	Vec2 closestPoint = boneStartPoint + ( boneStartToEnd * pointDotBone );
+	if( GetDistanceSquared2D( point, closestPoint ) < ( radius * radius ) )
 	{
-		return false;
+		return true;
 	}
 
-	return true;
+	return false;
 }
 
 //-----------------------------------------------------------------------------------------------
