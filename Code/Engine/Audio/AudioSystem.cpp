@@ -43,12 +43,10 @@ AudioSystem::AudioSystem( AudioConfig const& config )
 {
 }
 
-
 //-----------------------------------------------------------------------------------------------
 AudioSystem::~AudioSystem()
 {
 }
-
 
 //------------------------------------------------------------------------------------------------
 void AudioSystem::Startup()
@@ -61,7 +59,6 @@ void AudioSystem::Startup()
 	ValidateResult( result );
 }
 
-
 //------------------------------------------------------------------------------------------------
 void AudioSystem::Shutdown()
 {
@@ -71,22 +68,19 @@ void AudioSystem::Shutdown()
 	m_fmodSystem = nullptr; // #Fixme: do we delete/free the object also, or just do this?
 }
 
-
 //-----------------------------------------------------------------------------------------------
 void AudioSystem::BeginFrame()
 {
 	m_fmodSystem->update();
 }
 
-
 //-----------------------------------------------------------------------------------------------
 void AudioSystem::EndFrame()
 {
 }
 
-
 //-----------------------------------------------------------------------------------------------
-SoundID AudioSystem::CreateOrGetSound( const std::string& soundFilePath )
+SoundID AudioSystem::CreateOrGetSound( const std::string& soundFilePath, bool is3D /*= false*/ )
 {
 	std::map< std::string, SoundID >::iterator found = m_registeredSoundIDs.find( soundFilePath );
 	if( found != m_registeredSoundIDs.end() )
@@ -96,7 +90,8 @@ SoundID AudioSystem::CreateOrGetSound( const std::string& soundFilePath )
 	else
 	{
 		FMOD::Sound* newSound = nullptr;
-		m_fmodSystem->createSound( soundFilePath.c_str(), FMOD_DEFAULT, nullptr, &newSound );
+		FMOD_MODE mode = ( is3D ) ? FMOD_3D : FMOD_DEFAULT;
+		m_fmodSystem->createSound( soundFilePath.c_str(), mode, nullptr, &newSound );
 		if( newSound )
 		{
 			SoundID newSoundID = m_registeredSounds.size();
@@ -108,7 +103,6 @@ SoundID AudioSystem::CreateOrGetSound( const std::string& soundFilePath )
 
 	return MISSING_SOUND_ID;
 }
-
 
 //-----------------------------------------------------------------------------------------------
 SoundPlaybackID AudioSystem::StartSound( SoundID soundID, bool isLooped, float volume, float balance, float speed, bool isPaused )
@@ -140,6 +134,40 @@ SoundPlaybackID AudioSystem::StartSound( SoundID soundID, bool isLooped, float v
 	return (SoundPlaybackID) channelAssignedToSound;
 }
 
+//-----------------------------------------------------------------------------------------------
+SoundPlaybackID AudioSystem::StartSoundAt( SoundID soundID, Vec3 const& soundPosition, bool isLooped/*=false*/, float volume/*=1.f*/, float balance/*=0.0f*/, float speed/*=1.0f*/, bool isPaused/*=false */ )
+{
+	size_t numSounds = m_registeredSounds.size();
+	if( soundID < 0 || soundID >= numSounds )
+		return MISSING_SOUND_ID;
+
+	FMOD::Sound* sound = m_registeredSounds[ soundID ];
+	if( !sound )
+		return MISSING_SOUND_ID;
+
+	FMOD::Channel* channelAssignedToSound = nullptr;
+	m_fmodSystem->playSound( sound, nullptr, true, &channelAssignedToSound );
+	if( channelAssignedToSound )
+	{
+		int loopCount = isLooped ? -1 : 0;
+		unsigned int playbackMode = isLooped ? FMOD_LOOP_NORMAL : FMOD_LOOP_OFF;
+		playbackMode |= FMOD_3D;
+		float frequency;
+		channelAssignedToSound->setMode( playbackMode );
+		channelAssignedToSound->getFrequency( &frequency );
+		channelAssignedToSound->setFrequency( frequency * speed );
+		channelAssignedToSound->setVolume( volume );
+		channelAssignedToSound->setPan( balance );
+		channelAssignedToSound->setLoopCount( loopCount );
+		channelAssignedToSound->setPaused( isPaused );
+
+		FMOD_VECTOR position = { soundPosition.x, soundPosition.y, soundPosition.z };
+		FMOD_VECTOR velocity = { 0.f, 0.f, 0.f };
+		channelAssignedToSound->set3DAttributes( &position, &velocity );
+	}
+
+	return (SoundPlaybackID)channelAssignedToSound;
+}
 
 //-----------------------------------------------------------------------------------------------
 void AudioSystem::StopSound( SoundPlaybackID soundPlaybackID )
@@ -153,7 +181,6 @@ void AudioSystem::StopSound( SoundPlaybackID soundPlaybackID )
 	FMOD::Channel* channelAssignedToSound = (FMOD::Channel*) soundPlaybackID;
 	channelAssignedToSound->stop();
 }
-
 
 //-----------------------------------------------------------------------------------------------
 // Volume is in [0,1]
@@ -169,7 +196,6 @@ void AudioSystem::SetSoundPlaybackVolume( SoundPlaybackID soundPlaybackID, float
 	FMOD::Channel* channelAssignedToSound = (FMOD::Channel*) soundPlaybackID;
 	channelAssignedToSound->setVolume( volume );
 }
-
 
 //-----------------------------------------------------------------------------------------------
 // Balance is in [-1,1], where 0 is L/R centered
@@ -212,6 +238,63 @@ void AudioSystem::SetSoundPlaybackSpeed( SoundPlaybackID soundPlaybackID, float 
 }
 
 //-----------------------------------------------------------------------------------------------
+void AudioSystem::SetSoundPosition( SoundPlaybackID soundPlaybackID, Vec3 const& soundPosition )
+{
+	if( soundPlaybackID == MISSING_SOUND_ID )
+	{
+		return;
+	}
+
+	FMOD::Channel* channelAssignedToSound = (FMOD::Channel*) soundPlaybackID;
+	if( channelAssignedToSound == nullptr )
+	{
+		return;
+	}
+
+	FMOD_VECTOR position = { soundPosition.x, soundPosition.y, soundPosition.z };
+	FMOD_VECTOR velocity = { 0.f, 0.f, 0.f };
+	channelAssignedToSound->set3DAttributes( &position, &velocity );
+}
+
+//-----------------------------------------------------------------------------------------------
+void AudioSystem::SetNumListeners( int numListeners )
+{
+	if( m_fmodSystem )
+	{
+		m_fmodSystem->set3DNumListeners( numListeners );
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void AudioSystem::UpdateListener( int listenerIndex, Vec3 const& listenerPosition, Vec3 const& listenerForward, Vec3 const& listenerUp )
+{
+	if( !m_fmodSystem )
+	{
+		return;
+	}
+
+	// Swizzle values in order to match our conventions
+	FMOD_VECTOR position;
+	position.x = -listenerPosition.y;
+	position.y = listenerPosition.z;
+	position.z = -listenerPosition.x;
+
+	FMOD_VECTOR forward;
+	forward.x = -listenerForward.y;
+	forward.y = listenerForward.z;
+	forward.z = -listenerForward.x;
+
+	FMOD_VECTOR up;
+	up.x = -listenerUp.y;
+	up.y = listenerUp.z;
+	up.z = -listenerUp.x;
+
+	FMOD_VECTOR velocity = { 0.f, 0.f, 0.f };
+
+	m_fmodSystem->set3DListenerAttributes( listenerIndex, &position, &velocity, &forward, &up );
+}
+
+//-----------------------------------------------------------------------------------------------
 bool AudioSystem::IsPlaying( SoundPlaybackID soundPlaybackID )
 {
 	if( soundPlaybackID == MISSING_SOUND_ID )
@@ -224,6 +307,7 @@ bool AudioSystem::IsPlaying( SoundPlaybackID soundPlaybackID )
 	{
 		return false;
 	}
+
 	bool isPlaying = false;
 	channelAssignedToSound->isPlaying( &isPlaying );
 
