@@ -57,7 +57,7 @@ void AudioSystem::Startup()
 	result = FMOD::System_Create( &m_fmodSystem );
 	ValidateResult( result );
 
-	result = m_fmodSystem->init( 512, FMOD_INIT_NORMAL, nullptr );
+	result = m_fmodSystem->init( 512, FMOD_INIT_3D_RIGHTHANDED, nullptr );
 	ValidateResult( result );
 }
 
@@ -185,7 +185,6 @@ void AudioSystem::SetSoundPlaybackBalance( SoundPlaybackID soundPlaybackID, floa
 	FMOD::Channel* channelAssignedToSound = (FMOD::Channel*) soundPlaybackID;
 	channelAssignedToSound->setPan( balance );
 }
-
 
 //-----------------------------------------------------------------------------------------------
 // Speed is frequency multiplier (1.0 == normal)
