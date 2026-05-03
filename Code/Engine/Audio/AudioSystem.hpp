@@ -56,7 +56,7 @@ public:
 	//void						SetNumListeners( int numListeners );
 	//void						UpdateListener( int listenerIndex, Vec3 const& listenerPosition, Vec3 const& listenerForward, Vec3 const& listenerUp );
 
-	//bool						IsPlaying( SoundPlaybackID soundPlaybackId );
+	bool						IsPlaying( SoundPlaybackID soundPlaybackID );
 	virtual void				ValidateResult( FMOD_RESULT result );
 
 protected:

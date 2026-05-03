@@ -212,6 +212,24 @@ void AudioSystem::SetSoundPlaybackSpeed( SoundPlaybackID soundPlaybackID, float 
 	channelAssignedToSound->setFrequency( frequency * speed );
 }
 
+//-----------------------------------------------------------------------------------------------
+bool AudioSystem::IsPlaying( SoundPlaybackID soundPlaybackID )
+{
+	if( soundPlaybackID == MISSING_SOUND_ID )
+	{
+		return false;
+	}
+
+	FMOD::Channel* channelAssignedToSound = (FMOD::Channel*) soundPlaybackID;
+	if( channelAssignedToSound == nullptr )
+	{
+		return false;
+	}
+	bool isPlaying = false;
+	channelAssignedToSound->isPlaying( &isPlaying );
+
+	return isPlaying;
+}
 
 //-----------------------------------------------------------------------------------------------
 void AudioSystem::ValidateResult( FMOD_RESULT result )
