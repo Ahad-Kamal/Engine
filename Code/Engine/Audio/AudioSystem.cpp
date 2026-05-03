@@ -160,6 +160,7 @@ SoundPlaybackID AudioSystem::StartSoundAt( SoundID soundID, Vec3 const& soundPos
 		channelAssignedToSound->setPan( balance );
 		channelAssignedToSound->setLoopCount( loopCount );
 		channelAssignedToSound->setPaused( isPaused );
+		channelAssignedToSound->set3DMinMaxDistance( 1.0f, 2.0f );
 
 		FMOD_VECTOR position = { soundPosition.x, soundPosition.y, soundPosition.z };
 		FMOD_VECTOR velocity = { 0.f, 0.f, 0.f };
