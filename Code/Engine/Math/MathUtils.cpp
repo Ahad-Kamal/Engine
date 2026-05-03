@@ -221,6 +221,8 @@ bool IsPointInsideOBB2D( Vec2 const& point, OBB2 const& orientedBox )
 //-----------------------------------------------------------------------------------------------
 bool IsPointInsideCapsule2D( Vec2 const& point, Vec2 const& boneStartPoint, Vec2 const& boneEndPoint, float radius )
 {
+	radius *= 0.5f;
+
 	Vec2 boneStartToPoint = point - boneStartPoint;
 	Vec2 boneStartToEnd = boneEndPoint - boneStartPoint;
 
@@ -868,18 +870,20 @@ RaycastResult3D RaycastVsCylinder( Vec3 const& rayStart, Vec3 const& rayFwdNorma
 //-----------------------------------------------------------------------------------------------
 Vec2 GetNearestPointOnCapsule2D( Vec2 const& referencePosition, Vec2 const& boneStart, Vec2 const& boneEnd, float radius )
 {
+	radius *= 0.5f;
+
 	Vec2 boneStartToRef = referencePosition - boneStart;
 	Vec2 boneStartToEnd = boneEnd - boneStart;
 
 	// Region 1: First Semi Circle
-	if( DotProduct2D( boneStartToEnd, boneStartToRef ) <= radius )
+	if( DotProduct2D( boneStartToRef, boneStartToEnd ) <= 0.f )
 	{
 		return GetNearestPointOnDisc2D( referencePosition, boneStart, radius );
 	}
 
 	// Region 2: Second Semi Circle
 	Vec2 boneEndToRef = referencePosition - boneEnd;
-	if( DotProduct2D( boneStartToEnd, boneEndToRef ) >= radius )
+	if( DotProduct2D( boneEndToRef, boneStartToEnd ) >= 0.f )
 	{
 		return GetNearestPointOnDisc2D( referencePosition, boneEnd, radius );
 	}
