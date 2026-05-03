@@ -85,6 +85,12 @@ double Clock::GetTimeScale() const
 }
 
 //-----------------------------------------------------------------------------------------------
+void Clock::SetMaxFrameRate( double frameRate )
+{
+	m_maxFrameRate = frameRate;
+}
+
+//-----------------------------------------------------------------------------------------------
 double Clock::GetDeltaSeconds() const
 {
 	return m_deltaSeconds;

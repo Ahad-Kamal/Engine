@@ -21,6 +21,7 @@ public:
 
 	void SetTimeScale( double timeScale );
 	double GetTimeScale() const;
+	void SetMaxFrameRate( double frameRate );
 
 	double GetDeltaSeconds() const;
 	double GetTotalSeconds() const;
