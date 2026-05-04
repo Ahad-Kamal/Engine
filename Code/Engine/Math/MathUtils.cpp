@@ -1114,17 +1114,41 @@ bool BounceDiscsOffOfEachOther( Vec2& discCenterA, float discRadiusA, Vec2& disc
 	{
 		return false;
 	}
-	Vec2 impactNormal = ( discCenterA - discCenterB ).GetNormalized();
-
-	float velAlongNormal = DotProduct2D( discVelocityA, impactNormal );
-	Vec2 velProjOntoNormal = velAlongNormal * impactNormal;
-	Vec2 velTangent = discVelocityA - velProjOntoNormal;
 
 	float totalElasticity = elasticityA * elasticityB;
-	discVelocityA = ( velTangent + ( -velProjOntoNormal * totalElasticity ) );
-	discVelocityB = ( -velTangent + ( -velProjOntoNormal * totalElasticity ) );
+
+	Vec2 impactNormalA = ( discCenterA - discCenterB ).GetNormalized();
+	Vec2 impactNormalB = -impactNormalA;
+
+	Vec2 velProjOntoNormalA = DotProduct2D( discVelocityA, impactNormalA ) * impactNormalA;
+	Vec2 velProjOntoNormalB = DotProduct2D( discVelocityB, impactNormalB ) * impactNormalB;
+
+	Vec2 velTangentA = discVelocityA - velProjOntoNormalA;
+	Vec2 velTangentB = discVelocityB - velProjOntoNormalB;
+
+	if( ArePointsConverging( discCenterA, discVelocityA, discCenterB, discVelocityB ) )
+	{
+		discVelocityA = ( velTangentA + ( -velProjOntoNormalA * totalElasticity ) );
+		discVelocityB = ( velTangentB + ( -velProjOntoNormalB * totalElasticity ) );
+	}
 
 	return true;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool ArePointsConverging( Vec2 pointAPosition, Vec2 pointAVelocity, Vec2 pointBPosition, Vec2 pointBVelocity )
+{
+	Vec2 impactNormal = ( pointBPosition - pointAPosition ).GetNormalized();
+	Vec2 relativeVelocity = ( pointBVelocity - pointAVelocity );
+
+	float velAlongNormal = DotProduct2D( relativeVelocity, impactNormal );
+
+	if( velAlongNormal < 0.f )
+	{
+		return true;
+	}
+
+	return false;
 }
 
 // Geometric Querys 3D

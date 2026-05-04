@@ -56,6 +56,7 @@ bool BounceDiscOffOfFixedPoint( Vec2& mobileDiscCenter, float mobileDiscRadius, 
 	Vec2 fixedPoint, float mobileElasticity = 1.f, float fixedElasticity = 1.f );
 bool BounceDiscsOffOfEachOther( Vec2& discCenterA, float discRadiusA, Vec2& discVelocityA, Vec2& discCenterB,
 	float discRadiusB, Vec2& discVelocityB, float elasticityA = 1.f, float elasticityB = 1.f );
+bool ArePointsConverging( Vec2 pointAPosition, Vec2 pointAVelocity, Vec2 pointBPosition, Vec2 pointBVelocity );
 
 // Geometric Querys 3D
 bool DoAABB3sOverlap( AABB3 const& boxA, AABB3 const& boxB );
