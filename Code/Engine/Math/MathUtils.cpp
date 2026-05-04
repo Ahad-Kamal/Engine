@@ -1129,11 +1129,11 @@ bool BounceDiscsOffOfEachOther( Vec2& discCenterA, float discRadiusA, Vec2& disc
 		float relativeSpeed = DotProduct2D( discVelocityA, discVelocityB );
 		if( relativeSpeed > 0.f )
 		{
-			if( discVelocityA.y > discVelocityB.y )
+			if( discVelocityA.GetLengthSquared() > discVelocityB.GetLengthSquared() )
 			{
 				velProjOntoNormalB *= -1.f;
 			}
-			else if( discVelocityB.y > discVelocityA.y )
+			else
 			{
 				velProjOntoNormalA *= -1.f;
 			}
