@@ -957,11 +957,9 @@ Vec2 GetNearestPointOnTriangle2D( Vec2 const& referencePosition, Vec2 const& poi
 //-----------------------------------------------------------------------------------------------
 bool DoDiscsOverlap( Vec2 const& centerA, float radiusA, Vec2 const& centerB, float radiusB )
 {
-	float distanceBetweenCenters = GetDistance2D( centerA, centerB );
+	float distanceBetweenCentersSqrd = GetDistanceSquared2D( centerA, centerB );
 
-	if( distanceBetweenCenters <= radiusA - radiusB ||
-		distanceBetweenCenters <= radiusB - radiusA ||
-		distanceBetweenCenters < radiusA + radiusB )
+	if( distanceBetweenCentersSqrd < ( radiusA + radiusB ) * ( radiusA + radiusB ) )
 	{
 		return true;
 	}
