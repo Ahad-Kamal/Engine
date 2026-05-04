@@ -1062,6 +1062,71 @@ bool PushDiscOutOfFixedAABB2D( Vec2& mobileDiscCenter, float discRadius, AABB2 c
 	return true;
 }
 
+// Bounce Off Of 2D
+//-----------------------------------------------------------------------------------------------
+bool BounceDiscOffOfFixedDisc( Vec2& mobileDiscCenter, float mobileDiscRadius, Vec2& mobileDiscVelocity, Vec2 fixedDiscCenter, float fixedDiscRadius, float mobileElasticity /*= 1.f*/, float fixedElasticity /*= 1.f */ )
+{
+	if( !DoDiscsOverlap( mobileDiscCenter, mobileDiscRadius, fixedDiscCenter, fixedDiscRadius ) )
+	{
+		return false;
+	}
+
+	Vec2 impactNormal = ( mobileDiscCenter - fixedDiscCenter ).GetNormalized();
+	float velAlongNormal = DotProduct2D( mobileDiscVelocity, impactNormal );
+	Vec2 velProjOntoNormal = velAlongNormal * impactNormal;
+	Vec2 velTangent = mobileDiscVelocity - velProjOntoNormal;
+	if( velAlongNormal < 0.f )
+	{
+		float totalElasticity = mobileElasticity * fixedElasticity;
+		mobileDiscVelocity = ( velTangent + ( -velProjOntoNormal * totalElasticity ) );
+		return true;
+	}
+
+	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool BounceDiscOffOfFixedPoint( Vec2& mobileDiscCenter, float mobileDiscRadius, Vec2& mobileDiscVelocity, Vec2 fixedPoint, float mobileElasticity /*= 1.f*/, float fixedElasticity /*= 1.f */ )
+{
+	if( !IsPointInsideDisc2D( fixedPoint, mobileDiscCenter, mobileDiscRadius ) )
+	{
+		return false;
+	}
+
+	Vec2 impactNormal = ( mobileDiscCenter - fixedPoint ).GetNormalized();
+	float velAlongNormal = DotProduct2D( mobileDiscVelocity, impactNormal );
+	Vec2 velProjOntoNormal = velAlongNormal * impactNormal;
+	Vec2 velTangent = mobileDiscVelocity - velProjOntoNormal;
+	if( velAlongNormal < 0.f )
+	{
+		float totalElasticity = mobileElasticity * fixedElasticity;
+		mobileDiscVelocity = ( velTangent + ( -velProjOntoNormal * totalElasticity ) );
+		return true;
+	}
+
+	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool BounceDiscsOffOfEachOther( Vec2& discCenterA, float discRadiusA, Vec2& discVelocityA, Vec2& discCenterB, float discRadiusB, Vec2& discVelocityB, float elasticityA /*= 1.f*/, float elasticityB /*= 1.f */ )
+{
+	if( !PushDiscsOutOfEachOther2D( discCenterA, discRadiusA, discCenterB, discRadiusB ) )
+	{
+		return false;
+	}
+	Vec2 impactNormal = ( discCenterA - discCenterB ).GetNormalized();
+
+	float velAlongNormal = DotProduct2D( discVelocityA, impactNormal );
+	Vec2 velProjOntoNormal = velAlongNormal * impactNormal;
+	Vec2 velTangent = discVelocityA - velProjOntoNormal;
+
+	float totalElasticity = elasticityA * elasticityB;
+	discVelocityA = ( velTangent + ( -velProjOntoNormal * totalElasticity ) );
+	discVelocityB = ( -velTangent + ( -velProjOntoNormal * totalElasticity ) );
+
+	return true;
+}
+
 // Geometric Querys 3D
 //-----------------------------------------------------------------------------------------------
 bool DoAABB3sOverlap( AABB3 const& boxA, AABB3 const& boxB )

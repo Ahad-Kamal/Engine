@@ -49,6 +49,14 @@ bool PushDiscOutOfFixedDisc2D( Vec2& mobileDiscCenter, float mobileDiscRadius, V
 bool PushDiscsOutOfEachOther2D( Vec2& centerA, float radiusA, Vec2& centerB, float radiusB );
 bool PushDiscOutOfFixedAABB2D( Vec2& mobileDiscCenter, float discRadius, AABB2 const& fixedBox );
 
+// Bounce Off Of 2D
+bool BounceDiscOffOfFixedDisc( Vec2& mobileDiscCenter, float mobileDiscRadius, Vec2& mobileDiscVelocity,
+	Vec2 fixedDiscCenter, float fixedDiscRadius, float mobileElasticity = 1.f, float fixedElasticity = 1.f );
+bool BounceDiscOffOfFixedPoint( Vec2& mobileDiscCenter, float mobileDiscRadius, Vec2& mobileDiscVelocity,
+	Vec2 fixedPoint, float mobileElasticity = 1.f, float fixedElasticity = 1.f );
+bool BounceDiscsOffOfEachOther( Vec2& discCenterA, float discRadiusA, Vec2& discVelocityA, Vec2& discCenterB,
+	float discRadiusB, Vec2& discVelocityB, float elasticityA = 1.f, float elasticityB = 1.f );
+
 // Geometric Querys 3D
 bool DoAABB3sOverlap( AABB3 const& boxA, AABB3 const& boxB );
 bool DoSpheresOverlap( Vec3 const& centerA, float radiusA, Vec3 const& centerB, float radiusB );
