@@ -1126,6 +1126,19 @@ bool BounceDiscsOffOfEachOther( Vec2& discCenterA, float discRadiusA, Vec2& disc
 
 	if( ArePointsConverging( discCenterA, discVelocityA, discCenterB, discVelocityB ) )
 	{
+		float relativeSpeed = DotProduct2D( discVelocityA, discVelocityB );
+		if( relativeSpeed > 0.f )
+		{
+			if( discVelocityA.y > discVelocityB.y )
+			{
+				velProjOntoNormalB *= -1.f;
+			}
+			else if( discVelocityB.y > discVelocityA.y )
+			{
+				velProjOntoNormalA *= -1.f;
+			}
+		}
+
 		discVelocityA = ( velTangentA + ( -velProjOntoNormalA * totalElasticity ) );
 		discVelocityB = ( velTangentB + ( -velProjOntoNormalB * totalElasticity ) );
 	}
