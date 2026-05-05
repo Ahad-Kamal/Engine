@@ -72,12 +72,13 @@ bool Timer::HasPeriodElapsed() const
 //-----------------------------------------------------------------------------------------------
 bool Timer::DecrementPeriodIfElapsed()
 {
-	/*if( HasPeriodElapsed() )
+	if( HasPeriodElapsed() )
 	{
 		m_startTime += m_period;
 		return true;
-	}*/
-	bool didElapse = false;
+	}
+	return false;
+	/*bool didElapse = false;
 
 	while( GetElaspedTime() >= m_period )
 	{
@@ -85,6 +86,6 @@ bool Timer::DecrementPeriodIfElapsed()
 		didElapse = true;
 	}
 
-	return didElapse;
+	return didElapse;*/
 }
 
