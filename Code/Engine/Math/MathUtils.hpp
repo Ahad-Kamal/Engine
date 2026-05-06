@@ -66,6 +66,7 @@ bool DoZCylindersOverlap( Vec3 const& bottomCenterA, float radiusA, float height
 bool DoAABB3AndSphereOverlap( AABB3 const& box, Vec3 const& sphereCenter, float sphereRadius );
 bool DoAAABB3AndZCylinderOverlap( AABB3 const& box, Vec3 const& cylinderBottomCenter, float cylinderRadius, float cylinderHeight );
 bool DoSphereAndZCylinderOverlap( Vec3 const& sphereCenter, float sphereRadius, Vec3 const& cylinderBottomCenter, float cylinderRadius, float cylinderHeight );
+bool DoOBB3AndSphereOverlap( OBB3 const& box, Vec3 const& sphereCenter, float sphereRadius );
 
 // Push Out Of 3D
 bool PushCylinderOutOfFixedCylinder( Vec3& mobileDiscCenter, float mobileDiscHeight ,float mobileDiscRadius, Vec3 const& fixedDiscCenter, float fixedDiscHeight, float fixedDiscRadius );
@@ -93,13 +94,13 @@ Vec2 GetNearestPointOnLineSegment2D( Vec2 const& referencePosition, Vec2 const& 
 // Is Point Inside 3D
 bool IsPointInsideSphere( Vec3 const& point, Vec3 const& center, float radius );
 bool IsPointInsideAABB3D( Vec3 const& point, AABB3 const& alignedBox );
-bool IsPointInsideOBB3( Vec3 const& point, OBB3 const& orientedBox );
+bool IsPointInsideOBB3D( Vec3 const& point, OBB3 const& orientedBox );
 
 // Get Nearest Point On 3D
 Vec3 GetNearestPointOnSphere( Vec3 const& referencePosition, Vec3 const& center, float radius );
 Vec3 GetNearestPointOnAABB3D( Vec3 const& referencePosition, AABB3 const& alignedBox );
 Vec3 GetNearestPointOnZCylinder( Vec3 const& referencePosition, Vec3 const& bottomCenter, float radius, float height );
-Vec3 GetNearestPointOnOBB3( Vec3 const& point, OBB3 const& orientedBox );
+Vec3 GetNearestPointOnOBB3D( Vec3 const& point, OBB3 const& orientedBox );
 
 // Raycasts
 RaycastResult2D RaycastVsDisc2D( Vec2 rayStart, Vec2 rayFwdNormal, float rayLength, Vec2 discCenter, float discRadius );

@@ -407,7 +407,7 @@ bool IsPointInsideAABB3D( Vec3 const& point, AABB3 const& alignedBox )
 }
 
 //-----------------------------------------------------------------------------------------------
-bool IsPointInsideOBB3( Vec3 const& point, OBB3 const& orientedBox )
+bool IsPointInsideOBB3D( Vec3 const& point, OBB3 const& orientedBox )
 {
 	Vec3 pointInLocalSpace = orientedBox.GetLocalPosFromWorldPos( point );
 
@@ -450,7 +450,7 @@ Vec3 GetNearestPointOnZCylinder( Vec3 const& referencePosition, Vec3 const& bott
 }
 
 //-----------------------------------------------------------------------------------------------
-Vec3 GetNearestPointOnOBB3( Vec3 const& point, OBB3 const& orientedBox )
+Vec3 GetNearestPointOnOBB3D( Vec3 const& point, OBB3 const& orientedBox )
 {
 	Vec3 pointInLocalSpace = orientedBox.GetLocalPosFromWorldPos( point );
 
@@ -1366,6 +1366,18 @@ bool DoAAABB3AndZCylinderOverlap( AABB3 const& box, Vec3 const& cylinderBottomCe
 bool DoSphereAndZCylinderOverlap( Vec3 const& sphereCenter, float sphereRadius, Vec3 const& cylinderBottomCenter, float cylinderRadius, float cylinderHeight )
 {
 	Vec3 nearestPoint = GetNearestPointOnZCylinder( sphereCenter, cylinderBottomCenter, cylinderRadius, cylinderHeight );
+	if( IsPointInsideSphere( nearestPoint, sphereCenter, sphereRadius ) )
+	{
+		return true;
+	}
+
+	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool DoOBB3AndSphereOverlap( OBB3 const& box, Vec3 const& sphereCenter, float sphereRadius )
+{
+	Vec3 nearestPoint = GetNearestPointOnOBB3D( sphereCenter, box );
 	if( IsPointInsideSphere( nearestPoint, sphereCenter, sphereRadius ) )
 	{
 		return true;
