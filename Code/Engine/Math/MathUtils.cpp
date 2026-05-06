@@ -8,6 +8,7 @@
 #include "Engine/Math/AABB3.hpp"
 #include "Engine/Math/OBB2.hpp"
 #include "Engine/Math/Mat44.hpp"
+#include "Engine/Math/OBB3.hpp"
 #include "Engine/Core/Vertex.hpp"
 #define _USE_MATH_DEFINES
 #include <math.h>
@@ -193,24 +194,22 @@ bool IsPointInsideAABB2D( Vec2 const& point, AABB2 const& alignedBox )
 //-----------------------------------------------------------------------------------------------
 bool IsPointInsideOBB2D( Vec2 const& point, OBB2 const& orientedBox )
 {
-	Vec2 centerToPoint = Vec2( point.x - orientedBox.m_center.x, point.y - orientedBox.m_center.y );
-	float iDistFromCenterToPoint = DotProduct2D( centerToPoint, orientedBox.m_iBasisNormal );
-	float jDistFromCenerToPoint = DotProduct2D( centerToPoint, orientedBox.m_iBasisNormal.GetRotatedBy90Degrees() );
+	Vec2 pointInLocalSpace = orientedBox.GetLocalPosFromWorldPos( point );
 
-	if( iDistFromCenterToPoint >= orientedBox.m_halfDimensions.x )
+	if( pointInLocalSpace.x >= orientedBox.m_halfDimensions.x )
 	{
 		return false;
 	}
-	if( iDistFromCenterToPoint <= -orientedBox.m_halfDimensions.x )
+	if( pointInLocalSpace.x <= -orientedBox.m_halfDimensions.x )
 	{
 		return false;
 	}
 
-	if( jDistFromCenerToPoint >= orientedBox.m_halfDimensions.y )
+	if( pointInLocalSpace.y >= orientedBox.m_halfDimensions.y )
 	{
 		return false;
 	}
-	if( jDistFromCenerToPoint <= -orientedBox.m_halfDimensions.y )
+	if( pointInLocalSpace.y <= -orientedBox.m_halfDimensions.y )
 	{
 		return false;
 	}
@@ -408,6 +407,21 @@ bool IsPointInsideAABB3D( Vec3 const& point, AABB3 const& alignedBox )
 }
 
 //-----------------------------------------------------------------------------------------------
+bool IsPointInsideOBB3( Vec3 const& point, OBB3 const& orientedBox )
+{
+	Vec3 pointInLocalSpace = orientedBox.GetLocalPosFromWorldPos( point );
+
+	if( pointInLocalSpace.x < orientedBox.m_halfDimensions.x && pointInLocalSpace.x > -orientedBox.m_halfDimensions.x &&
+		pointInLocalSpace.y < orientedBox.m_halfDimensions.y && pointInLocalSpace.y > -orientedBox.m_halfDimensions.y &&
+		pointInLocalSpace.z < orientedBox.m_halfDimensions.z && pointInLocalSpace.z > -orientedBox.m_halfDimensions.z )
+	{
+		return true;
+	}
+
+	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
 Vec3 GetNearestPointOnSphere( Vec3 const& referencePosition, Vec3 const& center, float radius )
 {
 	if( IsPointInsideSphere( referencePosition, center, radius ) )
@@ -433,6 +447,20 @@ Vec3 GetNearestPointOnZCylinder( Vec3 const& referencePosition, Vec3 const& bott
 	float nearestPointZ = GetClamped( referencePosition.z, bottomCenter.z, bottomCenter.z + height );
 
 	return Vec3( nearestPointXY.x, nearestPointXY.y, nearestPointZ );
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec3 GetNearestPointOnOBB3( Vec3 const& point, OBB3 const& orientedBox )
+{
+	Vec3 pointInLocalSpace = orientedBox.GetLocalPosFromWorldPos( point );
+
+	Vec3 closestPoint;
+	closestPoint.x = GetClamped( pointInLocalSpace.x, -orientedBox.m_halfDimensions.x, orientedBox.m_halfDimensions.x );
+	closestPoint.y = GetClamped( pointInLocalSpace.y, -orientedBox.m_halfDimensions.y, orientedBox.m_halfDimensions.y );
+	closestPoint.z = GetClamped( pointInLocalSpace.z, -orientedBox.m_halfDimensions.z, orientedBox.m_halfDimensions.z );
+
+	closestPoint = orientedBox.GetWorldPosFromLocalPos( closestPoint );
+	return closestPoint;
 }
 
 //-----------------------------------------------------------------------------------------------
