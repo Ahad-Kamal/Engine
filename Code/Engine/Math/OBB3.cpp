@@ -69,3 +69,18 @@ Vec3 const OBB3::GetWorldPosFromLocalPos( Vec3 const& localPos ) const
 {
 	return m_center + ( localPos.x * m_iBasisNormal ) + ( localPos.y * m_jBasisNormal ) + ( localPos.z * m_kBasisNormal );
 }
+
+//-----------------------------------------------------------------------------------------------
+Vec3 const OBB3::GetLocalDirFromWorldDir( Vec3 const& worldDir ) const
+{
+	float iPos = DotProduct3D( worldDir, m_iBasisNormal );
+	float jPos = DotProduct3D( worldDir, m_jBasisNormal );
+	float kPos = DotProduct3D( worldDir, m_kBasisNormal );
+	return Vec3( iPos, jPos, kPos );
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec3 const OBB3::GetWorldDirFromLocalDir( Vec3 const& localDir ) const
+{
+	return ( localDir.x * m_iBasisNormal ) + ( localDir.y * m_jBasisNormal ) + ( localDir.z * m_kBasisNormal );
+}

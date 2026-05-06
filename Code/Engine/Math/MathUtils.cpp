@@ -758,12 +758,10 @@ RaycastResult3D RaycastVsAABB3D( Vec3 const& rayStart, Vec3 const& rayFwdNormal,
 	// Raycast along Z
 	if( resultXY.m_didImpact )
 	{
-		// Check if ray is entirely below AABB3 (NOTE: might not work on oriented AABB3?)
 		if( rayStart.z < box.m_mins.z && rayEnd.z < box.m_mins.z )
 		{
 			return result;
 		}
-		// Check if ray is entirely above AABB3 (NOTE: might not work on oriented AABB3?)
 		if( rayStart.z > box.m_maxs.z && rayEnd.z > box.m_maxs.z )
 		{
 			return result;
@@ -891,6 +889,88 @@ RaycastResult3D RaycastVsCylinder( Vec3 const& rayStart, Vec3 const& rayFwdNorma
 
 		return result;
 	}	
+
+	return result;
+}
+
+//-----------------------------------------------------------------------------------------------
+RaycastResult3D RaycastVsOBB3D( Vec3 const& rayStart, Vec3 const& rayFwdNormal, float rayLength, OBB3 box )
+{
+	RaycastResult3D result;
+	result.m_rayStartPos = rayStart;
+	result.m_rayFwdNormal = rayFwdNormal;
+	result.m_rayMaxLength = rayLength;
+
+	// Convert To Local Space
+	Vec3 rayStartLocal = box.GetLocalPosFromWorldPos( rayStart );
+	Vec3 rayFwdNormalLocal = box.GetLocalDirFromWorldDir( rayFwdNormal ).GetNormalized();
+	Vec3 rayEndLocal = rayStartLocal + ( rayFwdNormalLocal * rayLength );
+
+	// Raycast along XY
+	float zDiff = rayEndLocal.z - rayStartLocal.z;
+	AABB2 box2D = AABB2( -box.m_halfDimensions.x, -box.m_halfDimensions.y, box.m_halfDimensions.x, box.m_halfDimensions.y );
+
+	// Get projected ray length
+	float rayXYLength = sqrtf( ( rayLength * rayLength ) - ( zDiff * zDiff ) );
+
+	// Renormalize projected forward vector
+	Vec2 rayXYFwd = Vec2( rayFwdNormalLocal.x, rayFwdNormalLocal.y ).GetNormalized();
+
+	RaycastResult2D resultXY = RaycastVsAABB2D( Vec2( rayStartLocal.x, rayStartLocal.y ), rayXYFwd, rayXYLength, box2D );
+
+	float tXYEnter = resultXY.m_implactDist / rayXYLength;
+	float actualDist = tXYEnter * rayLength;
+
+	// Raycast along Z
+	if( resultXY.m_didImpact )
+	{
+		if( rayStartLocal.z < -box.m_halfDimensions.z && rayEndLocal.z < -box.m_halfDimensions.z )
+		{
+			return result;
+		}
+		if( rayStartLocal.z > box.m_halfDimensions.z && rayEndLocal.z > box.m_halfDimensions.z )
+		{
+			return result;
+		}
+
+		// Check if we hit the AABB3 from the side
+		float impactZ = rayStartLocal.z + ( rayFwdNormalLocal.z * actualDist );
+		if( impactZ >= -box.m_halfDimensions.z && impactZ <= box.m_halfDimensions.z )
+		{
+			result.m_didImpact = true;
+			result.m_implactDist = actualDist;
+			result.m_impactPos = box.GetWorldPosFromLocalPos( rayStartLocal + ( rayFwdNormalLocal * actualDist ) );
+			result.m_impactNormal = box.GetWorldDirFromLocalDir( Vec3( resultXY.m_impactNormal.x, resultXY.m_impactNormal.y, 0.f ) ).GetNormalized();
+
+			return result;
+		}
+	}
+
+	// Check if we hit the AABB3 from the top
+	float tTop = ( box.m_halfDimensions.z - rayStartLocal.z ) / rayFwdNormalLocal.z;
+	Vec3 impactPos = rayStartLocal + ( rayFwdNormalLocal * tTop );
+	if( IsPointInsideAABB2D( Vec2( impactPos.x, impactPos.y ), box2D ) && tTop <= rayLength )
+	{
+		result.m_didImpact = true;
+		result.m_implactDist = tTop;
+		result.m_impactPos = box.GetWorldPosFromLocalPos( impactPos );
+		result.m_impactNormal = box.GetWorldDirFromLocalDir( Vec3( 0.f, 0.f, 1.f ) ).GetNormalized();
+
+		return result;
+	}
+
+	// Check if we hit the AABB3 from the bottom
+	float tBottom = ( -box.m_halfDimensions.z - rayStartLocal.z ) / rayFwdNormalLocal.z;
+	impactPos = rayStartLocal + ( rayFwdNormalLocal * tBottom );
+	if( IsPointInsideAABB2D( Vec2( impactPos.x, impactPos.y ), box2D ) && tBottom <= rayLength )
+	{
+		result.m_didImpact = true;
+		result.m_implactDist = tBottom;
+		result.m_impactPos = box.GetWorldPosFromLocalPos( impactPos );
+		result.m_impactNormal = box.GetWorldDirFromLocalDir( Vec3( 0.f, 0.f, -1.f ) ).GetNormalized();
+
+		return result;
+	}
 
 	return result;
 }

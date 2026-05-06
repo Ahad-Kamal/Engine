@@ -22,4 +22,6 @@ public:
 	void GetCornerPoints( Vec3* outFourCornerWorldPositions ) const;
 	Vec3 const GetLocalPosFromWorldPos( Vec3 const& worldPos ) const;
 	Vec3 const GetWorldPosFromLocalPos( Vec3 const& localPos ) const;
+	Vec3 const GetLocalDirFromWorldDir( Vec3 const& worldDir ) const;
+	Vec3 const GetWorldDirFromLocalDir( Vec3 const& localDir ) const;
 };
