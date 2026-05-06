@@ -1,4 +1,5 @@
 #include "Engine/Math/OBB2.hpp"
+#include "Engine/Math/MathUtils.hpp"
 
 OBB2::OBB2( OBB2 const& copyFrom )
 {
@@ -36,12 +37,17 @@ void OBB2::GetCornerPoints( Vec2* outFourCornerWorldPositions ) const // Counter
 
 Vec2 const OBB2::GetLocalPosFromWorldPos( [[maybe_unused]] Vec2 const& worldPos ) const
 {
-	return Vec2( 0.f, 0.f );
+	Vec2 translation = worldPos - m_center;
+	Vec2 jBasisNormal = m_iBasisNormal.GetRotatedBy90Degrees();
+	float iPos = DotProduct2D( translation, m_iBasisNormal );
+	float jPos = DotProduct2D( translation, jBasisNormal );
+	return Vec2( iPos, jPos );
 }
 
 Vec2 const OBB2::GetWorldPosFromLocalPos( [[maybe_unused]] Vec2 const& localPos ) const
 {
-	return Vec2( 0.f, 0.f );
+	Vec2 jBasisNormal = m_iBasisNormal.GetRotatedBy90Degrees();
+	return m_center + ( localPos.x * m_iBasisNormal ) + ( localPos.y * jBasisNormal );	
 }
 
 void OBB2::RotateAboutCenter( [[maybe_unused]] float rotationDeltaDegrees )
