@@ -4,6 +4,7 @@
 #include "Engine/Math/AABB3.hpp"
 #include "Engine/Math/OBB2.hpp"
 #include "Engine/Math/Mat44.hpp"
+#include "Engine/Math/OBB3.hpp"
 
 
 void AddVertsForDisc2D( VertexList& verts, Vec2 discCenter, float discRadius, Rgba8 color )
@@ -472,6 +473,26 @@ void AddVertsForCube( VertexList& verts, IndexList& indexes, AABB3& bounds, cons
 	AddVertsForQuad3D( verts, indexes, Vec3( bounds.m_mins.x, bounds.m_maxs.y, bounds.m_maxs.z ), Vec3( bounds.m_mins.x, bounds.m_mins.y, bounds.m_maxs.z ), Vec3( bounds.m_maxs.x, bounds.m_mins.y, bounds.m_maxs.z ), bounds.m_maxs, color, UVs );
 	// -Z Face
 	AddVertsForQuad3D( verts, indexes, Vec3( bounds.m_maxs.x, bounds.m_maxs.y, bounds.m_mins.z ), Vec3( bounds.m_maxs.x, bounds.m_mins.y, bounds.m_mins.z ), bounds.m_mins, Vec3( bounds.m_mins.x, bounds.m_maxs.y, bounds.m_mins.z ), color, UVs );
+}
+
+//-----------------------------------------------------------------------------------------------
+void AddVertsForOBB3( VertexList& verts, const OBB3& bounds, const Rgba8& color /*= Rgba8::WHITE*/, const AABB2 UVs /*= AABB2::ZERO_TO_ONE */ )
+{
+	Vec3 cornerPoints[ 8 ];
+	bounds.GetCornerPoints( cornerPoints );
+
+	// +X Face
+	AddVertsForQuad3D( verts, cornerPoints[ 0 ], cornerPoints[ 1 ], cornerPoints[ 2 ], cornerPoints[ 3 ], color, UVs);
+	// -X Face
+	AddVertsForQuad3D( verts, cornerPoints[ 4 ], cornerPoints[ 5 ], cornerPoints[ 6 ], cornerPoints[ 7 ], color, UVs);
+	// +Y Face
+	AddVertsForQuad3D( verts, cornerPoints[ 1 ], cornerPoints[ 4 ], cornerPoints[ 7 ], cornerPoints[ 2 ], color, UVs);
+	// -Y Face
+	AddVertsForQuad3D( verts, cornerPoints[ 5 ], cornerPoints[ 0 ], cornerPoints[ 3 ], cornerPoints[ 6 ], color, UVs);
+	// +Z Face
+	AddVertsForQuad3D( verts, cornerPoints[ 7 ], cornerPoints[ 6 ], cornerPoints[ 3 ], cornerPoints[ 2 ], color, UVs);
+	// -Z Face
+	AddVertsForQuad3D( verts, cornerPoints[ 1 ], cornerPoints[ 0 ], cornerPoints[ 5 ], cornerPoints[ 4 ], color, UVs);
 }
 
 //-----------------------------------------------------------------------------------------------

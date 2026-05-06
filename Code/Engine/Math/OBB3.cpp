@@ -18,7 +18,7 @@ OBB3::OBB3( Vec3 const& center, Vec3 const& iBasis, Vec3 const& jBasis, Vec3 con
 	, m_iBasisNormal( iBasis )
 	, m_jBasisNormal( jBasis )
 	, m_kBasisNormal( kBasis )
-	, m_halfDimensions( m_halfDimensions )
+	, m_halfDimensions( halfDimensions )
 {
 }
 

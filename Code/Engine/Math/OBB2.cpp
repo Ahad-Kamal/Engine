@@ -37,10 +37,10 @@ void OBB2::GetCornerPoints( Vec2* outFourCornerWorldPositions ) const // Counter
 
 Vec2 const OBB2::GetLocalPosFromWorldPos( [[maybe_unused]] Vec2 const& worldPos ) const
 {
-	Vec2 translation = worldPos - m_center;
+	Vec2 centerToPoint = worldPos - m_center;
 	Vec2 jBasisNormal = m_iBasisNormal.GetRotatedBy90Degrees();
-	float iPos = DotProduct2D( translation, m_iBasisNormal );
-	float jPos = DotProduct2D( translation, jBasisNormal );
+	float iPos = DotProduct2D( centerToPoint, m_iBasisNormal );
+	float jPos = DotProduct2D( centerToPoint, jBasisNormal );
 	return Vec2( iPos, jPos );
 }
 

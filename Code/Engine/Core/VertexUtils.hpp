@@ -9,6 +9,9 @@
 struct AABB3;
 struct OBB2;
 struct Mat44;
+struct OBB3;
+
+//-----------------------------------------------------------------------------------------------
 typedef std::vector<Vertex> VertexList;
 typedef std::vector<Vertex_PCUTBN> VertexPCUTBNList;
 typedef	std::vector<unsigned int> IndexList; 
@@ -42,6 +45,8 @@ void AddVertsForQuad3D( VertexList& verts, IndexList& indexes, const Vec3& botto
 void AddVertsForCube( VertexList& verts, const AABB3& bounds, 
 	const Rgba8& color = Rgba8::WHITE, const AABB2 UVs = AABB2::ZERO_TO_ONE );
 void AddVertsForCube( VertexList& verts, IndexList& indexes, AABB3& bounds,
+	const Rgba8& color = Rgba8::WHITE, const AABB2 UVs = AABB2::ZERO_TO_ONE );
+void AddVertsForOBB3( VertexList& verts, const OBB3& bounds,
 	const Rgba8& color = Rgba8::WHITE, const AABB2 UVs = AABB2::ZERO_TO_ONE );
 void AddVertsForSphere( VertexList& verts, const Vec3& center, float radius, int numSlices = 32,
 	int numStacks = 16, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
