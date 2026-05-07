@@ -148,10 +148,11 @@ void DebugRenderBeginFrame()
 //-----------------------------------------------------------------------------------------------
 void DebugRenderWorld( [[maybe_unused]] const Camera& camera )
 {
-	if( !debugConfig.m_isVisible )
+  	if( !debugConfig.m_isVisible )
 	{
 		return;
 	}
+	g_engine->m_render->BeginCamera( camera );
 
 	for( unsigned int debugIndex = 0; debugIndex < debugShapes.size(); debugIndex++ )
 	{
