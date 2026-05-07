@@ -7,13 +7,13 @@
 struct Plane3D
 {
 public:
-	EulerAngles m_normal;
+	Vec3 m_normal;
 	float m_distance; // distance from origin
 
 public:
 	Plane3D() = default;
 	Plane3D( Plane3D const& copyFrom );
-	explicit Plane3D( EulerAngles const& normal, float distance );
+	explicit Plane3D( Vec3 const& normal, float distance );
 	~Plane3D() = default;
 
 	bool IsPointInFrontOfMe( Vec3 const& point );

@@ -1,4 +1,5 @@
 #include "Engine/Math/Plane3D.hpp"
+#include "Engine/Math/MathUtils.hpp"
 
 
 //-----------------------------------------------------------------------------------------------
@@ -9,7 +10,7 @@ Plane3D::Plane3D( Plane3D const& copyFrom )
 }
 
 //-----------------------------------------------------------------------------------------------
-Plane3D::Plane3D( EulerAngles const& normal, float distance )
+Plane3D::Plane3D( Vec3 const& normal, float distance )
 	: m_normal( normal )
 	, m_distance( distance )
 {
@@ -18,5 +19,12 @@ Plane3D::Plane3D( EulerAngles const& normal, float distance )
 //-----------------------------------------------------------------------------------------------
 bool Plane3D::IsPointInFrontOfMe( Vec3 const& point )
 {
+	float pointDotNormal = DotProduct3D( point, m_normal );
+
+	if( pointDotNormal > 0.f )
+	{
+		return true;
+	}
+
 	return false;
 }

@@ -9,6 +9,7 @@
 #include "Engine/Math/OBB2.hpp"
 #include "Engine/Math/Mat44.hpp"
 #include "Engine/Math/OBB3.hpp"
+#include "Engine/Math/Plane3D.hpp"
 #include "Engine/Core/Vertex.hpp"
 #define _USE_MATH_DEFINES
 #include <math.h>
@@ -158,6 +159,16 @@ float GetDistanceXYSquared3D(Vec3 const& positionA, Vec3 const& positionB)
 {
 	float distanceSquared = ((positionB.x - positionA.x) * (positionB.x - positionA.x)) + ((positionB.y - positionA.y) * (positionB.y - positionA.y));
 	return distanceSquared;
+}
+
+//-----------------------------------------------------------------------------------------------
+float GetProjectedLength3D( Vec3 const& vectorToProject, Vec3 const& vectorToProjectOnto )
+{
+	Vec3 projectedOntoNormalized = vectorToProjectOnto / vectorToProjectOnto.GetLength();
+
+	float projection = DotProduct3D( vectorToProject, projectedOntoNormalized );
+
+	return projection;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -461,6 +472,14 @@ Vec3 GetNearestPointOnOBB3D( Vec3 const& point, OBB3 const& orientedBox )
 
 	closestPoint = orientedBox.GetWorldPosFromLocalPos( closestPoint );
 	return closestPoint;
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec3 GetNearestPointOnPlane3D( Vec3 const& point, Plane3D const& plane )
+{
+	float altitude = DotProduct3D( point, plane.m_normal ) - plane.m_distance;
+	Vec3 nearestPoint = point - ( plane.m_normal * altitude );
+	return nearestPoint;
 }
 
 //-----------------------------------------------------------------------------------------------

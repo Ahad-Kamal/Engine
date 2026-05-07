@@ -13,6 +13,7 @@ struct AABB3;
 struct OBB2;
 struct Mat44;
 struct OBB3;
+struct Plane3D;
 
 //-----------------------------------------------------------------------------------------------
 // Angle Utilities
@@ -38,6 +39,7 @@ float GetDistance3D( Vec3 const& positionA, Vec3 const& positionB );
 float GetDistanceXY3D( Vec3 const& positionA, Vec3 const& positionB );
 float GetDistanceSquared3D( Vec3 const& positionA, Vec3 const& positionB );
 float GetDistanceXYSquared3D( Vec3 const& positionA, Vec3 const& positionB );
+float GetProjectedLength3D( Vec3 const& vectorToProject, Vec3 const& vectorToProjectOnto );
 Vec3  GetProjectedVector3D( Vec3 const& vectorToProject, Vec3 const& vectorToProjectOnto );
 
 // Geometric Querys 2D
@@ -101,6 +103,7 @@ Vec3 GetNearestPointOnSphere( Vec3 const& referencePosition, Vec3 const& center,
 Vec3 GetNearestPointOnAABB3D( Vec3 const& referencePosition, AABB3 const& alignedBox );
 Vec3 GetNearestPointOnZCylinder( Vec3 const& referencePosition, Vec3 const& bottomCenter, float radius, float height );
 Vec3 GetNearestPointOnOBB3D( Vec3 const& point, OBB3 const& orientedBox );
+Vec3 GetNearestPointOnPlane3D( Vec3 const& point, Plane3D const& plane );
 
 // Raycasts
 RaycastResult2D RaycastVsDisc2D( Vec2 rayStart, Vec2 rayFwdNormal, float rayLength, Vec2 discCenter, float discRadius );
