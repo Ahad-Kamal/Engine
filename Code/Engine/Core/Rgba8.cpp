@@ -122,8 +122,8 @@ unsigned char Rgba8::DenormalizeByte( float value )
 }
 
 //-----------------------------------------------------------------------------------------------
-const Rgba8 Rgba8::TRANSPARENT_WHITE = Rgba8( 255, 255, 255, 0 );
-const Rgba8 Rgba8::TRANSPARENT_BLACK = Rgba8( 0, 0, 0, 0 );
+const Rgba8 Rgba8::TRANSPARENT_WHITE = Rgba8( 255, 255, 255, 100 );
+const Rgba8 Rgba8::TRANSPARENT_BLACK = Rgba8( 0, 0, 0, 100 );
 const Rgba8 Rgba8::WHITE = Rgba8( 255, 255, 255 );
 const Rgba8 Rgba8::BLACK = Rgba8( 0, 0, 0 );
 const Rgba8 Rgba8::LIGHT_GREY = Rgba8( 179, 179, 179 );
