@@ -2,6 +2,9 @@
 
 
 //-----------------------------------------------------------------------------------------------
+struct IntVec2;
+
+//-----------------------------------------------------------------------------------------------
 struct IntVec3
 {
 public:
@@ -13,6 +16,7 @@ public:
 	IntVec3() {}												// default constructor (do nothing)
 	IntVec3( IntVec3 const& copyFrom );							// copy constructor (from another vec3)
 	explicit IntVec3( int initialX, int initialY, int initialZ = 0.f );		// explicit constructor (from x, y, z)
+	IntVec3( IntVec2 const& copyFrom );	
 
 	// Static methods (creation functions)
 	static IntVec3 const MakeFromText( char const* text );

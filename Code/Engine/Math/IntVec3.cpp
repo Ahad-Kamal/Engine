@@ -1,4 +1,5 @@
 #include "Engine/Math/IntVec3.hpp"
+#include "Engine/Math/IntVec2.hpp"
 #include "Engine/Core/StringUtils.hpp"
 #include "Engine/Core/ErrorWarningAssert.hpp"
 
@@ -16,6 +17,13 @@ IntVec3::IntVec3( int initialX, int initialY, int initialZ /*= 0.f */ )
 	: x( initialX )
 	, y( initialY )
 	, z( initialZ )
+{
+}
+
+//-----------------------------------------------------------------------------------------------
+IntVec3::IntVec3( IntVec2 const& copyFrom )
+	: x( copyFrom.x )
+	, y( copyFrom.y )
 {
 }
 
