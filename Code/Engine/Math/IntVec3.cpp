@@ -49,3 +49,12 @@ IntVec3 const IntVec3::operator+( int intToAdd ) const
 	return IntVec3( x + intToAdd, y + intToAdd, z + intToAdd );
 }
 
+//-----------------------------------------------------------------------------------------------
+IntVec3 const IntVec3::operator+( IntVec3 vecToAdd ) const
+{
+	int newX = x + vecToAdd.x;
+	int newY = y + vecToAdd.y;
+	int newZ = z + vecToAdd.z;
+	return IntVec3( newX, newY, newZ );
+}
+

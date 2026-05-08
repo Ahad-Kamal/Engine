@@ -22,4 +22,5 @@ public:
 	static IntVec3 const MakeFromText( char const* text );
 
 	IntVec3 const	operator+( int intToAdd ) const;
+	IntVec3 const	operator+( IntVec3 vecToAdd ) const;
 };
