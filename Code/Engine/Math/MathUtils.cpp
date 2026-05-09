@@ -84,6 +84,15 @@ float GetAngleDegreesBetweenVectors2D( Vec2 const& vectorA, Vec2 const& vectorB 
 }
 
 //-----------------------------------------------------------------------------------------------
+float GetAngleDegreesBetweenVectors3D( Vec3 const& vectorA, Vec3 const& vectorB )
+{
+	float numerator = DotProduct3D( vectorA, vectorB );
+	float denominator = vectorA.GetLength() * vectorB.GetLength();
+	float theta = acosf( numerator / denominator );
+	return ConvertRadiansToDegrees( theta );
+}
+
+//-----------------------------------------------------------------------------------------------
 Vec2 GetNormalFromDegrees( float degrees )
 {
 	return Vec2( CosDegrees( degrees ), SinDegrees( degrees ) );
