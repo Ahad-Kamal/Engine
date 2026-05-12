@@ -1451,6 +1451,55 @@ bool DoOBB3AndSphereOverlap( OBB3 const& box, Vec3 const& sphereCenter, float sp
 	return false;
 }
 
+//-----------------------------------------------------------------------------------------------
+bool DoPlaneAndSphereOverlap( Plane3D const& plane, Vec3 const& sphereCenter, float sphereRadius )
+{
+	Vec3 planeNearestPoint = GetNearestPointOnPlane3D( sphereCenter, plane );
+	Vec3 sphereNearestPoint = GetNearestPointOnSphere( planeNearestPoint, sphereCenter, sphereRadius );
+	if( planeNearestPoint == sphereNearestPoint )
+	{
+		return true;
+	}
+
+	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool DoPlaneAndAABB3Overlap( Plane3D const& plane, AABB3 const& box )
+{
+	Vec3 cornerPoints[ 8 ];
+	box.GetCornerPoints( cornerPoints );
+
+	bool isInFront = plane.IsPointInFrontOfMe( cornerPoints[ 0 ] );
+	for( int cornerIndex = 1; cornerIndex < 8; cornerIndex++ )
+	{
+		if( plane.IsPointInFrontOfMe( cornerPoints[ cornerIndex ] ) != isInFront )
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool DoPlaneAndOBB3Overlap( Plane3D const& plane, OBB3 const& box )
+{
+	Vec3 cornerPoints[ 8 ];
+	box.GetCornerPoints( cornerPoints );
+
+	bool isInFront = plane.IsPointInFrontOfMe( cornerPoints[ 0 ] );
+	for( int cornerIndex = 1; cornerIndex < 8; cornerIndex++ )
+	{
+		if( plane.IsPointInFrontOfMe( cornerPoints[ cornerIndex ] ) != isInFront )
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
 // Push Out Of 3D
 //-----------------------------------------------------------------------------------------------
 bool PushCylinderOutOfFixedCylinder( Vec3& mobileDiscCenter, float mobileDiscHeight, float mobileDiscRadius, Vec3 const& fixedDiscCenter, float fixedDiscHeight, float fixedDiscRadius )

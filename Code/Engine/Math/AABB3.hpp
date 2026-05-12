@@ -20,6 +20,7 @@ public:
 	Vec3 GetCenter() const;
 	Vec3 GetDimensions() const;
 	Vec3 GetNearestPoint( Vec3 const& referencePoint ) const;
+	void GetCornerPoints( Vec3* outFourCornerWorldPositions ) const;
 	
 	void Translate( Vec3 const& translation ); // TO-DO use better transform position
 	void SetCenter( Vec3 const& newCenter );

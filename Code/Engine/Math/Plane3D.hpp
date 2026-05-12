@@ -16,5 +16,5 @@ public:
 	explicit Plane3D( Vec3 const& normal, float distance );
 	~Plane3D() = default;
 
-	bool IsPointInFrontOfMe( Vec3 const& point );
+	bool IsPointInFrontOfMe( Vec3 const& point ) const;
 };

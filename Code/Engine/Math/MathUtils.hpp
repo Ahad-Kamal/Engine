@@ -70,6 +70,9 @@ bool DoAABB3AndSphereOverlap( AABB3 const& box, Vec3 const& sphereCenter, float 
 bool DoAAABB3AndZCylinderOverlap( AABB3 const& box, Vec3 const& cylinderBottomCenter, float cylinderRadius, float cylinderHeight );
 bool DoSphereAndZCylinderOverlap( Vec3 const& sphereCenter, float sphereRadius, Vec3 const& cylinderBottomCenter, float cylinderRadius, float cylinderHeight );
 bool DoOBB3AndSphereOverlap( OBB3 const& box, Vec3 const& sphereCenter, float sphereRadius );
+bool DoPlaneAndSphereOverlap( Plane3D const& plane, Vec3 const& sphereCenter, float sphereRadius );
+bool DoPlaneAndAABB3Overlap( Plane3D const& plane, AABB3 const& box );
+bool DoPlaneAndOBB3Overlap( Plane3D const& plane, OBB3 const& box );
 
 // Push Out Of 3D
 bool PushCylinderOutOfFixedCylinder( Vec3& mobileDiscCenter, float mobileDiscHeight ,float mobileDiscRadius, Vec3 const& fixedDiscCenter, float fixedDiscHeight, float fixedDiscRadius );

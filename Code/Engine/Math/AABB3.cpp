@@ -100,3 +100,31 @@ Vec3 AABB3::GetNearestPoint( Vec3 const& referencePoint ) const
 	return closestPoint;
 }
 
+//-----------------------------------------------------------------------------------------------
+void AABB3::GetCornerPoints( Vec3* outFourCornerWorldPositions ) const
+{
+	// +X -Y -Z
+	outFourCornerWorldPositions[ 0 ] = Vec3( m_maxs.x, m_mins.y, m_mins.z );
+
+	// +X +Y -Z
+	outFourCornerWorldPositions[ 1 ] = Vec3( m_maxs.x, m_maxs.y, m_mins.z );
+
+	// +X +Y +Z
+	outFourCornerWorldPositions[ 2 ] = m_maxs;
+
+	// +X -Y +Z
+	outFourCornerWorldPositions[ 3 ] = Vec3( m_maxs.x, m_mins.y, m_maxs.z );
+
+	// -X +Y -Z
+	outFourCornerWorldPositions[ 4 ] = Vec3( m_mins.x, m_maxs.y, m_mins.z );
+
+	// -X -Y -Z
+	outFourCornerWorldPositions[ 5 ] = m_mins;
+
+	// -X -Y +Z
+	outFourCornerWorldPositions[ 6 ] = Vec3( m_mins.x, m_mins.y, m_maxs.z );
+
+	// -X +Y +Z
+	outFourCornerWorldPositions[ 7 ] = Vec3( m_mins.x, m_maxs.y, m_maxs.z );
+}
+
