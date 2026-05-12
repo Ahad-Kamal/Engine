@@ -19,9 +19,9 @@ Plane3D::Plane3D( Vec3 const& normal, float distance )
 //-----------------------------------------------------------------------------------------------
 bool Plane3D::IsPointInFrontOfMe( Vec3 const& point )
 {
-	float pointDotNormal = DotProduct3D( point, m_normal );
+	float pointDotNormal = DotProduct3D( point, m_normal * m_distance );
 
-	if( pointDotNormal > m_distance )
+	if( pointDotNormal > 0.f )
 	{
 		return true;
 	}

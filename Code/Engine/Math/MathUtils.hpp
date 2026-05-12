@@ -114,6 +114,7 @@ RaycastResult3D RaycastVsSphere( Vec3 const& rayStart, Vec3 const& rayFwdNormal,
 RaycastResult3D RaycastVsAABB3D( Vec3 const& rayStart, Vec3 const& rayFwdNormal, float rayLength, AABB3 const& box );
 RaycastResult3D RaycastVsCylinder( Vec3 const& rayStart, Vec3 const& rayFwdNormal, float rayLength, Vec3 const& cylinderStart, float cylinderRadius, float cylinderHeight );
 RaycastResult3D RaycastVsOBB3D( Vec3 const& rayStart, Vec3 const& rayFwdNormal, float rayLength, OBB3 box );
+RaycastResult3D RaycastVsPlane3D( Vec3 const& rayStart, Vec3 const& rayFwdNormal, float rayLength, Plane3D plane );
 
 // Transformations
 void TransformPosition2D( Vec2& posToTransform, float uniformScale, float rotationDegrees, Vec2 const& translation );

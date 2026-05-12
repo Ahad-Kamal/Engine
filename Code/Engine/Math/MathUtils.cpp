@@ -811,7 +811,7 @@ RaycastResult3D RaycastVsAABB3D( Vec3 const& rayStart, Vec3 const& rayFwdNormal,
 	// Check if we hit the AABB3 from the top
 	float tTop = ( box.m_maxs.z - rayStart.z ) / rayFwdNormal.z;
 	Vec3 impactPos = rayStart + ( rayFwdNormal * tTop );
-	if( IsPointInsideAABB2D( Vec2( impactPos.x, impactPos.y ), box2D ) && tTop <= rayLength )
+	if( IsPointInsideAABB2D( Vec2( impactPos.x, impactPos.y ), box2D ) && tTop <= rayLength && tTop > 0.f )
 	{
 		result.m_didImpact = true;
 		result.m_implactDist = tTop;
@@ -824,7 +824,7 @@ RaycastResult3D RaycastVsAABB3D( Vec3 const& rayStart, Vec3 const& rayFwdNormal,
 	// Check if we hit the AABB3 from the bottom
 	float tBottom = ( box.m_mins.z - rayStart.z ) / rayFwdNormal.z;
 	impactPos = rayStart + ( rayFwdNormal * tBottom );
-	if( IsPointInsideAABB2D( Vec2( impactPos.x, impactPos.y ), box2D ) && tBottom <= rayLength )
+	if( IsPointInsideAABB2D( Vec2( impactPos.x, impactPos.y ), box2D ) && tBottom <= rayLength && tBottom > 0.f )
 	{
 		result.m_didImpact = true;
 		result.m_implactDist = tBottom;
@@ -895,7 +895,7 @@ RaycastResult3D RaycastVsCylinder( Vec3 const& rayStart, Vec3 const& rayFwdNorma
 	// Check if we hit the cylinder from the top
 	float tTop = ( cylinderEnd.z - rayStart.z ) / rayFwdNormal.z;
 	Vec3 impactPos = rayStart + ( rayFwdNormal * tTop );
-	if( IsPointInsideDisc2D( Vec2( impactPos.x, impactPos.y ), Vec2( cylinderEnd.x, cylinderEnd.y ), cylinderRadius ) && tTop <= rayLength )
+	if( IsPointInsideDisc2D( Vec2( impactPos.x, impactPos.y ), Vec2( cylinderEnd.x, cylinderEnd.y ), cylinderRadius ) && tTop <= rayLength && tTop > 0.f )
 	{
 		result.m_didImpact = true;
 		result.m_implactDist = tTop;
@@ -908,7 +908,7 @@ RaycastResult3D RaycastVsCylinder( Vec3 const& rayStart, Vec3 const& rayFwdNorma
 	// Check if we hit the cylinder from the bottom
 	float tBottom = ( cylinderStart.z - rayStart.z ) / rayFwdNormal.z;
 	impactPos = rayStart + ( rayFwdNormal * tBottom );
-	if( IsPointInsideDisc2D( Vec2( impactPos.x, impactPos.y ), Vec2( cylinderStart.x, cylinderStart.y ), cylinderRadius ) && tBottom <= rayLength )
+	if( IsPointInsideDisc2D( Vec2( impactPos.x, impactPos.y ), Vec2( cylinderStart.x, cylinderStart.y ), cylinderRadius ) && tBottom <= rayLength && tTop > 0.f )
 	{
 		result.m_didImpact = true;
 		result.m_implactDist = tBottom;
@@ -961,7 +961,7 @@ RaycastResult3D RaycastVsOBB3D( Vec3 const& rayStart, Vec3 const& rayFwdNormal, 
 			return result;
 		}
 
-		// Check if we hit the AABB3 from the side
+		// Check if we hit the OBB3 from the side
 		float impactZ = rayStartLocal.z + ( rayFwdNormalLocal.z * actualDist );
 		if( impactZ >= -box.m_halfDimensions.z && impactZ <= box.m_halfDimensions.z )
 		{
@@ -974,10 +974,10 @@ RaycastResult3D RaycastVsOBB3D( Vec3 const& rayStart, Vec3 const& rayFwdNormal, 
 		}
 	}
 
-	// Check if we hit the AABB3 from the top
+	// Check if we hit the OB3 from the top
 	float tTop = ( box.m_halfDimensions.z - rayStartLocal.z ) / rayFwdNormalLocal.z;
 	Vec3 impactPos = rayStartLocal + ( rayFwdNormalLocal * tTop );
-	if( IsPointInsideAABB2D( Vec2( impactPos.x, impactPos.y ), box2D ) && tTop <= rayLength )
+	if( IsPointInsideAABB2D( Vec2( impactPos.x, impactPos.y ), box2D ) && tTop <= rayLength && tTop > 0.f )
 	{
 		result.m_didImpact = true;
 		result.m_implactDist = tTop;
@@ -987,10 +987,10 @@ RaycastResult3D RaycastVsOBB3D( Vec3 const& rayStart, Vec3 const& rayFwdNormal, 
 		return result;
 	}
 
-	// Check if we hit the AABB3 from the bottom
+	// Check if we hit the OBB3 from the bottom
 	float tBottom = ( -box.m_halfDimensions.z - rayStartLocal.z ) / rayFwdNormalLocal.z;
 	impactPos = rayStartLocal + ( rayFwdNormalLocal * tBottom );
-	if( IsPointInsideAABB2D( Vec2( impactPos.x, impactPos.y ), box2D ) && tBottom <= rayLength )
+	if( IsPointInsideAABB2D( Vec2( impactPos.x, impactPos.y ), box2D ) && tBottom <= rayLength && tTop > 0.f )
 	{
 		result.m_didImpact = true;
 		result.m_implactDist = tBottom;
@@ -998,6 +998,43 @@ RaycastResult3D RaycastVsOBB3D( Vec3 const& rayStart, Vec3 const& rayFwdNormal, 
 		result.m_impactNormal = box.GetWorldDirFromLocalDir( Vec3( 0.f, 0.f, -1.f ) ).GetNormalized();
 
 		return result;
+	}
+
+	return result;
+}
+
+//-----------------------------------------------------------------------------------------------
+RaycastResult3D RaycastVsPlane3D( Vec3 const& rayStart, Vec3 const& rayFwdNormal, float rayLength, Plane3D plane )
+{
+	RaycastResult3D result;
+	result.m_rayStartPos = rayStart;
+	result.m_rayFwdNormal = rayFwdNormal;
+	result.m_rayMaxLength = rayLength;
+
+	bool isStartInFront = plane.IsPointInFrontOfMe( rayStart );
+	Vec3 rayEnd = ( rayFwdNormal * rayLength ) + rayStart;
+	bool isEndInFront = plane.IsPointInFrontOfMe( rayEnd );
+	if( ( isStartInFront && isEndInFront ) || ( !isStartInFront && !isEndInFront ) )
+	{
+		return result;
+	}
+
+	float altitude = DotProduct3D( rayStart, plane.m_normal ) - plane.m_distance;
+	float perpNormLength = -DotProduct3D( rayFwdNormal, plane.m_normal );
+
+	if( altitude > plane.m_distance )
+	{
+		result.m_didImpact = true;
+		result.m_implactDist = altitude / perpNormLength;
+		result.m_impactPos = ( rayFwdNormal * result.m_implactDist ) + rayStart;
+		result.m_impactNormal = plane.m_normal;
+	}
+	else
+	{
+		result.m_didImpact = true;
+		result.m_implactDist = altitude / perpNormLength;
+		result.m_impactPos = ( rayFwdNormal * result.m_implactDist ) + rayStart;
+		result.m_impactNormal = -plane.m_normal;
 	}
 
 	return result;
