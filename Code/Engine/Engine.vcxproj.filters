@@ -199,6 +199,9 @@
     <ClCompile Include="Math\Plane3D.cpp">
       <Filter>Math</Filter>
     </ClCompile>
+    <ClCompile Include="Core\ObjUtils.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Math\Vec2.hpp">
@@ -398,6 +401,9 @@
     </ClInclude>
     <ClInclude Include="Math\Plane3D.hpp">
       <Filter>Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\ObjUtils.hpp">
+      <Filter>Core</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
