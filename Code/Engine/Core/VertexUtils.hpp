@@ -1,6 +1,6 @@
 #pragma once
 #include "Engine/Core/Vertex.hpp"
-#include "Engine/Core/Vertex_PCUTBN.hpp"
+#include "Engine/Core/Vertex.hpp"
 #include "Engine/Math/AABB2.hpp"
 #include <vector>
 #include <string>
@@ -13,7 +13,6 @@ struct OBB3;
 
 //-----------------------------------------------------------------------------------------------
 typedef std::vector<Vertex> VertexList;
-typedef std::vector<Vertex_PCUTBN> VertexPCUTBNList;
 typedef	std::vector<unsigned int> IndexList; 
 
 //-----------------------------------------------------------------------------------------------
@@ -34,7 +33,6 @@ void AddVertsForArrow2D( VertexList& verts, Vec2 tailPos, Vec2 tipPos, float thi
 
 //-----------------------------------------------------------------------------------------------
 void TransformVertexArray3D( VertexList& verts, Mat44 const& transform );
-void TransformVertexArray3D( VertexPCUTBNList& verts, Mat44 const& transform );
 AABB2 GetVertexBounds2D( const VertexList& verts );
 
 //-----------------------------------------------------------------------------------------------
@@ -60,7 +58,5 @@ void AddVertsForArrow3D( VertexList& verts, Vec3 const& start, Vec3 const& midpo
 	int numSlices = 32, Rgba8 const& color = Rgba8::WHITE );
 
 //-----------------------------------------------------------------------------------------------
-void AddVertsForQuad3D( VertexPCUTBNList& verts, IndexList& indexes, const Vec3& bottomLeft, const Vec3& bottomRight,
-	const Vec3& topRight, const Vec3& topLeft, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
-void AddVertsForDoubleQuad3D( VertexPCUTBNList& verts, IndexList& indexes, const Vec3& bottomLeft, const Vec3& bottomRight,
+void AddVertsForDoubleQuad3D( VertexList& verts, IndexList& indexes, const Vec3& bottomLeft, const Vec3& bottomRight,
 	const Vec3& topRight, const Vec3& topLeft, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );

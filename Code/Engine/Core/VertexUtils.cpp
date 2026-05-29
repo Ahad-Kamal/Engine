@@ -26,7 +26,7 @@ void AddVertsForDisc2D( VertexList& verts, Vec2 discCenter, float discRadius, Rg
 		Vec3 startPos = Vec3( discCenter.x + discRadius * cosStart, discCenter.y + discRadius * sinStart );
 		Vec3 endPos = Vec3( discCenter.x + discRadius * cosEnd, discCenter.y + discRadius * sinEnd );
 
-		Vertex centerPoint = Vertex( discCenter, color, Vec2() ); // Add a parameter for uv cords?
+		Vertex centerPoint = Vertex( Vec3( discCenter ), color, Vec2() ); // Add a parameter for uv cords?
 		Vertex startPoint = Vertex( startPos, color, Vec2() );
 		Vertex endPoint = Vertex( endPos, color, Vec2() );
 
@@ -275,16 +275,6 @@ void TransformVertexArray3D( VertexList& verts, Mat44 const& transform )
 }
 
 //-----------------------------------------------------------------------------------------------
-void TransformVertexArray3D( VertexPCUTBNList& verts, Mat44 const& transform )
-{
-	for( unsigned int vertIndex = 0; vertIndex < verts.size(); vertIndex++ )
-	{
-		Vec3& pos = verts[ vertIndex ].m_position;
-		pos = transform.TransformPosition3D( pos );
-	}
-}
-
-//-----------------------------------------------------------------------------------------------
 AABB2 GetVertexBounds2D( const VertexList& verts )
 {
 	Vec2 mins = Vec2( verts[ 0 ].m_position );
@@ -339,33 +329,6 @@ void AddVertsForQuad3D( VertexList& verts, IndexList& indexes, const Vec3& botto
 	Vertex tR = Vertex( topRight, color, UVs.m_maxs );
 	Vertex tL = Vertex( topLeft, color, Vec2( UVs.m_mins.x, UVs.m_maxs.y ) );
 
-	unsigned int startIndex = static_cast<unsigned int>( verts.size() );
-
-	verts.push_back( bL );
-	unsigned int bLVertIndex = startIndex;
-	verts.push_back( bR );
-	unsigned int bRVertIndex = startIndex + 1;
-	verts.push_back( tR );
-	unsigned int tRVertIndex = startIndex + 2;
-	verts.push_back( tL );
-	unsigned int tLVertIndex = startIndex + 3;
-
-	indexes.push_back( bLVertIndex );
-	indexes.push_back( bRVertIndex );
-	indexes.push_back( tRVertIndex );
-	indexes.push_back( bLVertIndex );
-	indexes.push_back( tRVertIndex );
-	indexes.push_back( tLVertIndex );
-}
-
-//-----------------------------------------------------------------------------------------------
-void AddVertsForQuad3D( VertexPCUTBNList& verts, IndexList& indexes, const Vec3& bottomLeft, const Vec3& bottomRight, const Vec3& topRight, const Vec3& topLeft, const Rgba8& color /*= Rgba8::WHITE*/, const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
-{
-	Vertex_PCUTBN bL = Vertex( bottomLeft, color, UVs.m_mins );
-	Vertex_PCUTBN bR = Vertex( bottomRight, color, Vec2( UVs.m_maxs.x, UVs.m_mins.y ) );
-	Vertex_PCUTBN tR = Vertex( topRight, color, UVs.m_maxs );
-	Vertex_PCUTBN tL = Vertex( topLeft, color, Vec2( UVs.m_mins.x, UVs.m_maxs.y ) );
-
 	Vec3 normal = CrossProduct3D( ( bottomRight - bottomLeft ), ( topLeft - bottomLeft) ).GetNormalized();
 
 	bL.m_normal = normal;
@@ -393,7 +356,7 @@ void AddVertsForQuad3D( VertexPCUTBNList& verts, IndexList& indexes, const Vec3&
 }
 
 //-----------------------------------------------------------------------------------------------
-void AddVertsForDoubleQuad3D( VertexPCUTBNList& verts, IndexList& indexes, const Vec3& bottomLeft, const Vec3& bottomRight, const Vec3& topRight, const Vec3& topLeft, const Rgba8& color /*= Rgba8::WHITE*/, const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
+void AddVertsForDoubleQuad3D( VertexList& verts, IndexList& indexes, const Vec3& bottomLeft, const Vec3& bottomRight, const Vec3& topRight, const Vec3& topLeft, const Rgba8& color /*= Rgba8::WHITE*/, const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
 {
 	Vec3 bottomMiddle = ( ( bottomRight - bottomLeft ) * 0.5f ) + bottomLeft;
 	Vec3 topMiddle = ( ( topRight - topLeft ) * 0.5f ) + topLeft;
@@ -404,12 +367,12 @@ void AddVertsForDoubleQuad3D( VertexPCUTBNList& verts, IndexList& indexes, const
 	Vec3 rightNormal = normal.GetRotated90DegreesAboutZ();
 	Vec3 leftNormal = -rightNormal;
 
-	Vertex_PCUTBN bL = Vertex_PCUTBN( bottomLeft, color, UVs.m_mins, Vec3(), Vec3(), leftNormal );
-	Vertex_PCUTBN bM = Vertex_PCUTBN( bottomMiddle, color, bottomMiddleUVs, Vec3(), Vec3(), normal );
-	Vertex_PCUTBN bR = Vertex_PCUTBN( bottomRight, color, Vec2( UVs.m_maxs.x, UVs.m_mins.y ), Vec3(), Vec3(), rightNormal );
-	Vertex_PCUTBN tR = Vertex_PCUTBN( topRight, color, UVs.m_maxs, Vec3(), Vec3(), rightNormal );
-	Vertex_PCUTBN tM = Vertex_PCUTBN( topMiddle, color, topMiddleUVs, Vec3(), Vec3(), normal );
-	Vertex_PCUTBN tL = Vertex_PCUTBN( topLeft, color, Vec2( UVs.m_mins.x, UVs.m_maxs.y ), Vec3(), Vec3(), leftNormal );
+	Vertex bL = Vertex( bottomLeft, color, UVs.m_mins, Vec3(), Vec3(), leftNormal );
+	Vertex bM = Vertex( bottomMiddle, color, bottomMiddleUVs, Vec3(), Vec3(), normal );
+	Vertex bR = Vertex( bottomRight, color, Vec2( UVs.m_maxs.x, UVs.m_mins.y ), Vec3(), Vec3(), rightNormal );
+	Vertex tR = Vertex( topRight, color, UVs.m_maxs, Vec3(), Vec3(), rightNormal );
+	Vertex tM = Vertex( topMiddle, color, topMiddleUVs, Vec3(), Vec3(), normal );
+	Vertex tL = Vertex( topLeft, color, Vec2( UVs.m_mins.x, UVs.m_maxs.y ), Vec3(), Vec3(), leftNormal );
 
 	verts.push_back( bL );
 	verts.push_back( bM );

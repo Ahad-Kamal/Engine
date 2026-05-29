@@ -5,7 +5,7 @@
 
 
 //-----------------------------------------------------------------------------------------------
-void LoadObjFromFile( VertexPCUTBNList& verts, IndexList& indexes, std::string objFilePath )
+void LoadObjFromFile( VertexList& verts, IndexList& indexes, std::string objFilePath )
 {
 	std::ifstream objFile(objFilePath);
 	if( !objFile.is_open() )

@@ -24,7 +24,7 @@
 //-----------------------------------------------------------------------------------------------
 struct Rgba8;
 struct Vertex;
-struct Vertex_PCUTBN;
+struct Vertex;
 struct IntVec2;
 class Camera;
 class Texture;
@@ -124,8 +124,8 @@ public:
 	void DrawVertexArray( std::vector<Vertex> const& verts, std::vector<unsigned int> const& indexes );
 	void DrawVertexArray( int numVertexes, int numIndexes, Vertex const* vertexes, unsigned int const* indexes );
 
-	void DrawVertexArray( std::vector<Vertex_PCUTBN> const& verts, std::vector<unsigned int> const& indexes, VertexBuffer* vbo, IndexBuffer* ibo );
-	void DrawVertexArray( int numVertexes, int numIndexes, Vertex_PCUTBN const* vertexes, unsigned int const* indexes, VertexBuffer* vbo, IndexBuffer* ibo );
+	void DrawVertexArray( std::vector<Vertex> const& verts, std::vector<unsigned int> const& indexes, VertexBuffer* vbo, IndexBuffer* ibo );
+	void DrawVertexArray( int numVertexes, int numIndexes, Vertex const* vertexes, unsigned int const* indexes, VertexBuffer* vbo, IndexBuffer* ibo );
 
 	void DrawVertexBuffer( VertexBuffer* vbo, unsigned int vertexCount );
 	void DrawIndexedVertexBuffer( VertexBuffer* vbo, IndexBuffer* ibo, unsigned int indexCount );

@@ -7,7 +7,7 @@
 #include "Engine/Renderer/Shader.hpp"
 #include "Engine/Core/Engine.hpp"
 #include "Engine/Core/Vertex.hpp"
-#include "Engine/Core/Vertex_PCUTBN.hpp"
+#include "Engine/Core/Vertex.hpp"
 #include "Engine/Core/Image.hpp"
 #include "Engine/Core/ErrorWarningAssert.hpp"
 #include "Engine/Core/StringUtils.hpp"
@@ -512,15 +512,15 @@ void Renderer::DrawVertexArray( std::vector<Vertex> const& verts, std::vector<un
 }
 
 //-----------------------------------------------------------------------------------------------
-void Renderer::DrawVertexArray( int numVertexes, int numIndexes, Vertex_PCUTBN const* vertexes, unsigned int const* indexes, VertexBuffer* vbo, IndexBuffer* ibo )
+void Renderer::DrawVertexArray( int numVertexes, int numIndexes, Vertex const* vertexes, unsigned int const* indexes, VertexBuffer* vbo, IndexBuffer* ibo )
 {
-	CopyCPUToGPU( vertexes, numVertexes * sizeof( Vertex_PCUTBN ), vbo );
+	CopyCPUToGPU( vertexes, numVertexes * sizeof( Vertex ), vbo );
 	CopyCPUToGPU( indexes, numIndexes * sizeof( unsigned int ), ibo );
 	DrawIndexedVertexBuffer( vbo, ibo, numIndexes );
 }
 
 //-----------------------------------------------------------------------------------------------
-void Renderer::DrawVertexArray( std::vector<Vertex_PCUTBN> const& verts, std::vector<unsigned int> const& indexes, VertexBuffer* vbo, IndexBuffer* ibo )
+void Renderer::DrawVertexArray( std::vector<Vertex> const& verts, std::vector<unsigned int> const& indexes, VertexBuffer* vbo, IndexBuffer* ibo )
 {
 	DrawVertexArray( static_cast<int>( verts.size() ), static_cast<int>( indexes.size() ), verts.data(), indexes.data(), vbo, ibo );
 }

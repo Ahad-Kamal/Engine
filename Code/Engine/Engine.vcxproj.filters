@@ -43,9 +43,6 @@
     <ClCompile Include="Core\Rgba8.cpp">
       <Filter>Core</Filter>
     </ClCompile>
-    <ClCompile Include="Core\Vertex.cpp">
-      <Filter>Core</Filter>
-    </ClCompile>
     <ClCompile Include="Renderer\Camera.cpp">
       <Filter>Renderer</Filter>
     </ClCompile>
@@ -211,9 +208,6 @@
       <Filter>Math</Filter>
     </ClInclude>
     <ClInclude Include="Core\Rgba8.hpp">
-      <Filter>Core</Filter>
-    </ClInclude>
-    <ClInclude Include="Core\Vertex.hpp">
       <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="Renderer\Camera.hpp">
@@ -384,7 +378,7 @@
     <ClInclude Include="Core\DebugRender.hpp">
       <Filter>Core</Filter>
     </ClInclude>
-    <ClInclude Include="Core\Vertex_PCUTBN.hpp">
+    <ClInclude Include="Core\Vertex.hpp">
       <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="Renderer\IndexBuffer.hpp">
