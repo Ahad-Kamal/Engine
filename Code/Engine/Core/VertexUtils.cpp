@@ -269,7 +269,7 @@ void TransformVertexArray3D( VertexList& verts, Mat44 const& transform )
 {
 	for( unsigned int vertIndex = 0; vertIndex < verts.size(); vertIndex++ )
 	{
-		Vec3& pos = verts[vertIndex].m_pos;
+		Vec3& pos = verts[vertIndex].m_position;
 		pos = transform.TransformPosition3D( pos );
 	}
 }
@@ -287,12 +287,12 @@ void TransformVertexArray3D( VertexPCUTBNList& verts, Mat44 const& transform )
 //-----------------------------------------------------------------------------------------------
 AABB2 GetVertexBounds2D( const VertexList& verts )
 {
-	Vec2 mins = Vec2( verts[ 0 ].m_pos );
-	Vec2 maxs = Vec2( verts[ 0 ].m_pos );
+	Vec2 mins = Vec2( verts[ 0 ].m_position );
+	Vec2 maxs = Vec2( verts[ 0 ].m_position );
 
 	for( unsigned int vertIndex = 1; vertIndex < verts.size(); vertIndex++ )
 	{
-		Vec2 vertPos = Vec2( verts[ vertIndex ].m_pos );
+		Vec2 vertPos = Vec2( verts[ vertIndex ].m_position );
 		if( vertPos.x < mins.x )
 		{
 			mins.x = vertPos.x;

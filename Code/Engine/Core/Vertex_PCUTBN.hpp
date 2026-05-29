@@ -41,7 +41,7 @@ struct Vertex_PCUTBN
 	}
 
 	Vertex_PCUTBN( Vertex const& copyFrom )
-		: m_position( copyFrom.m_pos )
+		: m_position( copyFrom.m_position )
 		, m_color( copyFrom.m_color )
 		, m_uvTexCoords( copyFrom.m_uvTexCoords )
 	{
