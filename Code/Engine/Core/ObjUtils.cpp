@@ -2,6 +2,7 @@
 #include "Engine/Core/StringUtils.hpp"
 #include "Engine/Core/ErrorWarningAssert.hpp"
 #include <fstream>
+#include <string>
 
 
 //-----------------------------------------------------------------------------------------------
@@ -24,7 +25,7 @@ void LoadObjFromFile( VertexList& verts, IndexList& indexes, std::string objFile
 
 		if( lineValues[ 0 ] == "v" )
 		{
-			//float x = stof(  )
+			float x = stof( lineValues[ 1 ] );
 		}
 	}
 
