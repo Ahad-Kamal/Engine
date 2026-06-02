@@ -7,7 +7,7 @@
 
 
 //-----------------------------------------------------------------------------------------------
-void LoadObjFromFile( VertexList& verts, IndexList& indexes, std::string objFilePath )
+void LoadObjFromFile( VertexList& verts, [[maybe_unused]] IndexList& indexes, std::string objFilePath )
 {
 	// Read in file
 	std::ifstream objFile(objFilePath);
