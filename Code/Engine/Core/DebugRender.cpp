@@ -477,20 +477,20 @@ void DebugAddBasis( const Mat44& transform, float duration, float length, float 
 }
 
 //-----------------------------------------------------------------------------------------------
-void DebugAddWorldBasis( const Mat44& transform, float duration, DebugRenderMode mode /*= DebugRenderMode::USE_DEPTH */ )
+void DebugAddWorldBasis( const Mat44& transform, float duration, float thickness /*= 0.25f*/, DebugRenderMode mode /*= DebugRenderMode::USE_DEPTH */)
 {
 	Vec3 start = transform.GetTranslation3D();
 	Vec3 iEnd = start + Vec3( 3.f, 0.f, 0.f );
 	Rgba8 iColor = Rgba8::RED;
-	DebugAddWorldArrow( start, iEnd, 0.25f, duration, iColor, iColor, mode );
+	DebugAddWorldArrow( start, iEnd, thickness, duration, iColor, iColor, mode );
 
 	Vec3 jEnd = start + Vec3( 0.f, 3.f, 0.f );
 	Rgba8 jColor = Rgba8::GREEN;
-	DebugAddWorldArrow( start, jEnd, 0.25f, duration, jColor, jColor, mode );
+	DebugAddWorldArrow( start, jEnd, thickness, duration, jColor, jColor, mode );
 
 	Vec3 kEnd = start + Vec3( 0.f, 0.f, 3.f );
 	Rgba8 kColor = Rgba8::BLUE;
-	DebugAddWorldArrow( start, kEnd, 0.25f, duration, kColor, kColor, mode );
+	DebugAddWorldArrow( start, kEnd, thickness, duration, kColor, kColor, mode );
 }
 
 //-----------------------------------------------------------------------------------------------
