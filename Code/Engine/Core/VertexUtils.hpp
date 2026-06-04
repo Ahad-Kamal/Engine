@@ -48,7 +48,11 @@ void AddVertsForOBB3( VertexList& verts, const OBB3& bounds,
 	const Rgba8& color = Rgba8::WHITE, const AABB2 UVs = AABB2::ZERO_TO_ONE );
 void AddVertsForSphere( VertexList& verts, const Vec3& center, float radius, int numSlices = 32,
 	int numStacks = 16, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
+void AddVertsForSphere( VertexList& verts, IndexList& indexes, const Vec3& center, float radius, int numSlices = 32,
+	int numStacks = 16, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
 void AddVertsForCylinder3D( VertexList& verts, const Vec3& start, const Vec3& end, float radius,
+	int numSlices = 32, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
+void AddVertsForCylinder3D( VertexList& verts, IndexList& indexes, const Vec3& start, const Vec3& end, float radius,
 	int numSlices = 32, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
 void AddVertsForCone3D( VertexList& verts, const Vec3& start, const Vec3& end, float radius,
 	int numSlices = 32, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );

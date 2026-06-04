@@ -459,7 +459,7 @@ void AddVertsForOBB3( VertexList& verts, const OBB3& bounds, const Rgba8& color 
 }
 
 //-----------------------------------------------------------------------------------------------
-void AddVertsForSphere( VertexList& verts, [[maybe_unused]] const Vec3& center, float radius, int numSlices /*= 32*/, int numStacks /*= 16*/, const Rgba8& color /*= Rgba8::WHITE*/, [[maybe_unused]] const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
+void AddVertsForSphere( VertexList& verts, const Vec3& center, float radius, int numSlices /*= 32*/, int numStacks /*= 16*/, const Rgba8& color /*= Rgba8::WHITE*/, [[maybe_unused]] const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
 {
 	float degreesPerStack = 180 / static_cast<float>( numStacks );
 	float degreesPerSlice = 360 / static_cast<float>( numSlices );
@@ -506,6 +506,65 @@ void AddVertsForSphere( VertexList& verts, [[maybe_unused]] const Vec3& center, 
 				verts.push_back( Vertex( topLeft, color, Vec2( leftU, topV ) ) );
 				verts.push_back( Vertex( topRight, color, Vec2( rightU, topV ) ) );
 			}	
+		}
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void AddVertsForSphere( VertexList& verts, IndexList& indexes, const Vec3& center, float radius, int numSlices /*= 32*/, int numStacks /*= 16*/, const Rgba8& color /*= Rgba8::WHITE*/, [[maybe_unused]] const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
+{
+	float degreesPerStack = 180 / static_cast<float>( numStacks );
+	float degreesPerSlice = 360 / static_cast<float>( numSlices );
+	int stride = numSlices + 1;
+	int startingIndex = static_cast<int>( verts.size() );
+
+	// Add verts
+	for( int stack = 0; stack <= numStacks; stack++ )
+	{
+		for( int slice = 0; slice <= numSlices; slice++ )
+		{
+			float leftDegrees = slice * degreesPerSlice;
+			float bottomDegrees = ( stack * degreesPerStack ) - 90.f;
+
+			Vec3 bottomLeft = center + Vec3::MakeFromPolarDegrees( bottomDegrees, leftDegrees, radius );
+
+			float bottomV = 1.f - static_cast<float>( stack ) / static_cast<float>( numStacks );
+			float leftU = static_cast<float>( slice ) / static_cast<float>( numSlices );
+
+			verts.push_back( Vertex( bottomLeft, color, Vec2( leftU, bottomV ) ) );
+		}
+	}
+	// Add indexes
+	for( int stack = 0; stack < numStacks; stack++ )
+	{
+		for( int slice = 0; slice < numSlices; slice++ )
+		{
+ 			int bLVertIndex = ( stack * stride ) + slice + startingIndex;
+			int bRVertIndex = bLVertIndex + 1;
+			int tRVertIndex = bLVertIndex + stride + 1;
+			int tLVertIndex = bLVertIndex + stride;
+
+			if( stack == numStacks - 1 )
+			{
+				indexes.push_back( bLVertIndex );
+				indexes.push_back( tRVertIndex );
+				indexes.push_back( bRVertIndex );
+			}
+			else if( stack == 0 )
+			{
+				indexes.push_back( bLVertIndex );
+				indexes.push_back( tLVertIndex );
+				indexes.push_back( tRVertIndex );
+			}
+			else
+			{
+				indexes.push_back( bLVertIndex );
+				indexes.push_back( tRVertIndex );
+				indexes.push_back( bRVertIndex );
+				indexes.push_back( bLVertIndex );
+				indexes.push_back( tLVertIndex );
+				indexes.push_back( tRVertIndex );
+			}
 		}
 	}
 }
@@ -581,6 +640,100 @@ void AddVertsForCylinder3D( VertexList& verts, const Vec3& start, const Vec3& en
 		verts.push_back( bottomLeft );
 		verts.push_back( topRight );
 		verts.push_back( topLeft );
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void AddVertsForCylinder3D( VertexList& verts, IndexList& indexes, const Vec3& start, const Vec3& end, float radius, int numSlices /*= 32*/, const Rgba8& color /*= Rgba8::WHITE*/, const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
+{
+	Mat44 lookAtMatrix = Mat44::MakeLookAtTransform( start, end );
+	float degreesPerSlice = 360.f / static_cast<float>( numSlices );
+
+	Vertex bottomCenter = Vertex( start, color, Vec2() );
+	Vertex topCenter = Vertex( end, color, Vec2() );
+
+	topCenter.m_uvTexCoords = UVs.GetCenter();
+	bottomCenter.m_uvTexCoords = UVs.GetCenter();
+
+	int stride = 4;
+	int startingIndex = static_cast<int>( verts.size() );
+
+	verts.push_back( bottomCenter );
+	verts.push_back( topCenter );
+
+	int bCVertIndex = startingIndex;
+	int tCVertIndex = startingIndex + 1;
+
+	// Add verts
+	for( int slice = 0; slice <= numSlices; slice++ )
+	{
+		float leftDegrees = degreesPerSlice * static_cast<float>( slice );
+		float leftDegCos = CosDegrees( leftDegrees );
+		float leftDegSin = SinDegrees( leftDegrees );
+
+		Vec3 left = ( radius * leftDegCos * lookAtMatrix.GetJBasis3D() ) + ( radius * leftDegSin * lookAtMatrix.GetKBasis3D() );
+
+		Vertex bottomLeft = Vertex( Vec3( start + left ), color, Vec2() );
+		Vertex topLeft = Vertex( Vec3( end + left ), color, Vec2() );
+
+		// Cap UVs
+		float leftU = leftDegCos;
+		leftU = RangeMapClamped( leftU, -1.f, 1.f, UVs.m_mins.x, UVs.m_maxs.x );
+		float leftV = leftDegSin;
+		leftV = RangeMapClamped( leftV, -1.f, 1.f, UVs.m_mins.y, UVs.m_maxs.y );
+
+		topLeft.m_uvTexCoords = Vec2( leftU, leftV );
+		bottomLeft.m_uvTexCoords = Vec2( leftU, 1.f - leftV );
+
+		// Bottom
+		verts.push_back( bottomLeft );
+
+		// Top
+		verts.push_back( topLeft );
+
+		// Side UVs
+		leftU = static_cast<float>( slice ) / static_cast<float>( numSlices );
+
+		bottomLeft.m_uvTexCoords = Vec2( leftU, 0.f );
+		topLeft.m_uvTexCoords = Vec2( leftU, 1.f );
+
+		// Side
+		verts.push_back( bottomLeft );
+		verts.push_back( topLeft );
+
+
+	}
+	// Add indexes
+	for( int slice = 0; slice < numSlices; slice++ )
+	{
+		// Bottom Cap
+		int capBLIndex = ( slice * stride ) + 2 + bCVertIndex;
+		int	capBRIndex = capBLIndex + stride; 
+
+		indexes.push_back( bCVertIndex );
+		indexes.push_back( capBRIndex );
+		indexes.push_back( capBLIndex );
+
+		// Top Cap
+		int capTLIndex = capBLIndex + 1;
+		int capTRIndex = capTLIndex + stride;
+
+		indexes.push_back( tCVertIndex );
+		indexes.push_back( capTLIndex );
+		indexes.push_back( capTRIndex );
+
+		// Side
+		int sideBLIndex = ( slice * stride ) + stride + bCVertIndex;
+		int sideTLIndex = sideBLIndex + 1;
+		int sideBRIndex = sideBLIndex + stride;
+		int sideTRIndex = sideBRIndex + 1;
+
+		indexes.push_back( sideBLIndex );
+		indexes.push_back( sideBRIndex );
+		indexes.push_back( sideTRIndex );
+		indexes.push_back( sideBLIndex );
+		indexes.push_back( sideTRIndex );
+		indexes.push_back( sideTLIndex );
 	}
 }
 
