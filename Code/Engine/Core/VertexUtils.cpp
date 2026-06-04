@@ -456,6 +456,26 @@ void AddVertsForOBB3( VertexList& verts, const OBB3& bounds, const Rgba8& color 
 }
 
 //-----------------------------------------------------------------------------------------------
+void AddVertsForOBB3( VertexList& verts, IndexList& indexes, OBB3& bounds, const Rgba8& color /*= Rgba8::WHITE*/, const AABB2 UVs /*= AABB2::ZERO_TO_ONE */ )
+{
+	Vec3 cornerPoints[ 8 ];
+	bounds.GetCornerPoints( cornerPoints );
+
+	// +X Face
+	AddVertsForQuad3D( verts, indexes, cornerPoints[ 0 ], cornerPoints[ 1 ], cornerPoints[ 2 ], cornerPoints[ 3 ], color, UVs );
+	// -X Face
+	AddVertsForQuad3D( verts, indexes, cornerPoints[ 4 ], cornerPoints[ 5 ], cornerPoints[ 6 ], cornerPoints[ 7 ], color, UVs );
+	// +Y Face
+	AddVertsForQuad3D( verts, indexes, cornerPoints[ 1 ], cornerPoints[ 4 ], cornerPoints[ 7 ], cornerPoints[ 2 ], color, UVs );
+	// -Y Face
+	AddVertsForQuad3D( verts, indexes, cornerPoints[ 5 ], cornerPoints[ 0 ], cornerPoints[ 3 ], cornerPoints[ 6 ], color, UVs );
+	// +Z Face
+	AddVertsForQuad3D( verts, indexes, cornerPoints[ 7 ], cornerPoints[ 6 ], cornerPoints[ 3 ], cornerPoints[ 2 ], color, UVs );
+	// -Z Face
+	AddVertsForQuad3D( verts, indexes, cornerPoints[ 1 ], cornerPoints[ 0 ], cornerPoints[ 5 ], cornerPoints[ 4 ], color, UVs );
+}
+
+//-----------------------------------------------------------------------------------------------
 void AddVertsForSphere( VertexList& verts, const Vec3& center, float radius, int numSlices /*= 32*/, int numStacks /*= 16*/, const Rgba8& color /*= Rgba8::WHITE*/, [[maybe_unused]] const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
 {
 	float degreesPerStack = 180 / static_cast<float>( numStacks );
