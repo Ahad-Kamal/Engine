@@ -43,6 +43,9 @@ struct Vertex
 		: m_position( copyFrom.m_position )
 		, m_color( copyFrom.m_color )
 		, m_uvTexCoords( copyFrom.m_uvTexCoords )
+		, m_tangent( copyFrom.m_tangent )
+		, m_bitangent( copyFrom.m_bitangent )
+		, m_normal( copyFrom.m_normal )
 	{
 	}
 
