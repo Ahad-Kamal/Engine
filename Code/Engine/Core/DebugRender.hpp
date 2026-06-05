@@ -65,7 +65,7 @@ void DebugAddBasis( const Mat44& transform, float duration, float length, float 
 	float colorScale = 1.f, float alphaScale = 1.f,
 	DebugRenderMode mode = DebugRenderMode::USE_DEPTH );
 void DebugAddWorldBasis( const Mat44& transform, float duration, float thickness = 0.25f,
-	DebugRenderMode mode = DebugRenderMode::USE_DEPTH );
+	float length = 3.f, DebugRenderMode mode = DebugRenderMode::USE_DEPTH );
 void DebugAddWorldText( const std::string& text, const Mat44& transform, float textHeight,
 	const Vec2& alignment, float duration,
 	const Rgba8& startColor = Rgba8::WHITE, const Rgba8& endColor = Rgba8::WHITE,
