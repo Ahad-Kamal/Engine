@@ -49,6 +49,12 @@ HGLRC m_apiRenderingContext = nullptr;
 //HDC m_displayContext = nullptr;	// ...becomes void* Window::m_displayContext
 
 //-----------------------------------------------------------------------------------------------
+struct PerFrameConstants
+{
+	int DebugID = 0;
+};
+static const int k_perFrameConstantSlot = 4;
+
 //-----------------------------------------------------------------------------------------------
 struct LightConstants
 {
@@ -210,6 +216,7 @@ void Renderer::DirectX11Startup()
 	m_immediateIBO = CreateIndexBuffer( 1 );
 
 	// Create Constant Buffers
+	m_perFrameCBO = CreateConstantBuffer( 16 );
 	m_lightCBO = CreateConstantBuffer( 32 );
 	m_cameraCBO = CreateConstantBuffer( sizeof( CameraConstants ) );
 	m_modelCBO = CreateConstantBuffer( sizeof( ModelConstants ) );
@@ -302,6 +309,9 @@ void Renderer::DirectX11Shutdown()
 	m_immediateVBO = nullptr;
 	delete m_immediateIBO;
 	m_immediateIBO = nullptr;
+
+	delete m_perFrameCBO;
+	m_perFrameCBO = nullptr;
 	delete m_lightCBO;
 	m_lightCBO = nullptr;
 	delete m_cameraCBO;
@@ -825,6 +835,15 @@ void Renderer::SetSamplerStateIfChanged()
 }
 
 //-----------------------------------------------------------------------------------------------
+void Renderer::SetPerFrameConstants( int debugID )
+{
+	PerFrameConstants perFramConstants;
+	perFramConstants.DebugID = debugID;
+	CopyCPUToGPU( &perFramConstants, sizeof( PerFrameConstants ), m_perFrameCBO );
+	BindConstantBuffer( k_perFrameConstantSlot, m_perFrameCBO );
+}
+
+//-----------------------------------------------------------------------------------------------
 void Renderer::SetLightConstants( const Vec3& sunDirection, float sunIntensity, float ambientIntensity )
 {
 	LightConstants lightConstants;
@@ -833,7 +852,7 @@ void Renderer::SetLightConstants( const Vec3& sunDirection, float sunIntensity, 
 	lightConstants.SunDirection[ 2 ] = sunDirection.z;
 	lightConstants.SunIntensity = sunIntensity;
 	lightConstants.AmbientIntensity = ambientIntensity;
-	CopyCPUToGPU( &lightConstants, sizeof( LightConstants), m_lightCBO );
+	CopyCPUToGPU( &lightConstants, sizeof( LightConstants ), m_lightCBO );
 	BindConstantBuffer( k_lightConstantSlot, m_lightCBO );
 }
 
@@ -989,7 +1008,8 @@ Shader* Renderer::CreateShader( char const* shaderName, char const* shaderSource
 			{"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
 			{"TANGENT", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
 			{"BITANGENT", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
-			{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0}
+			{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+			{"DEBUG_ID", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0}
 		};
 
 		UINT numElements = ARRAYSIZE( inputElementDesc );
