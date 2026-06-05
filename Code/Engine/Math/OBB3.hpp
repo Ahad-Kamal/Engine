@@ -24,4 +24,6 @@ public:
 	Vec3 const GetWorldPosFromLocalPos( Vec3 const& localPos ) const;
 	Vec3 const GetLocalDirFromWorldDir( Vec3 const& worldDir ) const;
 	Vec3 const GetWorldDirFromLocalDir( Vec3 const& localDir ) const;
+
+	void Translate( Vec3 const& translation );
 };

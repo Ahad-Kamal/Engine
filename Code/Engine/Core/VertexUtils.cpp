@@ -275,6 +275,16 @@ void TransformVertexArray3D( VertexList& verts, Mat44 const& transform )
 }
 
 //-----------------------------------------------------------------------------------------------
+void RotateVertexArrayNormals3D( VertexList& verts, Mat44 const& transform )
+{
+	for( unsigned int vertIndex = 0; vertIndex < verts.size(); vertIndex++ )
+	{
+		Vec3& normal = verts[ vertIndex ].m_normal;
+		normal = transform.TransformPosition3D( normal );
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
 AABB2 GetVertexBounds2D( const VertexList& verts )
 {
 	Vec2 mins = Vec2( verts[ 0 ].m_position );

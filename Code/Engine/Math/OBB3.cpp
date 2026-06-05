@@ -84,3 +84,15 @@ Vec3 const OBB3::GetWorldDirFromLocalDir( Vec3 const& localDir ) const
 {
 	return ( localDir.x * m_iBasisNormal ) + ( localDir.y * m_jBasisNormal ) + ( localDir.z * m_kBasisNormal );
 }
+
+//-----------------------------------------------------------------------------------------------
+void OBB3::Translate( Vec3 const& translation )
+{
+	Vec3 cornerPoints[ 8 ];
+	GetCornerPoints( cornerPoints );
+
+	for( int pointIndex = 0; pointIndex < 8; pointIndex++ )
+	{
+		cornerPoints[ pointIndex ] += translation;
+	}
+}

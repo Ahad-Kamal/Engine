@@ -32,7 +32,8 @@ void AddVertsForSector2D( VertexList& verts, Vec2 sectorTip, float forwardDegree
 void AddVertsForArrow2D( VertexList& verts, Vec2 tailPos, Vec2 tipPos, float thinkness, float arrowRadius, Rgba8 color );
 
 //-----------------------------------------------------------------------------------------------
-void TransformVertexArray3D( VertexList& verts, Mat44 const& transform );
+void TransformVertexArray3D( VertexList& verts, Mat44 const& transformMatrix );
+void RotateVertexArrayNormals3D( VertexList& verts, Mat44 const& rotationMatrix );
 AABB2 GetVertexBounds2D( const VertexList& verts );
 
 //-----------------------------------------------------------------------------------------------
