@@ -548,7 +548,10 @@ void AddVertsForSphere( VertexList& verts, IndexList& indexes, const Vec3& cente
 			float bottomV = 1.f - static_cast<float>( stack ) / static_cast<float>( numStacks );
 			float leftU = static_cast<float>( slice ) / static_cast<float>( numSlices );
 
-			verts.push_back( Vertex( bottomLeft, color, Vec2( leftU, bottomV ) ) );
+			Vec3 bottomLeftNormal = ( bottomLeft - center ).GetNormalized();
+
+			// TO-DO: Add tangent and biTangent
+			verts.push_back( Vertex( bottomLeft, color, Vec2( leftU, bottomV ), Vec3(), Vec3(), bottomLeftNormal ) );
 		}
 	}
 	// Add indexes
@@ -702,10 +705,13 @@ void AddVertsForCylinder3D( VertexList& verts, IndexList& indexes, const Vec3& s
 		topLeft.m_uvTexCoords = Vec2( leftU, leftV );
 		bottomLeft.m_uvTexCoords = Vec2( leftU, 1.f - leftV );
 
+		// TO-DO: Add tangent and biTangent
 		// Bottom
+		bottomLeft.m_normal = Vec3( 0.f, 0.f, -1.f );
 		verts.push_back( bottomLeft );
 
 		// Top
+		topLeft.m_normal = Vec3( 0.f, 0.f, 1.f );
 		verts.push_back( topLeft );
 
 		// Side UVs
@@ -715,10 +721,12 @@ void AddVertsForCylinder3D( VertexList& verts, IndexList& indexes, const Vec3& s
 		topLeft.m_uvTexCoords = Vec2( leftU, 1.f );
 
 		// Side
+		Vec3 sideNormal = left.GetNormalized();
+		bottomLeft.m_normal = sideNormal;
+		topLeft.m_normal = sideNormal;
+
 		verts.push_back( bottomLeft );
 		verts.push_back( topLeft );
-
-
 	}
 	// Add indexes
 	for( int slice = 0; slice < numSlices; slice++ )
