@@ -108,7 +108,7 @@ void DevConsole::Execute( std::string const& consoleCommandText, bool echoComman
 		{
 			if( commandName == m_validCommands[ cmdIndex ] )
 			{
-				m_commandHistory.push_back( commandName );
+				m_commandHistory.push_back( consoleCommandText );
 				m_historyIndex = static_cast<int>( -1 );
 			}
 		}
