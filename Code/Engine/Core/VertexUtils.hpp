@@ -37,6 +37,7 @@ void RotateVertexArrayNormals3D( VertexList& verts, Mat44 const& rotationMatrix 
 AABB2 GetVertexBounds2D( const VertexList& verts );
 
 //-----------------------------------------------------------------------------------------------
+// TO-DO: Add normals, tangents, and bitangents 
 void AddVertsForQuad3D( VertexList& verts, const Vec3& bottomLeft, const Vec3& bottomRight,
 	const Vec3& topRight, const Vec3& topLeft, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
 void AddVertsForQuad3D( VertexList& verts, IndexList& indexes, const Vec3& bottomLeft, const Vec3& bottomRight,

@@ -682,8 +682,11 @@ void AddVertsForCylinder3D( VertexList& verts, IndexList& indexes, const Vec3& s
 	Vertex bottomCenter = Vertex( start, color, Vec2() );
 	Vertex topCenter = Vertex( end, color, Vec2() );
 
-	topCenter.m_uvTexCoords = UVs.GetCenter();
 	bottomCenter.m_uvTexCoords = UVs.GetCenter();
+	bottomCenter.m_normal = Vec3( 0.f, 0.f, -1.f );
+
+	topCenter.m_uvTexCoords = UVs.GetCenter();
+	topCenter.m_normal = Vec3( 0.f, 0.f, 1.f );
 
 	int stride = 4;
 	int startingIndex = static_cast<int>( verts.size() );
