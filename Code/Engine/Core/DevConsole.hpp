@@ -66,6 +66,7 @@ public:
 	void PrintCommandsToConsole();
 	void SearchCommandHistory( int increment );
 	bool IsValidCommand( std::string const& command );
+	void AddValidCommand( std::string const& command );
 
 	static const Rgba8 ERRORS;
 	static const Rgba8 WARNING;

@@ -31,6 +31,8 @@ public:
 	Vec3			GetValue( std::string const& keyName, Vec3 const& defaultValue ) const;
 	IntVec3			GetValue( std::string const& keyName, IntVec3 const& defaultValue ) const;
 
+	int				GetNumPairs() const;
+
 private:
 	std::map< std::string, std::string > m_keyValuePairs;
 };

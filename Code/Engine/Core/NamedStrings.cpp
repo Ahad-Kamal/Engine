@@ -152,3 +152,9 @@ IntVec3 NamedStrings::GetValue( std::string const& keyName, IntVec3 const& defau
 	return IntVec3::MakeFromText( m_keyValuePairs.at( keyName ).c_str() );
 }
 
+//-----------------------------------------------------------------------------------------------
+int NamedStrings::GetNumPairs() const
+{
+	return static_cast<int>( m_keyValuePairs.size() );
+}
+

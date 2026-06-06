@@ -224,6 +224,12 @@ bool DevConsole::IsValidCommand( std::string const& command )
 }
 
 //-----------------------------------------------------------------------------------------------
+void DevConsole::AddValidCommand( std::string const& command )
+{
+	m_validCommands.push_back( command );
+}
+
+//-----------------------------------------------------------------------------------------------
 void DevConsole::RenderOpenFull( AABB2 const& bounds, BitmapFont& font, float fontAspect /*= 1.f */ ) const
 {
 	// Draw Bounds
