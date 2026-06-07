@@ -32,6 +32,9 @@
     <Filter Include="Renderer">
       <UniqueIdentifier>{91ce7207-040f-4e56-9b8d-55ad33e2522f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ThirdParty\FBX">
+      <UniqueIdentifier>{18312f30-5fba-4095-a382-b4a8625b4cb6}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Math\Vec2.cpp">
@@ -398,6 +401,9 @@
     </ClInclude>
     <ClInclude Include="Core\ObjUtils.hpp">
       <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\FBX\fbxsdk.h">
+      <Filter>ThirdParty\FBX</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
