@@ -275,12 +275,18 @@ void TransformVertexArray3D( VertexList& verts, Mat44 const& transform )
 }
 
 //-----------------------------------------------------------------------------------------------
-void RotateVertexArrayNormals3D( VertexList& verts, Mat44 const& transform )
+void RotateVertexArrayNormals3D( VertexList& verts, Mat44 const& rotationMatrix )
 {
 	for( unsigned int vertIndex = 0; vertIndex < verts.size(); vertIndex++ )
 	{
 		Vec3& normal = verts[ vertIndex ].m_normal;
-		normal = transform.TransformPosition3D( normal );
+		normal = rotationMatrix.TransformPosition3D( normal );
+
+		Vec3& tangent = verts[ vertIndex ].m_tangent;
+		tangent = rotationMatrix.TransformPosition3D( tangent );
+
+		Vec3& bitangent = verts[ vertIndex ].m_bitangent;
+		bitangent = rotationMatrix.TransformPosition3D( bitangent );
 	}
 }
 
@@ -317,6 +323,7 @@ AABB2 GetVertexBounds2D( const VertexList& verts )
 //-----------------------------------------------------------------------------------------------
 void AddVertsForQuad3D( VertexList& verts, const Vec3& bottomLeft, const Vec3& bottomRight, const Vec3& topRight, const Vec3& topLeft, const Rgba8& color /*= Rgba8::WHITE*/, const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
 {
+	// TO-DO: Add tangent and bitangent
 	Vec3 normal = CrossProduct3D( ( bottomRight - bottomLeft ), ( topLeft - bottomLeft ) ).GetNormalized();
 
 	Vertex bL = Vertex( bottomLeft, color, UVs.m_mins, Vec3(), Vec3(), normal );
@@ -337,11 +344,13 @@ void AddVertsForQuad3D( VertexList& verts, const Vec3& bottomLeft, const Vec3& b
 void AddVertsForQuad3D( VertexList& verts, IndexList& indexes, const Vec3& bottomLeft, const Vec3& bottomRight, const Vec3& topRight, const Vec3& topLeft, const Rgba8& color /*= Rgba8::WHITE*/, const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
 {
 	Vec3 normal = CrossProduct3D( ( bottomRight - bottomLeft ), ( topLeft - bottomLeft) ).GetNormalized();
+	Vec3 tangent = ( bottomRight - bottomLeft ).GetNormalized();
+	Vec3 bitangent = ( topLeft - bottomLeft ).GetNormalized();
 
-	Vertex bL = Vertex( bottomLeft, color, UVs.m_mins, Vec3(), Vec3(), normal );
-	Vertex bR = Vertex( bottomRight, color, Vec2( UVs.m_maxs.x, UVs.m_mins.y ), Vec3(), Vec3(), normal );
-	Vertex tR = Vertex( topRight, color, UVs.m_maxs, Vec3(), Vec3(), normal );
-	Vertex tL = Vertex( topLeft, color, Vec2( UVs.m_mins.x, UVs.m_maxs.y), Vec3(), Vec3(), normal );
+	Vertex bL = Vertex( bottomLeft, color, UVs.m_mins, tangent, bitangent, normal );
+	Vertex bR = Vertex( bottomRight, color, Vec2( UVs.m_maxs.x, UVs.m_mins.y ), tangent, bitangent, normal );
+	Vertex tR = Vertex( topRight, color, UVs.m_maxs, tangent, bitangent, normal );
+	Vertex tL = Vertex( topLeft, color, Vec2( UVs.m_mins.x, UVs.m_maxs.y), tangent, bitangent, normal );
 
 	unsigned int startIndex = static_cast<unsigned int>( verts.size() );
 
@@ -365,6 +374,7 @@ void AddVertsForQuad3D( VertexList& verts, IndexList& indexes, const Vec3& botto
 //-----------------------------------------------------------------------------------------------
 void AddVertsForDoubleQuad3D( VertexList& verts, IndexList& indexes, const Vec3& bottomLeft, const Vec3& bottomRight, const Vec3& topRight, const Vec3& topLeft, const Rgba8& color /*= Rgba8::WHITE*/, const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
 {
+	// TO-DO: Add tangent and bitangent
 	Vec3 bottomMiddle = ( ( bottomRight - bottomLeft ) * 0.5f ) + bottomLeft;
 	Vec3 topMiddle = ( ( topRight - topLeft ) * 0.5f ) + topLeft;
 	Vec2 bottomMiddleUVs = Vec2( UVs.GetCenter().x, UVs.m_mins.y );
@@ -488,6 +498,7 @@ void AddVertsForOBB3( VertexList& verts, IndexList& indexes, OBB3& bounds, const
 //-----------------------------------------------------------------------------------------------
 void AddVertsForSphere( VertexList& verts, const Vec3& center, float radius, int numSlices /*= 32*/, int numStacks /*= 16*/, const Rgba8& color /*= Rgba8::WHITE*/, [[maybe_unused]] const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
 {
+	// TO-DO: Add normal, tangent, and bitangent
 	float degreesPerStack = 180 / static_cast<float>( numStacks );
 	float degreesPerSlice = 360 / static_cast<float>( numSlices );
 
@@ -551,17 +562,21 @@ void AddVertsForSphere( VertexList& verts, IndexList& indexes, const Vec3& cente
 		for( int slice = 0; slice <= numSlices; slice++ )
 		{
 			float leftDegrees = slice * degreesPerSlice;
+			float rightDegrees = ( slice + 1 ) * degreesPerSlice;
 			float bottomDegrees = ( stack * degreesPerStack ) - 90.f;
+			float topDegrees = ( ( stack + 1 ) * degreesPerStack ) - 90.f;
 
 			Vec3 bottomLeft = center + Vec3::MakeFromPolarDegrees( bottomDegrees, leftDegrees, radius );
+			Vec3 bottomRight = center + Vec3::MakeFromPolarDegrees( bottomDegrees, rightDegrees, radius );
+			Vec3 topLeft = center + Vec3::MakeFromPolarDegrees( topDegrees, leftDegrees, radius );
 
 			float bottomV = 1.f - static_cast<float>( stack ) / static_cast<float>( numStacks );
 			float leftU = static_cast<float>( slice ) / static_cast<float>( numSlices );
 
 			Vec3 bottomLeftNormal = ( bottomLeft - center ).GetNormalized();
-
-			// TO-DO: Add tangent and biTangent
-			verts.push_back( Vertex( bottomLeft, color, Vec2( leftU, bottomV ), Vec3(), Vec3(), bottomLeftNormal ) );
+			Vec3 tangent = ( bottomRight - bottomLeft ).GetNormalized();
+			Vec3 bitangent = ( bottomLeft - topLeft ).GetNormalized();
+			verts.push_back( Vertex( bottomLeft, color, Vec2( leftU, bottomV ), tangent, bitangent, bottomLeftNormal ) );
 		}
 	}
 	// Add indexes
@@ -602,6 +617,7 @@ void AddVertsForSphere( VertexList& verts, IndexList& indexes, const Vec3& cente
 //-----------------------------------------------------------------------------------------------
 void AddVertsForCylinder3D( VertexList& verts, const Vec3& start, const Vec3& end, float radius, int numSlices /*= 32 */, const Rgba8& color /*= Rgba8::WHITE*/, const AABB2& UVs /*= AABB2::ZERO_TO_ONE*/ )
 {
+	// TO-DO: Add normal, tangent, and bitangent
 	Mat44 lookAtMatrix = Mat44::MakeLookAtTransform( start, end );
 	float degreesPerSlice = 360.f / static_cast<float>( numSlices );
 
@@ -677,6 +693,7 @@ void AddVertsForCylinder3D( VertexList& verts, const Vec3& start, const Vec3& en
 void AddVertsForCylinder3D( VertexList& verts, IndexList& indexes, const Vec3& start, const Vec3& end, float radius, int numSlices /*= 32*/, const Rgba8& color /*= Rgba8::WHITE*/, const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
 {
 	Mat44 lookAtMatrix = Mat44::MakeLookAtTransform( start, end );
+	Vec3 lookAtIBasis = lookAtMatrix.GetIBasis3D();
 	float degreesPerSlice = 360.f / static_cast<float>( numSlices );
 
 	Vertex bottomCenter = Vertex( start, color, Vec2() );
@@ -684,9 +701,13 @@ void AddVertsForCylinder3D( VertexList& verts, IndexList& indexes, const Vec3& s
 
 	bottomCenter.m_uvTexCoords = UVs.GetCenter();
 	bottomCenter.m_normal = Vec3( 0.f, 0.f, -1.f );
+	bottomCenter.m_tangent = Vec3( -1.f, 0.f, 0.f );
+	bottomCenter.m_bitangent = Vec3( 0.f, -1.f, 0.f );
 
 	topCenter.m_uvTexCoords = UVs.GetCenter();
 	topCenter.m_normal = Vec3( 0.f, 0.f, 1.f );
+	topCenter.m_tangent = Vec3( 1.f, 0.f, 0.f );
+	topCenter.m_bitangent = Vec3( 0.f, 1.f, 0.f );
 
 	int stride = 4;
 	int startingIndex = static_cast<int>( verts.size() );
@@ -704,7 +725,12 @@ void AddVertsForCylinder3D( VertexList& verts, IndexList& indexes, const Vec3& s
 		float leftDegCos = CosDegrees( leftDegrees );
 		float leftDegSin = SinDegrees( leftDegrees );
 
+		float rightDegrees = degreesPerSlice * static_cast<float>( slice + 1 );
+		float rightDegCos = CosDegrees( rightDegrees );
+		float rightDegSin = SinDegrees( rightDegrees );
+
 		Vec3 left = ( radius * leftDegCos * lookAtMatrix.GetJBasis3D() ) + ( radius * leftDegSin * lookAtMatrix.GetKBasis3D() );
+		Vec3 right = ( radius * rightDegCos * lookAtMatrix.GetJBasis3D() ) + ( radius * rightDegSin * lookAtMatrix.GetKBasis3D() );
 
 		Vertex bottomLeft = Vertex( Vec3( start + left ), color, Vec2() );
 		Vertex topLeft = Vertex( Vec3( end + left ), color, Vec2() );
@@ -720,11 +746,15 @@ void AddVertsForCylinder3D( VertexList& verts, IndexList& indexes, const Vec3& s
 
 		// TO-DO: Add tangent and biTangent
 		// Bottom
-		bottomLeft.m_normal = Vec3( 0.f, 0.f, -1.f );
+		bottomLeft.m_normal = Vec3( 0.f, 0.f, -1.f ) * -lookAtIBasis;
+		bottomLeft.m_tangent = Vec3( -1.f, 0.f, 0.f );
+		bottomLeft.m_bitangent = Vec3( 0.f, -1.f, 0.f );
 		verts.push_back( bottomLeft );
 
 		// Top
-		topLeft.m_normal = Vec3( 0.f, 0.f, 1.f );
+		topLeft.m_normal = Vec3( 0.f, 0.f, 1.f ) * lookAtIBasis;
+		topLeft.m_tangent = Vec3( 1.f, 0.f, 0.f );
+		topLeft.m_bitangent = Vec3( 0.f, 1.f, 0.f );
 		verts.push_back( topLeft );
 
 		// Side UVs
@@ -735,8 +765,15 @@ void AddVertsForCylinder3D( VertexList& verts, IndexList& indexes, const Vec3& s
 
 		// Side
 		Vec3 sideNormal = left.GetNormalized();
+		Vec3 sideTangent = ( ( start + right ) - ( start + left ) ).GetNormalized();
+		Vec3 sideBitangent = lookAtIBasis;
+
 		bottomLeft.m_normal = sideNormal;
+		bottomLeft.m_tangent = sideTangent;
+		bottomLeft.m_bitangent = sideBitangent;
 		topLeft.m_normal = sideNormal;
+		topLeft.m_tangent = sideTangent;
+		topLeft.m_bitangent = sideBitangent;
 
 		verts.push_back( bottomLeft );
 		verts.push_back( topLeft );
