@@ -402,7 +402,7 @@
     <ClInclude Include="Core\ObjUtils.hpp">
       <Filter>Core</Filter>
     </ClInclude>
-    <ClInclude Include="..\ThirdParty\FBX\fbxsdk.h">
+    <ClInclude Include="..\ThirdParty\FBX\include\fbxsdk.h">
       <Filter>ThirdParty\FBX</Filter>
     </ClInclude>
   </ItemGroup>
