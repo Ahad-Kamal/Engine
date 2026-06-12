@@ -240,14 +240,15 @@ void Renderer::DirectX11Startup()
 	SetBlendMode( BlendMode::ALPHA );
 	SetBlendStateIfChanged();
 
-	// Create default texture
-	Image defaultImage = Image( IntVec2( 2, 2 ), Rgba8() );
-	m_defaultTexture = CreateTextureFromImage( defaultImage, defaultImage.GetImageFilePath().c_str() );
-	//m_defaultTexture->m_name = "Default";
-	//m_defaultTexture->m_dimensions = defaultImage.GetDimensions();
+	// Create default textures
+	Image defaultDiffuseImage = Image( IntVec2( 2, 2 ), Rgba8::WHITE );
+	m_defaultDiffuseTexture = CreateTextureFromImage( defaultDiffuseImage, defaultDiffuseImage.GetImageFilePath().c_str() );
+	Image defaultNormalImage = Image( IntVec2( 2, 2 ), Rgba8::NORMAL );
+	m_defaultNormalTexture = CreateTextureFromImage( defaultNormalImage, defaultNormalImage.GetImageFilePath().c_str() );
 
 	// Bind default texture
-	BindTexture( nullptr );
+	BindTexture( nullptr, 0 );
+	BindTexture( nullptr, 1 );
 
 	// Create Sampler Modes
 	CreateSamplerStates();
@@ -303,8 +304,8 @@ void Renderer::DirectX11Shutdown()
 	}
 	m_loadedTextures.clear();
 
-	delete m_defaultTexture;
-	m_defaultTexture = nullptr;
+	delete m_defaultDiffuseTexture;
+	m_defaultDiffuseTexture = nullptr;
 
 	for( int mode = 0; mode < (int)RasterizerMode::COUNT; mode++ )
 	{
@@ -778,20 +779,27 @@ Shader* Renderer::GetShaderFromFileName( char const* imageFilePath )
 }
 
 //-----------------------------------------------------------------------------------------------
-void Renderer::BindTexture( Texture* texture )
+void Renderer::BindTexture( Texture* texture, int slot /*= 0*/ )
 {
 	if( texture )
 	{
 		/*glEnable( GL_TEXTURE_2D );
 		glBindTexture( GL_TEXTURE_2D, texture->m_textureID );*/
 
-		m_deviceContext->PSSetShaderResources( 0, 1, &texture->m_shaderResourceView );
+		m_deviceContext->PSSetShaderResources( slot, 1, &texture->m_shaderResourceView );
 	}
 	else
 	{
 		//glDisable( GL_TEXTURE_2D );
 
-		m_deviceContext->PSSetShaderResources( 0, 1, &m_defaultTexture->m_shaderResourceView );
+		if( slot == 0 )
+		{
+			m_deviceContext->PSSetShaderResources( 0, 1, &m_defaultDiffuseTexture->m_shaderResourceView );
+		}
+		else if( slot == 1 )
+		{
+			m_deviceContext->PSSetShaderResources( 1, 1, &m_defaultNormalTexture->m_shaderResourceView );
+		}
 	}
 }
 
@@ -1017,8 +1025,7 @@ Shader* Renderer::CreateShader( char const* shaderName, char const* shaderSource
 			{"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
 			{"TANGENT", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
 			{"BITANGENT", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
-			{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
-			{"DEBUG_ID", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0}
+			{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0}
 		};
 
 		UINT numElements = ARRAYSIZE( inputElementDesc );

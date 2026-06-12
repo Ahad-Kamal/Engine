@@ -1,4 +1,5 @@
 #pragma once
+#include "Engine/Math/Vec3.hpp"
 
 struct Rgba8
 {
@@ -34,6 +35,12 @@ public:
 	static const Rgba8 ORANGE;
 	static const Rgba8 PURPLE;
 	static const Rgba8 BROWN;
+	static const Rgba8 NORMAL;
+	static const Rgba8 TANGENT;
+	static const Rgba8 BITANGENT;
+	static const Rgba8 NEG_NORMAL;
+	static const Rgba8 NEG_TANGENT;
+	static const Rgba8 NEG_BITANGENT;
 
 	// Operators
 	bool		operator==( Rgba8 const& compare ) const;

@@ -133,7 +133,7 @@ public:
 
 	Texture* CreateOrGetTextureFromFile( char const* imageFilePath );
 	BitmapFont* CreateOrGetBitmapFont( char const* bitmapFontFilePathWithNoExtension );
-	void BindTexture( Texture* texture );
+	void BindTexture( Texture* texture, int slot = 0 );
 
 	void SetBlendMode( BlendMode blendMode );
 	void SetBlendStateIfChanged();
@@ -194,7 +194,8 @@ protected:
 	std::vector<Shader*> m_loadedShaders;
 	Shader* m_defaultShader = nullptr;
 	Shader* m_currentShader = nullptr;
-	Texture* m_defaultTexture = nullptr;
+	Texture* m_defaultDiffuseTexture = nullptr;
+	Texture* m_defaultNormalTexture = nullptr;
 	VertexBuffer* m_immediateVBO = nullptr;
 	IndexBuffer* m_immediateIBO = nullptr;
 

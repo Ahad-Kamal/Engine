@@ -137,6 +137,12 @@ const Rgba8 Rgba8::MAGENTA = Rgba8( 255, 0, 255 );
 const Rgba8 Rgba8::ORANGE = Rgba8( 255, 102, 0 );
 const Rgba8 Rgba8::PURPLE = Rgba8( 153, 0, 255 );
 const Rgba8 Rgba8::BROWN = Rgba8( 128, 64, 0 );
+const Rgba8 Rgba8::NORMAL = Rgba8( 127, 127, 255 );
+const Rgba8 Rgba8::TANGENT = Rgba8( 255, 127, 127 );
+const Rgba8 Rgba8::BITANGENT = Rgba8( 127, 255, 127 );
+const Rgba8 Rgba8::NEG_NORMAL = Rgba8( 127, 127, 0 );
+const Rgba8 Rgba8::NEG_TANGENT = Rgba8( 0, 127, 127 );
+const Rgba8 Rgba8::NEG_BITANGENT = Rgba8( 127, 0, 127 );
 
 bool Rgba8::operator==( Rgba8 const& compare ) const
 {
