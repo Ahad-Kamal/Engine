@@ -125,6 +125,7 @@ public:
 	void DrawVertexArray( int numVertexes, int numIndexes, Vertex const* vertexes, unsigned int const* indexes );
 
 	void DrawVertexArray( std::vector<Vertex> const& verts, std::vector<unsigned int> const& indexes, VertexBuffer* vbo, IndexBuffer* ibo );
+	// TO-DO: Get rid of the CPU to GPU calls or make another version that doesn't do that
 	void DrawVertexArray( int numVertexes, int numIndexes, Vertex const* vertexes, unsigned int const* indexes, VertexBuffer* vbo, IndexBuffer* ibo );
 
 	void DrawVertexBuffer( VertexBuffer* vbo, unsigned int vertexCount );

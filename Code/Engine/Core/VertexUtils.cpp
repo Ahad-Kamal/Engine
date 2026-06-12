@@ -275,18 +275,19 @@ void TransformVertexArray3D( VertexList& verts, Mat44 const& transform )
 }
 
 //-----------------------------------------------------------------------------------------------
-void RotateVertexArrayNormals3D( VertexList& verts, Mat44 const& rotationMatrix )
+void RotateVertexArrayNormals3D( VertexList& verts, [[maybe_unused]] Mat44 const& rotationMatrix )
 {
 	for( unsigned int vertIndex = 0; vertIndex < verts.size(); vertIndex++ )
 	{
-		Vec3& normal = verts[ vertIndex ].m_normal;
+		// Note: I made not need this function at all actually
+		/*Vec3& normal = verts[ vertIndex ].m_normal;
 		normal = rotationMatrix.TransformPosition3D( normal );
 
 		Vec3& tangent = verts[ vertIndex ].m_tangent;
 		tangent = rotationMatrix.TransformPosition3D( tangent );
 
 		Vec3& bitangent = verts[ vertIndex ].m_bitangent;
-		bitangent = rotationMatrix.TransformPosition3D( bitangent );
+		bitangent = rotationMatrix.TransformPosition3D( bitangent );*/
 	}
 }
 
