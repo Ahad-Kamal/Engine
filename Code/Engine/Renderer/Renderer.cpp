@@ -7,11 +7,11 @@
 #include "Engine/Renderer/Shader.hpp"
 #include "Engine/Core/Engine.hpp"
 #include "Engine/Core/Vertex.hpp"
-#include "Engine/Core/Vertex.hpp"
 #include "Engine/Core/Image.hpp"
 #include "Engine/Core/ErrorWarningAssert.hpp"
 #include "Engine/Core/StringUtils.hpp"
 #include "Engine/Core/FileUtils.hpp"
+#include "Engine/Core/Time.hpp"
 #include "ThirdParty/stb/stb_image.h"
 
 #define WIN32_LEAN_AND_MEAN
@@ -46,23 +46,21 @@ void* m_dxgiDebugModule = nullptr;
 
 //-----------------------------------------------------------------------------------------------
 HGLRC m_apiRenderingContext = nullptr;
-//HDC m_displayContext = nullptr;	// ...becomes void* Window::m_displayContext
 
+//	register(b0) = Engine/System-Level constants (e.g. debug)	-- updated rarely
+//	register(b1) = Per-Frame constants (e.g. time)				-- updated once per frame, maybe in Renderer::BeginFrame
+//	register(b2) = Camera constants (e.g. view/proj matrices)	-- updated once in each Renderer::CameraBegin
+//	register(b3) = Model constants (e.g. model matrix & tint)	-- updated once before each Renderer::DrawVertexBuffer call
+//	b4-b7 = Other Engine-reserved slots
+//	b8-b13 = Other Game-specific slots
 //-----------------------------------------------------------------------------------------------
 struct PerFrameConstants
 {
+	float time;
 	int DebugID = 0;
+	float EMPTY_PADDING[ 2 ];
 };
-static const int k_perFrameConstantSlot = 4;
-
-//-----------------------------------------------------------------------------------------------
-struct LightConstants
-{
-	float SunDirection[ 3 ];
-	float SunIntensity;
-	float AmbientIntensity;
-};
-static const int k_lightConstantSlot = 1;
+static const int k_perFrameConstantSlot = 1;
 
 //-----------------------------------------------------------------------------------------------
 struct CameraConstants
@@ -80,6 +78,16 @@ struct ModelConstants
 	float ModelColor[ 4 ];
 };
 static const int k_modelConstantsSlot = 3;
+
+//-----------------------------------------------------------------------------------------------
+struct LightConstants
+{
+	float SunDirection[ 3 ];
+	float SunIntensity;
+	float AmbientIntensity;
+	float EMPTY_PADDING[ 3 ];
+};
+static const int k_lightConstantSlot = 8;
 
 //-----------------------------------------------------------------------------------------------
 Renderer::Renderer( RenderConfig const& config )
@@ -216,8 +224,8 @@ void Renderer::DirectX11Startup()
 	m_immediateIBO = CreateIndexBuffer( 1 );
 
 	// Create Constant Buffers
-	m_perFrameCBO = CreateConstantBuffer( 16 );
-	m_lightCBO = CreateConstantBuffer( 32 );
+	m_perFrameCBO = CreateConstantBuffer( sizeof( PerFrameConstants ) );
+	m_lightCBO = CreateConstantBuffer( sizeof( LightConstants ) );
 	m_cameraCBO = CreateConstantBuffer( sizeof( CameraConstants ) );
 	m_modelCBO = CreateConstantBuffer( sizeof( ModelConstants ) );
 
@@ -838,6 +846,7 @@ void Renderer::SetSamplerStateIfChanged()
 void Renderer::SetPerFrameConstants( int debugID )
 {
 	PerFrameConstants perFramConstants;
+	perFramConstants.time = static_cast<float>( GetCurrentTimeSeconds() );
 	perFramConstants.DebugID = debugID;
 	CopyCPUToGPU( &perFramConstants, sizeof( PerFrameConstants ), m_perFrameCBO );
 	BindConstantBuffer( k_perFrameConstantSlot, m_perFrameCBO );
