@@ -132,6 +132,8 @@ void DevConsole::ClearLog()
 //-----------------------------------------------------------------------------------------------
 void DevConsole::Render( AABB2 const& bounds ) const
 {
+	Shader* defaultShader = g_engine->m_render->CreateOrGetShader( "Default", VertexType::VERTEX_PCU );
+	g_engine->m_render->BindShader( defaultShader );
 	BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( m_config.m_fontName.c_str() );
 	RenderOpenFull( bounds, *font );
 }

@@ -497,6 +497,17 @@ void Renderer::RenderSetup( Texture* texture /*= nullptr*/, BlendMode blendMode 
 }
 
 //-----------------------------------------------------------------------------------------------
+void Renderer::RenderSetup( Texture* diffuseTexture, Texture* normalTexture, BlendMode blendMode /*= BlendMode::OPAQUE*/, Mat44 const& modelToWorld /*= Mat44()*/, Rgba8 const& color /*= Rgba8::WHITE*/, LightSettings const& lightConstants /*= LightSettings() */ )
+{
+	SetModelConstants( modelToWorld, color );
+	SetLightConstants( lightConstants.m_sunDirection, lightConstants.m_sunIntensity, lightConstants.m_ambientIntensity );
+	SetBlendMode( blendMode );
+	SetBlendStateIfChanged();
+	BindTexture( diffuseTexture, 0 );
+	BindTexture( normalTexture, 1 );
+}
+
+//-----------------------------------------------------------------------------------------------
 void Renderer::DrawVertexArray( int numVertexes, Vertex const* vertexes )
 {
 	//glBegin(GL_TRIANGLES);
@@ -1233,6 +1244,12 @@ void Renderer::BindConstantBuffer( int slot, ConstantBuffer* cbo )
 ID3D11Device* Renderer::GetDevice()
 {
 	return m_device;
+}
+
+//-----------------------------------------------------------------------------------------------
+Texture* Renderer::GetDefaultDiffuseTexture()
+{
+	return m_defaultDiffuseTexture;
 }
 
 //-----------------------------------------------------------------------------------------------

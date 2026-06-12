@@ -307,7 +307,7 @@ void DebugRenderScreen( const Camera& camera )
 
 		std::vector<Vertex> tempVerts = debugScreenText[ debugIndex ]->m_verts;
 
-		g_engine->m_render->RenderSetup( &font->GetTexture(), BlendMode::OPAQUE, Mat44() );
+		g_engine->m_render->RenderSetup( &font->GetTexture(), nullptr, BlendMode::OPAQUE, Mat44() );
 		g_engine->m_render->DrawVertexArray( tempVerts );
 	}
 
@@ -320,7 +320,7 @@ void DebugRenderScreen( const Camera& camera )
 
 		std::vector<Vertex> tempVerts = debugScreenTextPerm[ debugIndex ]->m_verts;
 
-		g_engine->m_render->RenderSetup( &font->GetTexture(), BlendMode::OPAQUE, Mat44() );
+		g_engine->m_render->RenderSetup( &font->GetTexture(), nullptr, BlendMode::OPAQUE, Mat44() );
 		g_engine->m_render->DrawVertexArray( tempVerts );
 	}
 
@@ -333,7 +333,7 @@ void DebugRenderScreen( const Camera& camera )
 
 		std::vector<Vertex> tempVerts = debugScreenTextTemp[ debugIndex ]->m_verts;
 
-		g_engine->m_render->RenderSetup( &font->GetTexture(), BlendMode::OPAQUE, Mat44() );
+		g_engine->m_render->RenderSetup( &font->GetTexture(), nullptr, BlendMode::OPAQUE, Mat44() );
 		g_engine->m_render->DrawVertexArray( tempVerts );
 	}
 }
