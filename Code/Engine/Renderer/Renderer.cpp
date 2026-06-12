@@ -307,6 +307,9 @@ void Renderer::DirectX11Shutdown()
 	delete m_defaultDiffuseTexture;
 	m_defaultDiffuseTexture = nullptr;
 
+	delete m_defaultNormalTexture;
+	m_defaultNormalTexture = nullptr;
+
 	for( int mode = 0; mode < (int)RasterizerMode::COUNT; mode++ )
 	{
 		DX_SAFE_RELEASE( m_rasterizerStates[ mode ] );
