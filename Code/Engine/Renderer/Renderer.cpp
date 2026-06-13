@@ -861,6 +861,7 @@ void Renderer::SetSamplerStateIfChanged()
 	{
 		m_samplerState = m_samplerStates[ (int) m_desiredSamplerMode ];
 		m_deviceContext->PSSetSamplers( 0, 1, &m_samplerState );
+		m_deviceContext->PSSetSamplers( 1, 1, &m_samplerState );
 	}
 }
 
