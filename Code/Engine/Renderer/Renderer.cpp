@@ -816,7 +816,7 @@ Shader* Renderer::GetShaderFromFileName( char const* imageFilePath )
 }
 
 //-----------------------------------------------------------------------------------------------
-FbxScene* Renderer::CreateOrGetFbxScene( const char* fbxSceneFilePath, FbxManager*& fbxManager )
+FbxScene* Renderer::CreateOrGetFbxScene( const char* fbxSceneFilePath )
 {
 	FbxScene* existingScene = GetFbxSceneFromFile( fbxSceneFilePath );
 	if( existingScene )
@@ -824,21 +824,21 @@ FbxScene* Renderer::CreateOrGetFbxScene( const char* fbxSceneFilePath, FbxManage
 		return existingScene;
 	}
 
-	FbxScene* newScene = CreateFbxSceneFromFile( fbxSceneFilePath, fbxManager );
+	FbxScene* newScene = CreateFbxSceneFromFile( fbxSceneFilePath );
 	m_loadedFbxScenes.push_back( newScene );
 	return newScene;
 }
 
 //-----------------------------------------------------------------------------------------------
-FbxScene* Renderer::CreateFbxSceneFromFile( char const* fbxSceneFilePath, FbxManager*& fbxManager )
+FbxScene* Renderer::CreateFbxSceneFromFile( char const* fbxSceneFilePath )
 {
-	FbxImporter* fbxImporter = FbxImporter::Create( fbxManager, "" );
-	if( !( fbxImporter->Initialize( fbxSceneFilePath, -1, fbxManager->GetIOSettings() ) ) )
+	FbxImporter* fbxImporter = FbxImporter::Create( m_fbxManager, "" );
+	if( !( fbxImporter->Initialize( fbxSceneFilePath, -1, m_fbxManager->GetIOSettings() ) ) )
 	{
 		ERROR_AND_DIE( Stringf( "Error reading fbx file: %s", fbxImporter->GetStatus().GetErrorString() ) );
 	}
 
-	FbxScene* scene = FbxScene::Create( fbxManager, "myScene" );
+	FbxScene* scene = FbxScene::Create( m_fbxManager, "myScene" );
 	fbxImporter->Import( scene );
 	fbxImporter->Destroy();
 

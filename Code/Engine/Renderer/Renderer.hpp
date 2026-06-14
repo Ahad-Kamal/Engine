@@ -176,7 +176,7 @@ public:
 	void CopyCPUToGPU( const void* data, unsigned int size, ConstantBuffer* cbo );
 	void BindConstantBuffer( int slot, ConstantBuffer* cbo );
 
-	FbxScene* CreateOrGetFbxScene( const char* fbxSceneFilePath ,FbxManager*& fbxManager );
+	FbxScene* CreateOrGetFbxScene( const char* fbxSceneFilePath );
 
 	ID3D11Device* GetDevice();
 	Texture* GetDefaultDiffuseTexture();
@@ -190,7 +190,7 @@ private:
 	BitmapFont* GetBitmapFontFromFileName( char const* bitmapFontFilePathWithNoExtension );
 	BitmapFont* CreateBitmapFontFromFile( char const* bitmapFontFilePathWithNoExtension );
 	Shader* GetShaderFromFileName( char const* imageFilePath );
-	FbxScene* CreateFbxSceneFromFile( char const* fbxSceneFilePath, FbxManager*& fbxManager );
+	FbxScene* CreateFbxSceneFromFile( char const* fbxSceneFilePath );
 	FbxScene* GetFbxSceneFromFile( char const* fbxSceneFilePath );
 
 	void CreateBlendStates();
@@ -200,7 +200,6 @@ private:
 
 public:
 	RenderConfig m_config;
-	FbxManager* m_fbxManager;
 
 protected:
 	Shader* m_defaultShader = nullptr;
@@ -238,6 +237,8 @@ protected:
 	ID3D11DepthStencilState* m_depthStencilState = nullptr;
 	DepthMode m_desiredDepthMode = DepthMode::READ_WRITE_LESS_EQUAL;
 	ID3D11DepthStencilState* m_depthStencilStates[ (int) ( DepthMode::COUNT ) ];
+
+	FbxManager* m_fbxManager;
 
 private:
 	std::vector<Texture*> m_loadedTextures;

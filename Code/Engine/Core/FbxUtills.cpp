@@ -2,6 +2,8 @@
 #include "Engine/Core/Engine.hpp"
 #include "Engine/Core/StringUtils.hpp"
 #include "Engine/Core/ErrorWarningAssert.hpp"
+#include "Engine/Renderer/VertexBuffer.hpp"
+#include "Engine/Renderer/IndexBuffer.hpp"
 #include <iostream>
 #include <fstream>
 
@@ -113,20 +115,9 @@ void PrintNode( FbxNode* node )
 }
 
 //-----------------------------------------------------------------------------------------------
-void PrintFbxHierarchyToFile( FbxManager* fbxManager, std::string fbxFileName, std::string outputFile )
+void PrintFbxHierarchyToFile( std::string fbxFileName, std::string outputFile )
 {
-	/*FbxImporter* fbxImporter = FbxImporter::Create( fbxManager, "" );
-	if( !(fbxImporter->Initialize( fbxFileName.c_str(), -1, fbxManager->GetIOSettings() ) ) )
-	{
-		ERROR_AND_DIE( Stringf( "Error reading fbx file: %s", fbxImporter->GetStatus().GetErrorString() ) );
-		return;
-	}
-
-	FbxScene* scene = FbxScene::Create( fbxManager, "myScene" );
-	fbxImporter->Import( scene );
-
-	fbxImporter->Destroy();*/
-	FbxScene* scene = g_engine->m_render->CreateOrGetFbxScene( fbxFileName.c_str(), fbxManager );
+	FbxScene* scene = g_engine->m_render->CreateOrGetFbxScene( fbxFileName.c_str() );
 
 	textFile.open( outputFile, std::ios::out | std::ios::trunc );
 	if( !textFile.is_open() )
@@ -174,4 +165,135 @@ std::string ConvertFbxStringToStdString( FbxString fbxString )
 	}
 
 	return stdString;
+}
+
+//-----------------------------------------------------------------------------------------------
+MeshList GetMeshesFromAScene( FbxScene* scene )
+{
+	std::vector<FbxMesh*> meshes;
+
+	FbxNode* rootNode = scene->GetRootNode();
+	int childCount = rootNode->GetChildCount();
+	for( int nodeIndex = 0; nodeIndex < childCount; nodeIndex++ )
+	{
+		FbxNode* childNode = rootNode->GetChild( nodeIndex );
+		PrintNode( childNode );
+
+		if( childNode->GetNodeAttribute()->GetAttributeType() == FbxNodeAttribute::eMesh )
+		{
+			FbxMesh* mesh = childNode->GetMesh();
+			meshes.push_back( mesh );
+		}
+	}
+
+	return meshes;
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec2 ConvertFbxVector2ToVec2( FbxVector2 fbxVector2 )
+{
+	float x = static_cast<float>( fbxVector2[ 0 ] );
+	float y = static_cast<float>( fbxVector2[ 1 ] );
+	Vec2 vector2 = Vec2( x, y );
+	return vector2;
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec3 ConvertFbxVector4ToVec3( FbxVector4 fbxVector4 )
+{
+	float x = static_cast<float>( fbxVector4[ 0 ] );
+	float y = static_cast<float>( fbxVector4[ 1 ] );
+	float z = static_cast<float>( fbxVector4[ 2 ] );
+	Vec3 vector3 = Vec3( x, y, z );
+	return vector3;
+}
+
+
+
+//------------------------------------------FbxModel---------------------------------------------
+//-----------------------------------------------------------------------------------------------
+FbxModel::FbxModel( FbxMesh* mesh )
+{
+	// Control Points = Vertices
+	int numControlPoints = mesh->GetControlPointsCount();
+	m_vertices.reserve( numControlPoints );
+
+	FbxVector4* controlPoints = mesh->GetControlPoints();
+	for( int controlPointIndex = 0; controlPointIndex < numControlPoints; controlPointIndex++ )
+	{
+		FbxVector4 controlPoint = controlPoints[ controlPointIndex ];
+		float x = static_cast<float>( controlPoint[ 0 ] );
+		float y = static_cast<float>( controlPoint[ 1 ] );
+		float z = static_cast<float>( controlPoint[ 2 ] );
+		Vec3 pos = Vec3( x, y, z );
+		
+		Vertex vert;
+		vert.m_position = pos;
+		m_vertices.push_back( vert );
+	}
+
+	// Polygon Vertexes = Indices
+	int numPolygonVertexes = mesh->GetPolygonVertexCount();
+	m_indices.reserve( numPolygonVertexes );
+
+	// Number of polygons
+	int numPolygons = mesh->GetPolygonCount();
+
+	for( int polygonIndex = 0; polygonIndex < numPolygons; polygonIndex++ )
+	{
+		// Number of verts in a polygon, typically 3 or 4
+		int polygonSize = mesh->GetPolygonSize( polygonIndex );
+		if( polygonSize == 3 )
+		{
+			int polygonIndices[ 3 ];
+			polygonIndices[ 0 ] = mesh->GetPolygonVertex( polygonIndex, 0 );
+			polygonIndices[ 1 ] = mesh->GetPolygonVertex( polygonIndex, 1 );
+			polygonIndices[ 2 ] = mesh->GetPolygonVertex( polygonIndex, 2 );
+
+			m_indices.push_back( polygonIndices[ 0 ] );
+			m_indices.push_back( polygonIndices[ 1 ] );
+			m_indices.push_back( polygonIndices[ 2 ] );
+		}
+		else if( polygonSize == 4 )
+		{
+			int polygonIndices[ 4 ];
+			polygonIndices[ 0 ] = mesh->GetPolygonVertex( polygonIndex, 0 );
+			polygonIndices[ 1 ] = mesh->GetPolygonVertex( polygonIndex, 1 );
+			polygonIndices[ 2 ] = mesh->GetPolygonVertex( polygonIndex, 2 );
+			polygonIndices[ 3 ] = mesh->GetPolygonVertex( polygonIndex, 3 );
+
+			m_indices.push_back( polygonIndices[ 0 ] );
+			m_indices.push_back( polygonIndices[ 1 ] );
+			m_indices.push_back( polygonIndices[ 2 ] );
+
+			m_indices.push_back( polygonIndices[ 0 ] );
+			m_indices.push_back( polygonIndices[ 2 ] );
+			m_indices.push_back( polygonIndices[ 3 ] );
+		}
+		else
+		{
+			ERROR_AND_DIE( "FbxModel error: Polygon of size greater than 4 detected. We only support polygons of size 3 or 4" );
+		}
+	}
+
+	// Create Buffers
+	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( numControlPoints, sizeof( Vertex ) );
+	m_indexBuffer = g_engine->m_render->CreateIndexBuffer( m_indices.size() );
+}
+
+//-----------------------------------------------------------------------------------------------
+FbxModel::~FbxModel()
+{
+	delete m_vertexBuffer;
+	m_vertexBuffer = nullptr;
+
+	delete m_indexBuffer;
+	m_indexBuffer = nullptr;
+}
+
+//-----------------------------------------------------------------------------------------------
+void FbxModel::Render() const
+{
+	g_engine->m_render->RenderSetup();
+	g_engine->m_render->DrawVertexArray( m_vertices, m_indices, m_vertexBuffer, m_indexBuffer );
 }
