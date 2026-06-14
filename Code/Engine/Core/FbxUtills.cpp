@@ -6,7 +6,18 @@
 
 
 //-----------------------------------------------------------------------------------------------
-FbxManager* g_fbxManager = nullptr;
+void InitializeFbxManager( FbxManager*& fbxManager )
+{
+	if( fbxManager != nullptr)
+	{
+		fbxManager->Destroy();
+		fbxManager = nullptr;
+	}
+	fbxManager = FbxManager::Create();
+
+	FbxIOSettings* fbxIOSettings = FbxIOSettings::Create( fbxManager, IOSROOT );
+	fbxManager->SetIOSettings( fbxIOSettings );
+}
 
 //-----------------------------------------------------------------------------------------------
 FbxString GetAttributeTypeName( FbxNodeAttribute::EType type )
@@ -101,22 +112,22 @@ void PrintNode( FbxNode* node )
 }
 
 //-----------------------------------------------------------------------------------------------
-void PrintFbxHierarchyToFile( std::string fbxFileName, std::string outputFile )
+void PrintFbxHierarchyToFile( FbxManager* fbxManager, std::string fbxFileName, std::string outputFile )
 {
-	g_fbxManager = FbxManager::Create();
+	//g_fbxManager = FbxManager::Create();
 	//std::string fbxFileName = "Data/Models/UAL1_Standard.fbx";
 
-	FbxIOSettings* fbxIOSettings = FbxIOSettings::Create( g_fbxManager, IOSROOT );
-	g_fbxManager->SetIOSettings( fbxIOSettings );
+	/*FbxIOSettings* fbxIOSettings = FbxIOSettings::Create( fbxManager, IOSROOT );
+	fbxManager->SetIOSettings( fbxIOSettings );*/
 
-	FbxImporter* fbxImporter = FbxImporter::Create( g_fbxManager, "" );
-	if( !(fbxImporter->Initialize( fbxFileName.c_str(), -1, g_fbxManager->GetIOSettings() ) ) )
+	FbxImporter* fbxImporter = FbxImporter::Create( fbxManager, "" );
+	if( !(fbxImporter->Initialize( fbxFileName.c_str(), -1, fbxManager->GetIOSettings() ) ) )
 	{
 		ERROR_AND_DIE( Stringf( "Error reading fbx file: %s", fbxImporter->GetStatus().GetErrorString() ) );
 		return;
 	}
 
-	FbxScene* scene = FbxScene::Create( g_fbxManager, "myScene" );
+	FbxScene* scene = FbxScene::Create( fbxManager, "myScene" );
 	fbxImporter->Import( scene );
 
 	fbxImporter->Destroy();
@@ -151,6 +162,6 @@ void PrintFbxHierarchyToFile( std::string fbxFileName, std::string outputFile )
 
 	textFile.close();
 
-	g_fbxManager->Destroy();
-	g_fbxManager = nullptr;
+	/*g_fbxManager->Destroy();
+	g_fbxManager = nullptr;*/
 }

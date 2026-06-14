@@ -5,9 +5,6 @@
 
 
 //-----------------------------------------------------------------------------------------------
-extern FbxManager* g_fbxManager;
-
-//-----------------------------------------------------------------------------------------------
 class FbxModel
 {
 public:
@@ -16,5 +13,6 @@ public:
 };
 
 //-----------------------------------------------------------------------------------------------
+void InitializeFbxManager( FbxManager*& fbxManager );
 FbxString GetAttributeTypeName( FbxNodeAttribute::EType type );
-void PrintFbxHierarchyToFile( std::string fbxFileName, std::string outputFile );
+void PrintFbxHierarchyToFile( FbxManager* fbxManager, std::string fbxFileName, std::string outputFile );
