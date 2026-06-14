@@ -14,5 +14,8 @@ public:
 
 //-----------------------------------------------------------------------------------------------
 void InitializeFbxManager( FbxManager*& fbxManager );
+
 FbxString GetAttributeTypeName( FbxNodeAttribute::EType type );
 void PrintFbxHierarchyToFile( FbxManager* fbxManager, std::string fbxFileName, std::string outputFile );
+
+std::string ConvertFbxStringToStdString( FbxString fbxString );

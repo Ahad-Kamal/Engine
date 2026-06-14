@@ -12,6 +12,7 @@
 #include "Engine/Core/StringUtils.hpp"
 #include "Engine/Core/FileUtils.hpp"
 #include "Engine/Core/Time.hpp"
+#include "Engine/Core/FbxUtills.hpp"
 #include "ThirdParty/stb/stb_image.h"
 
 #define WIN32_LEAN_AND_MEAN
@@ -106,6 +107,7 @@ Renderer::~Renderer()
 void Renderer::Startup()
 {
 	DirectX11Startup();
+	FbxStartup();
 	CreateRenderingContext();
 	SetBlendMode( BlendMode::ALPHA );
 }
@@ -113,6 +115,7 @@ void Renderer::Startup()
 //-----------------------------------------------------------------------------------------------
 void Renderer::Shutdown()
 {
+	FbxShutdown();
 	DirectX11Shutdown();
 }
 
@@ -380,6 +383,26 @@ void Renderer::DirectX11Shutdown()
 	::FreeLibrary( (HMODULE)m_dxgiDebugModule );
 	m_dxgiDebugModule = nullptr;
 #endif
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::FbxStartup()
+{
+	InitializeFbxManager( m_fbxManager );
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::FbxShutdown()
+{
+	for( unsigned int index = 0; index < m_loadedFbxScenes.size(); index++ )
+	{
+		m_loadedFbxScenes[ index ]->Destroy();
+		m_loadedFbxScenes[ index ] = nullptr;
+	}
+	m_loadedFbxScenes.clear();
+
+	m_fbxManager->Destroy();
+	m_fbxManager = nullptr;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -786,6 +809,52 @@ Shader* Renderer::GetShaderFromFileName( char const* imageFilePath )
 		if( m_loadedShaders[ shaderIndex ]->GetName() == imageFilePath )
 		{
 			return m_loadedShaders[ shaderIndex ];
+		}
+	}
+
+	return nullptr;
+}
+
+//-----------------------------------------------------------------------------------------------
+FbxScene* Renderer::CreateOrGetFbxScene( const char* fbxSceneFilePath, FbxManager*& fbxManager )
+{
+	FbxScene* existingScene = GetFbxSceneFromFile( fbxSceneFilePath );
+	if( existingScene )
+	{
+		return existingScene;
+	}
+
+	FbxScene* newScene = CreateFbxSceneFromFile( fbxSceneFilePath, fbxManager );
+	m_loadedFbxScenes.push_back( newScene );
+	return newScene;
+}
+
+//-----------------------------------------------------------------------------------------------
+FbxScene* Renderer::CreateFbxSceneFromFile( char const* fbxSceneFilePath, FbxManager*& fbxManager )
+{
+	FbxImporter* fbxImporter = FbxImporter::Create( fbxManager, "" );
+	if( !( fbxImporter->Initialize( fbxSceneFilePath, -1, fbxManager->GetIOSettings() ) ) )
+	{
+		ERROR_AND_DIE( Stringf( "Error reading fbx file: %s", fbxImporter->GetStatus().GetErrorString() ) );
+	}
+
+	FbxScene* scene = FbxScene::Create( fbxManager, "myScene" );
+	fbxImporter->Import( scene );
+	fbxImporter->Destroy();
+
+	return scene;
+}
+
+//-----------------------------------------------------------------------------------------------
+FbxScene* Renderer::GetFbxSceneFromFile( char const* fbxSceneFilePath )
+{
+	for( unsigned int sceneIndex = 0; sceneIndex < m_loadedFbxScenes.size(); sceneIndex++ )
+	{
+		FbxString fbxStringFilePath = m_loadedFbxScenes[ sceneIndex ]->GetDocumentInfo()->Url.Get();
+		std::string filePath = ConvertFbxStringToStdString( fbxStringFilePath );
+		if( filePath == fbxSceneFilePath )
+		{
+			return m_loadedFbxScenes[ sceneIndex ];
 		}
 	}
 

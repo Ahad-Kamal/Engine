@@ -9,6 +9,7 @@
 #include "Engine/Math/Mat44.hpp"
 #include "Game/Framework/EngineBuildPreferences.hpp"
 #include <vector>
+#include <fbxsdk.h>
 
 
 //-----------------------------------------------------------------------------------------------
@@ -109,6 +110,8 @@ public:
 
 	void DirectX11Startup();
 	void DirectX11Shutdown();
+	void FbxStartup();
+	void FbxShutdown();
 
 	void CreateRenderingContext();
 	void ClearScreen( Rgba8 const& clearColor );
@@ -173,6 +176,8 @@ public:
 	void CopyCPUToGPU( const void* data, unsigned int size, ConstantBuffer* cbo );
 	void BindConstantBuffer( int slot, ConstantBuffer* cbo );
 
+	FbxScene* CreateOrGetFbxScene( const char* fbxSceneFilePath ,FbxManager*& fbxManager );
+
 	ID3D11Device* GetDevice();
 	Texture* GetDefaultDiffuseTexture();
 
@@ -185,6 +190,8 @@ private:
 	BitmapFont* GetBitmapFontFromFileName( char const* bitmapFontFilePathWithNoExtension );
 	BitmapFont* CreateBitmapFontFromFile( char const* bitmapFontFilePathWithNoExtension );
 	Shader* GetShaderFromFileName( char const* imageFilePath );
+	FbxScene* CreateFbxSceneFromFile( char const* fbxSceneFilePath, FbxManager*& fbxManager );
+	FbxScene* GetFbxSceneFromFile( char const* fbxSceneFilePath );
 
 	void CreateBlendStates();
 	void CreateSamplerStates();
@@ -193,9 +200,9 @@ private:
 
 public:
 	RenderConfig m_config;
+	FbxManager* m_fbxManager;
 
 protected:
-	std::vector<Shader*> m_loadedShaders;
 	Shader* m_defaultShader = nullptr;
 	Shader* m_currentShader = nullptr;
 	Texture* m_defaultDiffuseTexture = nullptr;
@@ -235,4 +242,6 @@ protected:
 private:
 	std::vector<Texture*> m_loadedTextures;
 	std::vector<BitmapFont*> m_loadedFonts;
+	std::vector<Shader*> m_loadedShaders;
+	std::vector<FbxScene*> m_loadedFbxScenes;
 };

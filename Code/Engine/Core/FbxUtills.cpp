@@ -1,4 +1,5 @@
 #include "Engine/Core/FbxUtills.hpp"
+#include "Engine/Core/Engine.hpp"
 #include "Engine/Core/StringUtils.hpp"
 #include "Engine/Core/ErrorWarningAssert.hpp"
 #include <iostream>
@@ -114,13 +115,7 @@ void PrintNode( FbxNode* node )
 //-----------------------------------------------------------------------------------------------
 void PrintFbxHierarchyToFile( FbxManager* fbxManager, std::string fbxFileName, std::string outputFile )
 {
-	//g_fbxManager = FbxManager::Create();
-	//std::string fbxFileName = "Data/Models/UAL1_Standard.fbx";
-
-	/*FbxIOSettings* fbxIOSettings = FbxIOSettings::Create( fbxManager, IOSROOT );
-	fbxManager->SetIOSettings( fbxIOSettings );*/
-
-	FbxImporter* fbxImporter = FbxImporter::Create( fbxManager, "" );
+	/*FbxImporter* fbxImporter = FbxImporter::Create( fbxManager, "" );
 	if( !(fbxImporter->Initialize( fbxFileName.c_str(), -1, fbxManager->GetIOSettings() ) ) )
 	{
 		ERROR_AND_DIE( Stringf( "Error reading fbx file: %s", fbxImporter->GetStatus().GetErrorString() ) );
@@ -130,9 +125,9 @@ void PrintFbxHierarchyToFile( FbxManager* fbxManager, std::string fbxFileName, s
 	FbxScene* scene = FbxScene::Create( fbxManager, "myScene" );
 	fbxImporter->Import( scene );
 
-	fbxImporter->Destroy();
+	fbxImporter->Destroy();*/
+	FbxScene* scene = g_engine->m_render->CreateOrGetFbxScene( fbxFileName.c_str(), fbxManager );
 
-	//textFile.open( "Data/TextFiles/fbxNodeHierarchy.txt", std::ios::out | std::ios::trunc );
 	textFile.open( outputFile, std::ios::out | std::ios::trunc );
 	if( !textFile.is_open() )
 	{
@@ -141,27 +136,42 @@ void PrintFbxHierarchyToFile( FbxManager* fbxManager, std::string fbxFileName, s
 
 	FbxNode* rootNode = scene->GetRootNode();
 	int childCount = rootNode->GetChildCount();
-	FbxMesh* mesh = nullptr;
+	//FbxMesh* mesh = nullptr;
 	for( int nodeIndex = 0; nodeIndex < childCount; nodeIndex++ )
 	{
 		FbxNode* childNode = rootNode->GetChild( nodeIndex );
 		PrintNode( childNode );
 
-		if( childNode->GetNodeAttribute()->GetAttributeType() == FbxNodeAttribute::eMesh )
+		/*if( childNode->GetNodeAttribute()->GetAttributeType() == FbxNodeAttribute::eMesh )
 		{
 			mesh = childNode->GetMesh();
-		}
+		}*/
 	}
 
-	int numControlPoints, numPolygonVertices;
+	/*int numControlPoints, numPolygonVertices;
 	if( mesh )
 	{
 		numControlPoints = mesh->GetControlPointsCount();
 		numPolygonVertices = mesh->GetPolygonVertexCount();
-	}	
+	}	*/
 
 	textFile.close();
+}
 
-	/*g_fbxManager->Destroy();
-	g_fbxManager = nullptr;*/
+//-----------------------------------------------------------------------------------------------
+std::string ConvertFbxStringToStdString( FbxString fbxString )
+{
+	std::string stdString = fbxString.Buffer();
+	std::string replacedString = "\\";
+	std::string replacingString = "/";
+
+	size_t stringPos = stdString.find( "\\" );
+	while( stringPos != std::string::npos )
+	{
+		stdString.replace( stringPos, replacedString.length(), replacingString );
+		stringPos += replacingString.length();
+		stringPos = stdString.find( replacedString, stringPos );
+	}
+
+	return stdString;
 }
