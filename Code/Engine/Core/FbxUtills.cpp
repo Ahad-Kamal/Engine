@@ -234,6 +234,7 @@ FbxModel::FbxModel( FbxMesh* mesh )
 
 	// Polygon Vertexes = Indices
 	int numPolygonVertexes = mesh->GetPolygonVertexCount();
+	// Likely not enough if the model uses quads, but this should be exact if the model is only made up of tris
 	m_indices.reserve( numPolygonVertexes );
 
 	// Number of polygons
