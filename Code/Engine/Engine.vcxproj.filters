@@ -202,6 +202,9 @@
     <ClCompile Include="Core\ObjUtils.cpp">
       <Filter>Core</Filter>
     </ClCompile>
+    <ClCompile Include="Core\FbxUtills.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Math\Vec2.hpp">
@@ -404,6 +407,9 @@
     </ClInclude>
     <ClInclude Include="..\ThirdParty\FBX\include\fbxsdk.h">
       <Filter>ThirdParty\FBX</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\FbxUtills.hpp">
+      <Filter>Core</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
