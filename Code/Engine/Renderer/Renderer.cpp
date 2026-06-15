@@ -45,6 +45,11 @@ void* m_dxgiDebugModule = nullptr;
 #undef OPAQUE
 #endif
 
+#if defined( ENGINE_FBX_ENABLED )
+#include <fbxsdk.h>
+#endif
+
+
 //-----------------------------------------------------------------------------------------------
 HGLRC m_apiRenderingContext = nullptr;
 
@@ -107,7 +112,9 @@ Renderer::~Renderer()
 void Renderer::Startup()
 {
 	DirectX11Startup();
+#if defined( ENGINE_FBX_ENABLED )
 	FbxStartup();
+#endif
 	CreateRenderingContext();
 	SetBlendMode( BlendMode::ALPHA );
 }
@@ -115,7 +122,9 @@ void Renderer::Startup()
 //-----------------------------------------------------------------------------------------------
 void Renderer::Shutdown()
 {
+#if defined( ENGINE_FBX_ENABLED )
 	FbxShutdown();
+#endif
 	DirectX11Shutdown();
 }
 
@@ -385,6 +394,7 @@ void Renderer::DirectX11Shutdown()
 #endif
 }
 
+#if defined( ENGINE_FBX_ENABLED )
 //-----------------------------------------------------------------------------------------------
 void Renderer::FbxStartup()
 {
@@ -404,6 +414,7 @@ void Renderer::FbxShutdown()
 	m_fbxManager->Destroy();
 	m_fbxManager = nullptr;
 }
+#endif
 
 //-----------------------------------------------------------------------------------------------
 void Renderer::CreateRenderingContext()
@@ -815,6 +826,7 @@ Shader* Renderer::GetShaderFromFileName( char const* imageFilePath )
 	return nullptr;
 }
 
+#if defined( ENGINE_FBX_ENABLED )
 //-----------------------------------------------------------------------------------------------
 FbxScene* Renderer::CreateOrGetFbxScene( const char* fbxSceneFilePath )
 {
@@ -860,6 +872,7 @@ FbxScene* Renderer::GetFbxSceneFromFile( char const* fbxSceneFilePath )
 
 	return nullptr;
 }
+#endif
 
 //-----------------------------------------------------------------------------------------------
 void Renderer::BindTexture( Texture* texture, int slot /*= 0*/ )

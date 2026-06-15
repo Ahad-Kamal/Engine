@@ -9,8 +9,6 @@
 #include "Engine/Math/Mat44.hpp"
 #include "Game/Framework/EngineBuildPreferences.hpp"
 #include <vector>
-#include <fbxsdk.h>
-
 
 //-----------------------------------------------------------------------------------------------
 #define DX_SAFE_RELEASE( dxObject )	\
@@ -29,6 +27,14 @@ struct Vertex;
 struct IntVec2;
 class Camera;
 class Texture;
+
+#if defined( ENGINE_FBX_ENABLED )
+namespace fbxsdk
+{
+	class FbxManager;
+	class FbxScene;
+}
+#endif
 
 //-----------------------------------------------------------------------------------------------
 struct ID3D11RasterizerState;
@@ -110,8 +116,11 @@ public:
 
 	void DirectX11Startup();
 	void DirectX11Shutdown();
+
+#if defined( ENGINE_FBX_ENABLED )
 	void FbxStartup();
 	void FbxShutdown();
+#endif
 
 	void CreateRenderingContext();
 	void ClearScreen( Rgba8 const& clearColor );
@@ -176,7 +185,9 @@ public:
 	void CopyCPUToGPU( const void* data, unsigned int size, ConstantBuffer* cbo );
 	void BindConstantBuffer( int slot, ConstantBuffer* cbo );
 
-	FbxScene* CreateOrGetFbxScene( const char* fbxSceneFilePath );
+#if defined( ENGINE_FBX_ENABLED )
+	fbxsdk::FbxScene* CreateOrGetFbxScene( const char* fbxSceneFilePath );
+#endif
 
 	ID3D11Device* GetDevice();
 	Texture* GetDefaultDiffuseTexture();
@@ -190,8 +201,11 @@ private:
 	BitmapFont* GetBitmapFontFromFileName( char const* bitmapFontFilePathWithNoExtension );
 	BitmapFont* CreateBitmapFontFromFile( char const* bitmapFontFilePathWithNoExtension );
 	Shader* GetShaderFromFileName( char const* imageFilePath );
-	FbxScene* CreateFbxSceneFromFile( char const* fbxSceneFilePath );
-	FbxScene* GetFbxSceneFromFile( char const* fbxSceneFilePath );
+
+#if defined( ENGINE_FBX_ENABLED )
+	fbxsdk::FbxScene* CreateFbxSceneFromFile( char const* fbxSceneFilePath );
+	fbxsdk::FbxScene* GetFbxSceneFromFile( char const* fbxSceneFilePath );
+#endif
 
 	void CreateBlendStates();
 	void CreateSamplerStates();
@@ -238,11 +252,16 @@ protected:
 	DepthMode m_desiredDepthMode = DepthMode::READ_WRITE_LESS_EQUAL;
 	ID3D11DepthStencilState* m_depthStencilStates[ (int) ( DepthMode::COUNT ) ];
 
-	FbxManager* m_fbxManager;
+#if defined( ENGINE_FBX_ENABLED )
+	fbxsdk::FbxManager* m_fbxManager;
+#endif
 
 private:
 	std::vector<Texture*> m_loadedTextures;
 	std::vector<BitmapFont*> m_loadedFonts;
 	std::vector<Shader*> m_loadedShaders;
-	std::vector<FbxScene*> m_loadedFbxScenes;
+
+#if defined( ENGINE_FBX_ENABLED )
+	std::vector<fbxsdk::FbxScene*> m_loadedFbxScenes;
+#endif
 };

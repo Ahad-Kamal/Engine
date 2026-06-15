@@ -7,6 +7,7 @@
 #include <iostream>
 #include <fstream>
 
+#if defined( ENGINE_FBX_ENABLED )
 
 //-----------------------------------------------------------------------------------------------
 void InitializeFbxManager( FbxManager*& fbxManager )
@@ -190,20 +191,20 @@ MeshList GetMeshesFromAScene( FbxScene* scene )
 }
 
 //-----------------------------------------------------------------------------------------------
-Vec2 ConvertFbxVector2ToVec2( FbxVector2 fbxVector2 )
+Vec2 ConvertFbxVector2ToVec2( FbxVector2* fbxVector2 )
 {
-	float x = static_cast<float>( fbxVector2[ 0 ] );
-	float y = static_cast<float>( fbxVector2[ 1 ] );
+	float x = static_cast<float>( *fbxVector2[ 0 ] );
+	float y = static_cast<float>( *fbxVector2[ 1 ] );
 	Vec2 vector2 = Vec2( x, y );
 	return vector2;
 }
 
 //-----------------------------------------------------------------------------------------------
-Vec3 ConvertFbxVector4ToVec3( FbxVector4 fbxVector4 )
+Vec3 ConvertFbxVector4ToVec3( FbxVector4* fbxVector4 )
 {
-	float x = static_cast<float>( fbxVector4[ 0 ] );
-	float y = static_cast<float>( fbxVector4[ 1 ] );
-	float z = static_cast<float>( fbxVector4[ 2 ] );
+	float x = static_cast<float>( *fbxVector4[ 0 ] );
+	float y = static_cast<float>( *fbxVector4[ 1 ] );
+	float z = static_cast<float>( *fbxVector4[ 2 ] );
 	Vec3 vector3 = Vec3( x, y, z );
 	return vector3;
 }
@@ -279,7 +280,7 @@ FbxModel::FbxModel( FbxMesh* mesh )
 
 	// Create Buffers
 	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( numControlPoints, sizeof( Vertex ) );
-	m_indexBuffer = g_engine->m_render->CreateIndexBuffer( m_indices.size() );
+	m_indexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( m_indices.size() ) );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -298,3 +299,6 @@ void FbxModel::Render() const
 	g_engine->m_render->RenderSetup();
 	g_engine->m_render->DrawVertexArray( m_vertices, m_indices, m_vertexBuffer, m_indexBuffer );
 }
+
+
+#endif

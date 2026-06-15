@@ -1,29 +1,42 @@
 #pragma once
 #include "Engine/Core/VertexUtils.hpp"
-#include <fbxsdk.h>
+#include "Game/Framework/EngineBuildPreferences.hpp"
 #include <string>
 
+#if defined( ENGINE_FBX_ENABLED )
+#include <fbxsdk.h>
 
 //-----------------------------------------------------------------------------------------------
 class VertexBuffer;
 class IndexBuffer;
 
 //-----------------------------------------------------------------------------------------------
-typedef std::vector<FbxMesh*> MeshList;
+namespace fbxsdk
+{
+	class FbxManager;
+	class FbxScene;
+	class FbxMesh;
+	class FbxString;
+	class FbxVector2;
+	class FbxVector4;
+}
+
+//-----------------------------------------------------------------------------------------------
+typedef std::vector<fbxsdk::FbxMesh*> MeshList;
 
 //-----------------------------------------------------------------------------------------------
 // Loading Utils
-void InitializeFbxManager( FbxManager*& fbxManager );
-FbxString GetAttributeTypeName( FbxNodeAttribute::EType type );
+void InitializeFbxManager( fbxsdk::FbxManager*& fbxManager );
+fbxsdk::FbxString GetAttributeTypeName( FbxNodeAttribute::EType type );
 void PrintFbxHierarchyToFile( std::string fbxFileName, std::string outputFile );
-std::string ConvertFbxStringToStdString( FbxString fbxString );
+std::string ConvertFbxStringToStdString( fbxsdk::FbxString fbxString );
 
 // Mesh Utils
 MeshList GetMeshesFromAScene( FbxScene* scene );
 
 // Struct Utils
-Vec2 ConvertFbxVector2ToVec2( FbxVector2 fbxVector2 );
-Vec3 ConvertFbxVector4ToVec3( FbxVector4 fbxVector4 );
+Vec2 ConvertFbxVector2ToVec2( FbxVector2* fbxVector2 );
+Vec3 ConvertFbxVector4ToVec3( FbxVector4* fbxVector4 );
 
 //-----------------------------------------------------------------------------------------------
 class FbxModel
@@ -42,3 +55,5 @@ private:
 	VertexBuffer* m_vertexBuffer = nullptr;
 	IndexBuffer* m_indexBuffer = nullptr;
 };
+
+#endif
