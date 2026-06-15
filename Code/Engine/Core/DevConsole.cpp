@@ -236,7 +236,7 @@ void DevConsole::RenderOpenFull( AABB2 const& bounds, BitmapFont& font, float fo
 {
 	// Draw Bounds
 	VertexList boundsVerts;
-	AddVertsForAABB2D( boundsVerts, bounds, Rgba8( 0, 0, 0, 200 ) );
+	AddVertsForAABB2D( boundsVerts, bounds, Rgba8::TRANSPARENT_BLACK );
 
 	g_engine->m_render->BindTexture( nullptr );
 	g_engine->m_render->DrawVertexArray( boundsVerts );
@@ -249,7 +249,7 @@ void DevConsole::RenderOpenFull( AABB2 const& bounds, BitmapFont& font, float fo
 	{
 		VertexList textboxVerts;
 		AABB2 textBox = AABB2( 0.f, height, bounds.m_maxs.x, height + diffInHeight );
-		AddVertsForAABB2D( textboxVerts, textBox, Rgba8::TRANSPARENT_BLACK );
+		AddVertsForAABB2D( textboxVerts, textBox, Rgba8( 0, 0, 0, 0 ) );
 
 		VertexList textInTextboxVerts;
 		font.AddVertsForTextInBox2D( textInTextboxVerts, m_lines[ line.lineIndex ].m_text, textBox, 25.f,  m_lines[ line.lineIndex ].m_color, fontAspect, Vec2( 0.f, 0.f ) );
