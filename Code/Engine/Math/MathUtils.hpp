@@ -137,6 +137,7 @@ Vec3  CrossProduct3D( Vec3 const& a, Vec3 const& b );
 // Clamp and Lerp
 float Interpolate( float start, float end, float fractionTowardsEnd );
 Vec2  Interpolate( Vec2 startPoint, Vec2 endPoint, float fractionTowardsEnd );
+Vec3  Interpolate( Vec3 startPoint, Vec3 endPoint, float fractionTowardsEnd );
 float GetFractionWithinRange( float value, float rangeStart, float rangeEnd );
 float RangeMap( float inValue, float inStart, float inEnd, float outStart, float outEnd );
 float RangeMapClamped( float inValue, float inStart, float inEnd, float outStart, float outEnd );
