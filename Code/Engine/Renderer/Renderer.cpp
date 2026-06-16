@@ -844,10 +844,18 @@ FbxScene* Renderer::CreateOrGetFbxScene( const char* fbxSceneFilePath )
 //-----------------------------------------------------------------------------------------------
 FbxScene* Renderer::CreateFbxSceneFromFile( char const* fbxSceneFilePath )
 {
+	// Create Importer
 	FbxImporter* fbxImporter = FbxImporter::Create( m_fbxManager, "" );
+	// Read in file
 	if( !( fbxImporter->Initialize( fbxSceneFilePath, -1, m_fbxManager->GetIOSettings() ) ) )
 	{
 		ERROR_AND_DIE( Stringf( "Error reading fbx file: %s", fbxImporter->GetStatus().GetErrorString() ) );
+	}
+	// Detect file type
+	int fileFormat;
+	if( !( m_fbxManager->GetIOPluginRegistry()->DetectReaderFileFormat( fbxSceneFilePath, fileFormat ) ) )
+	{
+		ERROR_AND_DIE( Stringf( "Error detecting fbx file type: %s", fbxImporter->GetStatus().GetErrorString() ) );
 	}
 
 	FbxScene* scene = FbxScene::Create( m_fbxManager, "myScene" );

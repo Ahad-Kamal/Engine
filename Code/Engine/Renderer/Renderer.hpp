@@ -117,11 +117,6 @@ public:
 	void DirectX11Startup();
 	void DirectX11Shutdown();
 
-#if defined( ENGINE_FBX_ENABLED )
-	void FbxStartup();
-	void FbxShutdown();
-#endif
-
 	void CreateRenderingContext();
 	void ClearScreen( Rgba8 const& clearColor );
 	void BeginCamera( Camera const& camera );
@@ -185,10 +180,6 @@ public:
 	void CopyCPUToGPU( const void* data, unsigned int size, ConstantBuffer* cbo );
 	void BindConstantBuffer( int slot, ConstantBuffer* cbo );
 
-#if defined( ENGINE_FBX_ENABLED )
-	fbxsdk::FbxScene* CreateOrGetFbxScene( const char* fbxSceneFilePath );
-#endif
-
 	ID3D11Device* GetDevice();
 	Texture* GetDefaultDiffuseTexture();
 
@@ -202,15 +193,22 @@ private:
 	BitmapFont* CreateBitmapFontFromFile( char const* bitmapFontFilePathWithNoExtension );
 	Shader* GetShaderFromFileName( char const* imageFilePath );
 
-#if defined( ENGINE_FBX_ENABLED )
-	fbxsdk::FbxScene* CreateFbxSceneFromFile( char const* fbxSceneFilePath );
-	fbxsdk::FbxScene* GetFbxSceneFromFile( char const* fbxSceneFilePath );
-#endif
-
 	void CreateBlendStates();
 	void CreateSamplerStates();
 	void CreateRasterizerStates();
 	void CreateDepthStencilStates();
+
+#if defined( ENGINE_FBX_ENABLED )
+public:
+	fbxsdk::FbxScene* CreateOrGetFbxScene( const char* fbxSceneFilePath );
+
+private:
+	void FbxStartup();
+	void FbxShutdown();
+
+	fbxsdk::FbxScene* CreateFbxSceneFromFile( char const* fbxSceneFilePath );
+	fbxsdk::FbxScene* GetFbxSceneFromFile( char const* fbxSceneFilePath );
+#endif
 
 public:
 	RenderConfig m_config;

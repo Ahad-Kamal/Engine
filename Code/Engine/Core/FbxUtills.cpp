@@ -4,6 +4,7 @@
 #include "Engine/Core/ErrorWarningAssert.hpp"
 #include "Engine/Renderer/VertexBuffer.hpp"
 #include "Engine/Renderer/IndexBuffer.hpp"
+#include "Engine/Math/Vec3.hpp"
 #include <iostream>
 #include <fstream>
 
@@ -54,14 +55,14 @@ FbxString GetAttributeTypeName( FbxNodeAttribute::EType type )
 
 //-----------------------------------------------------------------------------------------------
 int numTabs = 0;
-std::ofstream textFile;
+std::ofstream g_textFile;
 
 //-----------------------------------------------------------------------------------------------
 void PrintTabs()
 {
 	for( int i = 0; i < numTabs; i++ )
 	{
-		textFile << "\t";
+		g_textFile << "\t";
 	}
 }
 
@@ -78,7 +79,7 @@ void PrintAttribute( FbxNodeAttribute* attribute )
 	PrintTabs();
 
 	std::string attributeInto = Stringf( "<attribute type='%s' name='%s'/>\n", typeName.Buffer(), attrName.Buffer() );
-	textFile << attributeInto;
+	g_textFile << attributeInto;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -97,7 +98,7 @@ void PrintNode( FbxNode* node )
 		rotation[ 0 ], rotation[ 1 ], rotation[ 2 ],
 		scaling[ 0 ], scaling[ 1 ], scaling[ 2 ]
 	);
-	textFile << transformString;
+	g_textFile << transformString;
 	numTabs++;
 
 	for( int attributeIndex = 0; attributeIndex < node->GetNodeAttributeCount(); attributeIndex++ )
@@ -112,7 +113,7 @@ void PrintNode( FbxNode* node )
 
 	numTabs--;
 	PrintTabs();
-	textFile << "</node>\n";
+	g_textFile << "</node>\n";
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -120,8 +121,8 @@ void PrintFbxHierarchyToFile( std::string fbxFileName, std::string outputFile )
 {
 	FbxScene* scene = g_engine->m_render->CreateOrGetFbxScene( fbxFileName.c_str() );
 
-	textFile.open( outputFile, std::ios::out | std::ios::trunc );
-	if( !textFile.is_open() )
+	g_textFile.open( outputFile, std::ios::out | std::ios::trunc );
+	if( !g_textFile.is_open() )
 	{
 	ERROR_AND_DIE( "Error opening text file" );
 	}
@@ -147,7 +148,7 @@ void PrintFbxHierarchyToFile( std::string fbxFileName, std::string outputFile )
 		numPolygonVertices = mesh->GetPolygonVertexCount();
 	}	*/
 
-	textFile.close();
+	g_textFile.close();
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -167,6 +168,84 @@ std::string ConvertFbxStringToStdString( FbxString fbxString )
 
 	return stdString;
 }
+
+//-----------------------------------------------------------------------------------------------
+FbxModel* ImportModelDataFromFile( std::string inputFilePath )
+{
+	Strings inputString = SplitStringOnDelimiter( inputFilePath, '.' );
+	if( inputString.size() < 2 )
+	{
+		ERROR_AND_DIE( "Import model error: File is not of type '.model' " );
+	}
+	if( inputString[ 1 ] != "model" )
+	{
+		ERROR_AND_DIE( "Import model error: File is not of type '.model' " );
+	}
+
+	VertexList vertices;
+	IndexList indices;
+
+	std::ifstream inputFile( inputFilePath );
+	if( !( inputFile.is_open() ) )
+	{
+		ERROR_AND_DIE( "Import model error: Could not open file " + inputFilePath );
+	}
+
+	std::string line;
+	while( std::getline( inputFile, line ) )
+	{
+		Strings currentLine = SplitStringOnDelimiter( line, ' ' );
+		if( currentLine.size() < 2 )
+		{
+			continue;
+		}
+
+		if( currentLine[ 0 ] == "POSITION:" )
+		{
+			Strings posValues = SplitStringOnDelimiter( currentLine[ 1 ], ',' );
+			Vec3 position = Vec3( stof( posValues[ 0 ] ), stof( posValues[ 1 ] ), stof( posValues[ 2 ] ) );
+			Vertex newVertex;
+			newVertex.m_position = position;
+			vertices.push_back( newVertex );
+		}
+
+		if( currentLine[ 0 ] == "INDEX:" )
+		{
+			int index = stoi( currentLine[ 1 ] );
+			indices.push_back( index );
+		}
+	}
+
+	return new FbxModel( vertices, indices );
+}
+
+//-----------------------------------------------------------------------------------------------
+void ExportModelDataToFile( FbxModel* model, std::string outputFile )
+{
+	g_textFile.open( outputFile, std::ios::out | std::ios::trunc );
+
+	g_textFile << "VERTICES" << std::endl;
+	for( unsigned int i = 0; i < model->m_vertices.size(); i++ )
+	{
+		Vec3 vertPos = model->m_vertices[ i ].m_position;
+		std::string vertString = Stringf( "POSITION: %f,%f,%f", vertPos.x, vertPos.y, vertPos.z );
+		g_textFile << vertString << std::endl;
+	}
+
+	g_textFile << "INDICIES" << std::endl;
+	for( unsigned int i = 0; i < model->m_indices.size(); i++ )
+	{
+		int index = model->m_indices[ i ];
+		std::string indexString = Stringf( "INDEX: %d", index );
+		g_textFile << indexString << std::endl;
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+//void ConvertASCIIFileToBinary( FbxScene* scene )
+//{
+//	
+//}
 
 //-----------------------------------------------------------------------------------------------
 MeshList GetMeshesFromAScene( FbxScene* scene )
@@ -284,6 +363,16 @@ FbxModel::FbxModel( FbxMesh* mesh )
 }
 
 //-----------------------------------------------------------------------------------------------
+FbxModel::FbxModel( VertexList const& vertices, IndexList const& indices )
+	: m_vertices( vertices )
+	, m_indices( indices )
+{
+	// Create Buffers
+	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( vertices.size() ), sizeof( Vertex ) );
+	m_indexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( m_indices.size() ) );
+}
+
+//-----------------------------------------------------------------------------------------------
 FbxModel::~FbxModel()
 {
 	delete m_vertexBuffer;
@@ -299,6 +388,5 @@ void FbxModel::Render() const
 	g_engine->m_render->RenderSetup();
 	g_engine->m_render->DrawVertexArray( m_vertices, m_indices, m_vertexBuffer, m_indexBuffer );
 }
-
 
 #endif
