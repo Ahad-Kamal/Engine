@@ -843,6 +843,12 @@ FbxModel* Renderer::CreateOrGetFbxModel( const char* fbxModelName )
 }
 
 //-----------------------------------------------------------------------------------------------
+fbxsdk::FbxManager* Renderer::GetFbxManager()
+{
+	return m_fbxManager;
+}
+
+//-----------------------------------------------------------------------------------------------
 FbxScene* Renderer::CreateFbxSceneFromFile( char const* fbxSceneFilePath )
 {
 	// Create Importer
@@ -852,14 +858,14 @@ FbxScene* Renderer::CreateFbxSceneFromFile( char const* fbxSceneFilePath )
 	{
 		ERROR_AND_DIE( Stringf( "Error reading fbx file: %s", fbxImporter->GetStatus().GetErrorString() ) );
 	}
-	// Detect file type
-	int fileFormat;
-	if( !( m_fbxManager->GetIOPluginRegistry()->DetectReaderFileFormat( fbxSceneFilePath, fileFormat ) ) )
-	{
-		ERROR_AND_DIE( Stringf( "Error detecting fbx file type: %s", fbxImporter->GetStatus().GetErrorString() ) );
-	}
+	//// Detect file type
+	//int fileFormat;
+	//if( !( m_fbxManager->GetIOPluginRegistry()->DetectReaderFileFormat( fbxSceneFilePath, fileFormat ) ) )
+	//{
+	//	ERROR_AND_DIE( Stringf( "Error detecting fbx file type: %s", fbxImporter->GetStatus().GetErrorString() ) );
+	//}
 
-	FbxScene* scene = FbxScene::Create( m_fbxManager, "myScene" );
+	FbxScene* scene = FbxScene::Create( m_fbxManager, fbxSceneFilePath );
 	fbxImporter->Import( scene );
 	fbxImporter->Destroy();
 

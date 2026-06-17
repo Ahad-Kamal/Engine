@@ -170,7 +170,54 @@ std::string ConvertFbxStringToStdString( FbxString fbxString )
 }
 
 //-----------------------------------------------------------------------------------------------
-FbxModel* ImportModelDataFromFile( std::string inputFilePath )
+void ConvertASCIIFileToBinary( const char* asciiFilePath )
+{
+	FbxScene* scene = g_engine->m_render->CreateOrGetFbxScene( asciiFilePath );
+	
+	FbxManager* fbxManager = g_engine->m_render->GetFbxManager();
+	FbxExporter* fbxExporter = FbxExporter::Create( fbxManager, "" );
+
+	int fileFormat = fbxManager->GetIOPluginRegistry()->GetNativeWriterFormat();
+	if( !( fbxExporter->Initialize( asciiFilePath, fileFormat, fbxManager->GetIOSettings() ) ) )
+	{
+		ERROR_AND_DIE( Stringf( "Error exporting ascii fbx file to binary: %s", fbxExporter->GetStatus().GetErrorString() ) );
+	}
+
+	fbxExporter->Export( scene );
+	fbxExporter->Destroy();
+}
+
+//-----------------------------------------------------------------------------------------------
+void ConvertBinaryFileToASCII( const char* binaryFilePath )
+{
+	FbxScene* scene = g_engine->m_render->CreateOrGetFbxScene( binaryFilePath );
+
+	FbxManager* fbxManager = g_engine->m_render->GetFbxManager();
+	FbxExporter* fbxExporter = FbxExporter::Create( fbxManager, "" );
+
+	FbxIOPluginRegistry* registry = fbxManager->GetIOPluginRegistry();
+	int writerFormatCount = registry->GetWriterFormatCount();
+	int fileFormat = -1;
+	for( int i = 0; i < writerFormatCount; ++i )
+	{
+		std::string format = registry->GetWriterFormatDescription( i );
+		if( format == "FBX ascii (*.fbx)" )
+		{
+			fileFormat = i;
+		}
+	}
+
+	if( !( fbxExporter->Initialize( binaryFilePath, fileFormat, fbxManager->GetIOSettings() ) ) )
+	{
+		ERROR_AND_DIE( Stringf( "Error exporting binary fbx file to ascii: %s", fbxExporter->GetStatus().GetErrorString() ) );
+	}
+
+	fbxExporter->Export( scene );
+	fbxExporter->Destroy();
+}
+
+//-----------------------------------------------------------------------------------------------
+FbxModel* ImportModelDataFromFile( std::string const& inputFilePath )
 {
 	Strings inputString = SplitStringOnDelimiter( inputFilePath, '.' );
 	if( inputString.size() < 2 )
@@ -260,7 +307,7 @@ MeshList GetMeshesFromAScene( FbxScene* scene )
 		FbxNode* childNode = rootNode->GetChild( nodeIndex );
 		PrintNode( childNode );
 
-		if( childNode->GetNodeAttribute()->GetAttributeType() == FbxNodeAttribute::eMesh )
+		if( childNode->GetNodeAttribute() && childNode->GetNodeAttribute()->GetAttributeType() == FbxNodeAttribute::eMesh )
 		{
 			FbxMesh* mesh = childNode->GetMesh();
 			meshes.push_back( mesh );
@@ -388,6 +435,10 @@ FbxModel::~FbxModel()
 //-----------------------------------------------------------------------------------------------
 void FbxModel::Render() const
 {
+	if( !this )
+	{
+		return;
+	}
 	g_engine->m_render->RenderSetup();
 	g_engine->m_render->DrawVertexArray( m_vertices, m_indices, m_vertexBuffer, m_indexBuffer );
 }

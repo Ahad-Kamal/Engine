@@ -51,7 +51,9 @@ void InitializeFbxManager( fbxsdk::FbxManager*& fbxManager );
 fbxsdk::FbxString GetAttributeTypeName( FbxNodeAttribute::EType type );
 void PrintFbxHierarchyToFile( std::string fbxFileName, std::string outputFile );
 std::string ConvertFbxStringToStdString( fbxsdk::FbxString fbxString );
-FbxModel* ImportModelDataFromFile( std::string inputFilePath );
+void ConvertASCIIFileToBinary( const char* asciiFilePath );
+void ConvertBinaryFileToASCII( const char* binaryFilePath );
+FbxModel* ImportModelDataFromFile( std::string const& inputFilePath );
 
 // Output Utils
 void ExportModelDataToFile( FbxModel* model, std::string outputFile );

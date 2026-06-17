@@ -190,6 +190,7 @@ private:
 public:
 	fbxsdk::FbxScene* CreateOrGetFbxScene( const char* fbxSceneFilePath );
 	FbxModel* CreateOrGetFbxModel( const char* fbxModelName );
+	fbxsdk::FbxManager* GetFbxManager();
 
 private:
 	void FbxStartup();
@@ -240,15 +241,14 @@ protected:
 	DepthMode m_desiredDepthMode = DepthMode::READ_WRITE_LESS_EQUAL;
 	ID3D11DepthStencilState* m_depthStencilStates[ (int) ( DepthMode::COUNT ) ];
 
-#if defined( ENGINE_FBX_ENABLED )
-	fbxsdk::FbxManager* m_fbxManager;
-
 private:
+#if defined( ENGINE_FBX_ENABLED )
+
+	fbxsdk::FbxManager* m_fbxManager;
 	std::vector<fbxsdk::FbxScene*> m_loadedFbxScenes;
-	//std::vector<FbxModel*> m_loadedFbxModels;
+
 #endif
 
-private:
 	std::vector<Texture*> m_loadedTextures;
 	std::vector<BitmapFont*> m_loadedFonts;
 	std::vector<Shader*> m_loadedShaders;
