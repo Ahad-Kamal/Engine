@@ -188,7 +188,8 @@ FbxModel* ImportModelDataFromFile( std::string inputFilePath )
 	std::ifstream inputFile( inputFilePath );
 	if( !( inputFile.is_open() ) )
 	{
-		ERROR_AND_DIE( "Import model error: Could not open file " + inputFilePath );
+		//ERROR_AND_DIE( "Import model error: Could not open file " + inputFilePath );
+		return nullptr;
 	}
 
 	std::string line;
@@ -216,7 +217,7 @@ FbxModel* ImportModelDataFromFile( std::string inputFilePath )
 		}
 	}
 
-	return new FbxModel( vertices, indices );
+	return new FbxModel( vertices, indices, inputFilePath );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -292,7 +293,8 @@ Vec3 ConvertFbxVector4ToVec3( FbxVector4* fbxVector4 )
 
 //------------------------------------------FbxModel---------------------------------------------
 //-----------------------------------------------------------------------------------------------
-FbxModel::FbxModel( FbxMesh* mesh )
+FbxModel::FbxModel( FbxMesh* mesh, std::string name )
+	: m_name( name )
 {
 	// Control Points = Vertices
 	int numControlPoints = mesh->GetControlPointsCount();
@@ -363,9 +365,10 @@ FbxModel::FbxModel( FbxMesh* mesh )
 }
 
 //-----------------------------------------------------------------------------------------------
-FbxModel::FbxModel( VertexList const& vertices, IndexList const& indices )
+FbxModel::FbxModel( VertexList const& vertices, IndexList const& indices, std::string name )
 	: m_vertices( vertices )
 	, m_indices( indices )
+	, m_name( name )
 {
 	// Create Buffers
 	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( vertices.size() ), sizeof( Vertex ) );

@@ -46,6 +46,7 @@ void* m_dxgiDebugModule = nullptr;
 #endif
 
 #if defined( ENGINE_FBX_ENABLED )
+#include "Engine/Core/FbxUtills.hpp"
 #include <fbxsdk.h>
 #endif
 
@@ -829,6 +830,19 @@ FbxScene* Renderer::CreateOrGetFbxScene( const char* fbxSceneFilePath )
 }
 
 //-----------------------------------------------------------------------------------------------
+FbxModel* Renderer::CreateOrGetFbxModel( const char* fbxModelName )
+{
+	FbxModel* existingModel = GetFbxModelFromFile( fbxModelName );
+	if( existingModel )
+	{
+		return existingModel;
+	}
+
+	FbxModel* newModel = CreateFbxModelFromFile( fbxModelName );
+	return newModel;
+}
+
+//-----------------------------------------------------------------------------------------------
 FbxScene* Renderer::CreateFbxSceneFromFile( char const* fbxSceneFilePath )
 {
 	// Create Importer
@@ -867,6 +881,59 @@ FbxScene* Renderer::GetFbxSceneFromFile( char const* fbxSceneFilePath )
 
 	return nullptr;
 }
+
+//-----------------------------------------------------------------------------------------------
+FbxModel* Renderer::CreateFbxModelFromFile( std::string const& fbxModelName )
+{
+	FbxScene* scene = g_engine->m_render->CreateOrGetFbxScene( fbxModelName.c_str() );
+	MeshList meshes = GetMeshesFromAScene( scene );
+	FbxModel* newModel;
+	if( meshes[ 0 ] )
+	{
+		newModel = new FbxModel( meshes[ 0 ], fbxModelName );
+	}
+	else
+	{
+		return nullptr;
+	}
+
+	std::string fbxModelString = fbxModelName;
+	std::string replacedString = "Models";
+	std::string replacingString = "TextFiles";
+
+	size_t wordPosition = fbxModelString.find( replacedString );
+	fbxModelString.replace( wordPosition, replacedString.size(), replacingString );
+
+	replacedString = ".fbx";
+	replacingString = ".model";
+
+	wordPosition = fbxModelString.find( replacedString );
+	fbxModelString.replace( wordPosition, replacedString.size(), replacingString );
+
+	ExportModelDataToFile( newModel, fbxModelString );
+
+	return newModel;
+}
+
+//-----------------------------------------------------------------------------------------------
+FbxModel* Renderer::GetFbxModelFromFile( std::string const& fbxModelName )
+{
+	std::string fbxModelString = fbxModelName;
+	std::string replacedString = "Models";
+	std::string replacingString = "TextFiles";
+
+	size_t wordPosition = fbxModelString.find( replacedString );
+	fbxModelString.replace( wordPosition, replacedString.size(), replacingString );
+
+	replacedString = ".fbx";
+	replacingString = ".model";
+
+	wordPosition = fbxModelString.find( replacedString );
+	fbxModelString.replace( wordPosition, replacedString.size(), replacingString );
+
+	return ImportModelDataFromFile( fbxModelString );
+}
+
 #endif
 
 //-----------------------------------------------------------------------------------------------

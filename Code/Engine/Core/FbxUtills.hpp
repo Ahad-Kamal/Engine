@@ -28,14 +28,15 @@ typedef std::vector<fbxsdk::FbxMesh*> MeshList;
 class FbxModel
 {
 public:
-	FbxModel( FbxMesh* mesh );
-	FbxModel( VertexList const& vertices, IndexList const& indices );
+	FbxModel( FbxMesh* mesh, std::string name );
+	FbxModel( VertexList const& vertices, IndexList const& indices, std::string name );
 	~FbxModel();
 
 	void Render() const;
 
-
 public:
+	std::string m_name;
+
 	VertexList m_vertices;
 	IndexList m_indices;
 

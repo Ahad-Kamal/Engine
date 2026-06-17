@@ -34,6 +34,7 @@ namespace fbxsdk
 	class FbxManager;
 	class FbxScene;
 }
+class FbxModel;
 #endif
 
 //-----------------------------------------------------------------------------------------------
@@ -188,6 +189,7 @@ private:
 #if defined( ENGINE_FBX_ENABLED )
 public:
 	fbxsdk::FbxScene* CreateOrGetFbxScene( const char* fbxSceneFilePath );
+	FbxModel* CreateOrGetFbxModel( const char* fbxModelName );
 
 private:
 	void FbxStartup();
@@ -195,6 +197,8 @@ private:
 
 	fbxsdk::FbxScene* CreateFbxSceneFromFile( char const* fbxSceneFilePath );
 	fbxsdk::FbxScene* GetFbxSceneFromFile( char const* fbxSceneFilePath );
+	FbxModel* CreateFbxModelFromFile( std::string const& fbxModelName );
+	FbxModel* GetFbxModelFromFile( std::string const& fbxModelName );
 #endif
 
 public:
@@ -238,6 +242,10 @@ protected:
 
 #if defined( ENGINE_FBX_ENABLED )
 	fbxsdk::FbxManager* m_fbxManager;
+
+private:
+	std::vector<fbxsdk::FbxScene*> m_loadedFbxScenes;
+	//std::vector<FbxModel*> m_loadedFbxModels;
 #endif
 
 private:
@@ -245,7 +253,4 @@ private:
 	std::vector<BitmapFont*> m_loadedFonts;
 	std::vector<Shader*> m_loadedShaders;
 
-#if defined( ENGINE_FBX_ENABLED )
-	std::vector<fbxsdk::FbxScene*> m_loadedFbxScenes;
-#endif
 };
