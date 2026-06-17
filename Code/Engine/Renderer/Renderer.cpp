@@ -86,16 +86,6 @@ struct ModelConstants
 static const int k_modelConstantsSlot = 3;
 
 //-----------------------------------------------------------------------------------------------
-struct LightConstants
-{
-	float SunDirection[ 3 ];
-	float SunIntensity;
-	float AmbientIntensity;
-	float EMPTY_PADDING[ 3 ];
-};
-static const int k_lightConstantSlot = 8;
-
-//-----------------------------------------------------------------------------------------------
 Renderer::Renderer( RenderConfig const& config )
 	: m_config( config )
 {
@@ -237,7 +227,6 @@ void Renderer::DirectX11Startup()
 
 	// Create Constant Buffers
 	m_perFrameCBO = CreateConstantBuffer( sizeof( PerFrameConstants ) );
-	m_lightCBO = CreateConstantBuffer( sizeof( LightConstants ) );
 	m_cameraCBO = CreateConstantBuffer( sizeof( CameraConstants ) );
 	m_modelCBO = CreateConstantBuffer( sizeof( ModelConstants ) );
 
@@ -336,8 +325,6 @@ void Renderer::DirectX11Shutdown()
 
 	delete m_perFrameCBO;
 	m_perFrameCBO = nullptr;
-	delete m_lightCBO;
-	m_lightCBO = nullptr;
 	delete m_cameraCBO;
 	m_cameraCBO = nullptr;
 	delete m_modelCBO;
@@ -521,20 +508,20 @@ void Renderer::EndCamera( [[maybe_unused]] Camera const& camera )
 }
 
 //-----------------------------------------------------------------------------------------------
-void Renderer::RenderSetup( Texture* texture /*= nullptr*/, BlendMode blendMode /*= BlendMode::OPAQUE*/, Mat44 const& modelToWorld /*= Mat44()*/, Rgba8 const& color /*= Rgba8::WHITE */, LightSettings const& lightConstants /*= LightSettings()*/ )
+void Renderer::RenderSetup( Texture* texture /*= nullptr*/, BlendMode blendMode /*= BlendMode::OPAQUE*/, Mat44 const& modelToWorld /*= Mat44()*/, Rgba8 const& color /*= Rgba8::WHITE */ )
 {
  	SetModelConstants( modelToWorld, color );
-	SetLightConstants( lightConstants.m_sunDirection, lightConstants.m_sunIntensity, lightConstants.m_ambientIntensity );
+	//SetLightConstants( lightConstants.m_sunDirection, lightConstants.m_sunIntensity, lightConstants.m_ambientIntensity );
 	SetBlendMode( blendMode );
 	SetBlendStateIfChanged();
 	BindTexture( texture );
 }
 
 //-----------------------------------------------------------------------------------------------
-void Renderer::RenderSetup( Texture* diffuseTexture, Texture* normalTexture, BlendMode blendMode /*= BlendMode::OPAQUE*/, Mat44 const& modelToWorld /*= Mat44()*/, Rgba8 const& color /*= Rgba8::WHITE*/, LightSettings const& lightConstants /*= LightSettings() */ )
+void Renderer::RenderSetup( Texture* diffuseTexture, Texture* normalTexture, BlendMode blendMode /*= BlendMode::OPAQUE*/, Mat44 const& modelToWorld /*= Mat44()*/, Rgba8 const& color /*= Rgba8::WHITE*/ )
 {
 	SetModelConstants( modelToWorld, color );
-	SetLightConstants( lightConstants.m_sunDirection, lightConstants.m_sunIntensity, lightConstants.m_ambientIntensity );
+	//SetLightConstants( lightConstants.m_sunDirection, lightConstants.m_sunIntensity, lightConstants.m_ambientIntensity );
 	SetBlendMode( blendMode );
 	SetBlendStateIfChanged();
 	BindTexture( diffuseTexture, 0 );
@@ -963,19 +950,6 @@ void Renderer::SetPerFrameConstants( int debugID )
 	perFramConstants.DebugID = debugID;
 	CopyCPUToGPU( &perFramConstants, sizeof( PerFrameConstants ), m_perFrameCBO );
 	BindConstantBuffer( k_perFrameConstantSlot, m_perFrameCBO );
-}
-
-//-----------------------------------------------------------------------------------------------
-void Renderer::SetLightConstants( const Vec3& sunDirection, float sunIntensity, float ambientIntensity )
-{
-	LightConstants lightConstants;
-	lightConstants.SunDirection[ 0 ] = sunDirection.x;
-	lightConstants.SunDirection[ 1 ] = sunDirection.y;
-	lightConstants.SunDirection[ 2 ] = sunDirection.z;
-	lightConstants.SunIntensity = sunIntensity;
-	lightConstants.AmbientIntensity = ambientIntensity;
-	CopyCPUToGPU( &lightConstants, sizeof( LightConstants ), m_lightCBO );
-	BindConstantBuffer( k_lightConstantSlot, m_lightCBO );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -1535,12 +1509,4 @@ void Renderer::CreateDepthStencilStates()
 	{
 		ERROR_AND_DIE( "CreateDepthStencilState for DepthMode::READ_ONLY_LESS_EQUAL failed." );
 	}
-}
-
-//-----------------------------------------------------------------------------------------------
-LightSettings::LightSettings( Vec3 sunDirection, float sunIntensity, float ambientIntesity )
-	: m_sunDirection( sunDirection )
-	, m_sunIntensity( sunIntensity )
-	, m_ambientIntensity( ambientIntesity )
-{
 }

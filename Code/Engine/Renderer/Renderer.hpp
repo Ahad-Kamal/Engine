@@ -55,17 +55,6 @@ struct RenderConfig
 };
 
 //-----------------------------------------------------------------------------------------------
-struct LightSettings
-{
-	LightSettings() = default;
-	LightSettings( Vec3 sunDirection, float sunIntensity, float ambientIntesity );
-
-	Vec3 m_sunDirection = Vec3();
-	float m_sunIntensity = 0.f;
-	float m_ambientIntensity = 1.f;
-};
-
-//-----------------------------------------------------------------------------------------------
 #undef OPAQUE
 enum class BlendMode
 {
@@ -123,10 +112,8 @@ public:
 	void BeginCamera( Camera const& camera, Vec2 topLeft, float width, float height );
 	void EndCamera( Camera const& camera );
 
-	void RenderSetup( Texture* texture = nullptr, BlendMode blendMode = BlendMode::OPAQUE, Mat44 const& modelToWorld = Mat44(), Rgba8 const& color = Rgba8::WHITE,
-					LightSettings const& lightConstants = LightSettings() );
-	void RenderSetup( Texture* diffuseTexture, Texture* normalTexture, BlendMode blendMode = BlendMode::OPAQUE, Mat44 const& modelToWorld = Mat44(), 
-					Rgba8 const& color = Rgba8::WHITE, LightSettings const& lightConstants = LightSettings() );
+	void RenderSetup( Texture* texture = nullptr, BlendMode blendMode = BlendMode::OPAQUE, Mat44 const& modelToWorld = Mat44(), Rgba8 const& color = Rgba8::WHITE );
+	void RenderSetup( Texture* diffuseTexture, Texture* normalTexture, BlendMode blendMode = BlendMode::OPAQUE, Mat44 const& modelToWorld = Mat44(), Rgba8 const& color = Rgba8::WHITE );
 
 	void DrawVertexArray( int numVertexes, Vertex const* vertexes );	
 	void DrawVertexArray( std::vector<Vertex> const& verts );
@@ -150,7 +137,7 @@ public:
 	void SetSamplerMode( SamplerMode samplerMode );
 	void SetSamplerStateIfChanged();
 	void SetPerFrameConstants( int debugID );
-	void SetLightConstants( const Vec3& sunDirection, float sunIntensity, float ambientIntensity );
+
 	void SetModelConstants( const Mat44& modelToWorldTransform = Mat44(), const Rgba8& modelColor = Rgba8::WHITE );
 	void SetRasterizerState( RasterizerMode rasterizerMode );
 	void SetRasterizerStateIfChanged();
@@ -222,7 +209,6 @@ protected:
 	IndexBuffer* m_immediateIBO = nullptr;
 
 	ConstantBuffer* m_perFrameCBO = nullptr;
-	ConstantBuffer* m_lightCBO = nullptr;
 	ConstantBuffer* m_cameraCBO = nullptr;
 	ConstantBuffer* m_modelCBO = nullptr;
 
