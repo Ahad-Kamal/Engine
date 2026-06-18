@@ -347,6 +347,12 @@ FbxModel::FbxModel( FbxMesh* mesh, std::string name )
 	int numControlPoints = mesh->GetControlPointsCount();
 	m_vertices.reserve( numControlPoints );
 
+	FbxGeometryElementMaterial* material = mesh->GetElementMaterial();
+	
+
+	/*FbxLayerElementArrayTemplate<FbxVector2>* uvs = nullptr;
+	mesh->GetTextureUV( &uvs );*/
+
 	FbxVector4* controlPoints = mesh->GetControlPoints();
 	for( int controlPointIndex = 0; controlPointIndex < numControlPoints; controlPointIndex++ )
 	{
@@ -356,6 +362,8 @@ FbxModel::FbxModel( FbxMesh* mesh, std::string name )
 		float z = static_cast<float>( controlPoint[ 2 ] );
 		Vec3 pos = Vec3( x, y, z );
 		
+		//FbxVector2 coord = uvs->GetAt( controlPointIndex );
+
 		Vertex vert;
 		vert.m_position = pos;
 		m_vertices.push_back( vert );
