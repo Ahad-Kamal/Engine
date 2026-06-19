@@ -249,10 +249,13 @@ void Renderer::DirectX11Startup()
 	m_defaultDiffuseTexture = CreateTextureFromImage( defaultDiffuseImage, defaultDiffuseImage.GetImageFilePath().c_str() );
 	Image defaultNormalImage = Image( IntVec2( 2, 2 ), Rgba8::NORMAL );
 	m_defaultNormalTexture = CreateTextureFromImage( defaultNormalImage, defaultNormalImage.GetImageFilePath().c_str() );
+	Image defaultSpecGlossEmitImage = Image( IntVec2( 2, 2 ), Rgba8::BLACK );
+	m_defaultSpecGlossEmitTexture = CreateTextureFromImage( defaultSpecGlossEmitImage, defaultSpecGlossEmitImage.GetImageFilePath().c_str() );
 
 	// Bind default texture
 	BindTexture( nullptr, 0 );
 	BindTexture( nullptr, 1 );
+	BindTexture( nullptr, 2 );
 
 	// Create Sampler Modes
 	CreateSamplerStates();
@@ -310,9 +313,10 @@ void Renderer::DirectX11Shutdown()
 
 	delete m_defaultDiffuseTexture;
 	m_defaultDiffuseTexture = nullptr;
-
 	delete m_defaultNormalTexture;
 	m_defaultNormalTexture = nullptr;
+	delete m_defaultSpecGlossEmitTexture;
+	m_defaultSpecGlossEmitTexture = nullptr;
 
 	for( int mode = 0; mode < (int)RasterizerMode::COUNT; mode++ )
 	{
@@ -967,7 +971,19 @@ void Renderer::BindTexture( Texture* texture, int slot /*= 0*/ )
 		{
 			m_deviceContext->PSSetShaderResources( 1, 1, &m_defaultNormalTexture->m_shaderResourceView );
 		}
+		else if( slot == 2 )
+		{
+			m_deviceContext->PSSetShaderResources( 2, 1, &m_defaultSpecGlossEmitTexture->m_shaderResourceView );
+		}
 	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::BindDefaultTextureToAll()
+{
+	m_deviceContext->PSSetShaderResources( 0, 1, &m_defaultDiffuseTexture->m_shaderResourceView );
+	m_deviceContext->PSSetShaderResources( 1, 1, &m_defaultNormalTexture->m_shaderResourceView );
+	m_deviceContext->PSSetShaderResources( 2, 1, &m_defaultSpecGlossEmitTexture->m_shaderResourceView );
 }
 
 //-----------------------------------------------------------------------------------------------

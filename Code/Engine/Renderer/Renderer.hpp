@@ -135,6 +135,7 @@ public:
 	Texture* CreateOrGetTextureFromFile( char const* imageFilePath );
 	BitmapFont* CreateOrGetBitmapFont( char const* bitmapFontFilePathWithNoExtension );
 	void BindTexture( Texture* texture, int slot = 0 );
+	void BindDefaultTextureToAll();
 
 	void SetPerFrameConstants( int debugID );
 	void SetModelConstants( const Mat44& modelToWorldTransform = Mat44(), const Rgba8& modelColor = Rgba8::WHITE );
@@ -213,6 +214,8 @@ protected:
 	Shader* m_currentShader = nullptr;
 	Texture* m_defaultDiffuseTexture = nullptr;
 	Texture* m_defaultNormalTexture = nullptr;
+	Texture* m_defaultSpecGlossEmitTexture = nullptr;
+
 	VertexBuffer* m_immediateVBO = nullptr;
 	IndexBuffer* m_immediateIBO = nullptr;
 
