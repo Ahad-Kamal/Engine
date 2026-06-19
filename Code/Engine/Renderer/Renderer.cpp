@@ -63,8 +63,8 @@ HGLRC m_apiRenderingContext = nullptr;
 //-----------------------------------------------------------------------------------------------
 struct PerFrameConstants
 {
-	float time;
-	int DebugID = 0;
+	float c_time;
+	int c_debugID = 0;
 	float EMPTY_PADDING[ 2 ];
 };
 static const int k_perFrameConstantSlot = 1;
@@ -72,17 +72,17 @@ static const int k_perFrameConstantSlot = 1;
 //-----------------------------------------------------------------------------------------------
 struct CameraConstants
 {
-	Mat44 WorldToCameraTransform;	// View Transform
-	Mat44 CameraToRenderTransform;	// Non-standard transform from game to DirectX conventions
-	Mat44 RenderToClipTransform;	// Projection transform
+	Mat44 c_worldToCameraTransform;	// View Transform
+	Mat44 c_cameraToRenderTransform;	// Non-standard transform from game to DirectX conventions
+	Mat44 c_renderToClipTransform;	// Projection transform
 };
 static const int k_cameraConstantSlot = 2;
 
 //-----------------------------------------------------------------------------------------------
 struct ModelConstants
 {
-	Mat44 ModelToWorldTransform;
-	float ModelColor[ 4 ];
+	Mat44 c_modelToWorldTransform;
+	float c_modelColor[ 4 ];
 };
 static const int k_modelConstantsSlot = 3;
 
@@ -472,9 +472,9 @@ void Renderer::BeginCamera( Camera const& camera )
 	constantCamera.OrthoMaxX = camera.GetOrthoTopRight().x;
 	constantCamera.OrthoMaxY = camera.GetOrthoTopRight().y;
 	constantCamera.OrthoMaxZ = 1.f;*/
-	constantCamera.WorldToCameraTransform = camera.GetWorldToCameraTransform();
-	constantCamera.CameraToRenderTransform = camera.GetCameraToRenderTransform();
-	constantCamera.RenderToClipTransform = camera.GetRenderToClipTransform();
+	constantCamera.c_worldToCameraTransform = camera.GetWorldToCameraTransform();
+	constantCamera.c_cameraToRenderTransform = camera.GetCameraToRenderTransform();
+	constantCamera.c_renderToClipTransform = camera.GetRenderToClipTransform();
 	CopyCPUToGPU( &constantCamera, sizeof( CameraConstants ), m_cameraCBO );
 	BindConstantBuffer( k_cameraConstantSlot, m_cameraCBO );
 }
@@ -495,9 +495,9 @@ void Renderer::BeginCamera( Camera const& camera, Vec2 topLeft, float width, flo
 
 	// Create Camera Constants
 	CameraConstants constantCamera;
-	constantCamera.WorldToCameraTransform = camera.GetWorldToCameraTransform();
-	constantCamera.CameraToRenderTransform = camera.GetCameraToRenderTransform();
-	constantCamera.RenderToClipTransform = camera.GetRenderToClipTransform();
+	constantCamera.c_worldToCameraTransform = camera.GetWorldToCameraTransform();
+	constantCamera.c_cameraToRenderTransform = camera.GetCameraToRenderTransform();
+	constantCamera.c_renderToClipTransform = camera.GetRenderToClipTransform();
 	CopyCPUToGPU( &constantCamera, sizeof( CameraConstants ), m_cameraCBO );
 	BindConstantBuffer( k_cameraConstantSlot, m_cameraCBO );
 }
@@ -1019,8 +1019,8 @@ void Renderer::SetSamplerStateIfChanged()
 void Renderer::SetPerFrameConstants( int debugID )
 {
 	PerFrameConstants perFramConstants;
-	perFramConstants.time = static_cast<float>( GetCurrentTimeSeconds() );
-	perFramConstants.DebugID = debugID;
+	perFramConstants.c_time = static_cast<float>( GetCurrentTimeSeconds() );
+	perFramConstants.c_debugID = debugID;
 	CopyCPUToGPU( &perFramConstants, sizeof( PerFrameConstants ), m_perFrameCBO );
 	BindConstantBuffer( k_perFrameConstantSlot, m_perFrameCBO );
 }
@@ -1029,8 +1029,8 @@ void Renderer::SetPerFrameConstants( int debugID )
 void Renderer::SetModelConstants( const Mat44& modelToWorldTransform /*= Mat44()*/, const Rgba8& modelColor /*= Rgba8::WHITE */ )
 {
 	ModelConstants modelConstants;
-	modelConstants.ModelToWorldTransform = modelToWorldTransform;
-	modelColor.GetAsFloats( modelConstants.ModelColor );
+	modelConstants.c_modelToWorldTransform = modelToWorldTransform;
+	modelColor.GetAsFloats( modelConstants.c_modelColor );
 	CopyCPUToGPU( &modelConstants, sizeof( ModelConstants ), m_modelCBO );
 	BindConstantBuffer( k_modelConstantsSlot, m_modelCBO );
 }
