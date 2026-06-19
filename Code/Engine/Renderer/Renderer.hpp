@@ -7,6 +7,7 @@
 #include "Engine/Core/Image.hpp"
 #include "Engine/Math/Vec3.hpp"
 #include "Engine/Math/Mat44.hpp"
+#include "Engine/Window/DearImGui.hpp"
 #include "Game/Framework/EngineBuildPreferences.hpp"
 #include <vector>
 
@@ -96,6 +97,8 @@ enum class DepthMode
 //-----------------------------------------------------------------------------------------------
 class Renderer
 {
+	friend class DearImGui;
+
 public:
 	Renderer( RenderConfig const& config );
 	~Renderer() ;

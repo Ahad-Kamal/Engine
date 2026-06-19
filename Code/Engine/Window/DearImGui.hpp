@@ -10,8 +10,6 @@ struct DearImGUIConfig
 //-----------------------------------------------------------------------------------------------
 class DearImGui
 {
-	friend class Renderer; // Only the Renderer can create new Texture objects!
-
 public:
 	DearImGui( DearImGUIConfig config );
 	~DearImGui() = default;
