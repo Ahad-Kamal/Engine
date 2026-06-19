@@ -21,6 +21,7 @@ Engine::Engine( EngineConfig const& config )
 	if( config.m_inputConfig.m_isEnabled )			m_input = new InputSystem( config.m_inputConfig );
 	if( config.m_devConsoleConfig.m_isEnabled )		m_devConsole = new DevConsole( config.m_devConsoleConfig );
 	if( config.m_audioConfig.m_isEnabled )			m_audio = new AudioSystem( config.m_audioConfig );
+	if( config.m_dearImGuiConfig.m_isEnabled )		m_dearImGui = new DearImGui( config.m_dearImGuiConfig );
 
 	if( m_eventSys )	m_eventSys->Startup();
 	if( m_window )		m_window->Startup();
@@ -28,11 +29,16 @@ Engine::Engine( EngineConfig const& config )
 	if( m_devConsole )	m_devConsole->Startup();
 	if(	m_input )		m_input->Startup();
 	if( m_audio )		m_audio->Startup();
+	if( m_dearImGui )	m_dearImGui->Startup();
 }
 
 //-----------------------------------------------------------------------------------------------
 Engine::~Engine()
 {
+	m_dearImGui->Shutdown();
+	delete m_dearImGui;
+	m_dearImGui = nullptr;
+
 	m_audio->Shutdown();
 	delete m_audio;
 	m_audio = nullptr;
@@ -61,29 +67,23 @@ Engine::~Engine()
 //-----------------------------------------------------------------------------------------------
 void Engine::BeginFrame()
 {
-	m_eventSys->BeginFrame();
-	m_devConsole->BeginFrame();
-	m_window->BeginFrame();
-	m_render->BeginFrame();
-	m_input->BeginFrame();
-
-	if( m_audio )
-	{
-		m_audio->BeginFrame();
-	}
+	if( m_eventSys )	m_eventSys->BeginFrame();
+	if( m_devConsole)	m_devConsole->BeginFrame();
+	if( m_window )		m_window->BeginFrame();
+	if( m_render )		m_render->BeginFrame();
+	if( m_input )		m_input->BeginFrame();
+	if( m_audio )		m_audio->BeginFrame();
+	if( m_dearImGui )	m_dearImGui->BeginFrame();
 }
 
 //-----------------------------------------------------------------------------------------------
 void Engine::EndFrame()
 {
-	m_eventSys->EndFrame();
-	m_devConsole->EndFrame();
-	m_window->EndFrame();
-	m_render->EndFrame();
-	m_input->EndFrame();
-
-	if( m_audio )
-	{
-		m_audio->EndFrame();
-	}
+	if( m_eventSys )	m_eventSys->EndFrame();
+	if( m_devConsole )	m_devConsole->EndFrame();
+	if( m_window )		m_window->EndFrame();
+	if( m_dearImGui )	m_dearImGui->EndFrame();
+	if( m_render )		m_render->EndFrame();
+	if( m_input )		m_input->EndFrame();
+	if( m_audio )		m_audio->EndFrame();
 }

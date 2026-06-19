@@ -323,6 +323,13 @@
     </Lib>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="..\ThirdParty\DearImGui\imgui.cpp" />
+    <ClCompile Include="..\ThirdParty\DearImGui\imgui_draw.cpp" />
+    <ClCompile Include="..\ThirdParty\DearImGui\imgui_impl_dx11.cpp" />
+    <ClCompile Include="..\ThirdParty\DearImGui\imgui_impl_win32.cpp" />
+    <ClCompile Include="..\ThirdParty\DearImGui\imgui_stdlib.cpp" />
+    <ClCompile Include="..\ThirdParty\DearImGui\imgui_tables.cpp" />
+    <ClCompile Include="..\ThirdParty\DearImGui\imgui_widgets.cpp" />
     <ClCompile Include="..\ThirdParty\TinyXML2\tinyxml2.cpp" />
     <ClCompile Include="Audio\AudioSystem.cpp" />
     <ClCompile Include="Core\Clock.cpp" />
@@ -378,9 +385,19 @@
     <ClCompile Include="Renderer\SpriteSheet.cpp" />
     <ClCompile Include="Renderer\Texture.cpp" />
     <ClCompile Include="Renderer\VertexBuffer.cpp" />
+    <ClCompile Include="Window\DearImGui.cpp" />
     <ClCompile Include="Window\Window.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\ThirdParty\DearImGui\imconfig.h" />
+    <ClInclude Include="..\ThirdParty\DearImGui\imgui.h" />
+    <ClInclude Include="..\ThirdParty\DearImGui\imgui_impl_dx11.h" />
+    <ClInclude Include="..\ThirdParty\DearImGui\imgui_impl_win32.h" />
+    <ClInclude Include="..\ThirdParty\DearImGui\imgui_internal.h" />
+    <ClInclude Include="..\ThirdParty\DearImGui\imgui_stdlib.h" />
+    <ClInclude Include="..\ThirdParty\DearImGui\imstb_rectpack.h" />
+    <ClInclude Include="..\ThirdParty\DearImGui\imstb_textedit.h" />
+    <ClInclude Include="..\ThirdParty\DearImGui\imstb_truetype.h" />
     <ClInclude Include="..\ThirdParty\FBX\include\fbxsdk.h" />
     <ClInclude Include="..\ThirdParty\fmod\fmod.h" />
     <ClInclude Include="..\ThirdParty\fmod\fmod.hpp" />
@@ -448,6 +465,7 @@
     <ClInclude Include="Renderer\SpriteSheet.hpp" />
     <ClInclude Include="Renderer\Texture.hpp" />
     <ClInclude Include="Renderer\VertexBuffer.hpp" />
+    <ClInclude Include="Window\DearImGui.hpp" />
     <ClInclude Include="Window\Window.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

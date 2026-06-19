@@ -5,15 +5,11 @@
 #include "Engine/Renderer/Renderer.hpp"
 #include "Engine/Audio/AudioSystem.hpp"
 #include "Engine/Input/InputSystem.hpp"
+#include "Engine/Window/DearImGui.hpp"
 
 
 //-----------------------------------------------------------------------------------------------
 class Engine;
-class DevConsole;
-class Window;
-class Renderer;
-class InputSystem;
-class AudioSystem;
 
 //-----------------------------------------------------------------------------------------------
 extern Engine* g_engine;
@@ -27,6 +23,7 @@ struct EngineConfig
 	RenderConfig		m_renderConfig;
 	AudioConfig			m_audioConfig;
 	InputConfig			m_inputConfig;
+	DearImGUIConfig		m_dearImGuiConfig;
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -45,6 +42,7 @@ public:
 	Renderer* m_render = nullptr;
 	AudioSystem* m_audio = nullptr;
 	InputSystem* m_input = nullptr;
+	DearImGui* m_dearImGui = nullptr;
 
 	EngineConfig m_config;
 };

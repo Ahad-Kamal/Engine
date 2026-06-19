@@ -35,6 +35,9 @@
     <Filter Include="ThirdParty\FBX">
       <UniqueIdentifier>{18312f30-5fba-4095-a382-b4a8625b4cb6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ThirdParty\DearImGui">
+      <UniqueIdentifier>{fe70c472-d6b7-4a01-992f-36c030cab36e}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Math\Vec2.cpp">
@@ -204,6 +207,30 @@
     </ClCompile>
     <ClCompile Include="Core\FbxUtills.cpp">
       <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdParty\DearImGui\imgui.cpp">
+      <Filter>ThirdParty\DearImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdParty\DearImGui\imgui_draw.cpp">
+      <Filter>ThirdParty\DearImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdParty\DearImGui\imgui_impl_dx11.cpp">
+      <Filter>ThirdParty\DearImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdParty\DearImGui\imgui_impl_win32.cpp">
+      <Filter>ThirdParty\DearImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdParty\DearImGui\imgui_stdlib.cpp">
+      <Filter>ThirdParty\DearImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdParty\DearImGui\imgui_tables.cpp">
+      <Filter>ThirdParty\DearImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdParty\DearImGui\imgui_widgets.cpp">
+      <Filter>ThirdParty\DearImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="Window\DearImGui.cpp">
+      <Filter>Window</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -410,6 +437,36 @@
     </ClInclude>
     <ClInclude Include="Core\FbxUtills.hpp">
       <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\DearImGui\imconfig.h">
+      <Filter>ThirdParty\DearImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\DearImGui\imgui.h">
+      <Filter>ThirdParty\DearImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\DearImGui\imgui_impl_dx11.h">
+      <Filter>ThirdParty\DearImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\DearImGui\imgui_impl_win32.h">
+      <Filter>ThirdParty\DearImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\DearImGui\imgui_internal.h">
+      <Filter>ThirdParty\DearImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\DearImGui\imgui_stdlib.h">
+      <Filter>ThirdParty\DearImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\DearImGui\imstb_rectpack.h">
+      <Filter>ThirdParty\DearImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\DearImGui\imstb_textedit.h">
+      <Filter>ThirdParty\DearImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\DearImGui\imstb_truetype.h">
+      <Filter>ThirdParty\DearImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="Window\DearImGui.hpp">
+      <Filter>Window</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
