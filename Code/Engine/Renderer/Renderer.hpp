@@ -136,13 +136,13 @@ public:
 	BitmapFont* CreateOrGetBitmapFont( char const* bitmapFontFilePathWithNoExtension );
 	void BindTexture( Texture* texture, int slot = 0 );
 
+	void SetPerFrameConstants( int debugID );
+	void SetModelConstants( const Mat44& modelToWorldTransform = Mat44(), const Rgba8& modelColor = Rgba8::WHITE );
+
 	void SetBlendMode( BlendMode blendMode );
 	void SetBlendStateIfChanged();
 	void SetSamplerMode( SamplerMode samplerMode );
 	void SetSamplerStateIfChanged();
-	void SetPerFrameConstants( int debugID );
-
-	void SetModelConstants( const Mat44& modelToWorldTransform = Mat44(), const Rgba8& modelColor = Rgba8::WHITE );
 	void SetRasterizerState( RasterizerMode rasterizerMode );
 	void SetRasterizerStateIfChanged();
 	void SetDepthMode( DepthMode depthMode );
