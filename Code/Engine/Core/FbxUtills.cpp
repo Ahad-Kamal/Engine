@@ -347,7 +347,7 @@ FbxModel::FbxModel( FbxMesh* mesh, std::string name )
 	int numControlPoints = mesh->GetControlPointsCount();
 	m_vertices.reserve( numControlPoints );
 
-	FbxGeometryElementMaterial* material = mesh->GetElementMaterial();
+	//FbxGeometryElementMaterial* material = mesh->GetElementMaterial();
 	
 
 	/*FbxLayerElementArrayTemplate<FbxVector2>* uvs = nullptr;
