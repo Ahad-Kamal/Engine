@@ -351,7 +351,7 @@ void DebugRenderEndFrame()
 
 		if( debugShapes[ debugIndex ]->m_timer.HasPeriodElapsed() )
 		{
-			debugShapes.erase( debugShapes.begin() + debugIndex);
+			debugShapes.erase( debugShapes.begin() + debugIndex );
 		}
 	}
 
