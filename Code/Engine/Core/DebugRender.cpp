@@ -153,6 +153,7 @@ void DebugRenderWorld( [[maybe_unused]] const Camera& camera )
 		return;
 	}
 	g_engine->m_render->BeginCamera( camera );
+	g_engine->m_render->BindShader( g_engine->m_render->GetDefaultShader() );
 
 	for( unsigned int debugIndex = 0; debugIndex < debugShapes.size(); debugIndex++ )
 	{
@@ -296,8 +297,7 @@ void DebugRenderScreen( const Camera& camera )
 
 	g_engine->m_render->BeginCamera( camera );
 	BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Fonts/SquirrelFixedFont" );
-	Shader* defaultShader = g_engine->m_render->CreateOrGetShader( "Default" );
-	g_engine->m_render->BindShader( defaultShader );
+	g_engine->m_render->BindShader( g_engine->m_render->GetDefaultShader() );
 
 	for( unsigned int debugIndex = 0; debugIndex < debugScreenText.size(); debugIndex++ )
 	{

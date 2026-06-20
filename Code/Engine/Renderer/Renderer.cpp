@@ -1116,6 +1116,12 @@ void Renderer::ChangeDepthMode( DepthMode depthMode )
 }
 
 //-----------------------------------------------------------------------------------------------
+Shader* Renderer::GetDefaultShader()
+{
+	return m_defaultShader;
+}
+
+//-----------------------------------------------------------------------------------------------
 Shader* Renderer::CreateOrGetShader( const char* shaderName, VertexType vertexType /*= VertexType::VERTEX_PCU */ )
 {
 	Shader* existingShader = GetShaderFromFileName( shaderName );
