@@ -1,7 +1,9 @@
 #pragma once
 #include "Engine/Core/VertexUtils.hpp"
+#include "Engine/Math/Mat44.hpp"
 #include "Game/Framework/EngineBuildPreferences.hpp"
 #include <string>
+
 
 #if defined( ENGINE_FBX_ENABLED )
 #include <fbxsdk.h>
@@ -9,6 +11,7 @@
 //-----------------------------------------------------------------------------------------------
 class VertexBuffer;
 class IndexBuffer;
+class Texture;
 
 //-----------------------------------------------------------------------------------------------
 namespace fbxsdk
@@ -36,13 +39,15 @@ public:
 
 public:
 	std::string m_name;
-
+	Mat44 m_modelToWorldTransform;
 	VertexList m_vertices;
 	IndexList m_indices;
 
 private:
 	VertexBuffer* m_vertexBuffer = nullptr;
 	IndexBuffer* m_indexBuffer = nullptr;
+
+	Texture* m_texture = nullptr;
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -60,6 +65,7 @@ void ExportModelDataToFile( FbxModel* model, std::string outputFile );
 
 // Mesh Utils
 MeshList GetMeshesFromAScene( FbxScene* scene );
+Texture* GetMeshDiffuseMaterial( FbxMesh* mesh );
 
 // Struct Utils
 Vec2 ConvertFbxVector2ToVec2( FbxVector2* fbxVector2 );

@@ -318,6 +318,23 @@ MeshList GetMeshesFromAScene( FbxScene* scene )
 }
 
 //-----------------------------------------------------------------------------------------------
+Texture* GetMeshDiffuseMaterial( FbxMesh* mesh )
+{
+	// Get File Name
+	FbxNode* parentNode = mesh->GetNode();
+	FbxSurfaceMaterial* material = parentNode->GetMaterial( 0 );
+	FbxProperty matProperty = material->FindProperty( FbxSurfaceMaterial::sDiffuse );
+	FbxTexture* texture = matProperty.GetSrcObject<FbxTexture>();
+	FbxFileTexture* textureFile = FbxCast<FbxFileTexture>( texture );
+	std::string fileName = textureFile->GetFileName();
+	
+	// Create or Get Texture
+	std::string filePath = "Data/Images/" + fileName;
+	Texture* diffuseTexture = g_engine->m_render->CreateOrGetTextureFromFile( filePath.c_str() );
+	return diffuseTexture;
+}
+
+//-----------------------------------------------------------------------------------------------
 Vec2 ConvertFbxVector2ToVec2( FbxVector2* fbxVector2 )
 {
 	float x = static_cast<float>( *fbxVector2[ 0 ] );
@@ -347,12 +364,14 @@ FbxModel::FbxModel( FbxMesh* mesh, std::string name )
 	int numControlPoints = mesh->GetControlPointsCount();
 	m_vertices.reserve( numControlPoints );
 
-	//FbxGeometryElementMaterial* material = mesh->GetElementMaterial();
-	
+
+	// Get Material
+	m_texture = GetMeshDiffuseMaterial( mesh );
 
 	/*FbxLayerElementArrayTemplate<FbxVector2>* uvs = nullptr;
 	mesh->GetTextureUV( &uvs );*/
 
+	// Create Vertices
 	FbxVector4* controlPoints = mesh->GetControlPoints();
 	for( int controlPointIndex = 0; controlPointIndex < numControlPoints; controlPointIndex++ )
 	{
@@ -447,7 +466,7 @@ void FbxModel::Render() const
 	{
 		return;
 	}
-	g_engine->m_render->RenderSetup();
+	g_engine->m_render->RenderSetup( nullptr, BlendMode::ALPHA, m_modelToWorldTransform );
 	g_engine->m_render->DrawVertexArray( m_vertices, m_indices, m_vertexBuffer, m_indexBuffer );
 }
 
