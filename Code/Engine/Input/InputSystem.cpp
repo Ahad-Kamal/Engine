@@ -20,6 +20,7 @@ unsigned char const KEYCODE_ENTER = VK_RETURN;
 unsigned char const KEYCODE_BACKSPACE = VK_BACK;
 unsigned char const KEYCODE_INSERT = VK_INSERT;
 unsigned char const KEYCODE_DELETE = VK_DELETE;
+unsigned char const KEYCODE_CTRL = VK_CONTROL;
 unsigned char const KEYCODE_HOME = VK_HOME;
 unsigned char const KEYCODE_END = VK_END;
 unsigned char const KEYCODE_SEMICOLON = VK_OEM_1;
