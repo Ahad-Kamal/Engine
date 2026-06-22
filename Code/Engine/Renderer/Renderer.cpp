@@ -921,7 +921,7 @@ FbxModel* Renderer::CreateFbxModelFromFile( std::string const& fbxModelName )
 	wordPosition = fbxModelString.find( replacedString );
 	fbxModelString.replace( wordPosition, replacedString.size(), replacingString );
 
-	ExportModelDataToFile( newModel, fbxModelString );
+	//ExportModelDataToFile( newModel, fbxModelString );
 
 	return newModel;
 }

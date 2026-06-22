@@ -1,5 +1,6 @@
 #pragma once
 #include "Engine/Core/VertexUtils.hpp"
+#include "Engine/Core/StringUtils.hpp"
 #include "Engine/Math/Mat44.hpp"
 #include "Game/Framework/EngineBuildPreferences.hpp"
 #include <string>
@@ -66,9 +67,11 @@ void ExportModelDataToFile( FbxModel* model, std::string outputFile );
 // Mesh Utils
 MeshList GetMeshesFromAScene( FbxScene* scene );
 Texture* GetMeshDiffuseMaterial( FbxMesh* mesh );
+std::vector<Vec2> GetUVsFromPolygonVertex( FbxMesh const* mesh, std::string const& uvName, std::vector<int> const& indices, int polygonIndex );
 
 // Struct Utils
-Vec2 ConvertFbxVector2ToVec2( FbxVector2* fbxVector2 );
-Vec3 ConvertFbxVector4ToVec3( FbxVector4* fbxVector4 );
+Vec2 ConvertFbxVector2ToVec2( FbxVector2 fbxVector2 );
+Vec3 ConvertFbxVector4ToVec3( FbxVector4 fbxVector4 );
+Strings CovertFbxStringListToStrings( FbxStringList& stringList );
 
 #endif

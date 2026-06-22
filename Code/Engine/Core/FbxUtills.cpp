@@ -335,25 +335,55 @@ Texture* GetMeshDiffuseMaterial( FbxMesh* mesh )
 }
 
 //-----------------------------------------------------------------------------------------------
-Vec2 ConvertFbxVector2ToVec2( FbxVector2* fbxVector2 )
+std::vector<Vec2> GetUVsFromPolygonVertex( FbxMesh const* mesh, std::string const& uvName, std::vector<int> const& indices, int polygonIndex )
 {
-	float x = static_cast<float>( *fbxVector2[ 0 ] );
-	float y = static_cast<float>( *fbxVector2[ 1 ] );
+	int numVertices = static_cast<int>( indices.size() );
+	std::vector<Vec2> uvs;
+	const char* uvNameCStr = uvName.c_str();
+	bool unmapped = false;
+
+	for( int vertIndex = 0; vertIndex < numVertices; vertIndex++ )
+	{
+		FbxVector2 currentUV;
+		mesh->GetPolygonVertexUV( polygonIndex, vertIndex, uvNameCStr, currentUV, unmapped );
+		uvs.push_back( ConvertFbxVector2ToVec2( currentUV ) );
+	}
+
+	return uvs;
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec2 ConvertFbxVector2ToVec2( FbxVector2 fbxVector2 )
+{
+	float x = static_cast<float>( fbxVector2.mData[ 0 ] );
+	float y = static_cast<float>( fbxVector2.mData[ 1 ] );
 	Vec2 vector2 = Vec2( x, y );
 	return vector2;
 }
 
 //-----------------------------------------------------------------------------------------------
-Vec3 ConvertFbxVector4ToVec3( FbxVector4* fbxVector4 )
+Vec3 ConvertFbxVector4ToVec3( FbxVector4 fbxVector4 )
 {
-	float x = static_cast<float>( *fbxVector4[ 0 ] );
-	float y = static_cast<float>( *fbxVector4[ 1 ] );
-	float z = static_cast<float>( *fbxVector4[ 2 ] );
+	float x = static_cast<float>( fbxVector4.mData[ 0 ] );
+	float y = static_cast<float>( fbxVector4.mData[ 1 ] );
+	float z = static_cast<float>( fbxVector4.mData[ 2 ] );
 	Vec3 vector3 = Vec3( x, y, z );
 	return vector3;
 }
 
+//-----------------------------------------------------------------------------------------------
+Strings CovertFbxStringListToStrings( FbxStringList& stringList )
+{
+	Strings strings;
+	strings.reserve( stringList.GetCount() );
 
+	for( int stringIndex = 0; stringIndex < stringList.GetCount(); stringIndex++ )
+	{
+		strings.push_back( stringList.GetStringAt( stringIndex ) );
+	}	
+
+	return strings;
+}
 
 //------------------------------------------FbxModel---------------------------------------------
 //-----------------------------------------------------------------------------------------------
@@ -368,8 +398,15 @@ FbxModel::FbxModel( FbxMesh* mesh, std::string name )
 	// Get Material
 	m_texture = GetMeshDiffuseMaterial( mesh );
 
-	/*FbxLayerElementArrayTemplate<FbxVector2>* uvs = nullptr;
-	mesh->GetTextureUV( &uvs );*/
+	//int uvCount = mesh->GetTextureUVCount();
+	//FbxGeometryElementUV* uvElement = mesh->GetElementUV( 0 );
+	//FbxLayerElement::EMappingMode mappingMode = uvElement->GetMappingMode();
+	//FbxLayerElement::EReferenceMode referenceMode = uvElement->GetReferenceMode();
+
+	FbxStringList fbxStrings;
+	mesh->GetUVSetNames( fbxStrings );
+	Strings uvNames = CovertFbxStringListToStrings( fbxStrings );
+	std::string uvName = uvNames[ 0 ];
 
 	// Create Vertices
 	FbxVector4* controlPoints = mesh->GetControlPoints();
@@ -381,7 +418,6 @@ FbxModel::FbxModel( FbxMesh* mesh, std::string name )
 		float z = static_cast<float>( controlPoint[ 2 ] );
 		Vec3 pos = Vec3( x, y, z );
 		
-		//FbxVector2 coord = uvs->GetAt( controlPointIndex );
 
 		Vertex vert;
 		vert.m_position = pos;
@@ -402,10 +438,17 @@ FbxModel::FbxModel( FbxMesh* mesh, std::string name )
 		int polygonSize = mesh->GetPolygonSize( polygonIndex );
 		if( polygonSize == 3 )
 		{
-			int polygonIndices[ 3 ];
-			polygonIndices[ 0 ] = mesh->GetPolygonVertex( polygonIndex, 0 );
-			polygonIndices[ 1 ] = mesh->GetPolygonVertex( polygonIndex, 1 );
-			polygonIndices[ 2 ] = mesh->GetPolygonVertex( polygonIndex, 2 );
+			std::vector<int> polygonIndices;
+			polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 0 ) );
+			polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 1 ) );
+			polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 2 ) );
+
+			std::vector<Vec2> uvs = GetUVsFromPolygonVertex( mesh, uvName, polygonIndices, polygonIndex );
+
+			int uvIndices[ 3 ];
+			uvIndices[ 0 ] = mesh->GetTextureUVIndex( polygonIndex, 0 );
+			uvIndices[ 1 ] = mesh->GetTextureUVIndex( polygonIndex, 1 );
+			uvIndices[ 2 ] = mesh->GetTextureUVIndex( polygonIndex, 2 );
 
 			m_indices.push_back( polygonIndices[ 0 ] );
 			m_indices.push_back( polygonIndices[ 1 ] );
@@ -413,11 +456,19 @@ FbxModel::FbxModel( FbxMesh* mesh, std::string name )
 		}
 		else if( polygonSize == 4 )
 		{
-			int polygonIndices[ 4 ];
-			polygonIndices[ 0 ] = mesh->GetPolygonVertex( polygonIndex, 0 );
-			polygonIndices[ 1 ] = mesh->GetPolygonVertex( polygonIndex, 1 );
-			polygonIndices[ 2 ] = mesh->GetPolygonVertex( polygonIndex, 2 );
-			polygonIndices[ 3 ] = mesh->GetPolygonVertex( polygonIndex, 3 );
+			std::vector<int> polygonIndices;
+			polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 0 ) );
+			polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 1 ) );
+			polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 2 ) );
+			polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 3 ) );
+
+			std::vector<Vec2> uvs = GetUVsFromPolygonVertex( mesh, uvName, polygonIndices, polygonIndex );
+
+			int uvIndices[ 4 ];
+			uvIndices[ 0 ] = mesh->GetTextureUVIndex( polygonIndex, 0 );
+			uvIndices[ 1 ] = mesh->GetTextureUVIndex( polygonIndex, 1 );
+			uvIndices[ 2 ] = mesh->GetTextureUVIndex( polygonIndex, 2 );
+			uvIndices[ 3 ] = mesh->GetTextureUVIndex( polygonIndex, 3 );
 
 			m_indices.push_back( polygonIndices[ 0 ] );
 			m_indices.push_back( polygonIndices[ 1 ] );
@@ -434,7 +485,7 @@ FbxModel::FbxModel( FbxMesh* mesh, std::string name )
 	}
 
 	// Create Buffers
-	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( numControlPoints, sizeof( Vertex ) );
+	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( m_vertices.size() ), sizeof( Vertex ) );
 	m_indexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( m_indices.size() ) );
 }
 
