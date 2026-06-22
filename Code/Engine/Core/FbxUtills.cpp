@@ -394,7 +394,6 @@ FbxModel::FbxModel( FbxMesh* mesh, std::string name )
 	int numControlPoints = mesh->GetControlPointsCount();
 	m_vertices.reserve( numControlPoints );
 
-
 	// Get Material
 	m_texture = GetMeshDiffuseMaterial( mesh );
 
@@ -408,20 +407,16 @@ FbxModel::FbxModel( FbxMesh* mesh, std::string name )
 	Strings uvNames = CovertFbxStringListToStrings( fbxStrings );
 	std::string uvName = uvNames[ 0 ];
 
-	// Create Vertices
+	// Get Positions
 	FbxVector4* controlPoints = mesh->GetControlPoints();
+	std::vector<Vec3> positions;
+	positions.reserve( mesh->GetControlPointsCount() );
 	for( int controlPointIndex = 0; controlPointIndex < numControlPoints; controlPointIndex++ )
 	{
 		FbxVector4 controlPoint = controlPoints[ controlPointIndex ];
-		float x = static_cast<float>( controlPoint[ 0 ] );
-		float y = static_cast<float>( controlPoint[ 1 ] );
-		float z = static_cast<float>( controlPoint[ 2 ] );
-		Vec3 pos = Vec3( x, y, z );
-		
+		Vec3 pos = ConvertFbxVector4ToVec3( controlPoint );
 
-		Vertex vert;
-		vert.m_position = pos;
-		m_vertices.push_back( vert );
+		positions.push_back( pos );
 	}
 
 	// Polygon Vertexes = Indices
@@ -444,15 +439,20 @@ FbxModel::FbxModel( FbxMesh* mesh, std::string name )
 			polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 2 ) );
 
 			std::vector<Vec2> uvs = GetUVsFromPolygonVertex( mesh, uvName, polygonIndices, polygonIndex );
+			int lastIndex = static_cast<int>( m_vertices.size() );
 
-			int uvIndices[ 3 ];
-			uvIndices[ 0 ] = mesh->GetTextureUVIndex( polygonIndex, 0 );
-			uvIndices[ 1 ] = mesh->GetTextureUVIndex( polygonIndex, 1 );
-			uvIndices[ 2 ] = mesh->GetTextureUVIndex( polygonIndex, 2 );
+			Vertex vert1, vert2, vert3;
+			vert1 = Vertex( positions[ polygonIndices[ 0 ] ], Rgba8(), uvs[ 0 ] );
+			vert2 = Vertex( positions[ polygonIndices[ 1 ] ], Rgba8(), uvs[ 1 ] );
+			vert3 = Vertex( positions[ polygonIndices[ 2 ] ], Rgba8(), uvs[ 2 ] );
 
-			m_indices.push_back( polygonIndices[ 0 ] );
-			m_indices.push_back( polygonIndices[ 1 ] );
-			m_indices.push_back( polygonIndices[ 2 ] );
+			m_vertices.push_back( vert1 );
+			m_vertices.push_back( vert2 );
+			m_vertices.push_back( vert3 );
+
+			m_indices.push_back( lastIndex + 0 );
+			m_indices.push_back( lastIndex + 1 );
+			m_indices.push_back( lastIndex + 2 );
 		}
 		else if( polygonSize == 4 )
 		{
@@ -463,20 +463,29 @@ FbxModel::FbxModel( FbxMesh* mesh, std::string name )
 			polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 3 ) );
 
 			std::vector<Vec2> uvs = GetUVsFromPolygonVertex( mesh, uvName, polygonIndices, polygonIndex );
+			int lastIndex = static_cast<int>( m_vertices.size() );
 
-			int uvIndices[ 4 ];
-			uvIndices[ 0 ] = mesh->GetTextureUVIndex( polygonIndex, 0 );
-			uvIndices[ 1 ] = mesh->GetTextureUVIndex( polygonIndex, 1 );
-			uvIndices[ 2 ] = mesh->GetTextureUVIndex( polygonIndex, 2 );
-			uvIndices[ 3 ] = mesh->GetTextureUVIndex( polygonIndex, 3 );
+			Vertex vert1, vert2, vert3, vert4;
+			vert1 = Vertex( positions[ polygonIndices[ 0 ] ], Rgba8(), uvs[ 0 ] );
+			vert2 = Vertex( positions[ polygonIndices[ 1 ] ], Rgba8(), uvs[ 1 ] );
+			vert3 = Vertex( positions[ polygonIndices[ 2 ] ], Rgba8(), uvs[ 2 ] );
+			vert4 = Vertex( positions[ polygonIndices[ 3 ] ], Rgba8(), uvs[ 3 ] );
 
-			m_indices.push_back( polygonIndices[ 0 ] );
-			m_indices.push_back( polygonIndices[ 1 ] );
-			m_indices.push_back( polygonIndices[ 2 ] );
+			m_vertices.push_back( vert1 );
+			m_vertices.push_back( vert2 );
+			m_vertices.push_back( vert3 );
 
-			m_indices.push_back( polygonIndices[ 0 ] );
-			m_indices.push_back( polygonIndices[ 2 ] );
-			m_indices.push_back( polygonIndices[ 3 ] );
+			m_vertices.push_back( vert1 );
+			m_vertices.push_back( vert3 );
+			m_vertices.push_back( vert4 );
+
+			m_indices.push_back( lastIndex + 0 );
+			m_indices.push_back( lastIndex + 1 );
+			m_indices.push_back( lastIndex + 2 );
+
+			m_indices.push_back( lastIndex + 3 );
+			m_indices.push_back( lastIndex + 4 );
+			m_indices.push_back( lastIndex + 5 );
 		}
 		else
 		{
@@ -485,7 +494,7 @@ FbxModel::FbxModel( FbxMesh* mesh, std::string name )
 	}
 
 	// Create Buffers
-	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( m_vertices.size() ), sizeof( Vertex ) );
+ 	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( m_vertices.size() ), sizeof( Vertex ) );
 	m_indexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( m_indices.size() ) );
 }
 
@@ -517,8 +526,147 @@ void FbxModel::Render() const
 	{
 		return;
 	}
-	g_engine->m_render->RenderSetup( nullptr, BlendMode::ALPHA, m_modelToWorldTransform );
+	g_engine->m_render->RenderSetup( m_texture, BlendMode::ALPHA, m_modelToWorldTransform );
 	g_engine->m_render->DrawVertexArray( m_vertices, m_indices, m_vertexBuffer, m_indexBuffer );
 }
 
 #endif
+
+// Wonky code that I should delete once I'm certain I won't need it anymore
+//-----------------------------------------------------------------------------------------------
+//// Create Vertices
+//FbxVector4* controlPoints = mesh->GetControlPoints();
+//for( int controlPointIndex = 0; controlPointIndex < numControlPoints; controlPointIndex++ )
+//{
+//	FbxVector4 controlPoint = controlPoints[ controlPointIndex ];
+//	float x = static_cast<float>( controlPoint[ 0 ] );
+//	float y = static_cast<float>( controlPoint[ 1 ] );
+//	float z = static_cast<float>( controlPoint[ 2 ] );
+//	Vec3 pos = Vec3( x, y, z );		
+
+//	Vertex vert;
+//	vert.m_position = pos;
+//	m_vertices.push_back( vert );
+//}
+
+//// Polygon Vertexes = Indices
+//int numPolygonVertexes = mesh->GetPolygonVertexCount();
+//// Likely not enough if the model uses quads, but this should be exact if the model is only made up of tris
+//m_indices.reserve( numPolygonVertexes );
+
+//// Number of polygons
+//int numPolygons = mesh->GetPolygonCount();
+
+//for( int polygonIndex = 0; polygonIndex < numPolygons; polygonIndex++ )
+//{
+//	// Number of verts in a polygon, typically 3 or 4
+//	int polygonSize = mesh->GetPolygonSize( polygonIndex );
+//	if( polygonSize == 3 )
+//	{
+//		std::vector<int> polygonIndices;
+//		polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 0 ) );
+//		polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 1 ) );
+//		polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 2 ) );
+
+//		std::vector<Vec2> uvs = GetUVsFromPolygonVertex( mesh, uvName, polygonIndices, polygonIndex );
+
+//		std::vector<int> uvIndices;
+//		uvIndices.push_back( mesh->GetTextureUVIndex( polygonIndex, 0 ) );
+//		uvIndices.push_back( mesh->GetTextureUVIndex( polygonIndex, 1 ) );
+//		uvIndices.push_back( mesh->GetTextureUVIndex( polygonIndex, 2 ) );
+
+//		// Tier 1 mapping of UVs to Vertices
+//		for( int index = 0; index < polygonSize; index++ )
+//		{
+//			int numVertices = static_cast<int>( m_vertices.size() );
+//			int uvIndex = uvIndices[ index ];
+//			if( uvIndex >= numVertices )
+//			{
+//				continue;
+//			}
+
+//			Vertex& vert = m_vertices[ uvIndex ];
+
+//			if( vert.m_uvTexCoords == uvs[ index ] )
+//			{
+//				continue;
+//			}
+//			else if( vert.m_uvTexCoords != Vec2() )
+//			{
+//				Vertex newVertex;
+//				newVertex.m_position = vert.m_position;
+//				newVertex.m_uvTexCoords = uvs[ index ];
+//				
+//				polygonIndices[ index ] = numVertices;
+//				m_vertices.push_back( newVertex );
+//			}
+//			else
+//			{
+//				vert.m_uvTexCoords = uvs[ index ];
+//			}				
+//		}
+
+//		m_indices.push_back( polygonIndices[ 0 ] );
+//		m_indices.push_back( polygonIndices[ 1 ] );
+//		m_indices.push_back( polygonIndices[ 2 ] );
+//	}
+//	else if( polygonSize == 4 )
+//	{
+//		std::vector<int> polygonIndices;
+//		polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 0 ) );
+//		polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 1 ) );
+//		polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 2 ) );
+//		polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 3 ) );
+
+//		std::vector<Vec2> uvs = GetUVsFromPolygonVertex( mesh, uvName, polygonIndices, polygonIndex );
+
+//		std::vector<int> uvIndices;
+//		uvIndices.push_back( mesh->GetTextureUVIndex( polygonIndex, 0 ) );
+//		uvIndices.push_back( mesh->GetTextureUVIndex( polygonIndex, 1 ) );
+//		uvIndices.push_back( mesh->GetTextureUVIndex( polygonIndex, 2 ) );
+//		uvIndices.push_back( mesh->GetTextureUVIndex( polygonIndex, 3 ) );
+
+//		// Tier 1 mapping of UVs to Vertices
+//		for( int index = 0; index < polygonSize; index++ )
+//		{
+//			int numVertices = static_cast<int>( m_vertices.size() );
+//			int uvIndex = uvIndices[ index ];
+//			if( uvIndex >= numVertices )
+//			{
+//				continue;
+//			}
+
+//			Vertex& vert = m_vertices[ uvIndex ];
+
+//			if( vert.m_uvTexCoords == uvs[ index ] )
+//			{
+//				continue;
+//			}
+//			else if( vert.m_uvTexCoords != Vec2() )
+//			{
+//				Vertex newVertex;
+//				newVertex.m_position = vert.m_position;
+//				newVertex.m_uvTexCoords = uvs[ index ];
+
+//				polygonIndices[ index ] = numVertices;
+//				m_vertices.push_back( newVertex );
+//			}
+//			else
+//			{
+//				vert.m_uvTexCoords = uvs[ index ];
+//			}
+//		}
+
+//		m_indices.push_back( polygonIndices[ 0 ] );
+//		m_indices.push_back( polygonIndices[ 1 ] );
+//		m_indices.push_back( polygonIndices[ 2 ] );
+
+//		m_indices.push_back( polygonIndices[ 0 ] );
+//		m_indices.push_back( polygonIndices[ 2 ] );
+//		m_indices.push_back( polygonIndices[ 3 ] );
+//	}
+//	else
+//	{
+//		ERROR_AND_DIE( "FbxModel error: Polygon of size greater than 4 detected. We only support polygons of size 3 or 4" );
+//	}
+//}
