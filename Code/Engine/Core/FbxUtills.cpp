@@ -326,6 +326,10 @@ Texture* GetMeshDiffuseMaterial( FbxMesh* mesh )
 	FbxProperty matProperty = material->FindProperty( FbxSurfaceMaterial::sDiffuse );
 	FbxTexture* texture = matProperty.GetSrcObject<FbxTexture>();
 	FbxFileTexture* textureFile = FbxCast<FbxFileTexture>( texture );
+	if( !textureFile )
+	{
+		return nullptr;
+	}
 	std::string fileName = textureFile->GetFileName();
 	
 	// Create or Get Texture
