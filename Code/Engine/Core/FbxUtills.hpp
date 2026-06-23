@@ -69,6 +69,7 @@ void ExportModelDataToFile( FbxModel* model, std::string outputFile );
 MeshList GetMeshesFromAScene( FbxScene* scene );
 Texture* GetMeshDiffuseMaterial( FbxMesh* mesh );
 std::vector<Vec2> GetUVsFromPolygonVertex( FbxMesh const* mesh, std::string const& uvName, std::vector<int> const& indices, int polygonIndex );
+std::vector<Vec3> GetNormalsFromPolygonVertex( FbxMesh const* mesh, std::vector<int> const& indices, int polygonIndex );
 
 // Struct Utils
 Vec2 ConvertFbxVector2ToVec2( FbxVector2 fbxVector2 );

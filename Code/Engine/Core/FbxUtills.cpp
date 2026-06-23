@@ -357,6 +357,22 @@ std::vector<Vec2> GetUVsFromPolygonVertex( FbxMesh const* mesh, std::string cons
 }
 
 //-----------------------------------------------------------------------------------------------
+std::vector<Vec3> GetNormalsFromPolygonVertex( FbxMesh const* mesh, std::vector<int> const& indices, int polygonIndex )
+{
+	int numVertices = static_cast<int>( indices.size() );
+	std::vector<Vec3> normals;
+
+	for( int vertIndex = 0; vertIndex < numVertices; vertIndex++ )
+	{
+		FbxVector4 currentNormal;
+		mesh->GetPolygonVertexNormal( polygonIndex, vertIndex, currentNormal );
+		normals.push_back( ConvertFbxVector4ToVec3( currentNormal ) );
+	}
+
+	return normals;
+}
+
+//-----------------------------------------------------------------------------------------------
 Vec2 ConvertFbxVector2ToVec2( FbxVector2 fbxVector2 )
 {
 	float x = static_cast<float>( fbxVector2.mData[ 0 ] );
@@ -442,15 +458,14 @@ FbxModel::FbxModel( FbxMesh* mesh, std::string name )
 			polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 1 ) );
 			polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 2 ) );
 
-			std::vector<Vec2> uvs = GetUVsFromPolygonVertex( mesh, uvName, polygonIndices, polygonIndex );
 			int lastIndex = static_cast<int>( m_vertices.size() );
-
-
+			std::vector<Vec2> uvs = GetUVsFromPolygonVertex( mesh, uvName, polygonIndices, polygonIndex );
+			std::vector<Vec3> normals = GetNormalsFromPolygonVertex( mesh, polygonIndices, polygonIndex );
 
 			Vertex vert1, vert2, vert3;
-			vert1 = Vertex( positions[ polygonIndices[ 0 ] ], Rgba8(), uvs[ 0 ] );
-			vert2 = Vertex( positions[ polygonIndices[ 1 ] ], Rgba8(), uvs[ 1 ] );
-			vert3 = Vertex( positions[ polygonIndices[ 2 ] ], Rgba8(), uvs[ 2 ] );
+			vert1 = Vertex( positions[ polygonIndices[ 0 ] ], Rgba8(), uvs[ 0 ], Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 0 ] );
+			vert2 = Vertex( positions[ polygonIndices[ 1 ] ], Rgba8(), uvs[ 1 ], Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 1 ] );
+			vert3 = Vertex( positions[ polygonIndices[ 2 ] ], Rgba8(), uvs[ 2 ], Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 2 ] );
 
 			m_vertices.push_back( vert1 );
 			m_vertices.push_back( vert2 );
@@ -468,14 +483,15 @@ FbxModel::FbxModel( FbxMesh* mesh, std::string name )
 			polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 2 ) );
 			polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 3 ) );
 
-			std::vector<Vec2> uvs = GetUVsFromPolygonVertex( mesh, uvName, polygonIndices, polygonIndex );
 			int lastIndex = static_cast<int>( m_vertices.size() );
+			std::vector<Vec2> uvs = GetUVsFromPolygonVertex( mesh, uvName, polygonIndices, polygonIndex );
+			std::vector<Vec3> normals = GetNormalsFromPolygonVertex( mesh, polygonIndices, polygonIndex );
 
 			Vertex vert1, vert2, vert3, vert4;
-			vert1 = Vertex( positions[ polygonIndices[ 0 ] ], Rgba8(), uvs[ 0 ] );
-			vert2 = Vertex( positions[ polygonIndices[ 1 ] ], Rgba8(), uvs[ 1 ] );
-			vert3 = Vertex( positions[ polygonIndices[ 2 ] ], Rgba8(), uvs[ 2 ] );
-			vert4 = Vertex( positions[ polygonIndices[ 3 ] ], Rgba8(), uvs[ 3 ] );
+			vert1 = Vertex( positions[ polygonIndices[ 0 ] ], Rgba8(), uvs[ 0 ], Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 0 ] );
+			vert2 = Vertex( positions[ polygonIndices[ 1 ] ], Rgba8(), uvs[ 1 ], Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 1 ] );
+			vert3 = Vertex( positions[ polygonIndices[ 2 ] ], Rgba8(), uvs[ 2 ], Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 2 ] );
+			vert4 = Vertex( positions[ polygonIndices[ 3 ] ], Rgba8(), uvs[ 3 ], Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 3 ] );
 
 			m_vertices.push_back( vert1 );
 			m_vertices.push_back( vert2 );
