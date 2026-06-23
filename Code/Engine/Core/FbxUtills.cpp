@@ -445,6 +445,8 @@ FbxModel::FbxModel( FbxMesh* mesh, std::string name )
 			std::vector<Vec2> uvs = GetUVsFromPolygonVertex( mesh, uvName, polygonIndices, polygonIndex );
 			int lastIndex = static_cast<int>( m_vertices.size() );
 
+
+
 			Vertex vert1, vert2, vert3;
 			vert1 = Vertex( positions[ polygonIndices[ 0 ] ], Rgba8(), uvs[ 0 ] );
 			vert2 = Vertex( positions[ polygonIndices[ 1 ] ], Rgba8(), uvs[ 1 ] );
