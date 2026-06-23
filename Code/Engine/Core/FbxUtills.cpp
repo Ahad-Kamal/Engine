@@ -514,6 +514,12 @@ FbxModel::FbxModel( VertexList const& vertices, IndexList const& indices, std::s
 }
 
 //-----------------------------------------------------------------------------------------------
+FbxModel::FbxModel( [[maybe_unused]] MeshList meshes, [[maybe_unused]] std::string name )
+{
+	
+}
+
+//-----------------------------------------------------------------------------------------------
 FbxModel::~FbxModel()
 {
 	delete m_vertexBuffer;

@@ -155,6 +155,7 @@ public:
 	void ChangeDepthMode( DepthMode depthMode );
 
 	Shader* GetDefaultShader();
+	void	BindDefaultShader();
 	Shader* CreateOrGetShader( const char* shaderName, VertexType vertexType = VertexType::VERTEX_PCU );
 	Shader* CreateShader( char const* shaderName, VertexType vertexType = VertexType::VERTEX_PCU );
 	Shader* CreateShader( char const* shaderName, char const* shaderSource, VertexType = VertexType::VERTEX_PCU  );

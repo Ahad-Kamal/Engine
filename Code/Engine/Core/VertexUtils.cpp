@@ -326,11 +326,13 @@ void AddVertsForQuad3D( VertexList& verts, const Vec3& bottomLeft, const Vec3& b
 {
 	// TO-DO: Add tangent and bitangent
 	Vec3 normal = CrossProduct3D( ( bottomRight - bottomLeft ), ( topLeft - bottomLeft ) ).GetNormalized();
+	Vec3 tangent = ( bottomRight - bottomLeft ).GetNormalized();
+	Vec3 bitangent = ( topLeft - bottomLeft ).GetNormalized();
 
-	Vertex bL = Vertex( bottomLeft, color, UVs.m_mins, Vec3(), Vec3(), normal );
-	Vertex bR = Vertex( bottomRight, color, Vec2( UVs.m_maxs.x, UVs.m_mins.y ), Vec3(), Vec3(), normal );
-	Vertex tR = Vertex( topRight, color, UVs.m_maxs, Vec3(), Vec3(), normal );
-	Vertex tL = Vertex( topLeft, color, Vec2( UVs.m_mins.x, UVs.m_maxs.y ), Vec3(), Vec3(), normal );
+	Vertex bL = Vertex( bottomLeft, color, UVs.m_mins, tangent, bitangent, normal );
+	Vertex bR = Vertex( bottomRight, color, Vec2( UVs.m_maxs.x, UVs.m_mins.y ), tangent, bitangent, normal );
+	Vertex tR = Vertex( topRight, color, UVs.m_maxs, tangent, bitangent, normal );
+	Vertex tL = Vertex( topLeft, color, Vec2( UVs.m_mins.x, UVs.m_maxs.y ), tangent, bitangent, normal );
 
 	verts.push_back( bL );
 	verts.push_back( bR );

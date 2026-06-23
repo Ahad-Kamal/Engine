@@ -33,6 +33,7 @@ class FbxModel
 {
 public:
 	FbxModel( FbxMesh* mesh, std::string name );
+	FbxModel( MeshList meshes, std::string name );
 	FbxModel( VertexList const& vertices, IndexList const& indices, std::string name );
 	~FbxModel();
 

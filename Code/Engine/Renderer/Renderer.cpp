@@ -1120,6 +1120,12 @@ Shader* Renderer::GetDefaultShader()
 }
 
 //-----------------------------------------------------------------------------------------------
+void Renderer::BindDefaultShader()
+{
+	BindShader( m_defaultShader );
+}
+
+//-----------------------------------------------------------------------------------------------
 Shader* Renderer::CreateOrGetShader( const char* shaderName, VertexType vertexType /*= VertexType::VERTEX_PCU */ )
 {
 	Shader* existingShader = GetShaderFromFileName( shaderName );
