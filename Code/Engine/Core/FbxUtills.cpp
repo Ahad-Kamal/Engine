@@ -134,39 +134,9 @@ void PrintFbxHierarchyToFile( std::string fbxFileName, std::string outputFile )
 	{
 		FbxNode* childNode = rootNode->GetChild( nodeIndex );
 		PrintNode( childNode );
-
-		/*if( childNode->GetNodeAttribute()->GetAttributeType() == FbxNodeAttribute::eMesh )
-		{
-			mesh = childNode->GetMesh();
-		}*/
 	}
-
-	/*int numControlPoints, numPolygonVertices;
-	if( mesh )
-	{
-		numControlPoints = mesh->GetControlPointsCount();
-		numPolygonVertices = mesh->GetPolygonVertexCount();
-	}	*/
 
 	g_textFile.close();
-}
-
-//-----------------------------------------------------------------------------------------------
-std::string ConvertFbxStringToStdString( FbxString fbxString )
-{
-	std::string stdString = fbxString.Buffer();
-	std::string replacedString = "\\";
-	std::string replacingString = "/";
-
-	size_t stringPos = stdString.find( "\\" );
-	while( stringPos != std::string::npos )
-	{
-		stdString.replace( stringPos, replacedString.length(), replacingString );
-		stringPos += replacingString.length();
-		stringPos = stdString.find( replacedString, stringPos );
-	}
-
-	return stdString;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -290,23 +260,15 @@ void ExportModelDataToFile( FbxModel* model, std::string outputFile )
 }
 
 //-----------------------------------------------------------------------------------------------
-//void ConvertASCIIFileToBinary( FbxScene* scene )
-//{
-//	
-//}
-
-//-----------------------------------------------------------------------------------------------
 MeshList GetMeshesFromAScene( FbxScene* scene )
 {
-	std::vector<FbxMesh*> meshes;
+	MeshList meshes;
 
 	FbxNode* rootNode = scene->GetRootNode();
 	int childCount = rootNode->GetChildCount();
 	for( int nodeIndex = 0; nodeIndex < childCount; nodeIndex++ )
 	{
 		FbxNode* childNode = rootNode->GetChild( nodeIndex );
-		PrintNode( childNode );
-
 		if( childNode->GetNodeAttribute() && childNode->GetNodeAttribute()->GetAttributeType() == FbxNodeAttribute::eMesh )
 		{
 			FbxMesh* mesh = childNode->GetMesh();
@@ -373,6 +335,28 @@ std::vector<Vec3> GetNormalsFromPolygonVertex( FbxMesh const* mesh, std::vector<
 }
 
 //-----------------------------------------------------------------------------------------------
+SkelList GetSkeletonsFromAScene( FbxScene* scene )
+{
+	SkelList skeletons;
+
+	FbxNode* rootNode = scene->GetRootNode();
+	int childCount = rootNode->GetChildCount();
+	for( int nodeIndex = 0; nodeIndex < childCount; nodeIndex++ )
+	{
+		FbxNode* childNode = rootNode->GetChild( nodeIndex );
+		
+
+		/*if( childNode->GetNodeAttribute() && childNode->GetNodeAttribute()->GetAttributeType() == FbxNodeAttribute::eSkeleton )
+		{
+			FbxSkeleton* skeleton = childNode->GetSkeleton();
+			skeletons.push_back( skeleton );
+		}*/
+	}
+
+	return skeletons;
+}
+
+//-----------------------------------------------------------------------------------------------
 Vec2 ConvertFbxVector2ToVec2( FbxVector2 fbxVector2 )
 {
 	float x = static_cast<float>( fbxVector2.mData[ 0 ] );
@@ -392,6 +376,24 @@ Vec3 ConvertFbxVector4ToVec3( FbxVector4 fbxVector4 )
 }
 
 //-----------------------------------------------------------------------------------------------
+std::string ConvertFbxStringToStdString( FbxString fbxString )
+{
+	std::string stdString = fbxString.Buffer();
+	std::string replacedString = "\\";
+	std::string replacingString = "/";
+
+	size_t stringPos = stdString.find( "\\" );
+	while( stringPos != std::string::npos )
+	{
+		stdString.replace( stringPos, replacedString.length(), replacingString );
+		stringPos += replacingString.length();
+		stringPos = stdString.find( replacedString, stringPos );
+	}
+
+	return stdString;
+}
+
+//-----------------------------------------------------------------------------------------------
 Strings CovertFbxStringListToStrings( FbxStringList& stringList )
 {
 	Strings strings;
@@ -405,6 +407,7 @@ Strings CovertFbxStringListToStrings( FbxStringList& stringList )
 	return strings;
 }
 
+//-----------------------------------------------------------------------------------------------
 //------------------------------------------FbxModel---------------------------------------------
 //-----------------------------------------------------------------------------------------------
 FbxModel::FbxModel( FbxMesh* mesh, std::string name )
@@ -556,6 +559,14 @@ void FbxModel::Render() const
 	}
 	g_engine->m_render->RenderSetup( m_texture, BlendMode::ALPHA, m_modelToWorldTransform );
 	g_engine->m_render->DrawVertexArray( m_vertices, m_indices, m_vertexBuffer, m_indexBuffer );
+}
+
+//-----------------------------------------------------------------------------------------------
+//------------------------------------------FbxModel---------------------------------------------
+//-----------------------------------------------------------------------------------------------
+FbxSkel::FbxSkel( FbxSkeleton* skeleton, std::string name )
+{
+
 }
 
 #endif

@@ -20,6 +20,7 @@ namespace fbxsdk
 	class FbxManager;
 	class FbxScene;
 	class FbxMesh;
+	class FbxSkeleton;
 	class FbxString;
 	class FbxVector2;
 	class FbxVector4;
@@ -27,6 +28,7 @@ namespace fbxsdk
 
 //-----------------------------------------------------------------------------------------------
 typedef std::vector<fbxsdk::FbxMesh*> MeshList;
+typedef std::vector<fbxsdk::FbxSkeleton*> SkelList;
 
 //-----------------------------------------------------------------------------------------------
 class FbxModel
@@ -53,11 +55,17 @@ private:
 };
 
 //-----------------------------------------------------------------------------------------------
+class FbxSkel
+{
+public:
+	FbxSkel( FbxSkeleton* skeleton, std::string name );
+};
+
+//-----------------------------------------------------------------------------------------------
 // Loading Utils
 void InitializeFbxManager( fbxsdk::FbxManager*& fbxManager );
 fbxsdk::FbxString GetAttributeTypeName( FbxNodeAttribute::EType type );
 void PrintFbxHierarchyToFile( std::string fbxFileName, std::string outputFile );
-std::string ConvertFbxStringToStdString( fbxsdk::FbxString fbxString );
 void ConvertASCIIFileToBinary( const char* asciiFilePath );
 void ConvertBinaryFileToASCII( const char* binaryFilePath );
 FbxModel* ImportModelDataFromFile( std::string const& inputFilePath );
@@ -71,9 +79,14 @@ Texture* GetMeshDiffuseMaterial( FbxMesh* mesh );
 std::vector<Vec2> GetUVsFromPolygonVertex( FbxMesh const* mesh, std::string const& uvName, std::vector<int> const& indices, int polygonIndex );
 std::vector<Vec3> GetNormalsFromPolygonVertex( FbxMesh const* mesh, std::vector<int> const& indices, int polygonIndex );
 
+// Skeleton Utils
+SkelList GetSkeletonsFromAScene( FbxScene* scene );
+//bool IsNode
+
 // Struct Utils
 Vec2 ConvertFbxVector2ToVec2( FbxVector2 fbxVector2 );
 Vec3 ConvertFbxVector4ToVec3( FbxVector4 fbxVector4 );
+std::string ConvertFbxStringToStdString( fbxsdk::FbxString fbxString );
 Strings CovertFbxStringListToStrings( FbxStringList& stringList );
 
 #endif

@@ -36,6 +36,7 @@ namespace fbxsdk
 	class FbxScene;
 }
 class FbxModel;
+class FbxSkel;
 #endif
 
 //-----------------------------------------------------------------------------------------------
@@ -195,7 +196,8 @@ private:
 #if defined( ENGINE_FBX_ENABLED )
 public:
 	fbxsdk::FbxScene* CreateOrGetFbxScene( const char* fbxSceneFilePath );
-	FbxModel* CreateOrGetFbxModel( const char* fbxModelName );
+	FbxModel* CreateOrGetFbxModel( const char* fbxModelFilePath );
+	FbxSkel* CreateOrGetFbxSkel( const char* fbxSkelFilePath );
 	fbxsdk::FbxManager* GetFbxManager();
 
 private:
@@ -204,8 +206,10 @@ private:
 
 	fbxsdk::FbxScene* CreateFbxSceneFromFile( char const* fbxSceneFilePath );
 	fbxsdk::FbxScene* GetFbxSceneFromFile( char const* fbxSceneFilePath );
-	FbxModel* CreateFbxModelFromFile( std::string const& fbxModelName );
-	FbxModel* GetFbxModelFromFile( std::string const& fbxModelName );
+	FbxModel* CreateFbxModelFromFile( std::string const& fbxModelFilePath );
+	FbxModel* GetFbxModelFromFile( std::string const& fbxModelFilePath );
+	FbxSkel* CreateFbxSkelFromFile( std::string const& fbxSkelFilePath );
+	FbxSkel* GetFbxSkelFromFile( std::string const& fbxSkelFilePath );
 #endif
 
 public:

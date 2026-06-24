@@ -835,16 +835,29 @@ FbxScene* Renderer::CreateOrGetFbxScene( const char* fbxSceneFilePath )
 }
 
 //-----------------------------------------------------------------------------------------------
-FbxModel* Renderer::CreateOrGetFbxModel( const char* fbxModelName )
+FbxModel* Renderer::CreateOrGetFbxModel( const char* fbxModelFilePath )
 {
-	FbxModel* existingModel = GetFbxModelFromFile( fbxModelName );
+	FbxModel* existingModel = GetFbxModelFromFile( fbxModelFilePath );
 	if( existingModel )
 	{
 		return existingModel;
 	}
 
-	FbxModel* newModel = CreateFbxModelFromFile( fbxModelName );
+	FbxModel* newModel = CreateFbxModelFromFile( fbxModelFilePath );
 	return newModel;
+}
+
+//-----------------------------------------------------------------------------------------------
+FbxSkel* Renderer::CreateOrGetFbxSkel( const char* fbxSkelFilePath )
+{
+	FbxSkel* existingSkel = GetFbxSkelFromFile( fbxSkelFilePath );
+	if( existingSkel )
+	{
+		return existingSkel;
+	}
+
+	FbxSkel* newSkel = CreateFbxSkelFromFile( fbxSkelFilePath );
+	return newSkel;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -894,21 +907,21 @@ FbxScene* Renderer::GetFbxSceneFromFile( char const* fbxSceneFilePath )
 }
 
 //-----------------------------------------------------------------------------------------------
-FbxModel* Renderer::CreateFbxModelFromFile( std::string const& fbxModelName )
+FbxModel* Renderer::CreateFbxModelFromFile( std::string const& fbxModelFilePath )
 {
-	FbxScene* scene = g_engine->m_render->CreateOrGetFbxScene( fbxModelName.c_str() );
+	FbxScene* scene = g_engine->m_render->CreateOrGetFbxScene( fbxModelFilePath.c_str() );
 	MeshList meshes = GetMeshesFromAScene( scene );
 	FbxModel* newModel;
 	if( meshes[ 0 ] )
 	{
-		newModel = new FbxModel( meshes[ 0 ], fbxModelName );
+		newModel = new FbxModel( meshes[ 0 ], fbxModelFilePath );
 	}
 	else
 	{
 		return nullptr;
 	}
 
-	std::string fbxModelString = fbxModelName;
+	std::string fbxModelString = fbxModelFilePath;
 	std::string replacedString = "Models";
 	std::string replacingString = "TextFiles";
 
@@ -927,9 +940,9 @@ FbxModel* Renderer::CreateFbxModelFromFile( std::string const& fbxModelName )
 }
 
 //-----------------------------------------------------------------------------------------------
-FbxModel* Renderer::GetFbxModelFromFile( std::string const& fbxModelName )
+FbxModel* Renderer::GetFbxModelFromFile( std::string const& fbxModelFilePath )
 {
-	std::string fbxModelString = fbxModelName;
+	std::string fbxModelString = fbxModelFilePath;
 	std::string replacedString = "Models";
 	std::string replacingString = "TextFiles";
 
@@ -943,6 +956,32 @@ FbxModel* Renderer::GetFbxModelFromFile( std::string const& fbxModelName )
 	fbxModelString.replace( wordPosition, replacedString.size(), replacingString );
 
 	return ImportModelDataFromFile( fbxModelString );
+}
+
+//-----------------------------------------------------------------------------------------------
+FbxSkel* Renderer::CreateFbxSkelFromFile( std::string const& fbxSkelFilePath )
+{
+	FbxScene* scene = g_engine->m_render->CreateOrGetFbxScene( fbxSkelFilePath.c_str() );
+	SkelList skeletons = GetSkeletonsFromAScene( scene );
+	FbxSkel* skel;
+	if( skeletons[ 0 ] )
+	{
+		skel = new FbxSkel( skeletons[ 0 ], fbxSkelFilePath );
+	}
+	else
+	{
+		return nullptr;
+	}
+
+	// TO-DO: Add skeleton export function
+	return skel;
+}
+
+//-----------------------------------------------------------------------------------------------
+FbxSkel* Renderer::GetFbxSkelFromFile( [[maybe_unused]] std::string const& fbxSkelFilePath )
+{
+	// TO-DO: Add skeleton import function
+	return nullptr;
 }
 
 #endif
