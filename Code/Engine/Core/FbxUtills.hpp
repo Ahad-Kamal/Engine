@@ -28,7 +28,7 @@ namespace fbxsdk
 
 //-----------------------------------------------------------------------------------------------
 typedef std::vector<fbxsdk::FbxMesh*> MeshList;
-typedef std::vector<fbxsdk::FbxSkeleton*> SkelList;
+typedef std::vector<fbxsdk::FbxSkeleton*> BoneList;
 
 //-----------------------------------------------------------------------------------------------
 class FbxModel
@@ -58,7 +58,11 @@ private:
 class FbxSkel
 {
 public:
-	FbxSkel( FbxSkeleton* skeleton, std::string name );
+	FbxSkel( BoneList bones, std::string name );
+
+public:
+	std::string m_name;
+	BoneList m_bones;
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -80,8 +84,8 @@ std::vector<Vec2> GetUVsFromPolygonVertex( FbxMesh const* mesh, std::string cons
 std::vector<Vec3> GetNormalsFromPolygonVertex( FbxMesh const* mesh, std::vector<int> const& indices, int polygonIndex );
 
 // Skeleton Utils
-SkelList GetSkeletonsFromAScene( FbxScene* scene );
-//bool IsNode
+BoneList GetSkeletonsFromAScene( FbxScene* scene );
+void AddSkeletonFromNode( BoneList& skeletons, FbxNode* node );
 
 // Struct Utils
 Vec2 ConvertFbxVector2ToVec2( FbxVector2 fbxVector2 );

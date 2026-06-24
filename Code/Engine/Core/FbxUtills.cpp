@@ -271,8 +271,7 @@ MeshList GetMeshesFromAScene( FbxScene* scene )
 		FbxNode* childNode = rootNode->GetChild( nodeIndex );
 		if( childNode->GetNodeAttribute() && childNode->GetNodeAttribute()->GetAttributeType() == FbxNodeAttribute::eMesh )
 		{
-			FbxMesh* mesh = childNode->GetMesh();
-			meshes.push_back( mesh );
+			meshes.push_back( childNode->GetMesh() );
 		}
 	}
 
@@ -335,25 +334,48 @@ std::vector<Vec3> GetNormalsFromPolygonVertex( FbxMesh const* mesh, std::vector<
 }
 
 //-----------------------------------------------------------------------------------------------
-SkelList GetSkeletonsFromAScene( FbxScene* scene )
+BoneList GetSkeletonsFromAScene( FbxScene* scene )
 {
-	SkelList skeletons;
+	BoneList bones;
 
 	FbxNode* rootNode = scene->GetRootNode();
 	int childCount = rootNode->GetChildCount();
 	for( int nodeIndex = 0; nodeIndex < childCount; nodeIndex++ )
 	{
-		FbxNode* childNode = rootNode->GetChild( nodeIndex );
-		
-
-		/*if( childNode->GetNodeAttribute() && childNode->GetNodeAttribute()->GetAttributeType() == FbxNodeAttribute::eSkeleton )
+		FbxNode* skeletalRoot = rootNode->GetChild( nodeIndex );
+		int rootChildCount = skeletalRoot->GetChildCount();
+		if( rootChildCount == 0 )
 		{
-			FbxSkeleton* skeleton = childNode->GetSkeleton();
-			skeletons.push_back( skeleton );
+			continue;
+		}
+		
+		for( int skelNodeIndex = 0; skelNodeIndex < rootChildCount; skelNodeIndex++ )
+		{
+			AddSkeletonFromNode( bones, skeletalRoot->GetChild( skelNodeIndex) );
+		}
+		/*FbxNode* childNode = skeletalRoot->GetChild( 0 );
+		if( childNode->GetNodeAttribute() || childNode->GetNodeAttribute()->GetAttributeType() == FbxNodeAttribute::eSkeleton )
+		{
+			continue;
 		}*/
 	}
 
-	return skeletons;
+	return bones;
+}
+
+//-----------------------------------------------------------------------------------------------
+void AddSkeletonFromNode( BoneList& bones, FbxNode* node )
+{
+	int nodeChildCount = node->GetChildCount();
+
+	if( node->GetNodeAttribute() || node->GetNodeAttribute()->GetAttributeType() == FbxNodeAttribute::eSkeleton )
+	{
+		bones.push_back( node->GetSkeleton() );
+	}
+	for( int nodeIndex = 0; nodeIndex < nodeChildCount; nodeIndex++ )
+	{
+		AddSkeletonFromNode( bones, node->GetChild( nodeIndex ) );
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -564,8 +586,19 @@ void FbxModel::Render() const
 //-----------------------------------------------------------------------------------------------
 //------------------------------------------FbxModel---------------------------------------------
 //-----------------------------------------------------------------------------------------------
-FbxSkel::FbxSkel( FbxSkeleton* skeleton, std::string name )
+FbxSkel::FbxSkel( BoneList bones, std::string name )
+	: m_bones( bones )
+	, m_name( name )
 {
+	for( unsigned int boneIndex = 0; boneIndex < bones.size(); boneIndex++ )
+	{
+		FbxSkeleton* bone = m_bones[ boneIndex ];
+
+		bool isRoot = false;
+		isRoot = bone->IsSkeletonRoot();
+
+		continue;
+	}
 
 }
 
