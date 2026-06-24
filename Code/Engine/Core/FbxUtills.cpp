@@ -584,7 +584,7 @@ void FbxModel::Render() const
 }
 
 //-----------------------------------------------------------------------------------------------
-//------------------------------------------FbxModel---------------------------------------------
+//-------------------------------------------FbxSkel---------------------------------------------
 //-----------------------------------------------------------------------------------------------
 FbxSkel::FbxSkel( BoneList bones, std::string name )
 	: m_bones( bones )
@@ -594,12 +594,13 @@ FbxSkel::FbxSkel( BoneList bones, std::string name )
 	{
 		FbxSkeleton* bone = m_bones[ boneIndex ];
 
-		bool isRoot = false;
-		isRoot = bone->IsSkeletonRoot();
+		FbxAMatrix transform = bone->GetNode()->EvaluateGlobalTransform();
+		Vec3 position = ConvertFbxVector4ToVec3( transform.GetT() );
+		m_jointPositions.push_back( position );
 
-		continue;
+		/*bool isRoot = false;
+		isRoot = bone->IsSkeletonRoot();*/
 	}
-
 }
 
 #endif

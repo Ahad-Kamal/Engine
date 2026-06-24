@@ -63,7 +63,10 @@ public:
 public:
 	std::string m_name;
 	BoneList m_bones;
+	std::vector<Vec3> m_jointPositions;
 };
+
+
 
 //-----------------------------------------------------------------------------------------------
 // Loading Utils
