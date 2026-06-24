@@ -13,6 +13,7 @@
 class VertexBuffer;
 class IndexBuffer;
 class Texture;
+class FbxBone;
 
 //-----------------------------------------------------------------------------------------------
 namespace fbxsdk
@@ -28,7 +29,7 @@ namespace fbxsdk
 
 //-----------------------------------------------------------------------------------------------
 typedef std::vector<fbxsdk::FbxMesh*> MeshList;
-typedef std::vector<fbxsdk::FbxSkeleton*> BoneList;
+typedef std::vector<fbxsdk::FbxSkeleton*> SkelList;
 
 //-----------------------------------------------------------------------------------------------
 class FbxModel
@@ -58,14 +59,24 @@ private:
 class FbxSkel
 {
 public:
-	FbxSkel( BoneList bones, std::string name );
+	FbxSkel( SkelList bones, std::string name );
 
 public:
 	std::string m_name;
-	BoneList m_bones;
-	std::vector<Vec3> m_jointPositions;
+	std::vector<FbxBone> m_bones;
 };
 
+//-----------------------------------------------------------------------------------------------
+class FbxBone
+{
+public:
+	FbxBone( FbxSkeleton* skel );
+
+public:
+	std::string m_name;
+	Vec3 m_jointPosition;
+	float m_boneLength = 1.f;;
+};
 
 
 //-----------------------------------------------------------------------------------------------
@@ -87,8 +98,8 @@ std::vector<Vec2> GetUVsFromPolygonVertex( FbxMesh const* mesh, std::string cons
 std::vector<Vec3> GetNormalsFromPolygonVertex( FbxMesh const* mesh, std::vector<int> const& indices, int polygonIndex );
 
 // Skeleton Utils
-BoneList GetSkeletonsFromAScene( FbxScene* scene );
-void AddSkeletonFromNode( BoneList& skeletons, FbxNode* node );
+SkelList GetSkeletonsFromAScene( FbxScene* scene );
+void AddSkeletonFromNode( SkelList& skeletons, FbxNode* node );
 
 // Struct Utils
 Vec2 ConvertFbxVector2ToVec2( FbxVector2 fbxVector2 );

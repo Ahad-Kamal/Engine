@@ -962,7 +962,7 @@ FbxModel* Renderer::GetFbxModelFromFile( std::string const& fbxModelFilePath )
 FbxSkel* Renderer::CreateFbxSkelFromFile( std::string const& fbxSkelFilePath )
 {
 	FbxScene* scene = g_engine->m_render->CreateOrGetFbxScene( fbxSkelFilePath.c_str() );
-	BoneList bones = GetSkeletonsFromAScene( scene );
+	SkelList bones = GetSkeletonsFromAScene( scene );
 	FbxSkel* skel;
 	if( bones[ 0 ] )
 	{

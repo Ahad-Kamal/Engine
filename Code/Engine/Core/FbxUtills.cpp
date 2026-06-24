@@ -334,9 +334,9 @@ std::vector<Vec3> GetNormalsFromPolygonVertex( FbxMesh const* mesh, std::vector<
 }
 
 //-----------------------------------------------------------------------------------------------
-BoneList GetSkeletonsFromAScene( FbxScene* scene )
+SkelList GetSkeletonsFromAScene( FbxScene* scene )
 {
-	BoneList bones;
+	SkelList bones;
 
 	FbxNode* rootNode = scene->GetRootNode();
 	int childCount = rootNode->GetChildCount();
@@ -364,7 +364,7 @@ BoneList GetSkeletonsFromAScene( FbxScene* scene )
 }
 
 //-----------------------------------------------------------------------------------------------
-void AddSkeletonFromNode( BoneList& bones, FbxNode* node )
+void AddSkeletonFromNode( SkelList& bones, FbxNode* node )
 {
 	int nodeChildCount = node->GetChildCount();
 
@@ -586,22 +586,25 @@ void FbxModel::Render() const
 //-----------------------------------------------------------------------------------------------
 //-------------------------------------------FbxSkel---------------------------------------------
 //-----------------------------------------------------------------------------------------------
-FbxSkel::FbxSkel( BoneList bones, std::string name )
-	: m_bones( bones )
-	, m_name( name )
+FbxSkel::FbxSkel( SkelList bones, std::string name )
+	: m_name( name )
 {
 	for( unsigned int boneIndex = 0; boneIndex < bones.size(); boneIndex++ )
 	{
-		FbxSkeleton* bone = m_bones[ boneIndex ];
-
-		FbxAMatrix transform = bone->GetNode()->EvaluateGlobalTransform();
-		Vec3 position = ConvertFbxVector4ToVec3( transform.GetT() );
-		m_jointPositions.push_back( position );
-
-		/*bool isRoot = false;
-		isRoot = bone->IsSkeletonRoot();*/
+		FbxBone newBone = FbxBone( bones[ boneIndex ] );
+		m_bones.push_back( newBone );
 	}
 }
+
+//-----------------------------------------------------------------------------------------------
+//-------------------------------------------FbxBone---------------------------------------------
+//-----------------------------------------------------------------------------------------------
+FbxBone::FbxBone( FbxSkeleton* skel )
+{
+	FbxAMatrix transform = skel->GetNode()->EvaluateGlobalTransform();
+	m_jointPosition = ConvertFbxVector4ToVec3( transform.GetT() );	
+}
+
 
 #endif
 
