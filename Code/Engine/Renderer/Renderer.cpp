@@ -249,7 +249,7 @@ void Renderer::DirectX11Startup()
 	m_defaultDiffuseTexture = CreateTextureFromImage( defaultDiffuseImage, defaultDiffuseImage.GetImageFilePath().c_str() );
 	Image defaultNormalImage = Image( IntVec2( 2, 2 ), Rgba8::NORMAL );
 	m_defaultNormalTexture = CreateTextureFromImage( defaultNormalImage, defaultNormalImage.GetImageFilePath().c_str() );
-	Image defaultSpecGlossEmitImage = Image( IntVec2( 2, 2 ), Rgba8::BLACK );
+	Image defaultSpecGlossEmitImage = Image( IntVec2( 2, 2 ), Rgba8( 127, 127, 0 ) );
 	m_defaultSpecGlossEmitTexture = CreateTextureFromImage( defaultSpecGlossEmitImage, defaultSpecGlossEmitImage.GetImageFilePath().c_str() );
 
 	// Bind default texture
