@@ -4,10 +4,11 @@
 #include "Engine/Math/Mat44.hpp"
 #include "Game/Framework/EngineBuildPreferences.hpp"
 #include <string>
-
+#include <map>
 
 #if defined( ENGINE_FBX_ENABLED )
 #include <fbxsdk.h>
+
 
 //-----------------------------------------------------------------------------------------------
 class VertexBuffer;
@@ -30,6 +31,7 @@ namespace fbxsdk
 //-----------------------------------------------------------------------------------------------
 typedef std::vector<fbxsdk::FbxMesh*> MeshList;
 typedef std::vector<fbxsdk::FbxSkeleton*> SkelList;
+typedef std::vector<FbxBone*> BoneList;
 
 //-----------------------------------------------------------------------------------------------
 class FbxModel
@@ -63,19 +65,23 @@ public:
 
 public:
 	std::string m_name;
-	std::vector<FbxBone> m_bones;
+	std::map< std::string, FbxBone > m_boneMap;
 };
 
 //-----------------------------------------------------------------------------------------------
 class FbxBone
 {
 public:
-	FbxBone( FbxSkeleton* skel );
+	FbxBone( FbxSkeleton* skeleton, std::string name );
+
+private:
+
 
 public:
 	std::string m_name;
+	bool m_isRoot;
 	Vec3 m_jointPosition;
-	float m_boneLength = 1.f;;
+	BoneList m_childBones;
 };
 
 

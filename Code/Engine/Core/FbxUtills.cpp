@@ -589,21 +589,40 @@ void FbxModel::Render() const
 FbxSkel::FbxSkel( SkelList bones, std::string name )
 	: m_name( name )
 {
+	std::vector<Strings> listOfChildBoneNames;
+	
 	for( unsigned int boneIndex = 0; boneIndex < bones.size(); boneIndex++ )
 	{
-		FbxBone newBone = FbxBone( bones[ boneIndex ] );
-		m_bones.push_back( newBone );
+		FbxSkeleton* skeleton = bones[ boneIndex ];
+		std::string boneName = skeleton->GetNode()->GetName();
+		FbxBone newBone = FbxBone( skeleton, boneName );
+		m_boneMap.emplace( boneName, newBone );
+
+		int numChildren = skeleton->GetNode()->GetChildCount();
+		Strings currentNodeChildren;
+		for( int childIndex = 0; childIndex < numChildren; childIndex++ )
+		{
+			currentNodeChildren.push_back( skeleton->GetNode()->GetChild( childIndex )->GetName() );
+		}
+		listOfChildBoneNames.push_back( currentNodeChildren );
 	}
+
+	
+
+	return;
 }
 
 //-----------------------------------------------------------------------------------------------
 //-------------------------------------------FbxBone---------------------------------------------
 //-----------------------------------------------------------------------------------------------
-FbxBone::FbxBone( FbxSkeleton* skel )
+FbxBone::FbxBone( FbxSkeleton* skeleton, std::string name  )
 {
-	FbxAMatrix transform = skel->GetNode()->EvaluateGlobalTransform();
-	m_jointPosition = ConvertFbxVector4ToVec3( transform.GetT() );	
+	FbxAMatrix transform = skeleton->GetNode()->EvaluateGlobalTransform();
+	m_isRoot = skeleton->IsSkeletonRoot();
+	m_jointPosition = ConvertFbxVector4ToVec3( transform.GetT() );
+	m_name = name;
 }
+
 
 
 #endif
