@@ -65,7 +65,7 @@ public:
 
 public:
 	std::string m_name;
-	std::map< std::string, FbxBone > m_boneMap;
+	std::map< std::string, FbxBone* > m_boneMap;
 };
 
 //-----------------------------------------------------------------------------------------------

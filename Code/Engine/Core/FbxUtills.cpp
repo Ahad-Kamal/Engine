@@ -589,13 +589,13 @@ void FbxModel::Render() const
 FbxSkel::FbxSkel( SkelList bones, std::string name )
 	: m_name( name )
 {
-	std::vector<Strings> listOfChildBoneNames;
+	std::map< std::string, Strings > childBoneMap;
 	
 	for( unsigned int boneIndex = 0; boneIndex < bones.size(); boneIndex++ )
 	{
 		FbxSkeleton* skeleton = bones[ boneIndex ];
 		std::string boneName = skeleton->GetNode()->GetName();
-		FbxBone newBone = FbxBone( skeleton, boneName );
+		FbxBone* newBone = new FbxBone( skeleton, boneName );
 		m_boneMap.emplace( boneName, newBone );
 
 		int numChildren = skeleton->GetNode()->GetChildCount();
@@ -604,12 +604,17 @@ FbxSkel::FbxSkel( SkelList bones, std::string name )
 		{
 			currentNodeChildren.push_back( skeleton->GetNode()->GetChild( childIndex )->GetName() );
 		}
-		listOfChildBoneNames.push_back( currentNodeChildren );
+		childBoneMap.emplace( boneName, currentNodeChildren );
 	}
 
-	
-
-	return;
+	for( auto& [ parentName, parentBone ] : m_boneMap )
+	{
+		Strings childNames = childBoneMap.at( parentName );
+		for( unsigned int childIndex = 0; childIndex < childNames.size(); childIndex++ )
+		{
+			parentBone->m_childBones.push_back( m_boneMap.at( childNames[ childIndex ] ) );
+		}
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
