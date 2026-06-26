@@ -62,10 +62,23 @@ class FbxSkel
 {
 public:
 	FbxSkel( SkelList bones, std::string name );
+	~FbxSkel();
+
+	void CreateJoints();
+	void CreateBones();
+
+	void Render() const;
 
 public:
 	std::string m_name;
 	std::map< std::string, FbxBone* > m_boneMap;
+
+	VertexList m_vertices;
+	IndexList m_indices;
+
+private:
+	VertexBuffer* m_vertexBuffer = nullptr;
+	IndexBuffer* m_indexBuffer = nullptr;
 };
 
 //-----------------------------------------------------------------------------------------------

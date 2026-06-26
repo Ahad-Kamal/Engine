@@ -615,7 +615,45 @@ FbxSkel::FbxSkel( SkelList bones, std::string name )
 			parentBone->m_childBones.push_back( m_boneMap.at( childNames[ childIndex ] ) );
 		}
 	}
+
+	// Create Buffers
+	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( 1 ), sizeof( Vertex ) );
+	m_indexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( 1 ) );
 }
+
+//-----------------------------------------------------------------------------------------------
+FbxSkel::~FbxSkel()
+{
+	delete m_vertexBuffer;
+	m_vertexBuffer = nullptr;
+
+	delete m_indexBuffer;
+	m_indexBuffer = nullptr;
+}
+
+//-----------------------------------------------------------------------------------------------
+void FbxSkel::CreateJoints()
+{
+	for( const auto& [ name, bone ] : m_boneMap )
+	{
+		Vec3 jointPos = bone->m_jointPosition;
+		AddVertsForSphere( m_vertices, m_indices, jointPos, 0.05f );
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void FbxSkel::CreateBones()
+{
+
+}
+
+//-----------------------------------------------------------------------------------------------
+void FbxSkel::Render() const
+{
+	g_engine->m_render->BindDefaultTextureToAll();
+	g_engine->m_render->DrawVertexArray( m_vertices, m_indices, m_vertexBuffer, m_indexBuffer );
+}
+
 
 //-----------------------------------------------------------------------------------------------
 //-------------------------------------------FbxBone---------------------------------------------
