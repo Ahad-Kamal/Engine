@@ -177,6 +177,8 @@ public:
 
 	ID3D11Device* GetDevice();
 	Texture* GetDefaultDiffuseTexture();
+	void CreateMissingTexture();
+	Texture* GetMissingTexure();
 
 private:
 	Texture* GetTextureFromFileName( char const* imageFilePath );
@@ -218,9 +220,11 @@ public:
 protected:
 	Shader* m_defaultShader = nullptr;
 	Shader* m_currentShader = nullptr;
+
 	Texture* m_defaultDiffuseTexture = nullptr;
 	Texture* m_defaultNormalTexture = nullptr;
 	Texture* m_defaultSpecGlossEmitTexture = nullptr;
+	Texture* m_missingTexture = nullptr;
 
 	VertexBuffer* m_immediateVBO = nullptr;
 	IndexBuffer* m_immediateIBO = nullptr;

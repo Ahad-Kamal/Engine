@@ -251,6 +251,8 @@ void Renderer::DirectX11Startup()
 	m_defaultNormalTexture = CreateTextureFromImage( defaultNormalImage, defaultNormalImage.GetImageFilePath().c_str() );
 	Image defaultSpecGlossEmitImage = Image( IntVec2( 2, 2 ), Rgba8( 127, 127, 0 ) );
 	m_defaultSpecGlossEmitTexture = CreateTextureFromImage( defaultSpecGlossEmitImage, defaultSpecGlossEmitImage.GetImageFilePath().c_str() );
+	Image missingTextureImage = Image( "Data/Images/MissingTexture.png" );
+	m_missingTexture = CreateTextureFromImage( missingTextureImage, missingTextureImage.GetImageFilePath().c_str() );
 
 	// Bind default texture
 	BindTexture( nullptr, 0 );
@@ -317,6 +319,8 @@ void Renderer::DirectX11Shutdown()
 	m_defaultNormalTexture = nullptr;
 	delete m_defaultSpecGlossEmitTexture;
 	m_defaultSpecGlossEmitTexture = nullptr;
+	delete m_missingTexture;
+	m_missingTexture = nullptr;
 
 	for( int mode = 0; mode < (int)RasterizerMode::COUNT; mode++ )
 	{
@@ -1457,6 +1461,19 @@ ID3D11Device* Renderer::GetDevice()
 Texture* Renderer::GetDefaultDiffuseTexture()
 {
 	return m_defaultDiffuseTexture;
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::CreateMissingTexture()
+{
+	Image missingTextureImage = Image( "Data/Images/MissingTexture.png" );
+	m_missingTexture = CreateTextureFromImage( missingTextureImage, missingTextureImage.GetImageFilePath().c_str() );
+}
+
+//-----------------------------------------------------------------------------------------------
+Texture* Renderer::GetMissingTexure()
+{
+	return m_missingTexture;
 }
 
 //-----------------------------------------------------------------------------------------------
