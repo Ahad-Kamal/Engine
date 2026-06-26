@@ -64,8 +64,7 @@ public:
 	FbxSkel( SkelList bones, std::string name );
 	~FbxSkel();
 
-	void CreateJoints();
-	void CreateBones();
+	void CreateJointsAndBones();
 
 	void Render() const;
 

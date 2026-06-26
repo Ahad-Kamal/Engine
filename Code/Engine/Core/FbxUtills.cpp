@@ -632,19 +632,19 @@ FbxSkel::~FbxSkel()
 }
 
 //-----------------------------------------------------------------------------------------------
-void FbxSkel::CreateJoints()
+void FbxSkel::CreateJointsAndBones()
 {
 	for( const auto& [ name, bone ] : m_boneMap )
 	{
 		Vec3 jointPos = bone->m_jointPosition;
-		AddVertsForSphere( m_vertices, m_indices, jointPos, 0.05f );
+		AddVertsForSphere( m_vertices, m_indices, jointPos, 0.05f, 16, 8 );
+
+		for( unsigned int childIndex = 0; childIndex < bone->m_childBones.size(); childIndex++ )
+		{
+			FbxBone* childBone = bone->m_childBones[ childIndex ];
+			AddVertsForCylinder3D( m_vertices, m_indices, jointPos, childBone->m_jointPosition, 0.01f, 16 );
+		}
 	}
-}
-
-//-----------------------------------------------------------------------------------------------
-void FbxSkel::CreateBones()
-{
-
 }
 
 //-----------------------------------------------------------------------------------------------
