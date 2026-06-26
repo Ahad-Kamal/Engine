@@ -160,7 +160,7 @@ void ConvertASCIIFileToBinary( const char* asciiFilePath )
 //-----------------------------------------------------------------------------------------------
 void ConvertBinaryFileToASCII( const char* binaryFilePath )
 {
-	FbxScene* scene = g_engine->m_render->CreateOrGetFbxScene( binaryFilePath );
+ 	FbxScene* scene = g_engine->m_render->CreateOrGetFbxScene( binaryFilePath );
 
 	FbxManager* fbxManager = g_engine->m_render->GetFbxManager();
 	FbxExporter* fbxExporter = FbxExporter::Create( fbxManager, "" );
@@ -174,6 +174,7 @@ void ConvertBinaryFileToASCII( const char* binaryFilePath )
 		if( format == "FBX ascii (*.fbx)" )
 		{
 			fileFormat = i;
+			break;
 		}
 	}
 
@@ -187,7 +188,7 @@ void ConvertBinaryFileToASCII( const char* binaryFilePath )
 }
 
 //-----------------------------------------------------------------------------------------------
-FbxModel* ImportModelDataFromFile( std::string const& inputFilePath )
+Model* ImportModelDataFromFile( std::string const& inputFilePath )
 {
 	Strings inputString = SplitStringOnDelimiter( inputFilePath, '.' );
 	if( inputString.size() < 2 )
@@ -234,11 +235,11 @@ FbxModel* ImportModelDataFromFile( std::string const& inputFilePath )
 		}
 	}
 
-	return new FbxModel( vertices, indices, inputFilePath );
+	return new Model( vertices, indices, inputFilePath );
 }
 
 //-----------------------------------------------------------------------------------------------
-void ExportModelDataToFile( FbxModel* model, std::string outputFile )
+void ExportModelDataToFile( Model* model, std::string outputFile )
 {
 	g_textFile.open( outputFile, std::ios::out | std::ios::trunc );
 
@@ -379,6 +380,31 @@ void AddSkeletonFromNode( SkelList& bones, FbxNode* node )
 }
 
 //-----------------------------------------------------------------------------------------------
+void GetAnimations( FbxScene* scene )
+{
+	int numStacks = scene->GetSrcObjectCount<FbxAnimStack>();
+	std::vector<FbxAnimStack*> animStacks;
+	for( int stackIndex = 0; stackIndex < numStacks; stackIndex++ )
+	{
+		FbxAnimStack* stack = scene->GetSrcObject<FbxAnimStack>( stackIndex );
+		animStacks.push_back( stack );
+	}
+
+	FbxAnimStack* firstStack = animStacks[ 0 ];
+	
+	int numLayers = firstStack->GetMemberCount<FbxAnimLayer>();
+	std::vector<FbxAnimLayer*> animLayers;
+	for( int layerIndex = 0; layerIndex < numLayers; layerIndex++ )
+	{
+		FbxAnimLayer* layer = firstStack->GetMember<FbxAnimLayer>( layerIndex );
+		animLayers.push_back( layer );
+	}
+
+	FbxAnimLayer* firstLayer = animLayers[ 0 ];
+
+}
+
+//-----------------------------------------------------------------------------------------------
 Vec2 ConvertFbxVector2ToVec2( FbxVector2 fbxVector2 )
 {
 	float x = static_cast<float>( fbxVector2.mData[ 0 ] );
@@ -432,7 +458,7 @@ Strings CovertFbxStringListToStrings( FbxStringList& stringList )
 //-----------------------------------------------------------------------------------------------
 //------------------------------------------FbxModel---------------------------------------------
 //-----------------------------------------------------------------------------------------------
-FbxModel::FbxModel( FbxMesh* mesh, std::string name )
+Model::Model( FbxMesh* mesh, std::string name )
 	: m_name( name )
 {
 	// Control Points = Vertices
@@ -543,10 +569,14 @@ FbxModel::FbxModel( FbxMesh* mesh, std::string name )
 	// Create Buffers
  	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( m_vertices.size() ), sizeof( Vertex ) );
 	m_indexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( m_indices.size() ) );
+
+	FbxScene* scene = mesh->GetScene();
+
+	return;
 }
 
 //-----------------------------------------------------------------------------------------------
-FbxModel::FbxModel( VertexList const& vertices, IndexList const& indices, std::string name )
+Model::Model( VertexList const& vertices, IndexList const& indices, std::string name )
 	: m_vertices( vertices )
 	, m_indices( indices )
 	, m_name( name )
@@ -557,13 +587,13 @@ FbxModel::FbxModel( VertexList const& vertices, IndexList const& indices, std::s
 }
 
 //-----------------------------------------------------------------------------------------------
-FbxModel::FbxModel( [[maybe_unused]] MeshList meshes, [[maybe_unused]] std::string name )
+Model::Model( [[maybe_unused]] MeshList meshes, [[maybe_unused]] std::string name )
 {
 	
 }
 
 //-----------------------------------------------------------------------------------------------
-FbxModel::~FbxModel()
+Model::~Model()
 {
 	delete m_vertexBuffer;
 	m_vertexBuffer = nullptr;
@@ -573,7 +603,7 @@ FbxModel::~FbxModel()
 }
 
 //-----------------------------------------------------------------------------------------------
-void FbxModel::Render() const
+void Model::Render() const
 {
 	if( !this )
 	{
@@ -584,9 +614,16 @@ void FbxModel::Render() const
 }
 
 //-----------------------------------------------------------------------------------------------
+void Model::SetTexture( std::string textureFilePath )
+{
+	Texture* texture = g_engine->m_render->CreateOrGetTextureFromFile( textureFilePath.c_str() );
+	m_texture = texture;
+}
+
+//-----------------------------------------------------------------------------------------------
 //-------------------------------------------FbxSkel---------------------------------------------
 //-----------------------------------------------------------------------------------------------
-FbxSkel::FbxSkel( SkelList bones, std::string name )
+Skeleton::Skeleton( SkelList bones, std::string name )
 	: m_name( name )
 {
 	std::map< std::string, Strings > childBoneMap;
@@ -595,7 +632,7 @@ FbxSkel::FbxSkel( SkelList bones, std::string name )
 	{
 		FbxSkeleton* skeleton = bones[ boneIndex ];
 		std::string boneName = skeleton->GetNode()->GetName();
-		FbxBone* newBone = new FbxBone( skeleton, boneName );
+		Bone* newBone = new Bone( skeleton, boneName );
 		m_boneMap.emplace( boneName, newBone );
 
 		int numChildren = skeleton->GetNode()->GetChildCount();
@@ -622,7 +659,7 @@ FbxSkel::FbxSkel( SkelList bones, std::string name )
 }
 
 //-----------------------------------------------------------------------------------------------
-FbxSkel::~FbxSkel()
+Skeleton::~Skeleton()
 {
 	delete m_vertexBuffer;
 	m_vertexBuffer = nullptr;
@@ -632,7 +669,7 @@ FbxSkel::~FbxSkel()
 }
 
 //-----------------------------------------------------------------------------------------------
-void FbxSkel::CreateJointsAndBones()
+void Skeleton::CreateJointsAndBones()
 {
 	for( const auto& [ name, bone ] : m_boneMap )
 	{
@@ -641,14 +678,14 @@ void FbxSkel::CreateJointsAndBones()
 
 		for( unsigned int childIndex = 0; childIndex < bone->m_childBones.size(); childIndex++ )
 		{
-			FbxBone* childBone = bone->m_childBones[ childIndex ];
+			Bone* childBone = bone->m_childBones[ childIndex ];
 			AddVertsForCylinder3D( m_vertices, m_indices, jointPos, childBone->m_jointPosition, 0.01f, 16 );
 		}
 	}
 }
 
 //-----------------------------------------------------------------------------------------------
-void FbxSkel::Render() const
+void Skeleton::Render() const
 {
 	g_engine->m_render->BindDefaultTextureToAll();
 	g_engine->m_render->DrawVertexArray( m_vertices, m_indices, m_vertexBuffer, m_indexBuffer );
@@ -658,7 +695,7 @@ void FbxSkel::Render() const
 //-----------------------------------------------------------------------------------------------
 //-------------------------------------------FbxBone---------------------------------------------
 //-----------------------------------------------------------------------------------------------
-FbxBone::FbxBone( FbxSkeleton* skeleton, std::string name  )
+Bone::Bone( FbxSkeleton* skeleton, std::string name  )
 {
 	FbxAMatrix transform = skeleton->GetNode()->EvaluateGlobalTransform();
 	m_isRoot = skeleton->IsSkeletonRoot();

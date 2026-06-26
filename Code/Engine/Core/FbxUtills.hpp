@@ -14,7 +14,7 @@
 class VertexBuffer;
 class IndexBuffer;
 class Texture;
-class FbxBone;
+class Bone;
 
 //-----------------------------------------------------------------------------------------------
 namespace fbxsdk
@@ -31,18 +31,20 @@ namespace fbxsdk
 //-----------------------------------------------------------------------------------------------
 typedef std::vector<fbxsdk::FbxMesh*> MeshList;
 typedef std::vector<fbxsdk::FbxSkeleton*> SkelList;
-typedef std::vector<FbxBone*> BoneList;
+typedef std::vector<Bone*> BoneList;
 
 //-----------------------------------------------------------------------------------------------
-class FbxModel
+class Model
 {
 public:
-	FbxModel( FbxMesh* mesh, std::string name );
-	FbxModel( MeshList meshes, std::string name );
-	FbxModel( VertexList const& vertices, IndexList const& indices, std::string name );
-	~FbxModel();
+	Model( FbxMesh* mesh, std::string name );
+	Model( MeshList meshes, std::string name );
+	Model( VertexList const& vertices, IndexList const& indices, std::string name );
+	~Model();
 
 	void Render() const;
+
+	void SetTexture( std::string textureFilePath );
 
 public:
 	std::string m_name;
@@ -58,11 +60,11 @@ private:
 };
 
 //-----------------------------------------------------------------------------------------------
-class FbxSkel
+class Skeleton
 {
 public:
-	FbxSkel( SkelList bones, std::string name );
-	~FbxSkel();
+	Skeleton( SkelList bones, std::string name );
+	~Skeleton();
 
 	void CreateJointsAndBones();
 
@@ -70,7 +72,7 @@ public:
 
 public:
 	std::string m_name;
-	std::map< std::string, FbxBone* > m_boneMap;
+	std::map< std::string, Bone* > m_boneMap;
 
 	VertexList m_vertices;
 	IndexList m_indices;
@@ -81,10 +83,10 @@ private:
 };
 
 //-----------------------------------------------------------------------------------------------
-class FbxBone
+class Bone
 {
 public:
-	FbxBone( FbxSkeleton* skeleton, std::string name );
+	Bone( FbxSkeleton* skeleton, std::string name );
 
 private:
 
@@ -104,10 +106,10 @@ fbxsdk::FbxString GetAttributeTypeName( FbxNodeAttribute::EType type );
 void PrintFbxHierarchyToFile( std::string fbxFileName, std::string outputFile );
 void ConvertASCIIFileToBinary( const char* asciiFilePath );
 void ConvertBinaryFileToASCII( const char* binaryFilePath );
-FbxModel* ImportModelDataFromFile( std::string const& inputFilePath );
+Model* ImportModelDataFromFile( std::string const& inputFilePath );
 
 // Output Utils
-void ExportModelDataToFile( FbxModel* model, std::string outputFile );
+void ExportModelDataToFile( Model* model, std::string outputFile );
 
 // Mesh Utils
 MeshList GetMeshesFromAScene( FbxScene* scene );
@@ -118,6 +120,9 @@ std::vector<Vec3> GetNormalsFromPolygonVertex( FbxMesh const* mesh, std::vector<
 // Skeleton Utils
 SkelList GetSkeletonsFromAScene( FbxScene* scene );
 void AddSkeletonFromNode( SkelList& skeletons, FbxNode* node );
+
+// Animation Utils
+void GetAnimations( FbxScene* scene );
 
 // Struct Utils
 Vec2 ConvertFbxVector2ToVec2( FbxVector2 fbxVector2 );
