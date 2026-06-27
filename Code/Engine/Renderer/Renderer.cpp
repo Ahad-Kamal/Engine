@@ -914,7 +914,6 @@ FbxScene* Renderer::GetFbxSceneFromFile( char const* fbxSceneFilePath )
 Model* Renderer::CreateFbxModelFromFile( std::string const& fbxModelFilePath )
 {
 	FbxScene* scene = g_engine->m_render->CreateOrGetFbxScene( fbxModelFilePath.c_str() );
-	GetAnimations( scene );
 	MeshList meshes = GetMeshesFromAScene( scene );
 	Model* newModel;
 	if( meshes[ 0 ] )
@@ -977,6 +976,8 @@ Skeleton* Renderer::CreateFbxSkelFromFile( std::string const& fbxSkelFilePath )
 	{
 		return nullptr;
 	}
+
+	GetAnimations( scene, skel );
 
 	// TO-DO: Add skeleton export function
 	return skel;

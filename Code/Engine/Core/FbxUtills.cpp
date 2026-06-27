@@ -386,8 +386,13 @@ void GetAnimations( FbxScene* scene, Skeleton* skeleton  )
 		animStacks.push_back( stack );
 	}
 
-	AnimStack* firstStack = animStacks[ 0 ];
+	AnimStack* firstStack = animStacks[ 3 ];
 	AnimLayer* firstLayer = firstStack->m_layers[ 0 ];
+
+	for( auto& [name, bone] : skeleton->m_boneMap )
+	{
+		FbxAnimCurve* curve = bone->m_node->LclTranslation.GetCurve( firstLayer->m_layer );
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -635,7 +640,9 @@ Skeleton::Skeleton( SkelList bones, std::string name )
 		Strings childNames = childBoneMap.at( parentName );
 		for( unsigned int childIndex = 0; childIndex < childNames.size(); childIndex++ )
 		{
-			parentBone->m_childBones.push_back( m_boneMap.at( childNames[ childIndex ] ) );
+			Bone* childBone = m_boneMap.at( childNames[ childIndex ] );
+			childBone->m_parentBone = parentBone;
+			parentBone->m_childBones.push_back( childBone );
 		}
 	}
 
@@ -687,6 +694,7 @@ Bone::Bone( FbxSkeleton* skeleton, std::string name  )
 	m_isRoot = skeleton->IsSkeletonRoot();
 	m_jointPosition = ConvertFbxVector4ToVec3( transform.GetT() );
 	m_name = name;
+	m_node = skeleton->GetNode();
 }
 
 //-----------------------------------------------------------------------------------------------

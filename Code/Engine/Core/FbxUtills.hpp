@@ -96,9 +96,11 @@ private:
 
 public:
 	std::string m_name;
+	FbxNode* m_node;
 	bool m_isRoot;
 	Vec3 m_jointPosition;
 	BoneList m_childBones;
+	Bone* m_parentBone = nullptr;
 };
 
 // Wrappers for the FbxAnimStack and FbxAnimLayer classes
@@ -124,9 +126,10 @@ class AnimLayer
 public:
 	AnimLayer( FbxAnimLayer* layer );
 
-private:
+public:
 	std::string m_name;
 	FbxAnimLayer* m_layer = nullptr;
+private:
 };
 
 //-----------------------------------------------------------------------------------------------
