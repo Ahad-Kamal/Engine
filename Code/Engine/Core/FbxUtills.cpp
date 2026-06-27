@@ -354,11 +354,6 @@ SkelList GetSkeletonsFromAScene( FbxScene* scene )
 		{
 			AddSkeletonFromNode( bones, skeletalRoot->GetChild( skelNodeIndex) );
 		}
-		/*FbxNode* childNode = skeletalRoot->GetChild( 0 );
-		if( childNode->GetNodeAttribute() || childNode->GetNodeAttribute()->GetAttributeType() == FbxNodeAttribute::eSkeleton )
-		{
-			continue;
-		}*/
 	}
 
 	return bones;
@@ -380,28 +375,19 @@ void AddSkeletonFromNode( SkelList& bones, FbxNode* node )
 }
 
 //-----------------------------------------------------------------------------------------------
-void GetAnimations( FbxScene* scene )
+void GetAnimations( FbxScene* scene, Skeleton* skeleton  )
 {
 	int numStacks = scene->GetSrcObjectCount<FbxAnimStack>();
-	std::vector<FbxAnimStack*> animStacks;
+	std::vector<AnimStack*> animStacks;
 	for( int stackIndex = 0; stackIndex < numStacks; stackIndex++ )
 	{
-		FbxAnimStack* stack = scene->GetSrcObject<FbxAnimStack>( stackIndex );
+		FbxAnimStack* fbxStack = scene->GetSrcObject<FbxAnimStack>( stackIndex );
+		AnimStack* stack = new AnimStack( fbxStack );
 		animStacks.push_back( stack );
 	}
 
-	FbxAnimStack* firstStack = animStacks[ 0 ];
-	
-	int numLayers = firstStack->GetMemberCount<FbxAnimLayer>();
-	std::vector<FbxAnimLayer*> animLayers;
-	for( int layerIndex = 0; layerIndex < numLayers; layerIndex++ )
-	{
-		FbxAnimLayer* layer = firstStack->GetMember<FbxAnimLayer>( layerIndex );
-		animLayers.push_back( layer );
-	}
-
-	FbxAnimLayer* firstLayer = animLayers[ 0 ];
-
+	AnimStack* firstStack = animStacks[ 0 ];
+	AnimLayer* firstLayer = firstStack->m_layers[ 0 ];
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -456,7 +442,7 @@ Strings CovertFbxStringListToStrings( FbxStringList& stringList )
 }
 
 //-----------------------------------------------------------------------------------------------
-//------------------------------------------FbxModel---------------------------------------------
+//-------------------------------------------Model-----------------------------------------------
 //-----------------------------------------------------------------------------------------------
 Model::Model( FbxMesh* mesh, std::string name )
 	: m_name( name )
@@ -621,7 +607,7 @@ void Model::SetTexture( std::string textureFilePath )
 }
 
 //-----------------------------------------------------------------------------------------------
-//-------------------------------------------FbxSkel---------------------------------------------
+//------------------------------------------Skeleton---------------------------------------------
 //-----------------------------------------------------------------------------------------------
 Skeleton::Skeleton( SkelList bones, std::string name )
 	: m_name( name )
@@ -693,7 +679,7 @@ void Skeleton::Render() const
 
 
 //-----------------------------------------------------------------------------------------------
-//-------------------------------------------FbxBone---------------------------------------------
+//--------------------------------------------Bone-----------------------------------------------
 //-----------------------------------------------------------------------------------------------
 Bone::Bone( FbxSkeleton* skeleton, std::string name  )
 {
@@ -703,145 +689,31 @@ Bone::Bone( FbxSkeleton* skeleton, std::string name  )
 	m_name = name;
 }
 
+//-----------------------------------------------------------------------------------------------
+//------------------------------------------AnimStack--------------------------------------------
+//-----------------------------------------------------------------------------------------------
+AnimStack::AnimStack( FbxAnimStack* stack )
+	: m_stack( stack )
+{
+	m_name = stack->GetName();
 
+	int numLayers = stack->GetMemberCount<FbxAnimLayer>();
+	for( int layerIndex = 0; layerIndex < numLayers; layerIndex++ )
+	{
+		FbxAnimLayer* layer = stack->GetMember<FbxAnimLayer>( layerIndex );
+		AnimLayer* animLayer = new AnimLayer( layer );
+		m_layers.push_back( animLayer );
+	}
+}
+
+
+//-----------------------------------------------------------------------------------------------
+//------------------------------------------AnimLayer--------------------------------------------
+//-----------------------------------------------------------------------------------------------
+AnimLayer::AnimLayer( FbxAnimLayer* layer )
+	: m_layer( layer )
+{
+	m_name = layer->GetName();
+}
 
 #endif
-
-// Wonky code that I should delete once I'm certain I won't need it anymore
-//-----------------------------------------------------------------------------------------------
-//// Create Vertices
-//FbxVector4* controlPoints = mesh->GetControlPoints();
-//for( int controlPointIndex = 0; controlPointIndex < numControlPoints; controlPointIndex++ )
-//{
-//	FbxVector4 controlPoint = controlPoints[ controlPointIndex ];
-//	float x = static_cast<float>( controlPoint[ 0 ] );
-//	float y = static_cast<float>( controlPoint[ 1 ] );
-//	float z = static_cast<float>( controlPoint[ 2 ] );
-//	Vec3 pos = Vec3( x, y, z );		
-
-//	Vertex vert;
-//	vert.m_position = pos;
-//	m_vertices.push_back( vert );
-//}
-
-//// Polygon Vertexes = Indices
-//int numPolygonVertexes = mesh->GetPolygonVertexCount();
-//// Likely not enough if the model uses quads, but this should be exact if the model is only made up of tris
-//m_indices.reserve( numPolygonVertexes );
-
-//// Number of polygons
-//int numPolygons = mesh->GetPolygonCount();
-
-//for( int polygonIndex = 0; polygonIndex < numPolygons; polygonIndex++ )
-//{
-//	// Number of verts in a polygon, typically 3 or 4
-//	int polygonSize = mesh->GetPolygonSize( polygonIndex );
-//	if( polygonSize == 3 )
-//	{
-//		std::vector<int> polygonIndices;
-//		polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 0 ) );
-//		polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 1 ) );
-//		polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 2 ) );
-
-//		std::vector<Vec2> uvs = GetUVsFromPolygonVertex( mesh, uvName, polygonIndices, polygonIndex );
-
-//		std::vector<int> uvIndices;
-//		uvIndices.push_back( mesh->GetTextureUVIndex( polygonIndex, 0 ) );
-//		uvIndices.push_back( mesh->GetTextureUVIndex( polygonIndex, 1 ) );
-//		uvIndices.push_back( mesh->GetTextureUVIndex( polygonIndex, 2 ) );
-
-//		// Tier 1 mapping of UVs to Vertices
-//		for( int index = 0; index < polygonSize; index++ )
-//		{
-//			int numVertices = static_cast<int>( m_vertices.size() );
-//			int uvIndex = uvIndices[ index ];
-//			if( uvIndex >= numVertices )
-//			{
-//				continue;
-//			}
-
-//			Vertex& vert = m_vertices[ uvIndex ];
-
-//			if( vert.m_uvTexCoords == uvs[ index ] )
-//			{
-//				continue;
-//			}
-//			else if( vert.m_uvTexCoords != Vec2() )
-//			{
-//				Vertex newVertex;
-//				newVertex.m_position = vert.m_position;
-//				newVertex.m_uvTexCoords = uvs[ index ];
-//				
-//				polygonIndices[ index ] = numVertices;
-//				m_vertices.push_back( newVertex );
-//			}
-//			else
-//			{
-//				vert.m_uvTexCoords = uvs[ index ];
-//			}				
-//		}
-
-//		m_indices.push_back( polygonIndices[ 0 ] );
-//		m_indices.push_back( polygonIndices[ 1 ] );
-//		m_indices.push_back( polygonIndices[ 2 ] );
-//	}
-//	else if( polygonSize == 4 )
-//	{
-//		std::vector<int> polygonIndices;
-//		polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 0 ) );
-//		polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 1 ) );
-//		polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 2 ) );
-//		polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 3 ) );
-
-//		std::vector<Vec2> uvs = GetUVsFromPolygonVertex( mesh, uvName, polygonIndices, polygonIndex );
-
-//		std::vector<int> uvIndices;
-//		uvIndices.push_back( mesh->GetTextureUVIndex( polygonIndex, 0 ) );
-//		uvIndices.push_back( mesh->GetTextureUVIndex( polygonIndex, 1 ) );
-//		uvIndices.push_back( mesh->GetTextureUVIndex( polygonIndex, 2 ) );
-//		uvIndices.push_back( mesh->GetTextureUVIndex( polygonIndex, 3 ) );
-
-//		// Tier 1 mapping of UVs to Vertices
-//		for( int index = 0; index < polygonSize; index++ )
-//		{
-//			int numVertices = static_cast<int>( m_vertices.size() );
-//			int uvIndex = uvIndices[ index ];
-//			if( uvIndex >= numVertices )
-//			{
-//				continue;
-//			}
-
-//			Vertex& vert = m_vertices[ uvIndex ];
-
-//			if( vert.m_uvTexCoords == uvs[ index ] )
-//			{
-//				continue;
-//			}
-//			else if( vert.m_uvTexCoords != Vec2() )
-//			{
-//				Vertex newVertex;
-//				newVertex.m_position = vert.m_position;
-//				newVertex.m_uvTexCoords = uvs[ index ];
-
-//				polygonIndices[ index ] = numVertices;
-//				m_vertices.push_back( newVertex );
-//			}
-//			else
-//			{
-//				vert.m_uvTexCoords = uvs[ index ];
-//			}
-//		}
-
-//		m_indices.push_back( polygonIndices[ 0 ] );
-//		m_indices.push_back( polygonIndices[ 1 ] );
-//		m_indices.push_back( polygonIndices[ 2 ] );
-
-//		m_indices.push_back( polygonIndices[ 0 ] );
-//		m_indices.push_back( polygonIndices[ 2 ] );
-//		m_indices.push_back( polygonIndices[ 3 ] );
-//	}
-//	else
-//	{
-//		ERROR_AND_DIE( "FbxModel error: Polygon of size greater than 4 detected. We only support polygons of size 3 or 4" );
-//	}
-//}

@@ -15,6 +15,7 @@ class VertexBuffer;
 class IndexBuffer;
 class Texture;
 class Bone;
+class AnimLayer;
 
 //-----------------------------------------------------------------------------------------------
 namespace fbxsdk
@@ -26,6 +27,8 @@ namespace fbxsdk
 	class FbxString;
 	class FbxVector2;
 	class FbxVector4;
+	class FbxAnimStack;
+	class FbxAnimLayer;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -98,6 +101,33 @@ public:
 	BoneList m_childBones;
 };
 
+// Wrappers for the FbxAnimStack and FbxAnimLayer classes
+//-----------------------------------------------------------------------------------------------
+class AnimStack
+{
+public:
+	AnimStack( FbxAnimStack* stack );
+
+
+
+public:
+	std::string m_name;
+
+	std::vector<AnimLayer*> m_layers;
+private:
+	FbxAnimStack* m_stack = nullptr;
+};
+
+//-----------------------------------------------------------------------------------------------
+class AnimLayer
+{
+public:
+	AnimLayer( FbxAnimLayer* layer );
+
+private:
+	std::string m_name;
+	FbxAnimLayer* m_layer = nullptr;
+};
 
 //-----------------------------------------------------------------------------------------------
 // Loading Utils
@@ -122,7 +152,7 @@ SkelList GetSkeletonsFromAScene( FbxScene* scene );
 void AddSkeletonFromNode( SkelList& skeletons, FbxNode* node );
 
 // Animation Utils
-void GetAnimations( FbxScene* scene );
+void GetAnimations( FbxScene* scene, Skeleton* skeleton );
 
 // Struct Utils
 Vec2 ConvertFbxVector2ToVec2( FbxVector2 fbxVector2 );
