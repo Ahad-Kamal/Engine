@@ -698,7 +698,48 @@ Bone::Bone( FbxSkeleton* skeleton, std::string name  )
 }
 
 //-----------------------------------------------------------------------------------------------
-//------------------------------------------AnimStack--------------------------------------------
+//------------------------------------------JointPose--------------------------------------------
+//-----------------------------------------------------------------------------------------------
+JointPose::JointPose( std::string const& name, Vec3 const& position, EulerAngles const& orientation, float scale /*= 1.f */ )
+	: m_position( position )
+	, m_orientation( orientation )
+	, m_scale( scale )
+{
+}
+
+//-----------------------------------------------------------------------------------------------
+Mat44 JointPose::GetAsMatrix()
+{
+	Mat44 matrix;
+	matrix.AppendTranslation3D( m_position );
+	matrix.AppendRotation( m_orientation );
+	matrix.AppendScaleUniform3D( m_scale );
+	return matrix;
+}
+
+//-----------------------------------------------------------------------------------------------
+//------------------------------------------Keyframe---------------------------------------------
+//-----------------------------------------------------------------------------------------------
+Keyframe::Keyframe( std::vector<JointPose> const& jointPoses )
+	: m_jointPoses( jointPoses )
+{	
+}
+
+//-----------------------------------------------------------------------------------------------
+//----------------------------------------AnimationClip------------------------------------------
+//-----------------------------------------------------------------------------------------------
+AnimationClip::AnimationClip( std::string const& animName, Skeleton* skeleton, Keyframes keyframes, float framesPerSecond, int frameCount )
+	: m_name( animName )
+	, m_skeleton( skeleton )
+	, m_keyframes( keyframes )
+	, m_framesPerSecond( framesPerSecond )
+	, m_frameCount( static_cast<unsigned int>( frameCount ) )
+{	
+}
+
+
+//-----------------------------------------------------------------------------------------------
+//-----------------------------------------AnimStack---------------------------------------------
 //-----------------------------------------------------------------------------------------------
 AnimStack::AnimStack( FbxAnimStack* stack )
 	: m_stack( stack )

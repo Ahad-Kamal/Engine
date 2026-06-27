@@ -2,6 +2,7 @@
 #include "Engine/Core/VertexUtils.hpp"
 #include "Engine/Core/StringUtils.hpp"
 #include "Engine/Math/Mat44.hpp"
+#include "Engine/Math/EulerAngles.hpp"
 #include "Game/Framework/EngineBuildPreferences.hpp"
 #include <string>
 #include <map>
@@ -15,7 +16,8 @@ class VertexBuffer;
 class IndexBuffer;
 class Texture;
 class Bone;
-class AnimLayer;
+struct AnimLayer;
+struct Keyframe;
 
 //-----------------------------------------------------------------------------------------------
 namespace fbxsdk
@@ -35,6 +37,7 @@ namespace fbxsdk
 typedef std::vector<fbxsdk::FbxMesh*> MeshList;
 typedef std::vector<fbxsdk::FbxSkeleton*> SkelList;
 typedef std::vector<Bone*> BoneList;
+typedef std::vector<Keyframe> Keyframes;
 
 //-----------------------------------------------------------------------------------------------
 class Model
@@ -103,33 +106,67 @@ public:
 	Bone* m_parentBone = nullptr;
 };
 
-// Wrappers for the FbxAnimStack and FbxAnimLayer classes
 //-----------------------------------------------------------------------------------------------
-class AnimStack
+struct JointPose
 {
 public:
-	AnimStack( FbxAnimStack* stack );
-
-
+	std::string m_name;
+	Vec3 m_position;
+	EulerAngles m_orientation; // Note: replace with Quaternions later
+	float m_scale;
 
 public:
-	std::string m_name;
+	explicit JointPose( std::string const& name, Vec3 const& position, EulerAngles const& orientation, float scale = 1.f );
 
-	std::vector<AnimLayer*> m_layers;
-private:
-	FbxAnimStack* m_stack = nullptr;
+	Mat44 GetAsMatrix();
 };
 
 //-----------------------------------------------------------------------------------------------
-class AnimLayer
+struct Keyframe // Skeleton Pose
 {
 public:
-	AnimLayer( FbxAnimLayer* layer );
+	std::vector<JointPose> m_jointPoses;
+
+public:
+	explicit Keyframe( std::vector<JointPose> const& jointPoses );
+};
+
+//-----------------------------------------------------------------------------------------------
+class AnimationClip
+{
+public:
+	explicit AnimationClip( std::string const& animName, Skeleton* skeleton, Keyframes keyframes, float framesPerSecond, int frameCount );
 
 public:
 	std::string m_name;
+	Skeleton* m_skeleton = nullptr;
+	Keyframes m_keyframes;
+	float m_framesPerSecond;
+	unsigned int m_frameCount;
+};
+
+// Wrappers for the FbxAnimStack and FbxAnimLayer classes (Potentially delete later?)
+//-----------------------------------------------------------------------------------------------
+struct AnimStack
+{
+public:
+	std::string m_name;
+	std::vector<AnimLayer*> m_layers;
+	FbxAnimStack* m_stack = nullptr;
+
+public:
+	AnimStack( FbxAnimStack* stack );
+};
+
+//-----------------------------------------------------------------------------------------------
+struct AnimLayer
+{
+public:
+	std::string m_name;
 	FbxAnimLayer* m_layer = nullptr;
-private:
+
+public:
+	AnimLayer( FbxAnimLayer* layer );
 };
 
 //-----------------------------------------------------------------------------------------------
