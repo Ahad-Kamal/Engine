@@ -398,7 +398,7 @@ Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps /*= 30*/ 
 		for( int frameIndex = 0; frameIndex < frameCount; frameIndex++ ) // Per Keyframe
 		{
 			FbxTime time = FbxTime( static_cast<FbxLongLong>( static_cast<float>( frameIndex ) * deltaTime ) );
-			std::vector<JointPose> jointPoses;
+			std::map<std::string, JointPose> jointPoses;
 
 			for( const auto& [ name, bone ] : skeleton->m_boneMap ) // Per Joint
 			{
@@ -409,7 +409,7 @@ Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps /*= 30*/ 
 				Vec3 scaling = ConvertFbxVector4ToVec3( transformMatrix.GetS() );
 
 				JointPose jointPose = JointPose( name, translation, orientation, scaling );
-				jointPoses.push_back( jointPose );
+				jointPoses.emplace( name, jointPose );
 			}
 
 			Keyframe keyframe = Keyframe( jointPoses );
@@ -702,6 +702,9 @@ Skeleton::~Skeleton()
 //-----------------------------------------------------------------------------------------------
 void Skeleton::CreateJointsAndBones()
 {
+	m_vertices.clear();
+	m_indices.clear();
+
 	for( const auto& [ name, bone ] : m_boneMap )
 	{
 		Vec3 jointPos = bone->m_globalTransform.GetTranslation3D();
@@ -760,7 +763,7 @@ Mat44 JointPose::GetAsMatrix()
 //-----------------------------------------------------------------------------------------------
 //------------------------------------------Keyframe---------------------------------------------
 //-----------------------------------------------------------------------------------------------
-Keyframe::Keyframe( std::vector<JointPose> const& jointPoses )
+Keyframe::Keyframe( std::map< std::string, JointPose > const& jointPoses )
 	: m_jointPoses( jointPoses )
 {	
 }
@@ -775,6 +778,15 @@ AnimationClip::AnimationClip( std::string const& animName, Skeleton* skeleton, K
 	, m_framesPerSecond( static_cast<unsigned int>( fps ) )
 	, m_frameCount( static_cast<unsigned int>( frameCount ) )
 {	
+}
+
+//-----------------------------------------------------------------------------------------------
+Keyframe AnimationClip::GetKeyframeAtTime( float time )
+{
+	float fpsFraction = 1.f / static_cast<float>( m_framesPerSecond );
+	int numFramesIn = static_cast<int>( floorf( time / fpsFraction ) );
+
+	return m_keyframes[ numFramesIn ];
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -804,7 +816,47 @@ Model::~Model()
 }
 
 //-----------------------------------------------------------------------------------------------
-AnimationClip* Model::GetAnimationByName( std::string name )
+void Model::EvaluateAnimAtTime( double time )
+{
+	Keyframe keyframe = m_currentAnimation->GetKeyframeAtTime( static_cast<float>( time ) );
+
+	// Get local pose for each bone
+	for( auto& [name, bone] : m_skeleton->m_boneMap )
+	{
+		JointPose currentPose = keyframe.m_jointPoses.at( name );
+		bone->m_localTransform = currentPose.GetAsMatrix();
+	}
+
+	// Evaluate each bone transform
+	for( auto& [name, bone] : m_skeleton->m_boneMap )
+	{
+		if( bone->m_isRoot )
+		{
+			bone->m_globalTransform = bone->m_localTransform;
+		}
+		else
+		{
+			Mat44 newTransform = bone->m_parentBone->m_globalTransform;
+			newTransform.Append( bone->m_localTransform );
+			bone->m_globalTransform = newTransform;
+		}
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void Model::SetAnimationByName( std::string const& name )
+{
+	for( unsigned int animIndex = 0; animIndex < m_animations.size(); animIndex++ )
+	{
+		if( m_animations[ animIndex ]->m_name == name )
+		{
+			m_currentAnimation = m_animations[ animIndex ];
+		}
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+AnimationClip* Model::GetAnimationByName( std::string const& name )
 {
 	for( unsigned int animIndex = 0; animIndex < m_animations.size(); animIndex++ )
 	{
@@ -815,6 +867,12 @@ AnimationClip* Model::GetAnimationByName( std::string name )
 	}
 
 	ERROR_AND_DIE( "Error: Animation does not exist" );
+}
+
+//-----------------------------------------------------------------------------------------------
+double Model::GetCurrentAnimPeriod()
+{
+	return static_cast<double>( m_currentAnimation->m_frameCount / m_currentAnimation->m_framesPerSecond );
 }
 
 //-----------------------------------------------------------------------------------------------

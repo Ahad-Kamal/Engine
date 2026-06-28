@@ -96,9 +96,6 @@ class Bone
 public:
 	Bone( FbxSkeleton* skeleton, std::string name );
 
-private:
-
-
 public:
 	std::string m_name;
 	Mat44 m_localTransform;
@@ -130,10 +127,11 @@ public:
 struct Keyframe // Skeleton Pose
 {
 public:
-	std::vector<JointPose> m_jointPoses;
+	//std::vector<JointPose> m_jointPoses;
+	std::map< std::string, JointPose > m_jointPoses;
 
 public:
-	explicit Keyframe( std::vector<JointPose> const& jointPoses );
+	explicit Keyframe( std::map< std::string, JointPose > const& jointPoses );
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -142,9 +140,11 @@ struct AnimationClip
 public:
 	AnimationClip( std::string const& animName, Skeleton* skeleton, Keyframes keyframes, int fps, int frameCount ); // Note: make this explicit later
 
+	Keyframe GetKeyframeAtTime( float time );
+
 public:
 	std::string m_name;
-	Skeleton* m_skeleton = nullptr;
+	Skeleton* m_skeleton;
 	Keyframes m_keyframes;
 	unsigned int m_framesPerSecond;
 	unsigned int m_frameCount;
@@ -158,12 +158,18 @@ public:
 	Model( Mesh* mesh, Skeleton* skeleton, Animations animations );
 	~Model();
 
-	AnimationClip* GetAnimationByName( std::string name );
+	void EvaluateAnimAtTime( double time );
+
+	void SetAnimationByName( std::string const& name );
+	AnimationClip* GetAnimationByName( std::string const& name );
+
+	double GetCurrentAnimPeriod();
 
 public:
 	Mesh* m_mesh = nullptr;
 	Skeleton* m_skeleton = nullptr;
 	Animations m_animations;
+	AnimationClip* m_currentAnimation;
 };
 
 // Wrappers for the FbxAnimStack and FbxAnimLayer classes (Potentially delete later?)
