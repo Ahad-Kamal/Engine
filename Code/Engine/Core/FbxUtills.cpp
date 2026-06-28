@@ -416,7 +416,7 @@ Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps /*= 30*/ 
 			keyframes.push_back( keyframe );
 		}
 		
-		AnimationClip animClip = AnimationClip( stack->m_name, skeleton, keyframes, fps, frameCount );
+		AnimationClip* animClip = new AnimationClip( stack->m_name, skeleton, keyframes, fps, frameCount );
 		animations.push_back( animClip );
 	}
 
@@ -787,13 +787,34 @@ Model::Model( Mesh* mesh, Skeleton* skeleton, Animations animations )
 {
 }
 
+//-----------------------------------------------------------------------------------------------
 Model::~Model()
 {
+	for( unsigned int animIndex = 0; animIndex < m_animations.size(); animIndex++ )
+	{
+		delete m_animations[ animIndex ];
+		m_animations[ animIndex ] = nullptr;
+	}
+
 	delete m_mesh;
 	m_mesh = nullptr;
 
 	delete m_skeleton;
 	m_skeleton = nullptr;
+}
+
+//-----------------------------------------------------------------------------------------------
+AnimationClip* Model::GetAnimationByName( std::string name )
+{
+	for( unsigned int animIndex = 0; animIndex < m_animations.size(); animIndex++ )
+	{
+		if( m_animations[ animIndex ]->m_name == name )
+		{
+			return m_animations[ animIndex ];
+		}
+	}
+
+	ERROR_AND_DIE( "Error: Animation does not exist" );
 }
 
 //-----------------------------------------------------------------------------------------------

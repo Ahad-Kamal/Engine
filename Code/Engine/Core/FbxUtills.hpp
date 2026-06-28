@@ -18,7 +18,7 @@ class Texture;
 class Bone;
 struct AnimLayer;
 struct Keyframe;
-class AnimationClip;
+struct AnimationClip;
 
 //-----------------------------------------------------------------------------------------------
 namespace fbxsdk
@@ -39,7 +39,7 @@ typedef std::vector<fbxsdk::FbxMesh*> MeshList;
 typedef std::vector<fbxsdk::FbxSkeleton*> SkelList;
 typedef std::vector<Bone*> BoneList;
 typedef std::vector<Keyframe> Keyframes;
-typedef std::vector<AnimationClip> Animations;
+typedef std::vector<AnimationClip*> Animations;
 
 //-----------------------------------------------------------------------------------------------
 class Mesh
@@ -137,7 +137,7 @@ public:
 };
 
 //-----------------------------------------------------------------------------------------------
-class AnimationClip
+struct AnimationClip
 {
 public:
 	AnimationClip( std::string const& animName, Skeleton* skeleton, Keyframes keyframes, int fps, int frameCount ); // Note: make this explicit later
@@ -157,6 +157,8 @@ public:
 	Model() = default;
 	Model( Mesh* mesh, Skeleton* skeleton, Animations animations );
 	~Model();
+
+	AnimationClip* GetAnimationByName( std::string name );
 
 public:
 	Mesh* m_mesh = nullptr;
