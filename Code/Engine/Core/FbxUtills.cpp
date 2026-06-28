@@ -188,7 +188,7 @@ void ConvertBinaryFileToASCII( const char* binaryFilePath )
 }
 
 //-----------------------------------------------------------------------------------------------
-Model* ImportModelDataFromFile( std::string const& inputFilePath )
+Mesh* ImportModelDataFromFile( std::string const& inputFilePath )
 {
 	Strings inputString = SplitStringOnDelimiter( inputFilePath, '.' );
 	if( inputString.size() < 2 )
@@ -235,11 +235,11 @@ Model* ImportModelDataFromFile( std::string const& inputFilePath )
 		}
 	}
 
-	return new Model( vertices, indices, inputFilePath );
+	return new Mesh( vertices, indices, inputFilePath );
 }
 
 //-----------------------------------------------------------------------------------------------
-void ExportModelDataToFile( Model* model, std::string outputFile )
+void ExportModelDataToFile( Mesh* model, std::string outputFile )
 {
 	g_textFile.open( outputFile, std::ios::out | std::ios::trunc );
 
@@ -375,24 +375,52 @@ void AddSkeletonFromNode( SkelList& bones, FbxNode* node )
 }
 
 //-----------------------------------------------------------------------------------------------
-void GetAnimations( FbxScene* scene, Skeleton* skeleton  )
+Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps /*= 30*/ )
 {
+	Animations animations;
+
 	int numStacks = scene->GetSrcObjectCount<FbxAnimStack>();
 	std::vector<AnimStack*> animStacks;
-	for( int stackIndex = 0; stackIndex < numStacks; stackIndex++ )
+	float deltaTime = 1.f / static_cast<float>( fps );
+
+	for( int stackIndex = 0; stackIndex < numStacks; stackIndex++ ) // Per Animation
 	{
 		FbxAnimStack* fbxStack = scene->GetSrcObject<FbxAnimStack>( stackIndex );
+		scene->SetCurrentAnimationStack( fbxStack );
 		AnimStack* stack = new AnimStack( fbxStack );
-		animStacks.push_back( stack );
+		//FbxAnimLayer* layer = stack->m_layers[ 0 ]->m_layer;
+		
+		FbxTimeSpan timeSpan = fbxStack->GetLocalTimeSpan();
+		float totalAnimTime = static_cast<float>( timeSpan.GetDuration().GetSecondDouble() );
+		int frameCount = static_cast<int>( totalAnimTime * fps ) + 1;
+		Keyframes keyframes;
+
+		for( int frameIndex = 0; frameIndex < frameCount; frameIndex++ ) // Per Keyframe
+		{
+			FbxTime time = FbxTime( static_cast<FbxLongLong>( static_cast<float>( frameIndex ) * deltaTime ) );
+			std::vector<JointPose> jointPoses;
+
+			for( const auto& [ name, bone ] : skeleton->m_boneMap ) // Per Joint
+			{
+				FbxAMatrix transformMatrix = bone->m_node->EvaluateLocalTransform( time );
+				Vec3 translation = ConvertFbxVector4ToVec3( transformMatrix.GetT() );
+				Vec3 rotation = ConvertFbxVector4ToVec3( transformMatrix.GetR() );
+				EulerAngles orientation = EulerAngles( rotation.z, rotation.y, rotation.x );
+				Vec3 scaling = ConvertFbxVector4ToVec3( transformMatrix.GetS() );
+
+				JointPose jointPose = JointPose( name, translation, orientation, scaling );
+				jointPoses.push_back( jointPose );
+			}
+
+			Keyframe keyframe = Keyframe( jointPoses );
+			keyframes.push_back( keyframe );
+		}
+		
+		AnimationClip animClip = AnimationClip( stack->m_name, skeleton, keyframes, fps, frameCount );
+		animations.push_back( animClip );
 	}
 
-	AnimStack* firstStack = animStacks[ 3 ];
-	AnimLayer* firstLayer = firstStack->m_layers[ 0 ];
-
-	for( auto& [name, bone] : skeleton->m_boneMap )
-	{
-		FbxAnimCurve* curve = bone->m_node->LclTranslation.GetCurve( firstLayer->m_layer );
-	}
+	return animations;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -447,9 +475,23 @@ Strings CovertFbxStringListToStrings( FbxStringList& stringList )
 }
 
 //-----------------------------------------------------------------------------------------------
-//-------------------------------------------Model-----------------------------------------------
+Mat44 ConvertFbxAMatrixToMat44( FbxAMatrix matrix )
+{
+	Vec3 translation = ConvertFbxVector4ToVec3( matrix.GetT() );
+	Vec3 rotation = ConvertFbxVector4ToVec3( matrix.GetR() );
+	Vec3 scaling = ConvertFbxVector4ToVec3( matrix.GetS() );
+
+	Mat44 transfromMatrix;
+	transfromMatrix.AppendTranslation3D( translation );
+	transfromMatrix.AppendRotation( EulerAngles( rotation.z, rotation.y, rotation.x ) );
+	transfromMatrix.AppendScaleNonUniform3D( scaling );
+	return transfromMatrix;
+}
+
 //-----------------------------------------------------------------------------------------------
-Model::Model( FbxMesh* mesh, std::string name )
+//--------------------------------------------Mesh-----------------------------------------------
+//-----------------------------------------------------------------------------------------------
+Mesh::Mesh( FbxMesh* mesh, std::string name )
 	: m_name( name )
 {
 	// Control Points = Vertices
@@ -560,14 +602,10 @@ Model::Model( FbxMesh* mesh, std::string name )
 	// Create Buffers
  	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( m_vertices.size() ), sizeof( Vertex ) );
 	m_indexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( m_indices.size() ) );
-
-	FbxScene* scene = mesh->GetScene();
-
-	return;
 }
 
 //-----------------------------------------------------------------------------------------------
-Model::Model( VertexList const& vertices, IndexList const& indices, std::string name )
+Mesh::Mesh( VertexList const& vertices, IndexList const& indices, std::string name )
 	: m_vertices( vertices )
 	, m_indices( indices )
 	, m_name( name )
@@ -578,13 +616,13 @@ Model::Model( VertexList const& vertices, IndexList const& indices, std::string 
 }
 
 //-----------------------------------------------------------------------------------------------
-Model::Model( [[maybe_unused]] MeshList meshes, [[maybe_unused]] std::string name )
+Mesh::Mesh( [[maybe_unused]] MeshList meshes, [[maybe_unused]] std::string name )
 {
 	
 }
 
 //-----------------------------------------------------------------------------------------------
-Model::~Model()
+Mesh::~Mesh()
 {
 	delete m_vertexBuffer;
 	m_vertexBuffer = nullptr;
@@ -594,7 +632,7 @@ Model::~Model()
 }
 
 //-----------------------------------------------------------------------------------------------
-void Model::Render() const
+void Mesh::Render() const
 {
 	if( !this )
 	{
@@ -605,7 +643,7 @@ void Model::Render() const
 }
 
 //-----------------------------------------------------------------------------------------------
-void Model::SetTexture( std::string textureFilePath )
+void Mesh::SetTexture( std::string textureFilePath )
 {
 	Texture* texture = g_engine->m_render->CreateOrGetTextureFromFile( textureFilePath.c_str() );
 	m_texture = texture;
@@ -666,13 +704,13 @@ void Skeleton::CreateJointsAndBones()
 {
 	for( const auto& [ name, bone ] : m_boneMap )
 	{
-		Vec3 jointPos = bone->m_jointPosition;
-		AddVertsForSphere( m_vertices, m_indices, jointPos, 0.05f, 16, 8 );
+		Vec3 jointPos = bone->m_globalTransform.GetTranslation3D();
+		AddVertsForSphere( m_vertices, m_indices, jointPos, 2.5f, 16, 8 );
 
 		for( unsigned int childIndex = 0; childIndex < bone->m_childBones.size(); childIndex++ )
 		{
 			Bone* childBone = bone->m_childBones[ childIndex ];
-			AddVertsForCylinder3D( m_vertices, m_indices, jointPos, childBone->m_jointPosition, 0.01f, 16 );
+			AddVertsForCylinder3D( m_vertices, m_indices, jointPos, childBone->m_globalTransform.GetTranslation3D(), 0.5f, 16 );
 		}
 	}
 }
@@ -681,6 +719,7 @@ void Skeleton::CreateJointsAndBones()
 void Skeleton::Render() const
 {
 	g_engine->m_render->BindDefaultTextureToAll();
+	g_engine->m_render->RenderSetup( nullptr, BlendMode::OPAQUE, m_modelToWorldTransform );
 	g_engine->m_render->DrawVertexArray( m_vertices, m_indices, m_vertexBuffer, m_indexBuffer );
 }
 
@@ -690,9 +729,9 @@ void Skeleton::Render() const
 //-----------------------------------------------------------------------------------------------
 Bone::Bone( FbxSkeleton* skeleton, std::string name  )
 {
-	FbxAMatrix transform = skeleton->GetNode()->EvaluateGlobalTransform();
+	m_globalTransform = ConvertFbxAMatrixToMat44( skeleton->GetNode()->EvaluateGlobalTransform() );
+	m_localTransform = ConvertFbxAMatrixToMat44( skeleton->GetNode()->EvaluateLocalTransform() );
 	m_isRoot = skeleton->IsSkeletonRoot();
-	m_jointPosition = ConvertFbxVector4ToVec3( transform.GetT() );
 	m_name = name;
 	m_node = skeleton->GetNode();
 }
@@ -700,8 +739,9 @@ Bone::Bone( FbxSkeleton* skeleton, std::string name  )
 //-----------------------------------------------------------------------------------------------
 //------------------------------------------JointPose--------------------------------------------
 //-----------------------------------------------------------------------------------------------
-JointPose::JointPose( std::string const& name, Vec3 const& position, EulerAngles const& orientation, float scale /*= 1.f */ )
-	: m_position( position )
+JointPose::JointPose( std::string const& name, Vec3 const& position, EulerAngles const& orientation, Vec3 scale /*= Vec3( 1.f, 1.f, 1.f )*/ )
+	: m_name( name )
+	, m_position( position )
 	, m_orientation( orientation )
 	, m_scale( scale )
 {
@@ -713,7 +753,7 @@ Mat44 JointPose::GetAsMatrix()
 	Mat44 matrix;
 	matrix.AppendTranslation3D( m_position );
 	matrix.AppendRotation( m_orientation );
-	matrix.AppendScaleUniform3D( m_scale );
+	matrix.AppendScaleNonUniform3D( m_scale );
 	return matrix;
 }
 
@@ -728,11 +768,11 @@ Keyframe::Keyframe( std::vector<JointPose> const& jointPoses )
 //-----------------------------------------------------------------------------------------------
 //----------------------------------------AnimationClip------------------------------------------
 //-----------------------------------------------------------------------------------------------
-AnimationClip::AnimationClip( std::string const& animName, Skeleton* skeleton, Keyframes keyframes, float framesPerSecond, int frameCount )
+AnimationClip::AnimationClip( std::string const& animName, Skeleton* skeleton, Keyframes keyframes, int fps, int frameCount )
 	: m_name( animName )
 	, m_skeleton( skeleton )
 	, m_keyframes( keyframes )
-	, m_framesPerSecond( framesPerSecond )
+	, m_framesPerSecond( static_cast<unsigned int>( fps ) )
 	, m_frameCount( static_cast<unsigned int>( frameCount ) )
 {	
 }

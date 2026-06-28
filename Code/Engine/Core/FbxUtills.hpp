@@ -18,6 +18,7 @@ class Texture;
 class Bone;
 struct AnimLayer;
 struct Keyframe;
+class AnimationClip;
 
 //-----------------------------------------------------------------------------------------------
 namespace fbxsdk
@@ -38,15 +39,16 @@ typedef std::vector<fbxsdk::FbxMesh*> MeshList;
 typedef std::vector<fbxsdk::FbxSkeleton*> SkelList;
 typedef std::vector<Bone*> BoneList;
 typedef std::vector<Keyframe> Keyframes;
+typedef std::vector<AnimationClip> Animations;
 
 //-----------------------------------------------------------------------------------------------
-class Model
+class Mesh
 {
 public:
-	Model( FbxMesh* mesh, std::string name );
-	Model( MeshList meshes, std::string name );
-	Model( VertexList const& vertices, IndexList const& indices, std::string name );
-	~Model();
+	Mesh( FbxMesh* mesh, std::string name );
+	Mesh( MeshList meshes, std::string name );
+	Mesh( VertexList const& vertices, IndexList const& indices, std::string name );
+	~Mesh();
 
 	void Render() const;
 
@@ -79,7 +81,7 @@ public:
 public:
 	std::string m_name;
 	std::map< std::string, Bone* > m_boneMap;
-
+	Mat44 m_modelToWorldTransform;
 	VertexList m_vertices;
 	IndexList m_indices;
 
@@ -99,9 +101,12 @@ private:
 
 public:
 	std::string m_name;
+	Mat44 m_localTransform;
+	Mat44 m_globalTransform;
+	
 	FbxNode* m_node;
 	bool m_isRoot;
-	Vec3 m_jointPosition;
+
 	BoneList m_childBones;
 	Bone* m_parentBone = nullptr;
 };
@@ -113,10 +118,10 @@ public:
 	std::string m_name;
 	Vec3 m_position;
 	EulerAngles m_orientation; // Note: replace with Quaternions later
-	float m_scale;
+	Vec3 m_scale;
 
 public:
-	explicit JointPose( std::string const& name, Vec3 const& position, EulerAngles const& orientation, float scale = 1.f );
+	explicit JointPose( std::string const& name, Vec3 const& position, EulerAngles const& orientation, Vec3 scale = Vec3( 1.f, 1.f, 1.f ) );
 
 	Mat44 GetAsMatrix();
 };
@@ -135,14 +140,23 @@ public:
 class AnimationClip
 {
 public:
-	explicit AnimationClip( std::string const& animName, Skeleton* skeleton, Keyframes keyframes, float framesPerSecond, int frameCount );
+	AnimationClip( std::string const& animName, Skeleton* skeleton, Keyframes keyframes, int fps, int frameCount ); // Note: make this explicit later
 
 public:
 	std::string m_name;
 	Skeleton* m_skeleton = nullptr;
 	Keyframes m_keyframes;
-	float m_framesPerSecond;
+	unsigned int m_framesPerSecond;
 	unsigned int m_frameCount;
+};
+
+//-----------------------------------------------------------------------------------------------
+class Model
+{
+public:
+	Mesh* m_mesh;
+	Skeleton* m_skeleton;
+	Animations* m_animation;
 };
 
 // Wrappers for the FbxAnimStack and FbxAnimLayer classes (Potentially delete later?)
@@ -176,10 +190,10 @@ fbxsdk::FbxString GetAttributeTypeName( FbxNodeAttribute::EType type );
 void PrintFbxHierarchyToFile( std::string fbxFileName, std::string outputFile );
 void ConvertASCIIFileToBinary( const char* asciiFilePath );
 void ConvertBinaryFileToASCII( const char* binaryFilePath );
-Model* ImportModelDataFromFile( std::string const& inputFilePath );
+Mesh* ImportModelDataFromFile( std::string const& inputFilePath );
 
 // Output Utils
-void ExportModelDataToFile( Model* model, std::string outputFile );
+void ExportModelDataToFile( Mesh* model, std::string outputFile );
 
 // Mesh Utils
 MeshList GetMeshesFromAScene( FbxScene* scene );
@@ -192,12 +206,13 @@ SkelList GetSkeletonsFromAScene( FbxScene* scene );
 void AddSkeletonFromNode( SkelList& skeletons, FbxNode* node );
 
 // Animation Utils
-void GetAnimations( FbxScene* scene, Skeleton* skeleton );
+Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps = 30 );
 
 // Struct Utils
 Vec2 ConvertFbxVector2ToVec2( FbxVector2 fbxVector2 );
 Vec3 ConvertFbxVector4ToVec3( FbxVector4 fbxVector4 );
 std::string ConvertFbxStringToStdString( fbxsdk::FbxString fbxString );
 Strings CovertFbxStringListToStrings( FbxStringList& stringList );
+Mat44 ConvertFbxAMatrixToMat44( FbxAMatrix matrix ); // For Transform matrices
 
 #endif
