@@ -10,4 +10,4 @@ typedef std::vector<Vertex> VertexList;
 typedef	std::vector<unsigned int> IndexList;
 
 //-----------------------------------------------------------------------------------------------
-void LoadObjFromFile( VertexList& verts, IndexList& indexes, std::string objFilePath );
+void LoadObjFromFile( VertexList& verts, IndexList& indices, std::string objFilePath );

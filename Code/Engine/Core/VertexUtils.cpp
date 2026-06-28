@@ -888,3 +888,26 @@ void GenerateNormalsPerSurface( VertexList& verts )
 		verts[ triIndex + 2 ].m_normal = normal;
 	}
 }
+
+//-----------------------------------------------------------------------------------------------
+void GenerateNormalsPerVertex( VertexList& verts, IndexList const& indices )
+{
+	for( unsigned int triIndex = 0; triIndex < indices.size(); triIndex += 3 )
+	{
+		Vertex& vert1 = verts[ indices[ triIndex ] ];
+		Vertex& vert2 = verts[ indices[ triIndex + 1 ] ];
+		Vertex& vert3 = verts[ indices[ triIndex + 2 ] ];
+
+		Vec3 edge1 = vert2.m_position - vert1.m_position;
+		Vec3 edge2 = vert3.m_position - vert1.m_position;
+		Vec3 normal = CrossProduct3D( edge1.GetNormalized(), edge2.GetNormalized() ).GetNormalized();
+
+		vert1.m_normal += normal;
+		vert2.m_normal += normal;
+		vert3.m_normal += normal;
+
+		vert1.m_normal.Normalize();
+		vert2.m_normal.Normalize();
+		vert3.m_normal.Normalize();
+	}
+}

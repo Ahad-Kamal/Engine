@@ -7,7 +7,7 @@
 
 
 //-----------------------------------------------------------------------------------------------
-void LoadObjFromFile( VertexList& verts, [[maybe_unused]] IndexList& indexes, std::string objFilePath )
+void LoadObjFromFile( VertexList& verts, [[maybe_unused]] IndexList& indices, std::string objFilePath )
 {
 	// Read in file
 	std::ifstream objFile(objFilePath);
@@ -79,13 +79,13 @@ void LoadObjFromFile( VertexList& verts, [[maybe_unused]] IndexList& indexes, st
 					normal = vertexNormals[ stoi( vertexComponents[ 2 ] ) - 1 ];
 				}
 
+				int lastIndex = static_cast<int>( verts.size() );
 				Vertex vertex = Vertex( position, Rgba8(), uv );
 				vertex.m_normal = normal;
 				verts.push_back( vertex );
+				indices.push_back( lastIndex );
 			}
-			//faces.push_back( line );
 		}
-		
 	}
 
 	objFile.close();
