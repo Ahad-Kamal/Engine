@@ -7,6 +7,7 @@
 #include "Engine/Math/OBB3.hpp"
 
 
+//-----------------------------------------------------------------------------------------------
 void AddVertsForDisc2D( VertexList& verts, Vec2 discCenter, float discRadius, Rgba8 color )
 {
 	constexpr int NUM_SIDES = 32; // Each side is a tri
@@ -36,6 +37,7 @@ void AddVertsForDisc2D( VertexList& verts, Vec2 discCenter, float discRadius, Rg
 	}
 }
 
+//-----------------------------------------------------------------------------------------------
 void AddVertsForRing2D( VertexList& verts, Vec2 ringCenter, float ringRadius, float thickness, Rgba8 color )
 {
 	float halfThickness = 0.5f * thickness;
@@ -84,6 +86,7 @@ void AddVertsForRing2D( VertexList& verts, Vec2 ringCenter, float ringRadius, fl
 	}
 }
 
+//-----------------------------------------------------------------------------------------------
 void AddVertsForAABB2D( VertexList& verts, AABB2 const& alignedBox, Rgba8 color, Vec2 uvMins, Vec2 uvMaxs )
 {
 	// Bottom Left Point
@@ -113,6 +116,7 @@ void AddVertsForAABB2D( VertexList& verts, AABB2 const& alignedBox, Rgba8 color,
 	verts.push_back( topLeft );
 }
 
+//-----------------------------------------------------------------------------------------------
 void AddVertsForAABB2D( VertexList& verts, AABB2 const& alignedBox, Rgba8 color, AABB2 const& uvCoords )
 {
 	// Bottom Left Point
@@ -142,6 +146,7 @@ void AddVertsForAABB2D( VertexList& verts, AABB2 const& alignedBox, Rgba8 color,
 	verts.push_back( topLeft );
 }
 
+//-----------------------------------------------------------------------------------------------
 void AddVertsForOBB22D( VertexList& verts, OBB2 const& orientedBox, Rgba8 color )
 {
 	Vec2 cornerPoints[ 4 ];
@@ -161,6 +166,7 @@ void AddVertsForOBB22D( VertexList& verts, OBB2 const& orientedBox, Rgba8 color 
 	verts.push_back( topLeft );
 }
 
+//-----------------------------------------------------------------------------------------------
 void AddVertsForCapsule2D( VertexList& verts, Vec2 boneStart, Vec2 boneEnd, float radius, Rgba8 color )
 {
 	// Center Block
@@ -177,6 +183,7 @@ void AddVertsForCapsule2D( VertexList& verts, Vec2 boneStart, Vec2 boneEnd, floa
 	AddVertsForSector2D( verts, boneEnd, forwardDegreesSecondSemiCircle, 180.f, radius, color );
 }
 
+//-----------------------------------------------------------------------------------------------
 void AddVertsForTriangle2D( VertexList& verts, Vec2 pointA, Vec2 pointB, Vec2 pointC, Rgba8 color )
 {
 	Vertex vertA = Vertex( pointA, color, Vec2() );
@@ -188,6 +195,7 @@ void AddVertsForTriangle2D( VertexList& verts, Vec2 pointA, Vec2 pointB, Vec2 po
 	verts.push_back( vertC );
 }
 
+//-----------------------------------------------------------------------------------------------
 void AddVertsForLineSegment2D( VertexList& verts, Vec2 startPoint, Vec2 endPoint, float thickness, Rgba8 color )
 {
 	// Compute forward and left displacement steps
@@ -217,6 +225,7 @@ void AddVertsForLineSegment2D( VertexList& verts, Vec2 startPoint, Vec2 endPoint
 	verts.push_back( pointEndLeft );
 }
 
+//-----------------------------------------------------------------------------------------------
 void AddVertsForSector2D( VertexList& verts, Vec2 sectorTip, float forwardDegrees, float apertureDegrees, float radius, Rgba8 color )
 {
 	constexpr int NUM_SIDES = 16; // Each side is a tri
@@ -863,4 +872,19 @@ void AddVertsForArrow3D( VertexList& verts, Vec3 const& start, Vec3 const& midpo
 
 	AddVertsForCylinder3D( verts, start, midpoint, halfRadius, numSlices, color );
 	AddVertsForCone3D( verts, midpoint, end, radius, numSlices, color );
+}
+
+//-----------------------------------------------------------------------------------------------
+void GenerateNormalsPerSurface( VertexList& verts )
+{
+	for( unsigned int triIndex = 0; triIndex < verts.size(); triIndex += 3 )
+	{
+		Vec3 edge1 = verts[ triIndex + 1 ].m_position - verts[ triIndex ].m_position;
+		Vec3 edge2 = verts[ triIndex + 2 ].m_position - verts[ triIndex ].m_position;
+		Vec3 normal = CrossProduct3D( edge1.GetNormalized(), edge2.GetNormalized() ).GetNormalized();
+
+		verts[ triIndex ].m_normal = normal;
+		verts[ triIndex + 1 ].m_normal = normal;
+		verts[ triIndex + 2 ].m_normal = normal;
+	}
 }
