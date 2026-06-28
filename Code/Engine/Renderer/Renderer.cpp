@@ -839,29 +839,44 @@ FbxScene* Renderer::CreateOrGetFbxScene( const char* fbxSceneFilePath )
 }
 
 //-----------------------------------------------------------------------------------------------
-Mesh* Renderer::CreateOrGetFbxModel( const char* fbxModelFilePath )
+Mesh* Renderer::CreateOrGetMesh( const char* fbxMeshFilePath )
 {
-	Mesh* existingModel = GetFbxModelFromFile( fbxModelFilePath );
+	Mesh* existingModel = GetMeshFromFile( fbxMeshFilePath );
 	if( existingModel )
 	{
 		return existingModel;
 	}
 
-	Mesh* newModel = CreateFbxModelFromFile( fbxModelFilePath );
+	Mesh* newModel = CreateMeshFromFile( fbxMeshFilePath );
 	return newModel;
 }
 
 //-----------------------------------------------------------------------------------------------
-Skeleton* Renderer::CreateOrGetFbxSkel( const char* fbxSkelFilePath )
+Skeleton* Renderer::CreateOrGetSkeleton( const char* fbxSkelFilePath )
 {
-	Skeleton* existingSkel = GetFbxSkelFromFile( fbxSkelFilePath );
+	Skeleton* existingSkel = GetSkeletonFromFile( fbxSkelFilePath );
 	if( existingSkel )
 	{
 		return existingSkel;
 	}
 
-	Skeleton* newSkel = CreateFbxSkelFromFile( fbxSkelFilePath );
+	Skeleton* newSkel = CreateSkeletonFromFile( fbxSkelFilePath );
 	return newSkel;
+}
+
+//-----------------------------------------------------------------------------------------------
+Model* Renderer::CreateOrGetModel( const char* fbxModelFilePath )
+{
+	FbxScene* scene = CreateOrGetFbxScene( fbxModelFilePath );
+	Mesh* mesh = CreateOrGetMesh( fbxModelFilePath );
+	Skeleton* skeleton = CreateOrGetSkeleton( fbxModelFilePath );
+	Animations animations = GetAnimations( scene, skeleton );
+
+	Model* model = new Model();
+	model->m_mesh = mesh;
+	model->m_skeleton = skeleton;
+	model->m_animations = animations;
+	return model;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -911,7 +926,7 @@ FbxScene* Renderer::GetFbxSceneFromFile( char const* fbxSceneFilePath )
 }
 
 //-----------------------------------------------------------------------------------------------
-Mesh* Renderer::CreateFbxModelFromFile( std::string const& fbxModelFilePath )
+Mesh* Renderer::CreateMeshFromFile( std::string const& fbxModelFilePath )
 {
 	FbxScene* scene = g_engine->m_render->CreateOrGetFbxScene( fbxModelFilePath.c_str() );
 	MeshList meshes = GetMeshesFromAScene( scene );
@@ -944,7 +959,7 @@ Mesh* Renderer::CreateFbxModelFromFile( std::string const& fbxModelFilePath )
 }
 
 //-----------------------------------------------------------------------------------------------
-Mesh* Renderer::GetFbxModelFromFile( std::string const& fbxModelFilePath )
+Mesh* Renderer::GetMeshFromFile( std::string const& fbxModelFilePath )
 {
 	std::string fbxModelString = fbxModelFilePath;
 	std::string replacedString = "Models";
@@ -963,7 +978,7 @@ Mesh* Renderer::GetFbxModelFromFile( std::string const& fbxModelFilePath )
 }
 
 //-----------------------------------------------------------------------------------------------
-Skeleton* Renderer::CreateFbxSkelFromFile( std::string const& fbxSkelFilePath )
+Skeleton* Renderer::CreateSkeletonFromFile( std::string const& fbxSkelFilePath )
 {
 	FbxScene* scene = g_engine->m_render->CreateOrGetFbxScene( fbxSkelFilePath.c_str() );
 	SkelList bones = GetSkeletonsFromAScene( scene );
@@ -982,7 +997,7 @@ Skeleton* Renderer::CreateFbxSkelFromFile( std::string const& fbxSkelFilePath )
 }
 
 //-----------------------------------------------------------------------------------------------
-Skeleton* Renderer::GetFbxSkelFromFile( [[maybe_unused]] std::string const& fbxSkelFilePath )
+Skeleton* Renderer::GetSkeletonFromFile( [[maybe_unused]] std::string const& fbxSkelFilePath )
 {
 	// TO-DO: Add skeleton import function
 	return nullptr;

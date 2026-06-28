@@ -154,9 +154,9 @@ public:
 class Model
 {
 public:
-	Mesh* m_mesh;
-	Skeleton* m_skeleton;
-	Animations* m_animation;
+	Mesh* m_mesh = nullptr;
+	Skeleton* m_skeleton = nullptr;
+	Animations m_animations;
 };
 
 // Wrappers for the FbxAnimStack and FbxAnimLayer classes (Potentially delete later?)

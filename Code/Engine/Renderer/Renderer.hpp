@@ -37,6 +37,7 @@ namespace fbxsdk
 }
 class Mesh;
 class Skeleton;
+class Model;
 #endif
 
 //-----------------------------------------------------------------------------------------------
@@ -198,8 +199,9 @@ private:
 #if defined( ENGINE_FBX_ENABLED )
 public:
 	fbxsdk::FbxScene* CreateOrGetFbxScene( const char* fbxSceneFilePath );
-	Mesh* CreateOrGetFbxModel( const char* fbxModelFilePath );
-	Skeleton* CreateOrGetFbxSkel( const char* fbxSkelFilePath );
+	Mesh* CreateOrGetMesh( const char* fbxMeshFilePath );
+	Skeleton* CreateOrGetSkeleton( const char* fbxSkelFilePath );
+	Model* CreateOrGetModel( const char* fbxModelFilePath );
 	fbxsdk::FbxManager* GetFbxManager();
 
 private:
@@ -208,10 +210,10 @@ private:
 
 	fbxsdk::FbxScene* CreateFbxSceneFromFile( char const* fbxSceneFilePath );
 	fbxsdk::FbxScene* GetFbxSceneFromFile( char const* fbxSceneFilePath );
-	Mesh* CreateFbxModelFromFile( std::string const& fbxModelFilePath );
-	Mesh* GetFbxModelFromFile( std::string const& fbxModelFilePath );
-	Skeleton* CreateFbxSkelFromFile( std::string const& fbxSkelFilePath );
-	Skeleton* GetFbxSkelFromFile( std::string const& fbxSkelFilePath );
+	Mesh* CreateMeshFromFile( std::string const& fbxModelFilePath );
+	Mesh* GetMeshFromFile( std::string const& fbxModelFilePath );
+	Skeleton* CreateSkeletonFromFile( std::string const& fbxSkelFilePath );
+	Skeleton* GetSkeletonFromFile( std::string const& fbxSkelFilePath );
 #endif
 
 public:
