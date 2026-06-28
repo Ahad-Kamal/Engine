@@ -872,10 +872,7 @@ Model* Renderer::CreateOrGetModel( const char* fbxModelFilePath )
 	Skeleton* skeleton = CreateOrGetSkeleton( fbxModelFilePath );
 	Animations animations = GetAnimations( scene, skeleton );
 
-	Model* model = new Model();
-	model->m_mesh = mesh;
-	model->m_skeleton = skeleton;
-	model->m_animations = animations;
+	Model* model = new Model( mesh, skeleton, animations );
 	return model;
 }
 

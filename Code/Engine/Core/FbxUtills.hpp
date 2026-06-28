@@ -154,6 +154,11 @@ public:
 class Model
 {
 public:
+	Model() = default;
+	Model( Mesh* mesh, Skeleton* skeleton, Animations animations );
+	~Model();
+
+public:
 	Mesh* m_mesh = nullptr;
 	Skeleton* m_skeleton = nullptr;
 	Animations m_animations;
