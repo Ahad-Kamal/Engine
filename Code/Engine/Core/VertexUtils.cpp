@@ -913,6 +913,71 @@ void GenerateNormalsPerVertex( VertexList& verts, IndexList const& indices )
 }
 
 //-----------------------------------------------------------------------------------------------
+void GenerateTangentsFromUVs( VertexList& verts, IndexList const& indices )
+{
+	for( unsigned int triIndex = 0; triIndex < verts.size(); triIndex += 3 )
+	{
+		Vertex& vert1 = verts[ indices[ triIndex ] ];
+		Vertex& vert2 = verts[ indices[ triIndex + 1 ] ];
+		Vertex& vert3 = verts[ indices[ triIndex + 2 ] ];
+
+		Vec3 edge1 = ( vert2.m_position - vert1.m_position ).GetNormalized();
+		Vec3 edge2 = ( vert3.m_position - vert1.m_position ).GetNormalized();
+
+		float deltaU1 = vert2.m_uvTexCoords.x - vert1.m_uvTexCoords.x;
+		float deltaU2 = vert3.m_uvTexCoords.x - vert1.m_uvTexCoords.x;
+
+		float deltaV1 = vert2.m_uvTexCoords.y - vert1.m_uvTexCoords.y;
+		float deltaV2 = vert3.m_uvTexCoords.y - vert1.m_uvTexCoords.y;
+
+		float reciprocal = 1.f / ( ( deltaU1 * deltaV2 ) - ( deltaU2 * deltaV1 ) );
+
+		Vec3 tangent = ( reciprocal * ( ( deltaV2 * edge1 ) - ( deltaV1 * edge2 ) ) ).GetNormalized();
+		Vec3 bitangent = ( reciprocal * ( ( deltaU1 * edge2 ) - ( deltaU2 * edge1 ) ) ).GetNormalized();
+
+		vert1.m_tangent += tangent;
+		vert2.m_tangent += tangent;
+		vert3.m_tangent += tangent;
+
+		vert1.m_bitangent += bitangent;
+		vert2.m_bitangent += bitangent;
+		vert3.m_bitangent += bitangent;
+
+		vert1.m_tangent.Normalize();
+		vert2.m_tangent.Normalize();
+		vert3.m_tangent.Normalize();
+
+		vert1.m_bitangent.Normalize();
+		vert2.m_bitangent.Normalize();
+		vert3.m_bitangent.Normalize();
+	}
+
+	for( unsigned int vertIndex = 0; vertIndex < verts.size(); vertIndex++ )
+	{
+		verts[ vertIndex ].m_normal.Normalize();
+		verts[ vertIndex ].m_tangent.Normalize();
+		verts[ vertIndex ].m_bitangent.Normalize();
+
+		// Normalize normal
+		Vec3 normal = verts[ vertIndex ].m_normal;
+
+		// Normalize tangent
+		Vec3 Tn = normal * DotProduct3D( verts[ vertIndex ].m_tangent, normal );
+		verts[ vertIndex ].m_tangent -= Tn;
+		verts[ vertIndex ].m_tangent.Normalize();
+		Vec3 tangentNormal = verts[ vertIndex ].m_tangent;
+
+		// Normalize bitangent
+		Vec3 Bn = normal * DotProduct3D( verts[ vertIndex ].m_bitangent, normal );
+		verts[ vertIndex ].m_bitangent -= Bn;
+		verts[ vertIndex ].m_bitangent.Normalize();
+		Vec3 bt = tangentNormal * DotProduct3D( verts[ vertIndex ].m_bitangent, tangentNormal );
+		verts[ vertIndex ].m_bitangent -= bt;
+		verts[ vertIndex ].m_bitangent.Normalize();
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
 void Indexify( VertexList& vertsInOut, IndexList& indicesOut )
 {
  	VertexList newVertexList;

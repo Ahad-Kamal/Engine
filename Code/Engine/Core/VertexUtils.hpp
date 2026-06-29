@@ -73,4 +73,5 @@ void AddVertsForDoubleQuad3D( VertexList& verts, IndexList& indexes, const Vec3&
 void GenerateNormalsPerSurface( VertexList& verts );
 void GenerateNormalsPerVertex( VertexList& verts, IndexList const& indices );
 
+void GenerateTangentsFromUVs( VertexList& verts, IndexList const& indices );
 void Indexify( VertexList& vertsInOut, IndexList& indicesOut ); // indicesOut should be an empty IndexList
