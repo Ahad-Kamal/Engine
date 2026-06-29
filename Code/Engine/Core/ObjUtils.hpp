@@ -11,3 +11,4 @@ typedef	std::vector<unsigned int> IndexList;
 
 //-----------------------------------------------------------------------------------------------
 void LoadObjFromFile( VertexList& verts, IndexList& indices, std::string objFilePath );
+void LoadObjFromFile( VertexList& verts, std::string objFilePath );

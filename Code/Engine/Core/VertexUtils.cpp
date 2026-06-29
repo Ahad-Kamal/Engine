@@ -911,3 +911,31 @@ void GenerateNormalsPerVertex( VertexList& verts, IndexList const& indices )
 		vert3.m_normal.Normalize();
 	}
 }
+
+//-----------------------------------------------------------------------------------------------
+void Indexify( VertexList& vertsInOut, IndexList& indicesOut )
+{
+ 	VertexList newVertexList;
+
+	for( int i = 0; i < static_cast<int>( vertsInOut.size() ); i++ )
+	{
+		bool wasVertFound = false;
+
+		for( int j = 0; j < static_cast<int>( newVertexList.size() ); j++ )
+		{
+			if( vertsInOut[ i ] == newVertexList[ j ] )
+			{
+				wasVertFound = true;
+				indicesOut.push_back( j );
+			}
+		}
+
+		if( !wasVertFound )
+		{
+			indicesOut.push_back( static_cast<int>( newVertexList.size() ) );
+			newVertexList.push_back( vertsInOut[ i ] );
+		}
+	}
+
+	vertsInOut = newVertexList;
+}

@@ -59,4 +59,16 @@ struct Vertex
 	{
 		m_position = Vec3( position );
 	}
+
+	bool operator==( Vertex const& compare ) const
+	{
+		bool positionsMatch = ( m_position == compare.m_position );
+		bool colorsMatch = ( m_color == compare.m_color );
+		bool uvsMatch = ( m_uvTexCoords == compare.m_uvTexCoords );
+		bool tangentsMatch = ( m_tangent == compare.m_tangent );
+		bool bitangentsMatch = ( m_bitangent == compare.m_bitangent );
+		bool normalsMatch = ( m_normal == compare.m_normal );
+
+		return( positionsMatch && colorsMatch && uvsMatch && tangentsMatch && bitangentsMatch && normalsMatch );
+	}
 };
