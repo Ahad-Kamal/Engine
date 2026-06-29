@@ -401,18 +401,18 @@ Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps /*= 30*/ 
 			//FbxTime time = FbxTime( static_cast<FbxLongLong>( static_cast<float>( frameIndex ) * deltaTime ) );
 			FbxTime time;
 			time.SetSecondDouble( frameIndex * deltaTime );
-			std::map<std::string, JointPose> jointPoses;
+			std::vector<JointPose> jointPoses;
 
-			for( const auto& [ name, bone ] : skeleton->m_boneMap ) // Per Joint
+			for( unsigned int jointIndex = 0; jointIndex < skeleton->m_boneList.size(); jointIndex++ ) // Per Joint
 			{
-				FbxAMatrix transformMatrix = bone->m_node->EvaluateLocalTransform( time );
+				FbxAMatrix transformMatrix = skeleton->m_boneList[ jointIndex ]->m_node->EvaluateLocalTransform(time);
 				Vec3 translation = ConvertFbxVector4ToVec3( transformMatrix.GetT() );
 				Vec3 rotation = ConvertFbxVector4ToVec3( transformMatrix.GetR() );
 				EulerAngles orientation = EulerAngles( rotation.z, rotation.y, rotation.x );
 				Vec3 scaling = ConvertFbxVector4ToVec3( transformMatrix.GetS() );
 
-				JointPose jointPose = JointPose( name, translation, orientation, scaling );
-				jointPoses.emplace( name, jointPose );
+				JointPose jointPose = JointPose( skeleton->m_boneList[ jointIndex ]->m_name, translation, orientation, scaling );
+				jointPoses.push_back( jointPose );
 			}
 
 			Keyframe keyframe = Keyframe( jointPoses );
@@ -422,7 +422,6 @@ Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps /*= 30*/ 
 		AnimationClip* animClip = new AnimationClip( stack->m_name, skeleton, keyframes, fps, frameCount );
 		animations.push_back( animClip );
 	}
-
 	
 	return animations;
 }
@@ -659,34 +658,47 @@ void Mesh::SetTexture( std::string textureFilePath )
 Skeleton::Skeleton( SkelList bones, std::string name )
 	: m_name( name )
 {
-	std::map< std::string, Strings > childBoneMap;
+	//std::map< std::string, Strings > childBoneMap;
 	
 	for( unsigned int boneIndex = 0; boneIndex < bones.size(); boneIndex++ )
 	{
 		FbxSkeleton* skeleton = bones[ boneIndex ];
 		std::string boneName = skeleton->GetNode()->GetName();
 		Bone* newBone = new Bone( skeleton, boneName );
-		m_boneMap.emplace( boneName, newBone );
+		m_boneList.push_back( newBone );
 
-		int numChildren = skeleton->GetNode()->GetChildCount();
+		/*int numChildren = skeleton->GetNode()->GetChildCount();
 		Strings currentNodeChildren;
 		for( int childIndex = 0; childIndex < numChildren; childIndex++ )
 		{
 			currentNodeChildren.push_back( skeleton->GetNode()->GetChild( childIndex )->GetName() );
 		}
-		childBoneMap.emplace( boneName, currentNodeChildren );
+		childBoneMap.emplace( boneName, currentNodeChildren );*/
 	}
 
-	for( auto& [ parentName, parentBone ] : m_boneMap )
+	for( unsigned int parentIndex = 0; parentIndex < m_boneList.size(); parentIndex++ )
+	{		
+		Bone*& parentBone = m_boneList[ parentIndex ];
+		for( unsigned int childIndex = 0; childIndex < m_boneList.size(); childIndex++ )
+		{
+			Bone*& childBone = m_boneList[ childIndex ];
+			if( parentBone != childBone && childBone->m_node->GetParent()->GetName() == parentBone->m_name )
+			{
+				childBone->m_parentBone = parentBone;
+			}
+		}
+	}
+
+	/*for( auto& [ parentName, parentBone ] : m_boneList )
 	{
 		Strings childNames = childBoneMap.at( parentName );
 		for( unsigned int childIndex = 0; childIndex < childNames.size(); childIndex++ )
 		{
-			Bone* childBone = m_boneMap.at( childNames[ childIndex ] );
+			Bone* childBone = m_boneList.at( childNames[ childIndex ] );
 			childBone->m_parentBone = parentBone;
 			parentBone->m_childBones.push_back( childBone );
 		}
-	}
+	}*/
 
 	// Create Buffers
 	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( 1 ), sizeof( Vertex ) );
@@ -709,15 +721,14 @@ void Skeleton::CreateJointsAndBones()
 	m_vertices.clear();
 	m_indices.clear();
 
-	for( const auto& [ name, bone ] : m_boneMap )
+	for( unsigned int boneIndex = 0; boneIndex < m_boneList.size(); boneIndex++ )
 	{
-		Vec3 jointPos = bone->m_globalTransform.GetTranslation3D();
+		Vec3 jointPos = m_boneList[ boneIndex ]->m_globalTransform.GetTranslation3D();
 		AddVertsForSphere( m_vertices, m_indices, jointPos, 5.f, 16, 8 );
 
-		for( unsigned int childIndex = 0; childIndex < bone->m_childBones.size(); childIndex++ )
+		if( m_boneList[ boneIndex ]->m_parentBone )
 		{
-			Bone* childBone = bone->m_childBones[ childIndex ];
-			AddVertsForCylinder3D( m_vertices, m_indices, jointPos, childBone->m_globalTransform.GetTranslation3D(), 1.f, 16 );
+			AddVertsForCylinder3D( m_vertices, m_indices, jointPos, m_boneList[ boneIndex ]->m_parentBone->m_globalTransform.GetTranslation3D(), 1.f, 16 );
 		}
 	}
 }
@@ -738,10 +749,10 @@ void Skeleton::EvaluateBone( Bone* bone )
 		bone->m_globalTransform = newTransform;
 	}
 
-	for( Bone* childBone : bone->m_childBones )
+	/*for( Bone* childBone : bone->m_childBones )
 	{
 		EvaluateBone( childBone );
-	}
+	}*/
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -789,7 +800,7 @@ Mat44 JointPose::GetAsMatrix()
 //-----------------------------------------------------------------------------------------------
 //------------------------------------------Keyframe---------------------------------------------
 //-----------------------------------------------------------------------------------------------
-Keyframe::Keyframe( std::map< std::string, JointPose > const& jointPoses )
+Keyframe::Keyframe( std::vector<JointPose> const& jointPoses )
 	: m_jointPoses( jointPoses )
 {	
 }
@@ -847,20 +858,20 @@ void Model::EvaluateAnimAtTime( double time )
 	Keyframe keyframe = m_currentAnimation->GetKeyframeAtTime( static_cast<float>( time ) );
 
 	// Get local pose for each bone
-	for( auto& [name, bone] : m_skeleton->m_boneMap )
+	for( unsigned int boneIndex = 0; boneIndex < m_skeleton->m_boneList.size(); boneIndex++ )
 	{
-		JointPose currentPose = keyframe.m_jointPoses.at( name );
-		bone->m_localTransform = currentPose.GetAsMatrix();
+		JointPose currentPose = keyframe.m_jointPoses[ boneIndex ];
+		m_skeleton->m_boneList[ boneIndex ]->m_localTransform = currentPose.GetAsMatrix();
 	}
 
 	// Evaluate each bone transform
-	for( auto& [name, bone] : m_skeleton->m_boneMap )
+	for( unsigned int boneIndex = 0; boneIndex < m_skeleton->m_boneList.size(); boneIndex++ )
 	{
-		if( bone->m_isRoot )
-		{
-			m_skeleton->EvaluateBone( bone );
-			break;
-		}
+		//if( m_skeleton->m_boneList[ boneIndex ]->m_isRoot )
+		//{
+			m_skeleton->EvaluateBone( m_skeleton->m_boneList[ boneIndex ] );
+		//	break;
+		//}
 	}
 }
 

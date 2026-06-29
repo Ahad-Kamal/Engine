@@ -81,7 +81,7 @@ public:
 
 public:
 	std::string m_name;
-	std::map< std::string, Bone* > m_boneMap;
+	BoneList m_boneList;
 	Mat44 m_modelToWorldTransform;
 	VertexList m_vertices;
 	IndexList m_indices;
@@ -105,7 +105,6 @@ public:
 	FbxNode* m_node;
 	bool m_isRoot;
 
-	BoneList m_childBones;
 	Bone* m_parentBone = nullptr;
 };
 
@@ -128,11 +127,10 @@ public:
 struct Keyframe // Skeleton Pose
 {
 public:
-	//std::vector<JointPose> m_jointPoses;
-	std::map< std::string, JointPose > m_jointPoses;
+	std::vector<JointPose> m_jointPoses;
 
 public:
-	explicit Keyframe( std::map< std::string, JointPose > const& jointPoses );
+	explicit Keyframe( std::vector<JointPose> const& jointPoses );
 };
 
 //-----------------------------------------------------------------------------------------------
