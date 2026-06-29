@@ -75,6 +75,7 @@ public:
 	~Skeleton();
 
 	void CreateJointsAndBones();
+	void EvaluateBone( Bone* bone );
 
 	void Render() const;
 

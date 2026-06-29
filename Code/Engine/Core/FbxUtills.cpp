@@ -388,6 +388,7 @@ Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps /*= 30*/ 
 		FbxAnimStack* fbxStack = scene->GetSrcObject<FbxAnimStack>( stackIndex );
 		scene->SetCurrentAnimationStack( fbxStack );
 		AnimStack* stack = new AnimStack( fbxStack );
+		animStacks.push_back( stack );
 		//FbxAnimLayer* layer = stack->m_layers[ 0 ]->m_layer;
 		
 		FbxTimeSpan timeSpan = fbxStack->GetLocalTimeSpan();
@@ -397,7 +398,9 @@ Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps /*= 30*/ 
 
 		for( int frameIndex = 0; frameIndex < frameCount; frameIndex++ ) // Per Keyframe
 		{
-			FbxTime time = FbxTime( static_cast<FbxLongLong>( static_cast<float>( frameIndex ) * deltaTime ) );
+			//FbxTime time = FbxTime( static_cast<FbxLongLong>( static_cast<float>( frameIndex ) * deltaTime ) );
+			FbxTime time;
+			time.SetSecondDouble( frameIndex * deltaTime );
 			std::map<std::string, JointPose> jointPoses;
 
 			for( const auto& [ name, bone ] : skeleton->m_boneMap ) // Per Joint
@@ -420,6 +423,7 @@ Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps /*= 30*/ 
 		animations.push_back( animClip );
 	}
 
+	
 	return animations;
 }
 
@@ -708,13 +712,35 @@ void Skeleton::CreateJointsAndBones()
 	for( const auto& [ name, bone ] : m_boneMap )
 	{
 		Vec3 jointPos = bone->m_globalTransform.GetTranslation3D();
-		AddVertsForSphere( m_vertices, m_indices, jointPos, 2.5f, 16, 8 );
+		AddVertsForSphere( m_vertices, m_indices, jointPos, 5.f, 16, 8 );
 
 		for( unsigned int childIndex = 0; childIndex < bone->m_childBones.size(); childIndex++ )
 		{
 			Bone* childBone = bone->m_childBones[ childIndex ];
-			AddVertsForCylinder3D( m_vertices, m_indices, jointPos, childBone->m_globalTransform.GetTranslation3D(), 0.5f, 16 );
+			AddVertsForCylinder3D( m_vertices, m_indices, jointPos, childBone->m_globalTransform.GetTranslation3D(), 1.f, 16 );
 		}
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void Skeleton::EvaluateBone( Bone* bone )
+{
+	if( bone->m_isRoot )
+	{
+		/*Vec3 globalBoneT = bone->m_globalTransform.GetTranslation3D();
+		Vec3 localBoneT = bone->m_localTransform.GetTranslation3D();
+		bone->m_globalTransform = bone->m_localTransform;*/
+	}
+	else
+	{
+		Mat44 newTransform = bone->m_parentBone->m_globalTransform;
+		newTransform.Append( bone->m_localTransform );
+		bone->m_globalTransform = newTransform;
+	}
+
+	for( Bone* childBone : bone->m_childBones )
+	{
+		EvaluateBone( childBone );
 	}
 }
 
@@ -832,13 +858,8 @@ void Model::EvaluateAnimAtTime( double time )
 	{
 		if( bone->m_isRoot )
 		{
-			bone->m_globalTransform = bone->m_localTransform;
-		}
-		else
-		{
-			Mat44 newTransform = bone->m_parentBone->m_globalTransform;
-			newTransform.Append( bone->m_localTransform );
-			bone->m_globalTransform = newTransform;
+			m_skeleton->EvaluateBone( bone );
+			break;
 		}
 	}
 }
