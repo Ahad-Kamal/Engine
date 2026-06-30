@@ -774,6 +774,37 @@ void Mat44::AppendScaleNonUniform3D( Vec3 const& nonUniformScaleXYZ )
 	m_values[ Kw ] = temp.m_values[ Kw ] * nonUniformScaleXYZ.z;
 }
 
+Mat44 const Mat44::operator*( Mat44 const& matToMultiply ) const
+{
+	Mat44 result;
+
+	// Column 0
+	result.m_values[ Ix ] = m_values[ Ix ] * matToMultiply.m_values[ Ix ] + m_values[ Jx ] * matToMultiply.m_values[ Iy ] + m_values[ Kx ] * matToMultiply.m_values[ Iz ] + m_values[ Tx ] * matToMultiply.m_values[ Iw ];
+	result.m_values[ Iy ] = m_values[ Iy ] * matToMultiply.m_values[ Ix ] + m_values[ Jy ] * matToMultiply.m_values[ Iy ] + m_values[ Ky ] * matToMultiply.m_values[ Iz ] + m_values[ Ty ] * matToMultiply.m_values[ Iw ];
+	result.m_values[ Iz ] = m_values[ Iz ] * matToMultiply.m_values[ Ix ] + m_values[ Jz ] * matToMultiply.m_values[ Iy ] + m_values[ Kz ] * matToMultiply.m_values[ Iz ] + m_values[ Tz ] * matToMultiply.m_values[ Iw ];
+	result.m_values[ Iw ] = m_values[ Iw ] * matToMultiply.m_values[ Ix ] + m_values[ Jw ] * matToMultiply.m_values[ Iy ] + m_values[ Kw ] * matToMultiply.m_values[ Iz ] + m_values[ Tw ] * matToMultiply.m_values[ Iw ];
+
+	// Column 1
+	result.m_values[ Jx ] = m_values[ Ix ] * matToMultiply.m_values[ Jx ] + m_values[ Jx ] * matToMultiply.m_values[ Jy ] + m_values[ Kx ] * matToMultiply.m_values[ Jz ] + m_values[ Tx ] * matToMultiply.m_values[ Jw ];
+	result.m_values[ Jy ] = m_values[ Iy ] * matToMultiply.m_values[ Jx ] + m_values[ Jy ] * matToMultiply.m_values[ Jy ] + m_values[ Ky ] * matToMultiply.m_values[ Jz ] + m_values[ Ty ] * matToMultiply.m_values[ Jw ];
+	result.m_values[ Jz ] = m_values[ Iz ] * matToMultiply.m_values[ Jx ] + m_values[ Jz ] * matToMultiply.m_values[ Jy ] + m_values[ Kz ] * matToMultiply.m_values[ Jz ] + m_values[ Tz ] * matToMultiply.m_values[ Jw ];
+	result.m_values[ Jw ] = m_values[ Iw ] * matToMultiply.m_values[ Jx ] + m_values[ Jw ] * matToMultiply.m_values[ Jy ] + m_values[ Kw ] * matToMultiply.m_values[ Jz ] + m_values[ Tw ] * matToMultiply.m_values[ Jw ];
+
+	// Column 2
+	result.m_values[ Kx ] = m_values[ Ix ] * matToMultiply.m_values[ Kx ] + m_values[ Jx ] * matToMultiply.m_values[ Ky ] + m_values[ Kx ] * matToMultiply.m_values[ Kz ] + m_values[ Tx ] * matToMultiply.m_values[ Kw ];
+	result.m_values[ Ky ] = m_values[ Iy ] * matToMultiply.m_values[ Kx ] + m_values[ Jy ] * matToMultiply.m_values[ Ky ] + m_values[ Ky ] * matToMultiply.m_values[ Kz ] + m_values[ Ty ] * matToMultiply.m_values[ Kw ];
+	result.m_values[ Kz ] = m_values[ Iz ] * matToMultiply.m_values[ Kx ] + m_values[ Jz ] * matToMultiply.m_values[ Ky ] + m_values[ Kz ] * matToMultiply.m_values[ Kz ] + m_values[ Tz ] * matToMultiply.m_values[ Kw ];
+	result.m_values[ Kw ] = m_values[ Iw ] * matToMultiply.m_values[ Kx ] + m_values[ Jw ] * matToMultiply.m_values[ Ky ] + m_values[ Kw ] * matToMultiply.m_values[ Kz ] + m_values[ Tw ] * matToMultiply.m_values[ Kw ];
+
+	// Column 3 (translation column)
+	result.m_values[ Tx ] = m_values[ Ix ] * matToMultiply.m_values[ Tx ] + m_values[ Jx ] * matToMultiply.m_values[ Ty ] + m_values[ Kx ] * matToMultiply.m_values[ Tz ] + m_values[ Tx ] * matToMultiply.m_values[ Tw ];
+	result.m_values[ Ty ] = m_values[ Iy ] * matToMultiply.m_values[ Tx ] + m_values[ Jy ] * matToMultiply.m_values[ Ty ] + m_values[ Ky ] * matToMultiply.m_values[ Tz ] + m_values[ Ty ] * matToMultiply.m_values[ Tw ];
+	result.m_values[ Tz ] = m_values[ Iz ] * matToMultiply.m_values[ Tx ] + m_values[ Jz ] * matToMultiply.m_values[ Ty ] + m_values[ Kz ] * matToMultiply.m_values[ Tz ] + m_values[ Tz ] * matToMultiply.m_values[ Tw ];
+	result.m_values[ Tw ] = m_values[ Iw ] * matToMultiply.m_values[ Tx ] + m_values[ Jw ] * matToMultiply.m_values[ Ty ] + m_values[ Kw ] * matToMultiply.m_values[ Tz ] + m_values[ Tw ] * matToMultiply.m_values[ Tw ];
+
+	return result;
+}
+
 const Mat44 Mat44::DirectXCameraToRenderMatrix = Mat44(
 	Vec4( 0.f, 0.f, 1.f, 0.f ),
 	Vec4( -1.f, 0.f, 0.f, 0.f ),

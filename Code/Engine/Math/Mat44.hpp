@@ -77,5 +77,7 @@ struct Mat44
 	void	AppendScaleNonUniform2D( Vec2 const& nonUniformScaleXY );
 	void	AppendScaleNonUniform3D( Vec3 const& nonUniformScaleXYZ );
 
+	Mat44 const	operator*( Mat44 const& matToMultiply ) const;
+
 	static const Mat44 DirectXCameraToRenderMatrix;
 };
