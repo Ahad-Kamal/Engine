@@ -74,7 +74,7 @@ public:
 	Skeleton( SkelList bones, std::string name );
 	~Skeleton();
 
-	void CreateJointsAndBones();
+	void CreateJointsAndBones( float jointRadius = 5.f, float boneRadius = 1.f );
 	void EvaluateBone( Bone* bone );
 
 	void Render() const;
@@ -106,6 +106,7 @@ public:
 	bool m_isRoot;
 
 	Bone* m_parentBone = nullptr;
+	std::vector<Bone*> m_childBones;
 };
 
 //-----------------------------------------------------------------------------------------------

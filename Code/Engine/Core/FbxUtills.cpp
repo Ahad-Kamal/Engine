@@ -480,15 +480,30 @@ Strings CovertFbxStringListToStrings( FbxStringList& stringList )
 //-----------------------------------------------------------------------------------------------
 Mat44 ConvertFbxAMatrixToMat44( FbxAMatrix matrix )
 {
-	Vec3 translation = ConvertFbxVector4ToVec3( matrix.GetT() );
-	Vec3 rotation = ConvertFbxVector4ToVec3( matrix.GetR() );
-	Vec3 scaling = ConvertFbxVector4ToVec3( matrix.GetS() );
+	float iX = static_cast<float>( matrix.Get( 0, 0 ) );
+	float iY = static_cast<float>( matrix.Get( 0, 1 ) );
+	float iZ = static_cast<float>( matrix.Get( 0, 2 ) );
+	float iW = static_cast<float>( matrix.Get( 0, 3 ) );
 
-	Mat44 transfromMatrix;
-	transfromMatrix.AppendTranslation3D( translation );
-	transfromMatrix.AppendRotation( EulerAngles( rotation.z, rotation.y, rotation.x ) );
-	transfromMatrix.AppendScaleNonUniform3D( scaling );
-	return transfromMatrix;
+	float jX = static_cast<float>( matrix.Get( 1, 0 ) );
+	float jY = static_cast<float>( matrix.Get( 1, 1 ) );
+	float jZ = static_cast<float>( matrix.Get( 1, 2 ) );
+	float jW = static_cast<float>( matrix.Get( 1, 3 ) );
+
+	float kX = static_cast<float>( matrix.Get( 2, 0 ) );
+	float kY = static_cast<float>( matrix.Get( 2, 1 ) );
+	float kZ = static_cast<float>( matrix.Get( 2, 2 ) );
+	float kW = static_cast<float>( matrix.Get( 2, 3 ) );
+
+	float tX = static_cast<float>( matrix.Get( 3, 0 ) );
+	float tY = static_cast<float>( matrix.Get( 3, 1 ) );
+	float tZ = static_cast<float>( matrix.Get( 3, 2 ) );
+	float tW = static_cast<float>( matrix.Get( 3, 3 ) );
+
+	float values[ 16 ] = { iX, iY, iZ, iW, jX, jY, jZ, jW, kX, kY, kZ, kW, tX, tY, tZ, tW };
+	Mat44 transformMatrix = Mat44( values );
+
+	return transformMatrix;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -658,22 +673,12 @@ void Mesh::SetTexture( std::string textureFilePath )
 Skeleton::Skeleton( SkelList bones, std::string name )
 	: m_name( name )
 {
-	//std::map< std::string, Strings > childBoneMap;
-	
 	for( unsigned int boneIndex = 0; boneIndex < bones.size(); boneIndex++ )
 	{
 		FbxSkeleton* skeleton = bones[ boneIndex ];
 		std::string boneName = skeleton->GetNode()->GetName();
 		Bone* newBone = new Bone( skeleton, boneName );
 		m_boneList.push_back( newBone );
-
-		/*int numChildren = skeleton->GetNode()->GetChildCount();
-		Strings currentNodeChildren;
-		for( int childIndex = 0; childIndex < numChildren; childIndex++ )
-		{
-			currentNodeChildren.push_back( skeleton->GetNode()->GetChild( childIndex )->GetName() );
-		}
-		childBoneMap.emplace( boneName, currentNodeChildren );*/
 	}
 
 	for( unsigned int parentIndex = 0; parentIndex < m_boneList.size(); parentIndex++ )
@@ -685,20 +690,17 @@ Skeleton::Skeleton( SkelList bones, std::string name )
 			if( parentBone != childBone && childBone->m_node->GetParent()->GetName() == parentBone->m_name )
 			{
 				childBone->m_parentBone = parentBone;
+				parentBone->m_childBones.push_back( childBone );
 			}
 		}
 	}
 
-	/*for( auto& [ parentName, parentBone ] : m_boneList )
+ 	for( unsigned int boneIndex = 0; boneIndex < m_boneList.size(); boneIndex++ )
 	{
-		Strings childNames = childBoneMap.at( parentName );
-		for( unsigned int childIndex = 0; childIndex < childNames.size(); childIndex++ )
-		{
-			Bone* childBone = m_boneList.at( childNames[ childIndex ] );
-			childBone->m_parentBone = parentBone;
-			parentBone->m_childBones.push_back( childBone );
-		}
-	}*/
+		FbxEuler::EOrder order;
+		m_boneList[ boneIndex ]->m_node->GetRotationOrder(FbxNode::eSourcePivot, order);
+		continue;
+	}
 
 	// Create Buffers
 	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( 1 ), sizeof( Vertex ) );
@@ -716,7 +718,7 @@ Skeleton::~Skeleton()
 }
 
 //-----------------------------------------------------------------------------------------------
-void Skeleton::CreateJointsAndBones()
+void Skeleton::CreateJointsAndBones( float jointRadius, float boneRadius )
 {
 	m_vertices.clear();
 	m_indices.clear();
@@ -724,11 +726,11 @@ void Skeleton::CreateJointsAndBones()
 	for( unsigned int boneIndex = 0; boneIndex < m_boneList.size(); boneIndex++ )
 	{
 		Vec3 jointPos = m_boneList[ boneIndex ]->m_globalTransform.GetTranslation3D();
-		AddVertsForSphere( m_vertices, m_indices, jointPos, 5.f, 16, 8 );
+		AddVertsForSphere( m_vertices, m_indices, jointPos, jointRadius, 16, 8 );
 
 		if( m_boneList[ boneIndex ]->m_parentBone )
 		{
-			AddVertsForCylinder3D( m_vertices, m_indices, jointPos, m_boneList[ boneIndex ]->m_parentBone->m_globalTransform.GetTranslation3D(), 1.f, 16 );
+			AddVertsForCylinder3D( m_vertices, m_indices, jointPos, m_boneList[ boneIndex ]->m_parentBone->m_globalTransform.GetTranslation3D(), boneRadius, 16 );
 		}
 	}
 }
@@ -738,21 +740,17 @@ void Skeleton::EvaluateBone( Bone* bone )
 {
 	if( bone->m_isRoot )
 	{
-		/*Vec3 globalBoneT = bone->m_globalTransform.GetTranslation3D();
-		Vec3 localBoneT = bone->m_localTransform.GetTranslation3D();
-		bone->m_globalTransform = bone->m_localTransform;*/
+		bone->m_globalTransform = bone->m_localTransform;
 	}
 	else
 	{
-		Mat44 newTransform = bone->m_parentBone->m_globalTransform;
-		newTransform.Append( bone->m_localTransform );
-		bone->m_globalTransform = newTransform;
+		bone->m_globalTransform = bone->m_parentBone->m_globalTransform * bone->m_localTransform;
 	}
 
-	/*for( Bone* childBone : bone->m_childBones )
+	for( unsigned int childIndex = 0; childIndex < bone->m_childBones.size(); childIndex++ )
 	{
-		EvaluateBone( childBone );
-	}*/
+		EvaluateBone( bone->m_childBones[ childIndex ] );
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -769,7 +767,10 @@ void Skeleton::Render() const
 //-----------------------------------------------------------------------------------------------
 Bone::Bone( FbxSkeleton* skeleton, std::string name  )
 {
-	m_globalTransform = ConvertFbxAMatrixToMat44( skeleton->GetNode()->EvaluateGlobalTransform() );
+	//FbxAMatrix global = skeleton->GetNode()->EvaluateGlobalTransform();
+	FbxAMatrix local = skeleton->GetNode()->EvaluateLocalTransform();
+
+	//m_globalTransform = ConvertFbxAMatrixToMat44( skeleton->GetNode()->EvaluateGlobalTransform() );
 	m_localTransform = ConvertFbxAMatrixToMat44( skeleton->GetNode()->EvaluateLocalTransform() );
 	m_isRoot = skeleton->IsSkeletonRoot();
 	m_name = name;
@@ -790,10 +791,12 @@ JointPose::JointPose( std::string const& name, Vec3 const& position, EulerAngles
 //-----------------------------------------------------------------------------------------------
 Mat44 JointPose::GetAsMatrix()
 {
-	Mat44 matrix;
-	matrix.AppendTranslation3D( m_position );
-	matrix.AppendRotation( m_orientation );
-	matrix.AppendScaleNonUniform3D( m_scale );
+	Mat44 translationMatrix = Mat44::MakeTranslation3D( m_position );
+	Mat44 rotationMatrix = Mat44::MakeZRotationDegrees( m_orientation.m_yawDegrees ) * Mat44::MakeYRotationDegrees( m_orientation.m_pitchDegrees ) * Mat44::MakeXRotationDegrees( m_orientation.m_rollDegrees );
+	Mat44 scalingMatrix = Mat44::MakeNonUniformScale3D( m_scale );
+
+	Mat44 matrix = translationMatrix * rotationMatrix * scalingMatrix;
+
 	return matrix;
 }
 
@@ -855,6 +858,11 @@ Model::~Model()
 //-----------------------------------------------------------------------------------------------
 void Model::EvaluateAnimAtTime( double time )
 {
+	if( !m_currentAnimation )
+	{
+		return;
+	}
+
 	Keyframe keyframe = m_currentAnimation->GetKeyframeAtTime( static_cast<float>( time ) );
 
 	// Get local pose for each bone
@@ -865,14 +873,21 @@ void Model::EvaluateAnimAtTime( double time )
 	}
 
 	// Evaluate each bone transform
-	for( unsigned int boneIndex = 0; boneIndex < m_skeleton->m_boneList.size(); boneIndex++ )
+	for( Bone* b : m_skeleton->m_boneList )
 	{
-		//if( m_skeleton->m_boneList[ boneIndex ]->m_isRoot )
-		//{
-			m_skeleton->EvaluateBone( m_skeleton->m_boneList[ boneIndex ] );
-		//	break;
-		//}
+		if( !b->m_parentBone )
+			b->m_globalTransform = b->m_localTransform;
+		else
+			b->m_globalTransform =
+			b->m_parentBone->m_globalTransform * b->m_localTransform;
 	}
+	/*for( unsigned int boneIndex = 0; boneIndex < m_skeleton->m_boneList.size(); boneIndex++ )
+	{
+		if( m_skeleton->m_boneList[ boneIndex ]->m_isRoot )
+		{
+			m_skeleton->EvaluateBone( m_skeleton->m_boneList[ boneIndex ] );
+		}
+	}*/
 }
 
 //-----------------------------------------------------------------------------------------------
