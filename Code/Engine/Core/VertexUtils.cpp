@@ -978,6 +978,20 @@ void GenerateTangentsFromUVs( VertexList& verts, IndexList const& indices )
 }
 
 //-----------------------------------------------------------------------------------------------
+void GenerateTangentsArbitrary( VertexList& verts )
+{
+	for( unsigned int vertIndex = 0; vertIndex < verts.size(); vertIndex++ )
+	{
+		Vec3 normal = verts[ vertIndex ].m_normal;
+		Vec3 tangent = CrossProduct3D( Vec3( 0.f, 0.f, 1.f ), normal );
+		Vec3 bitangent = CrossProduct3D( normal, tangent );
+
+		verts[ vertIndex ].m_tangent = tangent;
+		verts[ vertIndex ].m_bitangent = bitangent;
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
 void Indexify( VertexList& vertsInOut, IndexList& indicesOut )
 {
  	VertexList newVertexList;
