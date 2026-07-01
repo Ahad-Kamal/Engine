@@ -389,7 +389,6 @@ Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps /*= 30*/ 
 		scene->SetCurrentAnimationStack( fbxStack );
 		AnimStack* stack = new AnimStack( fbxStack );
 		animStacks.push_back( stack );
-		//FbxAnimLayer* layer = stack->m_layers[ 0 ]->m_layer;
 		
 		FbxTimeSpan timeSpan = fbxStack->GetLocalTimeSpan();
 		float totalAnimTime = static_cast<float>( timeSpan.GetDuration().GetSecondDouble() );
@@ -398,7 +397,6 @@ Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps /*= 30*/ 
 
 		for( int frameIndex = 0; frameIndex < frameCount; frameIndex++ ) // Per Keyframe
 		{
-			//FbxTime time = FbxTime( static_cast<FbxLongLong>( static_cast<float>( frameIndex ) * deltaTime ) );
 			FbxTime time;
 			time.SetSecondDouble( frameIndex * deltaTime );
 			std::vector<JointPose> jointPoses;
@@ -518,11 +516,6 @@ Mesh::Mesh( FbxMesh* mesh, std::string name )
 
 	// Get Material
 	m_texture = GetMeshDiffuseMaterial( mesh );
-
-	//int uvCount = mesh->GetTextureUVCount();
-	//FbxGeometryElementUV* uvElement = mesh->GetElementUV( 0 );
-	//FbxLayerElement::EMappingMode mappingMode = uvElement->GetMappingMode();
-	//FbxLayerElement::EReferenceMode referenceMode = uvElement->GetReferenceMode();
 
 	FbxStringList fbxStrings;
 	mesh->GetUVSetNames( fbxStrings );
@@ -693,13 +686,6 @@ Skeleton::Skeleton( SkelList bones, std::string name )
 				parentBone->m_childBones.push_back( childBone );
 			}
 		}
-	}
-
- 	for( unsigned int boneIndex = 0; boneIndex < m_boneList.size(); boneIndex++ )
-	{
-		FbxEuler::EOrder order;
-		m_boneList[ boneIndex ]->m_node->GetRotationOrder(FbxNode::eSourcePivot, order);
-		continue;
 	}
 
 	// Create Buffers
@@ -873,14 +859,6 @@ void Model::EvaluateAnimAtTime( double time )
 	}
 
 	// Evaluate each bone transform
-	/*for( Bone* b : m_skeleton->m_boneList )
-	{
-		if( !b->m_parentBone )
-			b->m_globalTransform = b->m_localTransform;
-		else
-			b->m_globalTransform =
-			b->m_parentBone->m_globalTransform * b->m_localTransform;
-	}*/
 	for( unsigned int boneIndex = 0; boneIndex < m_skeleton->m_boneList.size(); boneIndex++ )
 	{
 		if( m_skeleton->m_boneList[ boneIndex ]->m_isRoot )
