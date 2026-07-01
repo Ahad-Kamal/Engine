@@ -134,6 +134,7 @@ public:
 	explicit Keyframe( std::vector<JointPose> const& jointPoses );
 };
 
+
 //-----------------------------------------------------------------------------------------------
 struct AnimationClip
 {

@@ -610,6 +610,10 @@ Mesh::Mesh( FbxMesh* mesh, std::string name )
 		}
 	}
 
+	//m_indices.clear();
+	//Indexify( m_vertices, m_indices );
+	//GenerateTangentsFromUVs( m_vertices, m_indices );
+
 	// Create Buffers
  	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( m_vertices.size() ), sizeof( Vertex ) );
 	m_indexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( m_indices.size() ) );
@@ -758,6 +762,7 @@ Bone::Bone( FbxSkeleton* skeleton, std::string name  )
 
 	//m_globalTransform = ConvertFbxAMatrixToMat44( skeleton->GetNode()->EvaluateGlobalTransform() );
 	m_localTransform = ConvertFbxAMatrixToMat44( skeleton->GetNode()->EvaluateLocalTransform() );
+	m_globalTransform.AppendTranslation3D( m_localTransform.GetTranslation3D() );
 	m_isRoot = skeleton->IsSkeletonRoot();
 	m_name = name;
 	m_node = skeleton->GetNode();
@@ -811,6 +816,11 @@ Keyframe AnimationClip::GetKeyframeAtTime( float time )
 {
 	float fpsFraction = 1.f / static_cast<float>( m_framesPerSecond );
 	int numFramesIn = static_cast<int>( floorf( time / fpsFraction ) );
+
+	if( numFramesIn >= m_keyframes.size() )
+	{
+		numFramesIn %= m_frameCount;
+	}
 
 	return m_keyframes[ numFramesIn ];
 }
