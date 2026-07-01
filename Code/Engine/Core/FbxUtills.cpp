@@ -873,21 +873,21 @@ void Model::EvaluateAnimAtTime( double time )
 	}
 
 	// Evaluate each bone transform
-	for( Bone* b : m_skeleton->m_boneList )
+	/*for( Bone* b : m_skeleton->m_boneList )
 	{
 		if( !b->m_parentBone )
 			b->m_globalTransform = b->m_localTransform;
 		else
 			b->m_globalTransform =
 			b->m_parentBone->m_globalTransform * b->m_localTransform;
-	}
-	/*for( unsigned int boneIndex = 0; boneIndex < m_skeleton->m_boneList.size(); boneIndex++ )
+	}*/
+	for( unsigned int boneIndex = 0; boneIndex < m_skeleton->m_boneList.size(); boneIndex++ )
 	{
 		if( m_skeleton->m_boneList[ boneIndex ]->m_isRoot )
 		{
 			m_skeleton->EvaluateBone( m_skeleton->m_boneList[ boneIndex ] );
 		}
-	}*/
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
