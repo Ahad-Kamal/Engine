@@ -36,4 +36,7 @@ public:
 
 public:
 	NetworkConfig m_config;
+
+private:
+	NetState m_netState = NET_STATE_INACTIVE;
 };

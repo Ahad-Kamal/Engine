@@ -11,6 +11,8 @@
 
 //-----------------------------------------------------------------------------------------------
 SOCKET m_listenSocket;
+SOCKET m_clientSocket;
+SOCKET m_connectionToServer;
 
 //-----------------------------------------------------------------------------------------------
 NetworkSystem::NetworkSystem( NetworkConfig const& config )
@@ -53,7 +55,7 @@ void NetworkSystem::Shutdown()
 //-----------------------------------------------------------------------------------------------
 void NetworkSystem::BeginFrame()
 {
-
+	
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -89,22 +91,41 @@ void NetworkSystem::StartServer()
 
 	// Listen for new incoming connections on this socket
 	listen( m_listenSocket, SOMAXCONN );
+	m_netState = NET_STATE_SERVER_LISTENING;
 }
 
 //-----------------------------------------------------------------------------------------------
 void NetworkSystem::StartClient()
 {
+	// Create a client socket
+	m_connectionToServer = socket( AF_INET, SOCK_STREAM, IPPROTO_TCP );
 
+	// Set client connect socket to non-blocking
+	unsigned long blockingMode = 1;
+	ioctlsocket( m_connectionToServer, FIONBIO, &blockingMode );
+	
+	// Begin connecting to a server
+	IN_ADDR inAddr;
+	int result = inet_pton( AF_INET, "10.9.176.156", &inAddr ); // server's IP
+	uint32_t serverIPAddressU32 = ntohl( inAddr.S_un.S_addr );
+	uint16_t serverPortU16 = static_cast<unsigned short>( atoi( "3100" ) );
+	sockaddr_in addr;
+	addr.sin_family = AF_INET;
+	addr.sin_addr.S_un.S_addr = htonl( serverIPAddressU32 );
+	addr.sin_port = htons( serverPortU16 );
+	connect( m_connectionToServer, (sockaddr*) (&addr), static_cast<int>( sizeof( addr ) ) );
+	m_netState = NET_STATE_CLIENT_CONNECTING;
 }
 
 //-----------------------------------------------------------------------------------------------
 void NetworkSystem::StopServer()
 {
-
+	closesocket( m_clientSocket );
+	closesocket( m_listenSocket );
 }
 
 //-----------------------------------------------------------------------------------------------
 void NetworkSystem::StopClient()
 {
-
+	closesocket( m_connectionToServer );
 }
