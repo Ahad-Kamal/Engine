@@ -10,6 +10,9 @@
 
 
 //-----------------------------------------------------------------------------------------------
+SOCKET m_listenSocket;
+
+//-----------------------------------------------------------------------------------------------
 NetworkSystem::NetworkSystem( NetworkConfig const& config )
 	: m_config( config )
 {
@@ -62,7 +65,30 @@ void NetworkSystem::EndFrame()
 //-----------------------------------------------------------------------------------------------
 void NetworkSystem::StartServer()
 {
+	// Create a server listen socket
+	m_listenSocket = socket( AF_INET, SOCK_STREAM, IPPROTO_TCP );
 
+	// Set listen socket to non-blocking
+	unsigned long blockingMode = 1;
+	ioctlsocket( m_listenSocket, FIONBIO, &blockingMode );
+
+	// Bind the server listen socket to an incoming port
+	uint32_t myIPAddressU32 = INADDR_ANY;
+	uint16_t myListenPortU16 = static_cast<unsigned short>( atoi( "3100" ) );
+	sockaddr_in addr;
+	addr.sin_family = AF_INET;
+	addr.sin_addr.S_un.S_addr = htonl( myIPAddressU32 );
+	addr.sin_port = htons( myListenPortU16 );
+	int result = bind( m_listenSocket, (sockaddr*) &addr, static_cast<int>( sizeof( addr ) ) );
+	if( result == SOCKET_ERROR )
+	{
+		result = WSAGetLastError();
+		std::string errorString = Stringf( "Error: Something went wrong with the NetworkSystem Server Startup; bind returned error code: %d", result );
+		ERROR_AND_DIE( errorString );
+	}
+
+	// Listen for new incoming connections on this socket
+	listen( m_listenSocket, SOMAXCONN );
 }
 
 //-----------------------------------------------------------------------------------------------
