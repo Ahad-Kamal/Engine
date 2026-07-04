@@ -1,11 +1,12 @@
 #pragma once
 #include "Engine/Core/EventSystem.hpp"
 #include "Engine/Core/DevConsole.hpp"
-#include "Engine/Window/Window.hpp"
 #include "Engine/Renderer/Renderer.hpp"
 #include "Engine/Audio/AudioSystem.hpp"
 #include "Engine/Input/InputSystem.hpp"
+#include "Engine/Window/Window.hpp"
 #include "Engine/Window/DearImGui.hpp"
+#include "Engine/Networking/NetworkSystem.hpp"
 
 
 //-----------------------------------------------------------------------------------------------
@@ -23,6 +24,7 @@ struct EngineConfig
 	RenderConfig		m_renderConfig;
 	AudioConfig			m_audioConfig;
 	InputConfig			m_inputConfig;
+	NetworkConfig		m_networkConfig;
 	DearImGUIConfig		m_dearImGuiConfig;
 };
 
@@ -42,6 +44,7 @@ public:
 	Renderer* m_render = nullptr;
 	AudioSystem* m_audio = nullptr;
 	InputSystem* m_input = nullptr;
+	NetworkSystem* m_networkSys = nullptr;
 	DearImGui* m_dearImGui = nullptr;
 
 	EngineConfig m_config;
