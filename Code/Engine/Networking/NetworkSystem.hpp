@@ -37,6 +37,9 @@ public:
 public:
 	NetworkConfig m_config;
 
+	const char* m_sendBuffer = nullptr;
+	char* m_recvBuffer = nullptr;
+
 private:
 	NetState m_netState = NET_STATE_INACTIVE;
 };

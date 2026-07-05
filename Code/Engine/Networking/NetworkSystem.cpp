@@ -55,7 +55,28 @@ void NetworkSystem::Shutdown()
 //-----------------------------------------------------------------------------------------------
 void NetworkSystem::BeginFrame()
 {
-	
+	switch( m_netState )
+	{
+		case NET_STATE_SERVER_LISTENING:
+			SOCKET newClientSocket = accept( m_listenSocket, NULL, NULL );
+			if( newClientSocket != INVALID_SOCKET && m_clientSocket == INVALID_SOCKET )
+			{
+				m_clientSocket = newClientSocket;
+			}
+
+			// While connected
+			if( m_clientSocket != INVALID_SOCKET )
+			{
+				if( m_sendBuffer )
+				{
+					send( m_clientSocket, m_sendBuffer, (int) strlen( m_sendBuffer ) + 1, 0 );
+				}
+
+				int recvBufferSize = 512; // default buffer length
+				recv( m_clientSocket, m_recvBuffer, recvBufferSize, 0 );
+			}
+			break;
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -107,6 +128,13 @@ void NetworkSystem::StartClient()
 	// Begin connecting to a server
 	IN_ADDR inAddr;
 	int result = inet_pton( AF_INET, "10.9.176.156", &inAddr ); // server's IP
+	if( result != 1 )
+	{
+		result = WSAGetLastError();
+		std::string errorString = Stringf( "Error: Something went wrong with the NetworkSystem Client Startup; inet_pton returned error code: %d", result );
+		ERROR_AND_DIE( errorString );
+	}
+
 	uint32_t serverIPAddressU32 = ntohl( inAddr.S_un.S_addr );
 	uint16_t serverPortU16 = static_cast<unsigned short>( atoi( "3100" ) );
 	sockaddr_in addr;
