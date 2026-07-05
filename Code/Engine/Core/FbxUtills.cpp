@@ -615,18 +615,33 @@ Mesh::Mesh( FbxMesh* mesh, std::string name )
 	//GenerateTangentsFromUVs( m_vertices, m_indices );
 
 	// Create Buffers
- 	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( m_vertices.size() ), sizeof( Vertex ) );
+ 	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( m_vertices.size() ), sizeof( SkinnedVertex ) );
 	m_indexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( m_indices.size() ) );
 }
 
 //-----------------------------------------------------------------------------------------------
 Mesh::Mesh( VertexList const& vertices, IndexList const& indices, std::string name )
+	: m_indices( indices )
+	, m_name( name )
+{
+	for( unsigned int vertexIndex = 0; vertexIndex < vertices.size(); vertexIndex++ )
+	{
+		m_vertices.push_back( vertices[ vertexIndex ] );
+	}
+
+	// Create Buffers
+	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( vertices.size() ), sizeof( SkinnedVertex ) );
+	m_indexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( m_indices.size() ) );
+}
+
+//-----------------------------------------------------------------------------------------------
+Mesh::Mesh( SkinVertexList const& vertices, IndexList const& indices, std::string name )
 	: m_vertices( vertices )
 	, m_indices( indices )
 	, m_name( name )
 {
 	// Create Buffers
-	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( vertices.size() ), sizeof( Vertex ) );
+	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( vertices.size() ), sizeof( SkinnedVertex ) );
 	m_indexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( m_indices.size() ) );
 }
 

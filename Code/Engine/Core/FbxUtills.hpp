@@ -1,6 +1,7 @@
 #pragma once
 #include "Engine/Core/VertexUtils.hpp"
 #include "Engine/Core/StringUtils.hpp"
+#include "Engine/Core/SkinnedVertex.hpp"
 #include "Engine/Math/Mat44.hpp"
 #include "Engine/Math/EulerAngles.hpp"
 #include "Game/Framework/EngineBuildPreferences.hpp"
@@ -40,6 +41,7 @@ typedef std::vector<fbxsdk::FbxSkeleton*> SkelList;
 typedef std::vector<Bone*> BoneList;
 typedef std::vector<Keyframe> Keyframes;
 typedef std::vector<AnimationClip*> Animations;
+typedef std::vector<SkinnedVertex> SkinVertexList;
 
 //-----------------------------------------------------------------------------------------------
 class Mesh
@@ -48,6 +50,7 @@ public:
 	Mesh( FbxMesh* mesh, std::string name );
 	Mesh( MeshList meshes, std::string name );
 	Mesh( VertexList const& vertices, IndexList const& indices, std::string name );
+	Mesh( SkinVertexList const& vertices, IndexList const& indices, std::string name );
 	~Mesh();
 
 	void Render() const;
@@ -57,7 +60,7 @@ public:
 public:
 	std::string m_name;
 	Mat44 m_modelToWorldTransform;
-	VertexList m_vertices;
+	SkinVertexList m_vertices;
 	IndexList m_indices;
 
 private:

@@ -584,7 +584,21 @@ void Renderer::DrawVertexArray( int numVertexes, int numIndexes, Vertex const* v
 }
 
 //-----------------------------------------------------------------------------------------------
+void Renderer::DrawVertexArray( int numVertexes, int numIndexes, SkinnedVertex const* vertexes, unsigned int const* indexes, VertexBuffer* vbo, IndexBuffer* ibo )
+{
+	CopyCPUToGPU( vertexes, numVertexes * sizeof( SkinnedVertex ), vbo );
+	CopyCPUToGPU( indexes, numIndexes * sizeof( unsigned int ), ibo );
+	DrawIndexedVertexBuffer( vbo, ibo, numIndexes );
+}
+
+//-----------------------------------------------------------------------------------------------
 void Renderer::DrawVertexArray( std::vector<Vertex> const& verts, std::vector<unsigned int> const& indexes, VertexBuffer* vbo, IndexBuffer* ibo )
+{
+	DrawVertexArray( static_cast<int>( verts.size() ), static_cast<int>( indexes.size() ), verts.data(), indexes.data(), vbo, ibo );
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::DrawVertexArray( std::vector<SkinnedVertex> const& verts, std::vector<unsigned int> const& indexes, VertexBuffer* vbo, IndexBuffer* ibo )
 {
 	DrawVertexArray( static_cast<int>( verts.size() ), static_cast<int>( indexes.size() ), verts.data(), indexes.data(), vbo, ibo );
 }
@@ -1275,6 +1289,31 @@ Shader* Renderer::CreateShader( char const* shaderName, char const* shaderSource
 		if( !SUCCEEDED( hr ) )
 		{
 			ERROR_AND_DIE( "Could not create vertex layout: Vertex_PCUTBN." );
+		}
+	}
+	else if( vertexType == VertexType::VERTEX_SKINNED )
+	{
+		D3D11_INPUT_ELEMENT_DESC inputElementDesc[] = {
+			{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0},
+			{"COLOR", 0, DXGI_FORMAT_R8G8B8A8_UNORM, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+			{"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+			{"TANGENT", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+			{"BITANGENT", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+			{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+			{"JOINT_INDICES", 0, DXGI_FORMAT_R8G8B8A8_UINT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
+			{"JOINT_WEIGHTS", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0}
+		};
+
+		UINT numElements = ARRAYSIZE( inputElementDesc );
+		hr = m_device->CreateInputLayout(
+			inputElementDesc, numElements,
+			vertexShaderBytes.data(),
+			vertexShaderBytes.size(),
+			&shader->m_inputLayout
+		);
+		if( !SUCCEEDED( hr ) )
+		{
+			ERROR_AND_DIE( "Could not create vertex layout: Vertex_Skinned." );
 		}
 	}
 	else

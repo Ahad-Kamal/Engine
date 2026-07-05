@@ -20,6 +20,7 @@ enum class VertexType
 {
 	VERTEX_PCU,
 	VERTEX_PCUTBN,
+	VERTEX_SKINNED,
 	COUNT
 };
 
