@@ -1,4 +1,5 @@
 #pragma once
+#include <string>
 
 
 //-----------------------------------------------------------------------------------------------
@@ -37,8 +38,8 @@ public:
 public:
 	NetworkConfig m_config;
 
-	const char* m_sendBuffer = nullptr;
-	char* m_recvBuffer = nullptr;
+	std::string m_sendBuffer;
+	std::string m_recvBuffer;
 
 private:
 	NetState m_netState = NET_STATE_INACTIVE;

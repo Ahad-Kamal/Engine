@@ -10,9 +10,9 @@
 
 
 //-----------------------------------------------------------------------------------------------
-SOCKET m_listenSocket;
-SOCKET m_clientSocket;
-SOCKET m_connectionToServer;
+SOCKET m_listenSocket = INVALID_SOCKET;
+SOCKET m_clientSocket = INVALID_SOCKET;
+SOCKET m_connectionToServer = INVALID_SOCKET;
 
 //-----------------------------------------------------------------------------------------------
 NetworkSystem::NetworkSystem( NetworkConfig const& config )
@@ -75,13 +75,11 @@ void NetworkSystem::BeginFrame()
 			// While connected
 			if( m_clientSocket != INVALID_SOCKET )
 			{
-				if( m_sendBuffer )
-				{
-					send( m_clientSocket, m_sendBuffer, (int) strlen( m_sendBuffer ) + 1, 0 );
-				}
+				result = send( m_clientSocket, m_sendBuffer.c_str(), static_cast<int>( m_sendBuffer.size() ) + 1, 0);
+				m_sendBuffer.clear();
 
 				int recvBufferSize = 512; // default buffer length
-				recv( m_clientSocket, m_recvBuffer, recvBufferSize, 0 );
+				result = recv( m_clientSocket, m_recvBuffer.data(), recvBufferSize, 0 );
 			}
 			break;
 
@@ -149,12 +147,11 @@ void NetworkSystem::BeginFrame()
 			break;
 
 		case NET_STATE_CLIENT_CONNECTED:
-			if( m_sendBuffer )
-			{
-				send( m_connectionToServer, m_sendBuffer, (int) strlen( m_sendBuffer ) + 1, 0 );
-			}
+			result = send( m_connectionToServer, m_sendBuffer.c_str(), static_cast<int>( m_sendBuffer.size() ) + 1, 0 );
+			m_sendBuffer.clear();
+
 			int recvBufferSize = 512; // default buffer length
-			recv( m_connectionToServer, m_recvBuffer, recvBufferSize, 0 );
+			result = recv( m_connectionToServer, m_recvBuffer.data(), recvBufferSize, 0 );
 			break;
 	}
 }
