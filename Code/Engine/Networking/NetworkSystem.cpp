@@ -55,13 +55,21 @@ void NetworkSystem::Shutdown()
 //-----------------------------------------------------------------------------------------------
 void NetworkSystem::BeginFrame()
 {
+	SOCKET newClientSocket;
+	int result;
+	timeval waitTime = {};
+
 	switch( m_netState )
 	{
 		case NET_STATE_SERVER_LISTENING:
-			SOCKET newClientSocket = accept( m_listenSocket, NULL, NULL );
+			// While waiting for a client to connect
+			newClientSocket = accept( m_listenSocket, NULL, NULL );
 			if( newClientSocket != INVALID_SOCKET && m_clientSocket == INVALID_SOCKET )
 			{
 				m_clientSocket = newClientSocket;
+				// if the above returned a valid client socket, set it to non-blocking
+				unsigned long blockingMode = 1;
+				ioctlsocket( m_clientSocket, FIONBIO, &blockingMode );
 			}
 
 			// While connected
@@ -75,6 +83,78 @@ void NetworkSystem::BeginFrame()
 				int recvBufferSize = 512; // default buffer length
 				recv( m_clientSocket, m_recvBuffer, recvBufferSize, 0 );
 			}
+			break;
+
+		case NET_STATE_CLIENT_CONNECTING:
+			// While trying to connect, check status of an ongoing connection attempt
+			fd_set writeSockets; // List of sockets that can be written to
+			fd_set exceptSockets; // List of sockets with errors
+			FD_ZERO( &writeSockets ); // clear
+			FD_ZERO( &exceptSockets ); // clear
+
+			FD_SET( m_connectionToServer, &writeSockets ); // push back
+			FD_SET( m_connectionToServer, &exceptSockets ); // push back
+			result = select( 0, NULL, &writeSockets, &exceptSockets, &waitTime ); // gathers connection status information about each socket in both sets 
+			if( result == SOCKET_ERROR ) // If the return code is SOCKET_ERROR the connection attempt failed and you should call connect again.
+			{
+				// Begin connecting to a server
+				IN_ADDR inAddr;
+				result = inet_pton( AF_INET, "10.9.176.156", &inAddr ); // server's IP
+				if( result != 1 )
+				{
+					result = WSAGetLastError();
+					std::string errorString = Stringf( "Error: Something went wrong with the NetworkSystem Client Startup; inet_pton returned error code: %d", result );
+					ERROR_AND_DIE( errorString );
+				}
+
+				uint32_t serverIPAddressU32 = ntohl( inAddr.S_un.S_addr );
+				uint16_t serverPortU16 = static_cast<unsigned short>( atoi( "3100" ) );
+				sockaddr_in addr;
+				addr.sin_family = AF_INET;
+				addr.sin_addr.S_un.S_addr = htonl( serverIPAddressU32 );
+				addr.sin_port = htons( serverPortU16 );
+				connect( m_connectionToServer, (sockaddr*)( &addr ), static_cast<int>( sizeof( addr ) ) );
+				m_netState = NET_STATE_CLIENT_CONNECTING;
+			}
+			else // If the return code is 0 do nothing and keep checking the socket status each frame.
+			{
+				result = FD_ISSET( m_connectionToServer, &exceptSockets );
+				if( result != 0 ) // If true (nonzero), this socket is in the list of error sockets; the connection failed!  You must call connect() again.
+				{
+					// Begin connecting to a server
+					IN_ADDR inAddr;
+					result = inet_pton( AF_INET, "10.9.176.156", &inAddr ); // server's IP
+					if( result != 1 )
+					{
+						result = WSAGetLastError();
+						std::string errorString = Stringf( "Error: Something went wrong with the NetworkSystem Client Startup; inet_pton returned error code: %d", result );
+						ERROR_AND_DIE( errorString );
+					}
+
+					uint32_t serverIPAddressU32 = ntohl( inAddr.S_un.S_addr );
+					uint16_t serverPortU16 = static_cast<unsigned short>( atoi( "3100" ) );
+					sockaddr_in addr;
+					addr.sin_family = AF_INET;
+					addr.sin_addr.S_un.S_addr = htonl( serverIPAddressU32 );
+					addr.sin_port = htons( serverPortU16 );
+					connect( m_connectionToServer, (sockaddr*)( &addr ), static_cast<int>( sizeof( addr ) ) );
+					m_netState = NET_STATE_CLIENT_CONNECTING;
+				}
+				result = FD_ISSET( m_connectionToServer, &writeSockets );
+				if( result != 0 ) // If true (nonzero), this socket is in the list of writeable sockets; the connection succeeded!  You can now send() & recv().
+				{
+					m_netState = NET_STATE_CLIENT_CONNECTED;
+				}
+			}
+			break;
+
+		case NET_STATE_CLIENT_CONNECTED:
+			if( m_sendBuffer )
+			{
+				send( m_connectionToServer, m_sendBuffer, (int) strlen( m_sendBuffer ) + 1, 0 );
+			}
+			int recvBufferSize = 512; // default buffer length
+			recv( m_connectionToServer, m_recvBuffer, recvBufferSize, 0 );
 			break;
 	}
 }
