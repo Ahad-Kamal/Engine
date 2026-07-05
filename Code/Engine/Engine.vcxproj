@@ -425,6 +425,7 @@
     <ClInclude Include="Core\NamedStrings.hpp" />
     <ClInclude Include="Core\ObjUtils.hpp" />
     <ClInclude Include="Core\Rgba8.hpp" />
+    <ClInclude Include="Core\SkinnedVertex.hpp" />
     <ClInclude Include="Core\StringUtils.hpp" />
     <ClInclude Include="Core\Time.hpp" />
     <ClInclude Include="Core\Timer.hpp" />

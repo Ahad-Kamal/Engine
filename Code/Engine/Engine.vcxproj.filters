@@ -477,5 +477,8 @@
     <ClInclude Include="Networking\NetworkSystem.hpp">
       <Filter>Networking</Filter>
     </ClInclude>
+    <ClInclude Include="Core\SkinnedVertex.hpp">
+      <Filter>Core</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
