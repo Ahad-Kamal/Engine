@@ -3,6 +3,10 @@
 
 
 //-----------------------------------------------------------------------------------------------
+class NamedStrings;
+typedef NamedStrings EventArgs;
+
+//-----------------------------------------------------------------------------------------------
 enum NetState
 {
 	NET_STATE_INACTIVE,
@@ -34,6 +38,8 @@ public:
 
 	void StopServer();
 	void StopClient();
+
+	static bool Command_RemoteCmd( EventArgs& args );
 
 public:
 	NetworkConfig m_config;

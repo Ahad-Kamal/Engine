@@ -13,6 +13,7 @@ struct IntVec3;
 //-----------------------------------------------------------------------------------------------
 namespace tinyxml2 { class XMLElement; }
 typedef tinyxml2::XMLElement XmlElement;
+typedef std::map< std::string, std::string > StringMap;
 
 //-----------------------------------------------------------------------------------------------
 class NamedStrings
@@ -32,7 +33,8 @@ public:
 	IntVec3			GetValue( std::string const& keyName, IntVec3 const& defaultValue ) const;
 
 	int				GetNumPairs() const;
+	StringMap		GetPairs() const;
 
 private:
-	std::map< std::string, std::string > m_keyValuePairs;
+	StringMap m_keyValuePairs;
 };

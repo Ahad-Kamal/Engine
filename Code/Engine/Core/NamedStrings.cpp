@@ -158,3 +158,9 @@ int NamedStrings::GetNumPairs() const
 	return static_cast<int>( m_keyValuePairs.size() );
 }
 
+//-----------------------------------------------------------------------------------------------
+StringMap NamedStrings::GetPairs() const
+{
+	return m_keyValuePairs;
+}
+

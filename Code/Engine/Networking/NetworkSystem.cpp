@@ -1,6 +1,9 @@
 #include "Engine/Networking/NetworkSystem.hpp"
+#include "Engine/Core/Engine.hpp"
 #include "Engine/Core/ErrorWarningAssert.hpp"
 #include "Engine/Core/StringUtils.hpp"
+#include "Engine/Core/NamedStrings.hpp"
+#include "Engine/Core/EventSystem.hpp"
 
 #define WIN32_LEAN_AND_MEAN
 #include <Windows.h>
@@ -29,6 +32,9 @@ NetworkSystem::~NetworkSystem()
 //-----------------------------------------------------------------------------------------------
 void NetworkSystem::Startup()
 {
+	SubscribeEventCallbackFunction( "RemoteCmd", Command_RemoteCmd );
+	g_engine->m_devConsole->AddValidCommand( "RemoteCmd" );
+
 	WSADATA data;
 	int errorCode = WSAStartup( MAKEWORD( 2,2 ), &data );
 
@@ -233,4 +239,33 @@ void NetworkSystem::StopServer()
 void NetworkSystem::StopClient()
 {
 	closesocket( m_connectionToServer );
+}
+
+//-----------------------------------------------------------------------------------------------
+bool NetworkSystem::Command_RemoteCmd( EventArgs& args )
+{
+	std::string commandToSend;
+	std::string command = args.GetValue( "cmd", "" );
+
+	if( command.empty() )
+	{
+		g_engine->m_devConsole->AddLine( DevConsole::ERRORS, "Error: No command found for RemoteCmd" );
+		return true;
+	}
+
+	commandToSend.append( command );
+
+	StringMap keyPairs = args.GetPairs();
+	for( const auto& [key, value] : keyPairs )
+	{
+		if( key != "cmd" )
+		{
+			std::string keyValueToAdd = " " + key + "=" + value;
+			commandToSend.append( keyValueToAdd );
+		}
+	}
+
+	g_engine->m_networkSys->m_sendBuffer.append( commandToSend );
+
+	return true;
 }
