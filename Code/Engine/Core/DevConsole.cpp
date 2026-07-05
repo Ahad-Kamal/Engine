@@ -25,6 +25,7 @@ void DevConsole::Startup()
 	SubscribeEventCallbackFunction( "CharPressed", Event_CharInput );
 	SubscribeEventCallbackFunction( "Clear", Command_Clear );
 	SubscribeEventCallbackFunction( "Help", Command_Help );
+	SubscribeEventCallbackFunction( "Echo", Command_Echo );
 
 	m_validCommands = g_engine->m_eventSys->GetRegisteredEvents();
 	for( unsigned int index = 0; index < m_validCommands.size(); )
@@ -475,6 +476,15 @@ bool DevConsole::Command_Help( [[maybe_unused]] EventArgs& args )
 	}
 
 	g_engine->m_devConsole->PrintCommandsToConsole();
+
+	return true;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool DevConsole::Command_Echo( EventArgs& args )
+{
+	std::string text = args.GetValue( "text", "" );
+	g_engine->m_devConsole->AddLine( INPUT_TEXT, text );
 
 	return true;
 }

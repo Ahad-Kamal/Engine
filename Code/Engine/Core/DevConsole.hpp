@@ -79,6 +79,7 @@ public:
 	static bool Event_CharInput( EventArgs& args );
 	static bool Command_Clear( EventArgs& args );
 	static bool Command_Help( EventArgs& args );
+	static bool Command_Echo( EventArgs& args );
 
 public:
 	std::vector<std::string>	m_validCommands;
