@@ -996,7 +996,7 @@ Skeleton* Renderer::CreateSkeletonFromFile( std::string const& fbxSkelFilePath )
 	Skeleton* skel;
 	if( bones[ 0 ] )
 	{
-		skel = new Skeleton( bones, fbxSkelFilePath );
+		skel = new Skeleton( bones, fbxSkelFilePath, scene );
 	}
 	else
 	{

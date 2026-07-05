@@ -505,6 +505,35 @@ Mat44 ConvertFbxAMatrixToMat44( FbxAMatrix matrix )
 }
 
 //-----------------------------------------------------------------------------------------------
+Mat44 ConvertFbxMatrixToMat44( FbxMatrix matrix )
+{
+	float iX = static_cast<float>( matrix.Get( 0, 0 ) );
+	float iY = static_cast<float>( matrix.Get( 0, 1 ) );
+	float iZ = static_cast<float>( matrix.Get( 0, 2 ) );
+	float iW = static_cast<float>( matrix.Get( 0, 3 ) );
+
+	float jX = static_cast<float>( matrix.Get( 1, 0 ) );
+	float jY = static_cast<float>( matrix.Get( 1, 1 ) );
+	float jZ = static_cast<float>( matrix.Get( 1, 2 ) );
+	float jW = static_cast<float>( matrix.Get( 1, 3 ) );
+
+	float kX = static_cast<float>( matrix.Get( 2, 0 ) );
+	float kY = static_cast<float>( matrix.Get( 2, 1 ) );
+	float kZ = static_cast<float>( matrix.Get( 2, 2 ) );
+	float kW = static_cast<float>( matrix.Get( 2, 3 ) );
+
+	float tX = static_cast<float>( matrix.Get( 3, 0 ) );
+	float tY = static_cast<float>( matrix.Get( 3, 1 ) );
+	float tZ = static_cast<float>( matrix.Get( 3, 2 ) );
+	float tW = static_cast<float>( matrix.Get( 3, 3 ) );
+
+	float values[ 16 ] = { iX, iY, iZ, iW, jX, jY, jZ, jW, kX, kY, kZ, kW, tX, tY, tZ, tW };
+	Mat44 newMatrix = Mat44( values );
+
+	return newMatrix;
+}
+
+//-----------------------------------------------------------------------------------------------
 //--------------------------------------------Mesh-----------------------------------------------
 //-----------------------------------------------------------------------------------------------
 Mesh::Mesh( FbxMesh* mesh, std::string name )
@@ -682,14 +711,14 @@ void Mesh::SetTexture( std::string textureFilePath )
 //-----------------------------------------------------------------------------------------------
 //------------------------------------------Skeleton---------------------------------------------
 //-----------------------------------------------------------------------------------------------
-Skeleton::Skeleton( SkelList bones, std::string name )
+Skeleton::Skeleton( SkelList bones, std::string name, FbxScene* scene )
 	: m_name( name )
 {
 	for( unsigned int boneIndex = 0; boneIndex < bones.size(); boneIndex++ )
 	{
 		FbxSkeleton* skeleton = bones[ boneIndex ];
 		std::string boneName = skeleton->GetNode()->GetName();
-		Bone* newBone = new Bone( skeleton, boneName );
+		Bone* newBone = new Bone( skeleton, boneName, scene );
 		m_boneList.push_back( newBone );
 	}
 
@@ -770,17 +799,28 @@ void Skeleton::Render() const
 //-----------------------------------------------------------------------------------------------
 //--------------------------------------------Bone-----------------------------------------------
 //-----------------------------------------------------------------------------------------------
-Bone::Bone( FbxSkeleton* skeleton, std::string name  )
+Bone::Bone( FbxSkeleton* skeleton, std::string name, FbxScene* scene )
 {
-	//FbxAMatrix global = skeleton->GetNode()->EvaluateGlobalTransform();
-	FbxAMatrix local = skeleton->GetNode()->EvaluateLocalTransform();
-
-	//m_globalTransform = ConvertFbxAMatrixToMat44( skeleton->GetNode()->EvaluateGlobalTransform() );
+	m_globalTransform = ConvertFbxAMatrixToMat44( skeleton->GetNode()->EvaluateGlobalTransform() );
 	m_localTransform = ConvertFbxAMatrixToMat44( skeleton->GetNode()->EvaluateLocalTransform() );
-	m_globalTransform.AppendTranslation3D( m_localTransform.GetTranslation3D() );
+
 	m_isRoot = skeleton->IsSkeletonRoot();
 	m_name = name;
 	m_node = skeleton->GetNode();
+
+	int poseCount = scene->GetPoseCount();
+	for( int poseIndex = 0; poseIndex < poseCount; poseIndex++ )
+	{
+		FbxPose* pose = scene->GetPose( poseIndex );
+		int nodeIndex = pose->Find( m_node );
+		if( pose->IsBindPose() )
+		{
+			m_bindPose = ConvertFbxMatrixToMat44( pose->GetMatrix( nodeIndex ) );
+			break;
+		}
+	}
+
+	//m_globalTransform = m_bindPose;
 }
 
 //-----------------------------------------------------------------------------------------------

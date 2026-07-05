@@ -74,7 +74,7 @@ private:
 class Skeleton
 {
 public:
-	Skeleton( SkelList bones, std::string name );
+	Skeleton( SkelList bones, std::string name, FbxScene* scene );
 	~Skeleton();
 
 	void CreateJointsAndBones( float jointRadius = 5.f, float boneRadius = 1.f );
@@ -98,18 +98,19 @@ private:
 class Bone
 {
 public:
-	Bone( FbxSkeleton* skeleton, std::string name );
+	Bone( FbxSkeleton* skeleton, std::string name, FbxScene* scene );
 
 public:
 	std::string m_name;
 	Mat44 m_localTransform;
 	Mat44 m_globalTransform;
+	Mat44 m_bindPose;
 	
-	FbxNode* m_node;
-	bool m_isRoot;
-
 	Bone* m_parentBone = nullptr;
 	std::vector<Bone*> m_childBones;
+
+	FbxNode* m_node;
+	bool m_isRoot;
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -231,5 +232,6 @@ Vec3 ConvertFbxVector4ToVec3( FbxVector4 fbxVector4 );
 std::string ConvertFbxStringToStdString( fbxsdk::FbxString fbxString );
 Strings CovertFbxStringListToStrings( FbxStringList& stringList );
 Mat44 ConvertFbxAMatrixToMat44( FbxAMatrix matrix ); // For Transform matrices
+Mat44 ConvertFbxMatrixToMat44( FbxMatrix matrix );
 
 #endif
