@@ -48,6 +48,11 @@ void NetworkSystem::Startup()
 //-----------------------------------------------------------------------------------------------
 void NetworkSystem::Shutdown()
 {
+	if( !this )
+	{
+		return;
+	}
+
 	int errorCode = WSACleanup();
 
 	if( errorCode == SOCKET_ERROR )
