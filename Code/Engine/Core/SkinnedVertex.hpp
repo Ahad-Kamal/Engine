@@ -14,13 +14,8 @@ struct SkinnedVertex
 	Vec3 m_tangent;
 	Vec3 m_bitangent;
 	Vec3 m_normal;
-	unsigned char m_jointIndex1 = 0;
-	unsigned char m_jointIndex2 = 0;
-	unsigned char m_jointIndex3 = 0;
-	unsigned char m_jointIndex4 = 0;
-	float m_jointWeight1 = 1.f;
-	float m_jointWeight2 = 0.f;
-	float m_jointWeight3 = 0.f;
+	unsigned char m_jointIndices[ 4 ];
+	float m_jointWeights[ 3 ];
 
 	SkinnedVertex() = default;
 	SkinnedVertex( Vec3 const& position, Rgba8 const& color, Vec2 const& uvTexCoords,
@@ -44,14 +39,15 @@ struct SkinnedVertex
 		, m_tangent( tangent )
 		, m_bitangent( bitangent )
 		, m_normal( normal )
-		, m_jointIndex1( jointIndex1 )
-		, m_jointIndex2( jointIndex2 )
-		, m_jointIndex3( jointIndex3 )
-		, m_jointIndex4( jointIndex4 )
-		, m_jointWeight1( jointWeight1 )
-		, m_jointWeight2( jointWeight2 )
-		, m_jointWeight3( jointWeight3 )
 	{
+		m_jointIndices[ 0 ] = jointIndex1;
+		m_jointIndices[ 1 ] = jointIndex2;
+		m_jointIndices[ 2 ] = jointIndex3;
+		m_jointIndices[ 3 ] = jointIndex4;
+
+		m_jointWeights[ 0 ] = jointWeight1;
+		m_jointWeights[ 1 ] = jointWeight2;
+		m_jointWeights[ 2 ] = jointWeight3;
 	}
 
 	SkinnedVertex( SkinnedVertex const& copyFrom )
@@ -61,14 +57,15 @@ struct SkinnedVertex
 		, m_tangent( copyFrom.m_tangent )
 		, m_bitangent( copyFrom.m_bitangent )
 		, m_normal( copyFrom.m_normal )
-		, m_jointIndex1( copyFrom.m_jointIndex1 )
-		, m_jointIndex2( copyFrom.m_jointIndex2 )
-		, m_jointIndex3( copyFrom.m_jointIndex3 )
-		, m_jointIndex4( copyFrom.m_jointIndex4 )
-		, m_jointWeight1( copyFrom.m_jointWeight1 )
-		, m_jointWeight2( copyFrom.m_jointWeight2 )
-		, m_jointWeight3( copyFrom.m_jointWeight3 )
 	{
+		m_jointIndices[ 0 ] = copyFrom.m_jointIndices[ 0 ];
+		m_jointIndices[ 1 ] = copyFrom.m_jointIndices[ 1 ];
+		m_jointIndices[ 2 ] = copyFrom.m_jointIndices[ 2 ];
+		m_jointIndices[ 3 ] = copyFrom.m_jointIndices[ 3 ];
+
+		m_jointWeights[ 0 ] = copyFrom.m_jointWeights[ 0 ];
+		m_jointWeights[ 1 ] = copyFrom.m_jointWeights[ 1 ];
+		m_jointWeights[ 2 ] = copyFrom.m_jointWeights[ 2 ];
 	}
 
 	SkinnedVertex( Vertex const& copyFrom )
@@ -89,10 +86,10 @@ struct SkinnedVertex
 		bool tangentsMatch = ( m_tangent == compare.m_tangent );
 		bool bitangentsMatch = ( m_bitangent == compare.m_bitangent );
 		bool normalsMatch = ( m_normal == compare.m_normal );
-		bool indicesMatch = ( m_jointIndex1 == compare.m_jointIndex1 ) && ( m_jointIndex2 == compare.m_jointIndex2 ) &&
-							( m_jointIndex3 == compare.m_jointIndex3 ) && ( m_jointIndex4 == compare.m_jointIndex4 );
-		bool weightsMatch = ( m_jointWeight1 == compare.m_jointWeight1 ) && ( m_jointWeight2 == compare.m_jointWeight2 ) &&
-							( m_jointIndex3 == compare.m_jointIndex3 );
+		bool indicesMatch = ( m_jointIndices[ 0 ] == compare.m_jointIndices[ 0 ] ) && ( m_jointIndices[ 1 ] == compare.m_jointIndices[ 1 ] ) &&
+							( m_jointIndices[ 2 ] == compare.m_jointIndices[ 2 ] ) && ( m_jointIndices[ 3 ] == compare.m_jointIndices[ 3 ] );
+		bool weightsMatch = ( m_jointWeights[ 0 ] == compare.m_jointWeights[ 0 ] ) && ( m_jointWeights[ 1 ] == compare.m_jointWeights[ 1 ] ) &&
+							( m_jointWeights[ 2 ] == compare.m_jointWeights[ 2 ] );
 
 		return( positionsMatch && colorsMatch && uvsMatch && tangentsMatch && bitangentsMatch && normalsMatch && indicesMatch && weightsMatch );
 	}
