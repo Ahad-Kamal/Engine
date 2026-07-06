@@ -17,6 +17,7 @@ class VertexBuffer;
 class IndexBuffer;
 class Texture;
 class Bone;
+struct BoneIW;
 struct AnimLayer;
 struct Keyframe;
 struct AnimationClip;
@@ -33,6 +34,7 @@ namespace fbxsdk
 	class FbxVector4;
 	class FbxAnimStack;
 	class FbxAnimLayer;
+	class FbxSkin;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -42,6 +44,7 @@ typedef std::vector<Bone*> BoneList;
 typedef std::vector<Keyframe> Keyframes;
 typedef std::vector<AnimationClip*> Animations;
 typedef std::vector<SkinnedVertex> SkinVertexList;
+typedef std::map<int, std::vector<BoneIW>> BoneIndexWeightMap;
 
 //-----------------------------------------------------------------------------------------------
 class Mesh
@@ -105,12 +108,20 @@ public:
 	Mat44 m_localTransform;
 	Mat44 m_globalTransform;
 	Mat44 m_bindPose;
+	Mat44 m_inverseBindPose;
 	
 	Bone* m_parentBone = nullptr;
 	std::vector<Bone*> m_childBones;
 
 	FbxNode* m_node;
 	bool m_isRoot;
+};
+
+//-----------------------------------------------------------------------------------------------
+struct BoneIW
+{
+	unsigned char m_index = 0;
+	float m_weight = 0.f;
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -225,6 +236,7 @@ void AddSkeletonFromNode( SkelList& skeletons, FbxNode* node );
 
 // Animation Utils
 Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps = 30 );
+BoneIndexWeightMap GetBoneIndexAndWeights( FbxSkin* skin ); // NOTE: This might not work if a model has bones with no clusters, if such a problem occurs look here first.
 
 // Struct Utils
 Vec2 ConvertFbxVector2ToVec2( FbxVector2 fbxVector2 );

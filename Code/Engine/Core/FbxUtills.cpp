@@ -7,6 +7,7 @@
 #include "Engine/Math/Vec3.hpp"
 #include <iostream>
 #include <fstream>
+#include <algorithm>
 
 #if defined( ENGINE_FBX_ENABLED )
 
@@ -425,6 +426,62 @@ Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps /*= 30*/ 
 }
 
 //-----------------------------------------------------------------------------------------------
+BoneIndexWeightMap GetBoneIndexAndWeights( FbxSkin* skin )
+{
+	BoneIndexWeightMap controlPointWeights;
+	int clusterCount = skin->GetClusterCount();
+	std::vector<std::string> clusterNames;
+	
+	for( int clusterIndex = 0; clusterIndex < clusterCount; clusterIndex++ )
+	{
+		FbxCluster* cluster = skin->GetCluster( clusterIndex );
+		clusterNames.push_back( cluster->GetName() );
+
+		int numIndices = cluster->GetControlPointIndicesCount();
+		int* indexArray = cluster->GetControlPointIndices();
+		double* weightArray = cluster->GetControlPointWeights();
+
+		std::vector<int> indices( indexArray, indexArray + numIndices );
+		std::vector<double> weights( weightArray, weightArray + numIndices );
+
+		for( int index = 0; index < numIndices; index++ )
+		{
+			BoneIW boneIW;
+			boneIW.m_index = static_cast<unsigned char>( clusterIndex );
+			boneIW.m_weight = static_cast<float>( weights[ index ] );
+
+			controlPointWeights[ indices[ index ] ].push_back( boneIW );
+		}
+	}
+
+	for( auto& [ctrlPoint, weights] : controlPointWeights )
+	{
+		// Sort each item in the BoneIW by it's weight
+		std::sort( weights.begin(), weights.end(), []( BoneIW& a, BoneIW& b )
+			{ return a.m_weight > b.m_weight; } );
+
+		// Set size of each to be 4
+		weights.resize( 4 );
+
+		// Normalize weights
+		float totalWeight = 0.f;
+		for( int i = 0; i < 4; i++ )
+		{
+			totalWeight += weights[ i ].m_weight;
+		}
+		if( totalWeight > 0.f && totalWeight != 1.f )
+		{
+			for( int i = 0; i < 4; i++ )
+			{
+				weights[ i ].m_weight /= totalWeight;
+			}
+		}
+	}
+
+	return controlPointWeights;
+}
+
+//-----------------------------------------------------------------------------------------------
 Vec2 ConvertFbxVector2ToVec2( FbxVector2 fbxVector2 )
 {
 	float x = static_cast<float>( fbxVector2.mData[ 0 ] );
@@ -571,6 +628,10 @@ Mesh::Mesh( FbxMesh* mesh, std::string name )
 	// Number of polygons
 	int numPolygons = mesh->GetPolygonCount();
 
+	// Get the Bone Indices and Weights for each control point
+	FbxSkin* skin = static_cast<FbxSkin*>( mesh->GetDeformer( 0, FbxDeformer::eSkin ) );
+	BoneIndexWeightMap controlPointWeights = GetBoneIndexAndWeights( skin );
+
 	for( int polygonIndex = 0; polygonIndex < numPolygons; polygonIndex++ )
 	{
 		// Number of verts in a polygon, typically 3 or 4
@@ -586,10 +647,26 @@ Mesh::Mesh( FbxMesh* mesh, std::string name )
 			std::vector<Vec2> uvs = GetUVsFromPolygonVertex( mesh, uvName, polygonIndices, polygonIndex );
 			std::vector<Vec3> normals = GetNormalsFromPolygonVertex( mesh, polygonIndices, polygonIndex );
 
-			Vertex vert1, vert2, vert3;
-			vert1 = Vertex( positions[ polygonIndices[ 0 ] ], Rgba8(), uvs[ 0 ], Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 0 ] );
-			vert2 = Vertex( positions[ polygonIndices[ 1 ] ], Rgba8(), uvs[ 1 ], Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 1 ] );
-			vert3 = Vertex( positions[ polygonIndices[ 2 ] ], Rgba8(), uvs[ 2 ], Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 2 ] );
+			std::vector<BoneIW> boneIW1 = controlPointWeights.at( polygonIndices[ 0 ] );
+			std::vector<BoneIW> boneIW2 = controlPointWeights.at( polygonIndices[ 1 ] );
+			std::vector<BoneIW> boneIW3 = controlPointWeights.at( polygonIndices[ 2 ] );
+
+			SkinnedVertex vert1, vert2, vert3;
+
+			vert1 = SkinnedVertex( positions[ polygonIndices[ 0 ] ], Rgba8(), uvs[ 0 ], 
+									boneIW1[ 0 ].m_index, boneIW1[ 1 ].m_index, boneIW1[ 2 ].m_index, boneIW1[ 3 ].m_index,
+									boneIW1[ 0 ].m_weight, boneIW1[ 1 ].m_weight, boneIW1[ 2 ].m_weight,
+									Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 0 ] );
+
+			vert2 = SkinnedVertex( positions[ polygonIndices[ 1 ] ], Rgba8(), uvs[ 1 ], 
+									boneIW2[ 0 ].m_index, boneIW2[ 1 ].m_index, boneIW2[ 2 ].m_index, boneIW2[ 3 ].m_index,
+									boneIW2[ 0 ].m_weight, boneIW2[ 1 ].m_weight, boneIW2[ 2 ].m_weight,
+									Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 1 ] );
+
+			vert3 = SkinnedVertex( positions[ polygonIndices[ 2 ] ], Rgba8(), uvs[ 2 ],
+									boneIW3[ 0 ].m_index, boneIW3[ 1 ].m_index, boneIW3[ 2 ].m_index, boneIW3[ 3 ].m_index,
+									boneIW3[ 0 ].m_weight, boneIW3[ 1 ].m_weight, boneIW3[ 2 ].m_weight,
+									Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 2 ] );
 
 			m_vertices.push_back( vert1 );
 			m_vertices.push_back( vert2 );
@@ -611,11 +688,32 @@ Mesh::Mesh( FbxMesh* mesh, std::string name )
 			std::vector<Vec2> uvs = GetUVsFromPolygonVertex( mesh, uvName, polygonIndices, polygonIndex );
 			std::vector<Vec3> normals = GetNormalsFromPolygonVertex( mesh, polygonIndices, polygonIndex );
 
-			Vertex vert1, vert2, vert3, vert4;
-			vert1 = Vertex( positions[ polygonIndices[ 0 ] ], Rgba8(), uvs[ 0 ], Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 0 ] );
-			vert2 = Vertex( positions[ polygonIndices[ 1 ] ], Rgba8(), uvs[ 1 ], Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 1 ] );
-			vert3 = Vertex( positions[ polygonIndices[ 2 ] ], Rgba8(), uvs[ 2 ], Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 2 ] );
-			vert4 = Vertex( positions[ polygonIndices[ 3 ] ], Rgba8(), uvs[ 3 ], Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 3 ] );
+			std::vector<BoneIW> boneIW1 = controlPointWeights.at( polygonIndices[ 0 ] );
+			std::vector<BoneIW> boneIW2 = controlPointWeights.at( polygonIndices[ 1 ] );
+			std::vector<BoneIW> boneIW3 = controlPointWeights.at( polygonIndices[ 2 ] );
+			std::vector<BoneIW> boneIW4 = controlPointWeights.at( polygonIndices[ 3 ] );
+
+			SkinnedVertex vert1, vert2, vert3, vert4;
+
+			vert1 = SkinnedVertex( positions[ polygonIndices[ 0 ] ], Rgba8(), uvs[ 0 ],
+									boneIW1[ 0 ].m_index, boneIW1[ 1 ].m_index, boneIW1[ 2 ].m_index, boneIW1[ 3 ].m_index,
+									boneIW1[ 0 ].m_weight, boneIW1[ 1 ].m_weight, boneIW1[ 2 ].m_weight,
+									Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 0 ] );
+
+			vert2 = SkinnedVertex( positions[ polygonIndices[ 1 ] ], Rgba8(), uvs[ 1 ],
+									boneIW2[ 0 ].m_index, boneIW2[ 1 ].m_index, boneIW2[ 2 ].m_index, boneIW2[ 3 ].m_index,
+									boneIW2[ 0 ].m_weight, boneIW2[ 1 ].m_weight, boneIW2[ 2 ].m_weight,
+									Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 1 ] );
+
+			vert3 = SkinnedVertex( positions[ polygonIndices[ 2 ] ], Rgba8(), uvs[ 2 ],
+									boneIW3[ 0 ].m_index, boneIW3[ 1 ].m_index, boneIW3[ 2 ].m_index, boneIW3[ 3 ].m_index,
+									boneIW3[ 0 ].m_weight, boneIW3[ 1 ].m_weight, boneIW3[ 2 ].m_weight,
+									Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 2 ] );
+
+			vert4 = SkinnedVertex( positions[ polygonIndices[ 3 ] ], Rgba8(), uvs[ 3 ],
+									boneIW4[ 0 ].m_index, boneIW4[ 1 ].m_index, boneIW4[ 2 ].m_index, boneIW4[ 3 ].m_index,
+									boneIW4[ 0 ].m_weight, boneIW4[ 1 ].m_weight, boneIW4[ 2 ].m_weight,
+									Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 3 ] );
 
 			m_vertices.push_back( vert1 );
 			m_vertices.push_back( vert2 );
@@ -816,11 +914,10 @@ Bone::Bone( FbxSkeleton* skeleton, std::string name, FbxScene* scene )
 		if( pose->IsBindPose() )
 		{
 			m_bindPose = ConvertFbxMatrixToMat44( pose->GetMatrix( nodeIndex ) );
+			m_inverseBindPose = ConvertFbxMatrixToMat44( pose->GetMatrix( nodeIndex ).Inverse() );
 			break;
 		}
 	}
-
-	//m_globalTransform = m_bindPose;
 }
 
 //-----------------------------------------------------------------------------------------------
