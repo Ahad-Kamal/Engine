@@ -51,7 +51,7 @@ public:
 	uint64_t m_clientSocket;
 	uint64_t m_connectionToServer;
 
-	std::string m_connectionIP = "127.0.0.1";
+	std::string m_remoteAddress = "127.0.0.1";
 	std::string m_port = "3100";
 
 private:

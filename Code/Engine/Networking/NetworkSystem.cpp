@@ -60,6 +60,7 @@ void NetworkSystem::Shutdown()
 		std::string errorString = Stringf( "Error: Something went wrong with the NetworkSystem shutdown; WSACleanup returned error code: %d", errorCode );
 		ERROR_AND_DIE( errorString );
 	}
+	m_netState = NET_STATE_INACTIVE;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -74,7 +75,7 @@ void NetworkSystem::BeginFrame()
 		case NET_STATE_SERVER_LISTENING:
 			// While waiting for a client to connect
 			newClientSocket = accept( m_listenSocket, NULL, NULL );
-			if( newClientSocket != INVALID_SOCKET && m_clientSocket == INVALID_SOCKET )
+			if( newClientSocket != INVALID_SOCKET )
 			{
 				m_clientSocket = newClientSocket;
 				// if the above returned a valid client socket, set it to non-blocking
@@ -117,7 +118,7 @@ void NetworkSystem::BeginFrame()
 			{
 				// Begin connecting to a server
 				IN_ADDR inAddr;
-				result = inet_pton( AF_INET, m_connectionIP.c_str(), &inAddr ); // server's IP
+				result = inet_pton( AF_INET, m_remoteAddress.c_str(), &inAddr ); // server's IP
 				if( result != 1 )
 				{
 					result = WSAGetLastError();
@@ -141,7 +142,7 @@ void NetworkSystem::BeginFrame()
 				{
 					// Begin connecting to a server
 					IN_ADDR inAddr;
-					result = inet_pton( AF_INET, m_connectionIP.c_str(), &inAddr ); // server's IP
+					result = inet_pton( AF_INET, m_remoteAddress.c_str(), &inAddr ); // server's IP
 					if( result != 1 )
 					{
 						result = WSAGetLastError();
@@ -227,7 +228,7 @@ void NetworkSystem::StartClient()
 	
 	// Begin connecting to a server
 	IN_ADDR inAddr;
-	int result = inet_pton( AF_INET, m_connectionIP.c_str(), &inAddr ); // server's IP
+	int result = inet_pton( AF_INET, m_remoteAddress.c_str(), &inAddr ); // server's IP
 	if( result != 1 )
 	{
 		result = WSAGetLastError();
@@ -250,12 +251,14 @@ void NetworkSystem::StopServer()
 {
 	closesocket( m_clientSocket );
 	closesocket( m_listenSocket );
+	m_netState = NET_STATE_IDLE;
 }
 
 //-----------------------------------------------------------------------------------------------
 void NetworkSystem::StopClient()
 {
 	closesocket( m_connectionToServer );
+	m_netState = NET_STATE_IDLE;
 }
 
 //-----------------------------------------------------------------------------------------------
