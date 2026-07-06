@@ -13,11 +13,6 @@
 
 
 //-----------------------------------------------------------------------------------------------
-SOCKET m_listenSocket = INVALID_SOCKET;
-SOCKET m_clientSocket = INVALID_SOCKET;
-SOCKET m_connectionToServer = INVALID_SOCKET;
-
-//-----------------------------------------------------------------------------------------------
 NetworkSystem::NetworkSystem( NetworkConfig const& config )
 	: m_config( config )
 {
@@ -34,6 +29,9 @@ void NetworkSystem::Startup()
 {
 	SubscribeEventCallbackFunction( "RemoteCmd", Command_RemoteCmd );
 	g_engine->m_devConsole->AddValidCommand( "RemoteCmd" );
+	m_listenSocket = INVALID_SOCKET;
+	m_clientSocket = INVALID_SOCKET;
+	m_connectionToServer = INVALID_SOCKET;
 
 	WSADATA data;
 	int errorCode = WSAStartup( MAKEWORD( 2,2 ), &data );
@@ -43,6 +41,7 @@ void NetworkSystem::Startup()
 		std::string errorString = Stringf( "Error: Something went wrong with the NetworkSystem startup; WSAStartup returned error code: %d", errorCode );
 		ERROR_AND_DIE( errorString );
 	}
+	m_netState = NET_STATE_IDLE;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -84,12 +83,22 @@ void NetworkSystem::BeginFrame()
 			}
 
 			// While connected
+			// Do do, make this a vector of listening clients, not just one
 			if( m_clientSocket != INVALID_SOCKET )
 			{
-				result = send( m_clientSocket, m_sendBuffer.c_str(), static_cast<int>( m_sendBuffer.size() ) + 1, 0);
-				m_sendBuffer.clear();
+				if( !m_sendBuffer.empty() )
+				{
+					//constexpr int SEND_BUFFER_SIZE = 1200;
+					//char sendBuffer[ SENF_BUFFER_SIZE ] = {};
+					//int writeSlot = 0;
+					// Add While loop to add up to SEND_BUFFER_SIZE bytes of data from the queue to the buffer
+					//int numBytesToSend = writeSlot
+					// Note:result = bytes sent
+					result = send( m_clientSocket, m_sendBuffer.c_str(), static_cast<int>( m_sendBuffer.size() ) + 1, 0);
+					m_sendBuffer.clear();
+				}
 
-				int recvBufferSize = 512; // default buffer length
+				int recvBufferSize = 1200; // default buffer length
 				result = recv( m_clientSocket, m_recvBuffer.data(), recvBufferSize, 0 );
 			}
 			break;
@@ -108,7 +117,7 @@ void NetworkSystem::BeginFrame()
 			{
 				// Begin connecting to a server
 				IN_ADDR inAddr;
-				result = inet_pton( AF_INET, "10.9.176.156", &inAddr ); // server's IP
+				result = inet_pton( AF_INET, m_connectionIP.c_str(), &inAddr ); // server's IP
 				if( result != 1 )
 				{
 					result = WSAGetLastError();
@@ -117,7 +126,7 @@ void NetworkSystem::BeginFrame()
 				}
 
 				uint32_t serverIPAddressU32 = ntohl( inAddr.S_un.S_addr );
-				uint16_t serverPortU16 = static_cast<unsigned short>( atoi( "3100" ) );
+				uint16_t serverPortU16 = static_cast<unsigned short>( atoi( m_port.c_str() ) );
 				sockaddr_in addr;
 				addr.sin_family = AF_INET;
 				addr.sin_addr.S_un.S_addr = htonl( serverIPAddressU32 );
@@ -132,7 +141,7 @@ void NetworkSystem::BeginFrame()
 				{
 					// Begin connecting to a server
 					IN_ADDR inAddr;
-					result = inet_pton( AF_INET, "10.9.176.156", &inAddr ); // server's IP
+					result = inet_pton( AF_INET, m_connectionIP.c_str(), &inAddr ); // server's IP
 					if( result != 1 )
 					{
 						result = WSAGetLastError();
@@ -141,7 +150,7 @@ void NetworkSystem::BeginFrame()
 					}
 
 					uint32_t serverIPAddressU32 = ntohl( inAddr.S_un.S_addr );
-					uint16_t serverPortU16 = static_cast<unsigned short>( atoi( "3100" ) );
+					uint16_t serverPortU16 = static_cast<unsigned short>( atoi( m_port.c_str() ) );
 					sockaddr_in addr;
 					addr.sin_family = AF_INET;
 					addr.sin_addr.S_un.S_addr = htonl( serverIPAddressU32 );
@@ -158,10 +167,13 @@ void NetworkSystem::BeginFrame()
 			break;
 
 		case NET_STATE_CLIENT_CONNECTED:
-			result = send( m_connectionToServer, m_sendBuffer.c_str(), static_cast<int>( m_sendBuffer.size() ) + 1, 0 );
-			m_sendBuffer.clear();
+			if( !m_sendBuffer.empty() )
+			{
+				result = send( m_connectionToServer, m_sendBuffer.c_str(), static_cast<int>( m_sendBuffer.size() ) + 1, 0 );
+				m_sendBuffer.clear();
+			}
 
-			int recvBufferSize = 512; // default buffer length
+			int recvBufferSize = 1200; // default buffer length
 			result = recv( m_connectionToServer, m_recvBuffer.data(), recvBufferSize, 0 );
 			break;
 	}
@@ -185,7 +197,7 @@ void NetworkSystem::StartServer()
 
 	// Bind the server listen socket to an incoming port
 	uint32_t myIPAddressU32 = INADDR_ANY;
-	uint16_t myListenPortU16 = static_cast<unsigned short>( atoi( "3100" ) );
+	uint16_t myListenPortU16 = static_cast<unsigned short>( atoi( m_port.c_str() ) );
 	sockaddr_in addr;
 	addr.sin_family = AF_INET;
 	addr.sin_addr.S_un.S_addr = htonl( myIPAddressU32 );
@@ -215,7 +227,7 @@ void NetworkSystem::StartClient()
 	
 	// Begin connecting to a server
 	IN_ADDR inAddr;
-	int result = inet_pton( AF_INET, "10.9.176.156", &inAddr ); // server's IP
+	int result = inet_pton( AF_INET, m_connectionIP.c_str(), &inAddr ); // server's IP
 	if( result != 1 )
 	{
 		result = WSAGetLastError();
@@ -224,7 +236,7 @@ void NetworkSystem::StartClient()
 	}
 
 	uint32_t serverIPAddressU32 = ntohl( inAddr.S_un.S_addr );
-	uint16_t serverPortU16 = static_cast<unsigned short>( atoi( "3100" ) );
+	uint16_t serverPortU16 = static_cast<unsigned short>( atoi( m_port.c_str() ) );
 	sockaddr_in addr;
 	addr.sin_family = AF_INET;
 	addr.sin_addr.S_un.S_addr = htonl( serverIPAddressU32 );

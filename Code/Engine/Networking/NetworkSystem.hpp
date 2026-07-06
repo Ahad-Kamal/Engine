@@ -47,6 +47,21 @@ public:
 	std::string m_sendBuffer;
 	std::string m_recvBuffer;
 
+	uint64_t m_listenSocket;
+	uint64_t m_clientSocket;
+	uint64_t m_connectionToServer;
+
+	std::string m_connectionIP = "127.0.0.1";
+	std::string m_port = "3100";
+
 private:
 	NetState m_netState = NET_STATE_INACTIVE;
 };
+
+
+/*
+struct NetworkConnection
+	uint64_t m_socketId;
+	std::deque m_sendQueue;
+	std::deque m_recvQueue;
+*/
