@@ -4,6 +4,7 @@
 #include "Engine/Core/ErrorWarningAssert.hpp"
 #include "Engine/Renderer/VertexBuffer.hpp"
 #include "Engine/Renderer/IndexBuffer.hpp"
+#include "Engine/Renderer/ConstantBuffer.hpp"
 #include "Engine/Math/Vec3.hpp"
 #include <iostream>
 #include <fstream>
@@ -11,6 +12,511 @@
 
 #if defined( ENGINE_FBX_ENABLED )
 
+// Classes and Structs
+//-----------------------------------------------------------------------------------------------
+//--------------------------------------------Mesh-----------------------------------------------
+//-----------------------------------------------------------------------------------------------
+Mesh::Mesh( FbxMesh* mesh, std::string name )
+	: m_name( name )
+{
+	// Control Points = Vertices
+	int numControlPoints = mesh->GetControlPointsCount();
+	m_vertices.reserve( numControlPoints );
+
+	// Get Material
+	m_texture = GetMeshDiffuseMaterial( mesh );
+
+	FbxStringList fbxStrings;
+	mesh->GetUVSetNames( fbxStrings );
+	Strings uvNames = CovertFbxStringListToStrings( fbxStrings );
+	std::string uvName = uvNames[ 0 ];
+
+	// Get Positions
+	FbxVector4* controlPoints = mesh->GetControlPoints();
+	std::vector<Vec3> positions;
+	positions.reserve( mesh->GetControlPointsCount() );
+	for( int controlPointIndex = 0; controlPointIndex < numControlPoints; controlPointIndex++ )
+	{
+		FbxVector4 controlPoint = controlPoints[ controlPointIndex ];
+		Vec3 pos = ConvertFbxVector4ToVec3( controlPoint );
+
+		positions.push_back( pos );
+	}
+
+	// Polygon Vertexes = Indices
+	int numPolygonVertexes = mesh->GetPolygonVertexCount();
+	// Likely not enough if the model uses quads, but this should be exact if the model is only made up of tris
+	m_indices.reserve( numPolygonVertexes );
+
+	// Number of polygons
+	int numPolygons = mesh->GetPolygonCount();
+
+	// Get the Bone Indices and Weights for each control point
+	FbxSkin* skin = static_cast<FbxSkin*>( mesh->GetDeformer( 0, FbxDeformer::eSkin ) );
+	BoneIndexWeightMap controlPointWeights = GetBoneIndexAndWeights( skin );
+
+	for( int polygonIndex = 0; polygonIndex < numPolygons; polygonIndex++ )
+	{
+		// Number of verts in a polygon, typically 3 or 4
+		int polygonSize = mesh->GetPolygonSize( polygonIndex );
+		if( polygonSize == 3 )
+		{
+			std::vector<int> polygonIndices;
+			polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 0 ) );
+			polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 1 ) );
+			polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 2 ) );
+
+			int lastIndex = static_cast<int>( m_vertices.size() );
+			std::vector<Vec2> uvs = GetUVsFromPolygonVertex( mesh, uvName, polygonIndices, polygonIndex );
+			std::vector<Vec3> normals = GetNormalsFromPolygonVertex( mesh, polygonIndices, polygonIndex );
+
+			std::vector<BoneIW> boneIW1 = controlPointWeights.at( polygonIndices[ 0 ] );
+			std::vector<BoneIW> boneIW2 = controlPointWeights.at( polygonIndices[ 1 ] );
+			std::vector<BoneIW> boneIW3 = controlPointWeights.at( polygonIndices[ 2 ] );
+
+			SkinnedVertex vert1, vert2, vert3;
+
+			vert1 = SkinnedVertex( positions[ polygonIndices[ 0 ] ], Rgba8(), uvs[ 0 ],
+				boneIW1[ 0 ].m_index, boneIW1[ 1 ].m_index, boneIW1[ 2 ].m_index, boneIW1[ 3 ].m_index,
+				boneIW1[ 0 ].m_weight, boneIW1[ 1 ].m_weight, boneIW1[ 2 ].m_weight,
+				Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 0 ] );
+
+			vert2 = SkinnedVertex( positions[ polygonIndices[ 1 ] ], Rgba8(), uvs[ 1 ],
+				boneIW2[ 0 ].m_index, boneIW2[ 1 ].m_index, boneIW2[ 2 ].m_index, boneIW2[ 3 ].m_index,
+				boneIW2[ 0 ].m_weight, boneIW2[ 1 ].m_weight, boneIW2[ 2 ].m_weight,
+				Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 1 ] );
+
+			vert3 = SkinnedVertex( positions[ polygonIndices[ 2 ] ], Rgba8(), uvs[ 2 ],
+				boneIW3[ 0 ].m_index, boneIW3[ 1 ].m_index, boneIW3[ 2 ].m_index, boneIW3[ 3 ].m_index,
+				boneIW3[ 0 ].m_weight, boneIW3[ 1 ].m_weight, boneIW3[ 2 ].m_weight,
+				Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 2 ] );
+
+			m_vertices.push_back( vert1 );
+			m_vertices.push_back( vert2 );
+			m_vertices.push_back( vert3 );
+
+			m_indices.push_back( lastIndex + 0 );
+			m_indices.push_back( lastIndex + 1 );
+			m_indices.push_back( lastIndex + 2 );
+		}
+		else if( polygonSize == 4 )
+		{
+			std::vector<int> polygonIndices;
+			polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 0 ) );
+			polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 1 ) );
+			polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 2 ) );
+			polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 3 ) );
+
+			int lastIndex = static_cast<int>( m_vertices.size() );
+			std::vector<Vec2> uvs = GetUVsFromPolygonVertex( mesh, uvName, polygonIndices, polygonIndex );
+			std::vector<Vec3> normals = GetNormalsFromPolygonVertex( mesh, polygonIndices, polygonIndex );
+
+			std::vector<BoneIW> boneIW1 = controlPointWeights.at( polygonIndices[ 0 ] );
+			std::vector<BoneIW> boneIW2 = controlPointWeights.at( polygonIndices[ 1 ] );
+			std::vector<BoneIW> boneIW3 = controlPointWeights.at( polygonIndices[ 2 ] );
+			std::vector<BoneIW> boneIW4 = controlPointWeights.at( polygonIndices[ 3 ] );
+
+			SkinnedVertex vert1, vert2, vert3, vert4;
+
+			vert1 = SkinnedVertex( positions[ polygonIndices[ 0 ] ], Rgba8(), uvs[ 0 ],
+				boneIW1[ 0 ].m_index, boneIW1[ 1 ].m_index, boneIW1[ 2 ].m_index, boneIW1[ 3 ].m_index,
+				boneIW1[ 0 ].m_weight, boneIW1[ 1 ].m_weight, boneIW1[ 2 ].m_weight,
+				Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 0 ] );
+
+			vert2 = SkinnedVertex( positions[ polygonIndices[ 1 ] ], Rgba8(), uvs[ 1 ],
+				boneIW2[ 0 ].m_index, boneIW2[ 1 ].m_index, boneIW2[ 2 ].m_index, boneIW2[ 3 ].m_index,
+				boneIW2[ 0 ].m_weight, boneIW2[ 1 ].m_weight, boneIW2[ 2 ].m_weight,
+				Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 1 ] );
+
+			vert3 = SkinnedVertex( positions[ polygonIndices[ 2 ] ], Rgba8(), uvs[ 2 ],
+				boneIW3[ 0 ].m_index, boneIW3[ 1 ].m_index, boneIW3[ 2 ].m_index, boneIW3[ 3 ].m_index,
+				boneIW3[ 0 ].m_weight, boneIW3[ 1 ].m_weight, boneIW3[ 2 ].m_weight,
+				Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 2 ] );
+
+			vert4 = SkinnedVertex( positions[ polygonIndices[ 3 ] ], Rgba8(), uvs[ 3 ],
+				boneIW4[ 0 ].m_index, boneIW4[ 1 ].m_index, boneIW4[ 2 ].m_index, boneIW4[ 3 ].m_index,
+				boneIW4[ 0 ].m_weight, boneIW4[ 1 ].m_weight, boneIW4[ 2 ].m_weight,
+				Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 3 ] );
+
+			m_vertices.push_back( vert1 );
+			m_vertices.push_back( vert2 );
+			m_vertices.push_back( vert3 );
+
+			m_vertices.push_back( vert1 );
+			m_vertices.push_back( vert3 );
+			m_vertices.push_back( vert4 );
+
+			m_indices.push_back( lastIndex + 0 );
+			m_indices.push_back( lastIndex + 1 );
+			m_indices.push_back( lastIndex + 2 );
+
+			m_indices.push_back( lastIndex + 3 );
+			m_indices.push_back( lastIndex + 4 );
+			m_indices.push_back( lastIndex + 5 );
+		}
+		else
+		{
+			ERROR_AND_DIE( "FbxModel error: Polygon of size greater than 4 detected. We only support polygons of size 3 or 4" );
+		}
+	}
+
+	//m_indices.clear();
+	//Indexify( m_vertices, m_indices );
+	//GenerateTangentsFromUVs( m_vertices, m_indices );
+
+	// Create Buffers
+	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( m_vertices.size() ), sizeof( SkinnedVertex ) );
+	m_indexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( m_indices.size() ) );
+}
+
+//-----------------------------------------------------------------------------------------------
+Mesh::Mesh( VertexList const& vertices, IndexList const& indices, std::string name )
+	: m_indices( indices )
+	, m_name( name )
+{
+	for( unsigned int vertexIndex = 0; vertexIndex < vertices.size(); vertexIndex++ )
+	{
+		m_vertices.push_back( vertices[ vertexIndex ] );
+	}
+
+	// Create Buffers
+	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( vertices.size() ), sizeof( SkinnedVertex ) );
+	m_indexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( m_indices.size() ) );
+}
+
+//-----------------------------------------------------------------------------------------------
+Mesh::Mesh( SkinVertexList const& vertices, IndexList const& indices, std::string name )
+	: m_vertices( vertices )
+	, m_indices( indices )
+	, m_name( name )
+{
+	// Create Buffers
+	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( vertices.size() ), sizeof( SkinnedVertex ) );
+	m_indexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( m_indices.size() ) );
+}
+
+//-----------------------------------------------------------------------------------------------
+Mesh::Mesh( [[maybe_unused]] MeshList meshes, [[maybe_unused]] std::string name )
+{
+
+}
+
+//-----------------------------------------------------------------------------------------------
+Mesh::~Mesh()
+{
+	delete m_vertexBuffer;
+	m_vertexBuffer = nullptr;
+
+	delete m_indexBuffer;
+	m_indexBuffer = nullptr;
+}
+
+//-----------------------------------------------------------------------------------------------
+void Mesh::Render() const
+{
+	if( !this )
+	{
+		return;
+	}
+	g_engine->m_render->RenderSetup( m_texture, BlendMode::ALPHA, m_modelToWorldTransform );
+	g_engine->m_render->DrawVertexArray( m_vertices, m_indices, m_vertexBuffer, m_indexBuffer );
+}
+
+//-----------------------------------------------------------------------------------------------
+void Mesh::SetTexture( std::string textureFilePath )
+{
+	Texture* texture = g_engine->m_render->CreateOrGetTextureFromFile( textureFilePath.c_str() );
+	m_texture = texture;
+}
+
+//-----------------------------------------------------------------------------------------------
+//------------------------------------------Skeleton---------------------------------------------
+//-----------------------------------------------------------------------------------------------
+Skeleton::Skeleton( SkelList bones, std::string name, FbxScene* scene )
+	: m_name( name )
+{
+	for( unsigned int boneIndex = 0; boneIndex < bones.size(); boneIndex++ )
+	{
+		FbxSkeleton* skeleton = bones[ boneIndex ];
+		std::string boneName = skeleton->GetNode()->GetName();
+		Bone* newBone = new Bone( skeleton, boneName, scene );
+		m_boneList.push_back( newBone );
+	}
+
+	for( unsigned int parentIndex = 0; parentIndex < m_boneList.size(); parentIndex++ )
+	{
+		Bone*& parentBone = m_boneList[ parentIndex ];
+		for( unsigned int childIndex = 0; childIndex < m_boneList.size(); childIndex++ )
+		{
+			Bone*& childBone = m_boneList[ childIndex ];
+			if( parentBone != childBone && childBone->m_node->GetParent()->GetName() == parentBone->m_name )
+			{
+				childBone->m_parentBone = parentBone;
+				parentBone->m_childBones.push_back( childBone );
+			}
+		}
+	}
+
+	// Create Buffers
+	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( 1 ), sizeof( Vertex ) );
+	m_indexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( 1 ) );
+}
+
+//-----------------------------------------------------------------------------------------------
+Skeleton::~Skeleton()
+{
+	delete m_vertexBuffer;
+	m_vertexBuffer = nullptr;
+
+	delete m_indexBuffer;
+	m_indexBuffer = nullptr;
+}
+
+//-----------------------------------------------------------------------------------------------
+void Skeleton::CreateJointsAndBones( float jointRadius, float boneRadius )
+{
+	m_vertices.clear();
+	m_indices.clear();
+
+	for( unsigned int boneIndex = 0; boneIndex < m_boneList.size(); boneIndex++ )
+	{
+		Vec3 jointPos = m_boneList[ boneIndex ]->m_globalTransform.GetTranslation3D();
+		AddVertsForSphere( m_vertices, m_indices, jointPos, jointRadius, 16, 8 );
+
+		if( m_boneList[ boneIndex ]->m_parentBone )
+		{
+			AddVertsForCylinder3D( m_vertices, m_indices, jointPos, m_boneList[ boneIndex ]->m_parentBone->m_globalTransform.GetTranslation3D(), boneRadius, 16 );
+		}
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void Skeleton::EvaluateBone( Bone* bone )
+{
+	if( bone->m_isRoot )
+	{
+		bone->m_globalTransform = bone->m_localTransform;
+	}
+	else
+	{
+		bone->m_globalTransform = bone->m_parentBone->m_globalTransform * bone->m_localTransform;
+	}
+
+	for( unsigned int childIndex = 0; childIndex < bone->m_childBones.size(); childIndex++ )
+	{
+		EvaluateBone( bone->m_childBones[ childIndex ] );
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void Skeleton::Render() const
+{
+	g_engine->m_render->BindDefaultTextureToAll();
+	g_engine->m_render->RenderSetup( nullptr, BlendMode::OPAQUE, m_modelToWorldTransform );
+	g_engine->m_render->DrawVertexArray( m_vertices, m_indices, m_vertexBuffer, m_indexBuffer );
+}
+
+
+//-----------------------------------------------------------------------------------------------
+//--------------------------------------------Bone-----------------------------------------------
+//-----------------------------------------------------------------------------------------------
+Bone::Bone( FbxSkeleton* skeleton, std::string name, FbxScene* scene )
+{
+	m_globalTransform = ConvertFbxAMatrixToMat44( skeleton->GetNode()->EvaluateGlobalTransform() );
+	m_localTransform = ConvertFbxAMatrixToMat44( skeleton->GetNode()->EvaluateLocalTransform() );
+
+	m_isRoot = skeleton->IsSkeletonRoot();
+	m_name = name;
+	m_node = skeleton->GetNode();
+
+	int poseCount = scene->GetPoseCount();
+	for( int poseIndex = 0; poseIndex < poseCount; poseIndex++ )
+	{
+		FbxPose* pose = scene->GetPose( poseIndex );
+		int nodeIndex = pose->Find( m_node );
+		if( pose->IsBindPose() )
+		{
+			m_bindPose = ConvertFbxMatrixToMat44( pose->GetMatrix( nodeIndex ) );
+			m_inverseBindPose = ConvertFbxMatrixToMat44( pose->GetMatrix( nodeIndex ).Inverse() );
+			break;
+		}
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+//------------------------------------------JointPose--------------------------------------------
+//-----------------------------------------------------------------------------------------------
+JointPose::JointPose( std::string const& name, Vec3 const& position, EulerAngles const& orientation, Vec3 scale /*= Vec3( 1.f, 1.f, 1.f )*/ )
+	: m_name( name )
+	, m_position( position )
+	, m_orientation( orientation )
+	, m_scale( scale )
+{
+}
+
+//-----------------------------------------------------------------------------------------------
+Mat44 JointPose::GetAsMatrix()
+{
+	Mat44 translationMatrix = Mat44::MakeTranslation3D( m_position );
+	Mat44 rotationMatrix = Mat44::MakeZRotationDegrees( m_orientation.m_yawDegrees ) * Mat44::MakeYRotationDegrees( m_orientation.m_pitchDegrees ) * Mat44::MakeXRotationDegrees( m_orientation.m_rollDegrees );
+	Mat44 scalingMatrix = Mat44::MakeNonUniformScale3D( m_scale );
+
+	Mat44 matrix = translationMatrix * rotationMatrix * scalingMatrix;
+
+	return matrix;
+}
+
+//-----------------------------------------------------------------------------------------------
+//------------------------------------------Keyframe---------------------------------------------
+//-----------------------------------------------------------------------------------------------
+Keyframe::Keyframe( std::vector<JointPose> const& jointPoses )
+	: m_jointPoses( jointPoses )
+{
+}
+
+//-----------------------------------------------------------------------------------------------
+//----------------------------------------AnimationClip------------------------------------------
+//-----------------------------------------------------------------------------------------------
+AnimationClip::AnimationClip( std::string const& animName, Skeleton* skeleton, Keyframes keyframes, int fps, int frameCount )
+	: m_name( animName )
+	, m_skeleton( skeleton )
+	, m_keyframes( keyframes )
+	, m_framesPerSecond( static_cast<unsigned int>( fps ) )
+	, m_frameCount( static_cast<unsigned int>( frameCount ) )
+{
+}
+
+//-----------------------------------------------------------------------------------------------
+Keyframe AnimationClip::GetKeyframeAtTime( float time )
+{
+	float fpsFraction = 1.f / static_cast<float>( m_framesPerSecond );
+	int numFramesIn = static_cast<int>( floorf( time / fpsFraction ) );
+
+	if( numFramesIn >= m_keyframes.size() )
+	{
+		numFramesIn %= m_frameCount;
+	}
+
+	return m_keyframes[ numFramesIn ];
+}
+
+//-----------------------------------------------------------------------------------------------
+//--------------------------------------------Model----------------------------------------------
+//-----------------------------------------------------------------------------------------------
+Model::Model( Mesh* mesh, Skeleton* skeleton, Animations animations )
+	: m_mesh( mesh )
+	, m_skeleton( skeleton )
+	, m_animations( animations )
+{
+}
+
+//-----------------------------------------------------------------------------------------------
+Model::~Model()
+{
+	for( unsigned int animIndex = 0; animIndex < m_animations.size(); animIndex++ )
+	{
+		delete m_animations[ animIndex ];
+		m_animations[ animIndex ] = nullptr;
+	}
+
+	delete m_mesh;
+	m_mesh = nullptr;
+
+	delete m_skeleton;
+	m_skeleton = nullptr;
+}
+
+//-----------------------------------------------------------------------------------------------
+void Model::EvaluateAnimAtTime( double time )
+{
+	if( !m_currentAnimation )
+	{
+		return;
+	}
+
+	Keyframe keyframe = m_currentAnimation->GetKeyframeAtTime( static_cast<float>( time ) );
+
+	// Get local pose for each bone
+	for( unsigned int boneIndex = 0; boneIndex < m_skeleton->m_boneList.size(); boneIndex++ )
+	{
+		JointPose currentPose = keyframe.m_jointPoses[ boneIndex ];
+		m_skeleton->m_boneList[ boneIndex ]->m_localTransform = currentPose.GetAsMatrix();
+	}
+
+	// Evaluate each bone transform
+	for( unsigned int boneIndex = 0; boneIndex < m_skeleton->m_boneList.size(); boneIndex++ )
+	{
+		if( m_skeleton->m_boneList[ boneIndex ]->m_isRoot )
+		{
+			m_skeleton->EvaluateBone( m_skeleton->m_boneList[ boneIndex ] );
+		}
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void Model::SetAnimationByName( std::string const& name )
+{
+	for( unsigned int animIndex = 0; animIndex < m_animations.size(); animIndex++ )
+	{
+		if( m_animations[ animIndex ]->m_name == name )
+		{
+			m_currentAnimation = m_animations[ animIndex ];
+		}
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+AnimationClip* Model::GetAnimationByName( std::string const& name )
+{
+	for( unsigned int animIndex = 0; animIndex < m_animations.size(); animIndex++ )
+	{
+		if( m_animations[ animIndex ]->m_name == name )
+		{
+			return m_animations[ animIndex ];
+		}
+	}
+
+	ERROR_AND_DIE( "Error: Animation does not exist" );
+}
+
+//-----------------------------------------------------------------------------------------------
+double Model::GetCurrentAnimPeriod()
+{
+	return static_cast<double>( m_currentAnimation->m_frameCount / m_currentAnimation->m_framesPerSecond );
+}
+
+//-----------------------------------------------------------------------------------------------
+//------------------------------------------AnimStack--------------------------------------------
+//-----------------------------------------------------------------------------------------------
+AnimStack::AnimStack( FbxAnimStack* stack )
+	: m_stack( stack )
+{
+	m_name = stack->GetName();
+
+	int numLayers = stack->GetMemberCount<FbxAnimLayer>();
+	for( int layerIndex = 0; layerIndex < numLayers; layerIndex++ )
+	{
+		FbxAnimLayer* layer = stack->GetMember<FbxAnimLayer>( layerIndex );
+		AnimLayer* animLayer = new AnimLayer( layer );
+		m_layers.push_back( animLayer );
+	}
+}
+
+
+//-----------------------------------------------------------------------------------------------
+//------------------------------------------AnimLayer--------------------------------------------
+//-----------------------------------------------------------------------------------------------
+AnimLayer::AnimLayer( FbxAnimLayer* layer )
+	: m_layer( layer )
+{
+	m_name = layer->GetName();
+}
+
+
+
+// Helper functions
+//-----------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------
 //-----------------------------------------------------------------------------------------------
 void InitializeFbxManager( FbxManager*& fbxManager )
 {
@@ -588,505 +1094,6 @@ Mat44 ConvertFbxMatrixToMat44( FbxMatrix matrix )
 	Mat44 newMatrix = Mat44( values );
 
 	return newMatrix;
-}
-
-//-----------------------------------------------------------------------------------------------
-//--------------------------------------------Mesh-----------------------------------------------
-//-----------------------------------------------------------------------------------------------
-Mesh::Mesh( FbxMesh* mesh, std::string name )
-	: m_name( name )
-{
-	// Control Points = Vertices
-	int numControlPoints = mesh->GetControlPointsCount();
-	m_vertices.reserve( numControlPoints );
-
-	// Get Material
-	m_texture = GetMeshDiffuseMaterial( mesh );
-
-	FbxStringList fbxStrings;
-	mesh->GetUVSetNames( fbxStrings );
-	Strings uvNames = CovertFbxStringListToStrings( fbxStrings );
-	std::string uvName = uvNames[ 0 ];
-
-	// Get Positions
-	FbxVector4* controlPoints = mesh->GetControlPoints();
-	std::vector<Vec3> positions;
-	positions.reserve( mesh->GetControlPointsCount() );
-	for( int controlPointIndex = 0; controlPointIndex < numControlPoints; controlPointIndex++ )
-	{
-		FbxVector4 controlPoint = controlPoints[ controlPointIndex ];
-		Vec3 pos = ConvertFbxVector4ToVec3( controlPoint );
-
-		positions.push_back( pos );
-	}
-
-	// Polygon Vertexes = Indices
-	int numPolygonVertexes = mesh->GetPolygonVertexCount();
-	// Likely not enough if the model uses quads, but this should be exact if the model is only made up of tris
-	m_indices.reserve( numPolygonVertexes );
-
-	// Number of polygons
-	int numPolygons = mesh->GetPolygonCount();
-
-	// Get the Bone Indices and Weights for each control point
-	FbxSkin* skin = static_cast<FbxSkin*>( mesh->GetDeformer( 0, FbxDeformer::eSkin ) );
-	BoneIndexWeightMap controlPointWeights = GetBoneIndexAndWeights( skin );
-
-	for( int polygonIndex = 0; polygonIndex < numPolygons; polygonIndex++ )
-	{
-		// Number of verts in a polygon, typically 3 or 4
-		int polygonSize = mesh->GetPolygonSize( polygonIndex );
-		if( polygonSize == 3 )
-		{
-			std::vector<int> polygonIndices;
-			polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 0 ) );
-			polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 1 ) );
-			polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 2 ) );
-
-			int lastIndex = static_cast<int>( m_vertices.size() );
-			std::vector<Vec2> uvs = GetUVsFromPolygonVertex( mesh, uvName, polygonIndices, polygonIndex );
-			std::vector<Vec3> normals = GetNormalsFromPolygonVertex( mesh, polygonIndices, polygonIndex );
-
-			std::vector<BoneIW> boneIW1 = controlPointWeights.at( polygonIndices[ 0 ] );
-			std::vector<BoneIW> boneIW2 = controlPointWeights.at( polygonIndices[ 1 ] );
-			std::vector<BoneIW> boneIW3 = controlPointWeights.at( polygonIndices[ 2 ] );
-
-			SkinnedVertex vert1, vert2, vert3;
-
-			vert1 = SkinnedVertex( positions[ polygonIndices[ 0 ] ], Rgba8(), uvs[ 0 ], 
-									boneIW1[ 0 ].m_index, boneIW1[ 1 ].m_index, boneIW1[ 2 ].m_index, boneIW1[ 3 ].m_index,
-									boneIW1[ 0 ].m_weight, boneIW1[ 1 ].m_weight, boneIW1[ 2 ].m_weight,
-									Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 0 ] );
-
-			vert2 = SkinnedVertex( positions[ polygonIndices[ 1 ] ], Rgba8(), uvs[ 1 ], 
-									boneIW2[ 0 ].m_index, boneIW2[ 1 ].m_index, boneIW2[ 2 ].m_index, boneIW2[ 3 ].m_index,
-									boneIW2[ 0 ].m_weight, boneIW2[ 1 ].m_weight, boneIW2[ 2 ].m_weight,
-									Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 1 ] );
-
-			vert3 = SkinnedVertex( positions[ polygonIndices[ 2 ] ], Rgba8(), uvs[ 2 ],
-									boneIW3[ 0 ].m_index, boneIW3[ 1 ].m_index, boneIW3[ 2 ].m_index, boneIW3[ 3 ].m_index,
-									boneIW3[ 0 ].m_weight, boneIW3[ 1 ].m_weight, boneIW3[ 2 ].m_weight,
-									Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 2 ] );
-
-			m_vertices.push_back( vert1 );
-			m_vertices.push_back( vert2 );
-			m_vertices.push_back( vert3 );
-
-			m_indices.push_back( lastIndex + 0 );
-			m_indices.push_back( lastIndex + 1 );
-			m_indices.push_back( lastIndex + 2 );
-		}
-		else if( polygonSize == 4 )
-		{
-			std::vector<int> polygonIndices;
-			polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 0 ) );
-			polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 1 ) );
-			polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 2 ) );
-			polygonIndices.push_back( mesh->GetPolygonVertex( polygonIndex, 3 ) );
-
-			int lastIndex = static_cast<int>( m_vertices.size() );
-			std::vector<Vec2> uvs = GetUVsFromPolygonVertex( mesh, uvName, polygonIndices, polygonIndex );
-			std::vector<Vec3> normals = GetNormalsFromPolygonVertex( mesh, polygonIndices, polygonIndex );
-
-			std::vector<BoneIW> boneIW1 = controlPointWeights.at( polygonIndices[ 0 ] );
-			std::vector<BoneIW> boneIW2 = controlPointWeights.at( polygonIndices[ 1 ] );
-			std::vector<BoneIW> boneIW3 = controlPointWeights.at( polygonIndices[ 2 ] );
-			std::vector<BoneIW> boneIW4 = controlPointWeights.at( polygonIndices[ 3 ] );
-
-			SkinnedVertex vert1, vert2, vert3, vert4;
-
-			vert1 = SkinnedVertex( positions[ polygonIndices[ 0 ] ], Rgba8(), uvs[ 0 ],
-									boneIW1[ 0 ].m_index, boneIW1[ 1 ].m_index, boneIW1[ 2 ].m_index, boneIW1[ 3 ].m_index,
-									boneIW1[ 0 ].m_weight, boneIW1[ 1 ].m_weight, boneIW1[ 2 ].m_weight,
-									Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 0 ] );
-
-			vert2 = SkinnedVertex( positions[ polygonIndices[ 1 ] ], Rgba8(), uvs[ 1 ],
-									boneIW2[ 0 ].m_index, boneIW2[ 1 ].m_index, boneIW2[ 2 ].m_index, boneIW2[ 3 ].m_index,
-									boneIW2[ 0 ].m_weight, boneIW2[ 1 ].m_weight, boneIW2[ 2 ].m_weight,
-									Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 1 ] );
-
-			vert3 = SkinnedVertex( positions[ polygonIndices[ 2 ] ], Rgba8(), uvs[ 2 ],
-									boneIW3[ 0 ].m_index, boneIW3[ 1 ].m_index, boneIW3[ 2 ].m_index, boneIW3[ 3 ].m_index,
-									boneIW3[ 0 ].m_weight, boneIW3[ 1 ].m_weight, boneIW3[ 2 ].m_weight,
-									Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 2 ] );
-
-			vert4 = SkinnedVertex( positions[ polygonIndices[ 3 ] ], Rgba8(), uvs[ 3 ],
-									boneIW4[ 0 ].m_index, boneIW4[ 1 ].m_index, boneIW4[ 2 ].m_index, boneIW4[ 3 ].m_index,
-									boneIW4[ 0 ].m_weight, boneIW4[ 1 ].m_weight, boneIW4[ 2 ].m_weight,
-									Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 3 ] );
-
-			m_vertices.push_back( vert1 );
-			m_vertices.push_back( vert2 );
-			m_vertices.push_back( vert3 );
-
-			m_vertices.push_back( vert1 );
-			m_vertices.push_back( vert3 );
-			m_vertices.push_back( vert4 );
-
-			m_indices.push_back( lastIndex + 0 );
-			m_indices.push_back( lastIndex + 1 );
-			m_indices.push_back( lastIndex + 2 );
-
-			m_indices.push_back( lastIndex + 3 );
-			m_indices.push_back( lastIndex + 4 );
-			m_indices.push_back( lastIndex + 5 );
-		}
-		else
-		{
-			ERROR_AND_DIE( "FbxModel error: Polygon of size greater than 4 detected. We only support polygons of size 3 or 4" );
-		}
-	}
-
-	//m_indices.clear();
-	//Indexify( m_vertices, m_indices );
-	//GenerateTangentsFromUVs( m_vertices, m_indices );
-
-	// Create Buffers
- 	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( m_vertices.size() ), sizeof( SkinnedVertex ) );
-	m_indexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( m_indices.size() ) );
-}
-
-//-----------------------------------------------------------------------------------------------
-Mesh::Mesh( VertexList const& vertices, IndexList const& indices, std::string name )
-	: m_indices( indices )
-	, m_name( name )
-{
-	for( unsigned int vertexIndex = 0; vertexIndex < vertices.size(); vertexIndex++ )
-	{
-		m_vertices.push_back( vertices[ vertexIndex ] );
-	}
-
-	// Create Buffers
-	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( vertices.size() ), sizeof( SkinnedVertex ) );
-	m_indexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( m_indices.size() ) );
-}
-
-//-----------------------------------------------------------------------------------------------
-Mesh::Mesh( SkinVertexList const& vertices, IndexList const& indices, std::string name )
-	: m_vertices( vertices )
-	, m_indices( indices )
-	, m_name( name )
-{
-	// Create Buffers
-	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( vertices.size() ), sizeof( SkinnedVertex ) );
-	m_indexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( m_indices.size() ) );
-}
-
-//-----------------------------------------------------------------------------------------------
-Mesh::Mesh( [[maybe_unused]] MeshList meshes, [[maybe_unused]] std::string name )
-{
-	
-}
-
-//-----------------------------------------------------------------------------------------------
-Mesh::~Mesh()
-{
-	delete m_vertexBuffer;
-	m_vertexBuffer = nullptr;
-
-	delete m_indexBuffer;
-	m_indexBuffer = nullptr;
-}
-
-//-----------------------------------------------------------------------------------------------
-void Mesh::Render() const
-{
-	if( !this )
-	{
-		return;
-	}
-	g_engine->m_render->RenderSetup( m_texture, BlendMode::ALPHA, m_modelToWorldTransform );
-	g_engine->m_render->DrawVertexArray( m_vertices, m_indices, m_vertexBuffer, m_indexBuffer );
-}
-
-//-----------------------------------------------------------------------------------------------
-void Mesh::SetTexture( std::string textureFilePath )
-{
-	Texture* texture = g_engine->m_render->CreateOrGetTextureFromFile( textureFilePath.c_str() );
-	m_texture = texture;
-}
-
-//-----------------------------------------------------------------------------------------------
-//------------------------------------------Skeleton---------------------------------------------
-//-----------------------------------------------------------------------------------------------
-Skeleton::Skeleton( SkelList bones, std::string name, FbxScene* scene )
-	: m_name( name )
-{
-	for( unsigned int boneIndex = 0; boneIndex < bones.size(); boneIndex++ )
-	{
-		FbxSkeleton* skeleton = bones[ boneIndex ];
-		std::string boneName = skeleton->GetNode()->GetName();
-		Bone* newBone = new Bone( skeleton, boneName, scene );
-		m_boneList.push_back( newBone );
-	}
-
-	for( unsigned int parentIndex = 0; parentIndex < m_boneList.size(); parentIndex++ )
-	{		
-		Bone*& parentBone = m_boneList[ parentIndex ];
-		for( unsigned int childIndex = 0; childIndex < m_boneList.size(); childIndex++ )
-		{
-			Bone*& childBone = m_boneList[ childIndex ];
-			if( parentBone != childBone && childBone->m_node->GetParent()->GetName() == parentBone->m_name )
-			{
-				childBone->m_parentBone = parentBone;
-				parentBone->m_childBones.push_back( childBone );
-			}
-		}
-	}
-
-	// Create Buffers
-	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( 1 ), sizeof( Vertex ) );
-	m_indexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( 1 ) );
-}
-
-//-----------------------------------------------------------------------------------------------
-Skeleton::~Skeleton()
-{
-	delete m_vertexBuffer;
-	m_vertexBuffer = nullptr;
-
-	delete m_indexBuffer;
-	m_indexBuffer = nullptr;
-}
-
-//-----------------------------------------------------------------------------------------------
-void Skeleton::CreateJointsAndBones( float jointRadius, float boneRadius )
-{
-	m_vertices.clear();
-	m_indices.clear();
-
-	for( unsigned int boneIndex = 0; boneIndex < m_boneList.size(); boneIndex++ )
-	{
-		Vec3 jointPos = m_boneList[ boneIndex ]->m_globalTransform.GetTranslation3D();
-		AddVertsForSphere( m_vertices, m_indices, jointPos, jointRadius, 16, 8 );
-
-		if( m_boneList[ boneIndex ]->m_parentBone )
-		{
-			AddVertsForCylinder3D( m_vertices, m_indices, jointPos, m_boneList[ boneIndex ]->m_parentBone->m_globalTransform.GetTranslation3D(), boneRadius, 16 );
-		}
-	}
-}
-
-//-----------------------------------------------------------------------------------------------
-void Skeleton::EvaluateBone( Bone* bone )
-{
-	if( bone->m_isRoot )
-	{
-		bone->m_globalTransform = bone->m_localTransform;
-	}
-	else
-	{
-		bone->m_globalTransform = bone->m_parentBone->m_globalTransform * bone->m_localTransform;
-	}
-
-	for( unsigned int childIndex = 0; childIndex < bone->m_childBones.size(); childIndex++ )
-	{
-		EvaluateBone( bone->m_childBones[ childIndex ] );
-	}
-}
-
-//-----------------------------------------------------------------------------------------------
-void Skeleton::Render() const
-{
-	g_engine->m_render->BindDefaultTextureToAll();
-	g_engine->m_render->RenderSetup( nullptr, BlendMode::OPAQUE, m_modelToWorldTransform );
-	g_engine->m_render->DrawVertexArray( m_vertices, m_indices, m_vertexBuffer, m_indexBuffer );
-}
-
-
-//-----------------------------------------------------------------------------------------------
-//--------------------------------------------Bone-----------------------------------------------
-//-----------------------------------------------------------------------------------------------
-Bone::Bone( FbxSkeleton* skeleton, std::string name, FbxScene* scene )
-{
-	m_globalTransform = ConvertFbxAMatrixToMat44( skeleton->GetNode()->EvaluateGlobalTransform() );
-	m_localTransform = ConvertFbxAMatrixToMat44( skeleton->GetNode()->EvaluateLocalTransform() );
-
-	m_isRoot = skeleton->IsSkeletonRoot();
-	m_name = name;
-	m_node = skeleton->GetNode();
-
-	int poseCount = scene->GetPoseCount();
-	for( int poseIndex = 0; poseIndex < poseCount; poseIndex++ )
-	{
-		FbxPose* pose = scene->GetPose( poseIndex );
-		int nodeIndex = pose->Find( m_node );
-		if( pose->IsBindPose() )
-		{
-			m_bindPose = ConvertFbxMatrixToMat44( pose->GetMatrix( nodeIndex ) );
-			m_inverseBindPose = ConvertFbxMatrixToMat44( pose->GetMatrix( nodeIndex ).Inverse() );
-			break;
-		}
-	}
-}
-
-//-----------------------------------------------------------------------------------------------
-//------------------------------------------JointPose--------------------------------------------
-//-----------------------------------------------------------------------------------------------
-JointPose::JointPose( std::string const& name, Vec3 const& position, EulerAngles const& orientation, Vec3 scale /*= Vec3( 1.f, 1.f, 1.f )*/ )
-	: m_name( name )
-	, m_position( position )
-	, m_orientation( orientation )
-	, m_scale( scale )
-{
-}
-
-//-----------------------------------------------------------------------------------------------
-Mat44 JointPose::GetAsMatrix()
-{
-	Mat44 translationMatrix = Mat44::MakeTranslation3D( m_position );
-	Mat44 rotationMatrix = Mat44::MakeZRotationDegrees( m_orientation.m_yawDegrees ) * Mat44::MakeYRotationDegrees( m_orientation.m_pitchDegrees ) * Mat44::MakeXRotationDegrees( m_orientation.m_rollDegrees );
-	Mat44 scalingMatrix = Mat44::MakeNonUniformScale3D( m_scale );
-
-	Mat44 matrix = translationMatrix * rotationMatrix * scalingMatrix;
-
-	return matrix;
-}
-
-//-----------------------------------------------------------------------------------------------
-//------------------------------------------Keyframe---------------------------------------------
-//-----------------------------------------------------------------------------------------------
-Keyframe::Keyframe( std::vector<JointPose> const& jointPoses )
-	: m_jointPoses( jointPoses )
-{	
-}
-
-//-----------------------------------------------------------------------------------------------
-//----------------------------------------AnimationClip------------------------------------------
-//-----------------------------------------------------------------------------------------------
-AnimationClip::AnimationClip( std::string const& animName, Skeleton* skeleton, Keyframes keyframes, int fps, int frameCount )
-	: m_name( animName )
-	, m_skeleton( skeleton )
-	, m_keyframes( keyframes )
-	, m_framesPerSecond( static_cast<unsigned int>( fps ) )
-	, m_frameCount( static_cast<unsigned int>( frameCount ) )
-{	
-}
-
-//-----------------------------------------------------------------------------------------------
-Keyframe AnimationClip::GetKeyframeAtTime( float time )
-{
-	float fpsFraction = 1.f / static_cast<float>( m_framesPerSecond );
-	int numFramesIn = static_cast<int>( floorf( time / fpsFraction ) );
-
-	if( numFramesIn >= m_keyframes.size() )
-	{
-		numFramesIn %= m_frameCount;
-	}
-
-	return m_keyframes[ numFramesIn ];
-}
-
-//-----------------------------------------------------------------------------------------------
-//--------------------------------------------Model----------------------------------------------
-//-----------------------------------------------------------------------------------------------
-Model::Model( Mesh* mesh, Skeleton* skeleton, Animations animations )
-	: m_mesh( mesh )
-	, m_skeleton( skeleton )
-	, m_animations( animations )
-{
-}
-
-//-----------------------------------------------------------------------------------------------
-Model::~Model()
-{
-	for( unsigned int animIndex = 0; animIndex < m_animations.size(); animIndex++ )
-	{
-		delete m_animations[ animIndex ];
-		m_animations[ animIndex ] = nullptr;
-	}
-
-	delete m_mesh;
-	m_mesh = nullptr;
-
-	delete m_skeleton;
-	m_skeleton = nullptr;
-}
-
-//-----------------------------------------------------------------------------------------------
-void Model::EvaluateAnimAtTime( double time )
-{
-	if( !m_currentAnimation )
-	{
-		return;
-	}
-
-	Keyframe keyframe = m_currentAnimation->GetKeyframeAtTime( static_cast<float>( time ) );
-
-	// Get local pose for each bone
-	for( unsigned int boneIndex = 0; boneIndex < m_skeleton->m_boneList.size(); boneIndex++ )
-	{
-		JointPose currentPose = keyframe.m_jointPoses[ boneIndex ];
-		m_skeleton->m_boneList[ boneIndex ]->m_localTransform = currentPose.GetAsMatrix();
-	}
-
-	// Evaluate each bone transform
-	for( unsigned int boneIndex = 0; boneIndex < m_skeleton->m_boneList.size(); boneIndex++ )
-	{
-		if( m_skeleton->m_boneList[ boneIndex ]->m_isRoot )
-		{
-			m_skeleton->EvaluateBone( m_skeleton->m_boneList[ boneIndex ] );
-		}
-	}
-}
-
-//-----------------------------------------------------------------------------------------------
-void Model::SetAnimationByName( std::string const& name )
-{
-	for( unsigned int animIndex = 0; animIndex < m_animations.size(); animIndex++ )
-	{
-		if( m_animations[ animIndex ]->m_name == name )
-		{
-			m_currentAnimation = m_animations[ animIndex ];
-		}
-	}
-}
-
-//-----------------------------------------------------------------------------------------------
-AnimationClip* Model::GetAnimationByName( std::string const& name )
-{
-	for( unsigned int animIndex = 0; animIndex < m_animations.size(); animIndex++ )
-	{
-		if( m_animations[ animIndex ]->m_name == name )
-		{
-			return m_animations[ animIndex ];
-		}
-	}
-
-	ERROR_AND_DIE( "Error: Animation does not exist" );
-}
-
-//-----------------------------------------------------------------------------------------------
-double Model::GetCurrentAnimPeriod()
-{
-	return static_cast<double>( m_currentAnimation->m_frameCount / m_currentAnimation->m_framesPerSecond );
-}
-
-//-----------------------------------------------------------------------------------------------
-//------------------------------------------AnimStack--------------------------------------------
-//-----------------------------------------------------------------------------------------------
-AnimStack::AnimStack( FbxAnimStack* stack )
-	: m_stack( stack )
-{
-	m_name = stack->GetName();
-
-	int numLayers = stack->GetMemberCount<FbxAnimLayer>();
-	for( int layerIndex = 0; layerIndex < numLayers; layerIndex++ )
-	{
-		FbxAnimLayer* layer = stack->GetMember<FbxAnimLayer>( layerIndex );
-		AnimLayer* animLayer = new AnimLayer( layer );
-		m_layers.push_back( animLayer );
-	}
-}
-
-
-//-----------------------------------------------------------------------------------------------
-//------------------------------------------AnimLayer--------------------------------------------
-//-----------------------------------------------------------------------------------------------
-AnimLayer::AnimLayer( FbxAnimLayer* layer )
-	: m_layer( layer )
-{
-	m_name = layer->GetName();
 }
 
 #endif

@@ -15,6 +15,7 @@
 //-----------------------------------------------------------------------------------------------
 class VertexBuffer;
 class IndexBuffer;
+class ConstantBuffer;
 class Texture;
 class Bone;
 struct BoneIW;
@@ -245,5 +246,6 @@ std::string ConvertFbxStringToStdString( fbxsdk::FbxString fbxString );
 Strings CovertFbxStringListToStrings( FbxStringList& stringList );
 Mat44 ConvertFbxAMatrixToMat44( FbxAMatrix matrix ); // For Transform matrices
 Mat44 ConvertFbxMatrixToMat44( FbxMatrix matrix );
+
 
 #endif
