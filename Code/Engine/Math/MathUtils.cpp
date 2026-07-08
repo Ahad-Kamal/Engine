@@ -1819,6 +1819,23 @@ float GetClamped( float value, float minValue, float maxValue )
 }
 
 //-----------------------------------------------------------------------------------------------
+int GetClamped( int value, int minValue, int maxValue )
+{
+	if( value < minValue )
+	{
+		return minValue;
+	}
+	else if( value > maxValue )
+	{
+		return maxValue;
+	}
+	else
+	{
+		return value;
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
 float GetClampedZeroToOne( float value )
 {
 	if( value < 0 )
