@@ -329,18 +329,22 @@ Bone::Bone( FbxSkeleton* skeleton, std::string name, FbxScene* scene )
 	m_name = name;
 	m_node = skeleton->GetNode();
 
-	int poseCount = scene->GetPoseCount();
-	for( int poseIndex = 0; poseIndex < poseCount; poseIndex++ )
-	{
-		FbxPose* pose = scene->GetPose( poseIndex );
-		int nodeIndex = pose->Find( m_node );
-		if( pose->IsBindPose() )
-		{
-			m_bindPose = ConvertFbxMatrixToMat44( pose->GetMatrix( nodeIndex ) );
-			m_inverseBindPose = ConvertFbxMatrixToMat44( pose->GetMatrix( nodeIndex ).Inverse() );
-			break;
-		}
-	}
+	//int poseCount = scene->GetPoseCount();
+	//for( int poseIndex = 0; poseIndex < poseCount; poseIndex++ )
+	//{
+	//	FbxPose* pose = scene->GetPose( poseIndex );
+	//	int nodeIndex = pose->Find( m_node );
+	//	if( pose->IsBindPose() )
+	//	{
+	//		m_bindPose = ConvertFbxMatrixToMat44( pose->GetMatrix( nodeIndex ) );
+	//		m_inverseBindPose = ConvertFbxMatrixToMat44( pose->GetMatrix( nodeIndex ).Inverse() );
+
+	//		//Mat44 identityMat = m_bindPose * m_inverseBindPose;
+
+	//		break;
+	//	}
+	//}
+	//m_globalTransform = m_bindPose;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -988,6 +992,39 @@ BoneIndexWeightMap GetBoneIndexAndWeights( FbxSkin* skin )
 }
 
 //-----------------------------------------------------------------------------------------------
+void CalculateInverseBindPoses( Model* model, FbxMesh* fbxMesh )
+{
+	//Mesh* mesh = model->m_mesh;
+	Skeleton* skeleton = model->m_skeleton;
+
+	FbxSkin* skin = static_cast<FbxSkin*>( fbxMesh->GetDeformer( 0, FbxDeformer::eSkin ) );
+	int clusterCount = skin->GetClusterCount();
+
+	for( int clusterIndex = 0; clusterIndex < clusterCount; clusterIndex++ )
+	{
+		FbxCluster* cluster = skin->GetCluster( clusterIndex );
+		//FbxNode* linkNode = cluster->GetLink();
+
+		FbxAMatrix transformLinkMatrix;
+		cluster->GetTransformLinkMatrix( transformLinkMatrix );
+
+		FbxAMatrix transformMatrix;
+		cluster->GetTransformMatrix( transformMatrix );
+
+		FbxAMatrix geometryMatrix;
+		FbxVector4 translation = fbxMesh->GetNode()->GetGeometricTranslation(FbxNode::eSourcePivot);
+		FbxVector4 rotation = fbxMesh->GetNode()->GetGeometricRotation(FbxNode::eSourcePivot);
+		FbxVector4 scaling = fbxMesh->GetNode()->GetGeometricScaling(FbxNode::eSourcePivot);
+		geometryMatrix.SetTRS( translation, rotation, scaling );
+
+		FbxAMatrix inverseBindMatrix = transformLinkMatrix.Inverse() * transformMatrix;
+		inverseBindMatrix = inverseBindMatrix * geometryMatrix; 
+
+		skeleton->m_boneList[ clusterIndex ]->m_inverseBindPose = ConvertFbxAMatrixToMat44( inverseBindMatrix );
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
 std::vector<Mat44> GetSkinningMatrices( Skeleton const* skeleton )
 {
 	std::vector<Mat44> skinningMatrices;
@@ -1001,6 +1038,49 @@ std::vector<Mat44> GetSkinningMatrices( Skeleton const* skeleton )
 	}
 
 	return skinningMatrices;
+}
+
+//-----------------------------------------------------------------------------------------------
+SkinVertexList SkinMesh( Model* model )
+{
+	SkinVertexList vertices = model->m_mesh->m_vertices;
+	Skeleton* skel = model->m_skeleton;
+
+	for( int vertIndex = 0; vertIndex < static_cast<int>( vertices.size() ); vertIndex++ )
+	{
+		int boneIndex0 = vertices[ vertIndex ].m_jointIndices[ 0 ];
+		int boneIndex1 = vertices[ vertIndex ].m_jointIndices[ 1 ];
+		int boneIndex2 = vertices[ vertIndex ].m_jointIndices[ 2 ];
+		int boneIndex3 = vertices[ vertIndex ].m_jointIndices[ 3 ];
+
+		float boneWeight0 = vertices[ vertIndex ].m_jointWeights[ 0 ];
+		float boneWeight1 = vertices[ vertIndex ].m_jointWeights[ 1 ];
+		float boneWeight2 = vertices[ vertIndex ].m_jointWeights[ 2 ];
+		float boneWeight3 = 1.f - ( boneWeight0 + boneWeight1 + boneWeight2 );
+
+		Bone* bone0 = skel->m_boneList[ boneIndex0 ];
+		Mat44 skinningMatrix0 = bone0->m_globalTransform * bone0->m_inverseBindPose;
+
+		Bone* bone1 = skel->m_boneList[ boneIndex1 ];
+		Mat44 skinningMatrix1 = bone1->m_globalTransform * bone1->m_inverseBindPose;
+
+		Bone* bone2 = skel->m_boneList[ boneIndex2 ];
+		Mat44 skinningMatrix2 = bone2->m_globalTransform * bone2->m_inverseBindPose;
+
+		Bone* bone3 = skel->m_boneList[ boneIndex3 ];
+		Mat44 skinningMatrix3 = bone3->m_globalTransform * bone3->m_inverseBindPose;
+
+		Vec3 modelPosition = vertices[ vertIndex ].m_position;
+		Vec3 skinnedPosition;
+		skinnedPosition += skinningMatrix0.TransformPosition3D( modelPosition ) * boneWeight0;
+		skinnedPosition += skinningMatrix1.TransformPosition3D( modelPosition ) * boneWeight1;
+		skinnedPosition += skinningMatrix2.TransformPosition3D( modelPosition ) * boneWeight2;
+		skinnedPosition += skinningMatrix3.TransformPosition3D( modelPosition ) * boneWeight3;
+
+		vertices[ vertIndex ].m_position = skinnedPosition;
+	}
+
+	return vertices;
 }
 
 //-----------------------------------------------------------------------------------------------

@@ -887,6 +887,10 @@ Model* Renderer::CreateOrGetModel( const char* fbxModelFilePath )
 	Animations animations = GetAnimations( scene, skeleton );
 
 	Model* model = new Model( mesh, skeleton, animations );
+
+	MeshList meshes = GetMeshesFromAScene( scene );
+	CalculateInverseBindPoses( model, meshes[ 0 ] );
+
 	return model;
 }
 
