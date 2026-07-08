@@ -988,6 +988,22 @@ BoneIndexWeightMap GetBoneIndexAndWeights( FbxSkin* skin )
 }
 
 //-----------------------------------------------------------------------------------------------
+std::vector<Mat44> GetSkinningMatrices( Skeleton const* skeleton )
+{
+	std::vector<Mat44> skinningMatrices;
+
+	int numBones = static_cast<int>( skeleton->m_boneList.size() );
+	for( int boneIndex = 0; boneIndex < numBones; boneIndex++ )
+	{
+		Bone bone = *skeleton->m_boneList[ boneIndex ];
+		Mat44 newSkinMatrix = bone.m_globalTransform * bone.m_inverseBindPose;
+		skinningMatrices.push_back( newSkinMatrix );
+	}
+
+	return skinningMatrices;
+}
+
+//-----------------------------------------------------------------------------------------------
 Vec2 ConvertFbxVector2ToVec2( FbxVector2 fbxVector2 )
 {
 	float x = static_cast<float>( fbxVector2.mData[ 0 ] );
