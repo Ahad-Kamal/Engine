@@ -328,23 +328,6 @@ Bone::Bone( FbxSkeleton* skeleton, std::string name, FbxScene* scene )
 	m_isRoot = skeleton->IsSkeletonRoot();
 	m_name = name;
 	m_node = skeleton->GetNode();
-
-	//int poseCount = scene->GetPoseCount();
-	//for( int poseIndex = 0; poseIndex < poseCount; poseIndex++ )
-	//{
-	//	FbxPose* pose = scene->GetPose( poseIndex );
-	//	int nodeIndex = pose->Find( m_node );
-	//	if( pose->IsBindPose() )
-	//	{
-	//		m_bindPose = ConvertFbxMatrixToMat44( pose->GetMatrix( nodeIndex ) );
-	//		m_inverseBindPose = ConvertFbxMatrixToMat44( pose->GetMatrix( nodeIndex ).Inverse() );
-
-	//		//Mat44 identityMat = m_bindPose * m_inverseBindPose;
-
-	//		break;
-	//	}
-	//}
-	//m_globalTransform = m_bindPose;
 }
 
 //-----------------------------------------------------------------------------------------------
