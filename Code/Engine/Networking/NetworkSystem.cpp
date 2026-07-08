@@ -100,7 +100,14 @@ void NetworkSystem::BeginFrame()
 				}
 
 				int recvBufferSize = 1200; // default buffer length
+				m_recvBuffer.resize( 1200 );
 				result = recv( m_clientSocket, m_recvBuffer.data(), recvBufferSize, 0 );
+
+				if( result > 0 )
+				{
+					m_recvBuffer.resize( result );
+					m_recvBuffer.append( "remote=true" );
+				}
 			}
 			break;
 
@@ -175,7 +182,14 @@ void NetworkSystem::BeginFrame()
 			}
 
 			int recvBufferSize = 1200; // default buffer length
+			m_recvBuffer.resize( 1200 );
 			result = recv( m_connectionToServer, m_recvBuffer.data(), recvBufferSize, 0 );
+
+			if( result > 0 )
+			{
+				m_recvBuffer.resize( result );
+				m_recvBuffer.append( "remote=true" );
+			}
 			break;
 	}
 }
