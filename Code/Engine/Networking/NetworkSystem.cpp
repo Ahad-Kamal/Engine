@@ -87,26 +87,41 @@ void NetworkSystem::BeginFrame()
 			// Do do, make this a vector of listening clients, not just one
 			if( m_clientSocket != INVALID_SOCKET )
 			{
-				if( !m_sendBuffer.empty() )
+				constexpr int SEND_BUFFER_SIZE = 1200;
+				if( !m_sendQueue.empty() )
 				{
-					//constexpr int SEND_BUFFER_SIZE = 1200;
-					//char sendBuffer[ SENF_BUFFER_SIZE ] = {};
-					//int writeSlot = 0;
+					char sendBuffer[ SEND_BUFFER_SIZE ] = {};
+					int writeSlot = 0;
+					while( !m_sendQueue.empty() && writeSlot < SEND_BUFFER_SIZE )
+					{
+						sendBuffer[ writeSlot++ ] = m_sendQueue.back();
+						m_sendQueue.pop_back();
+					}
 					// Add While loop to add up to SEND_BUFFER_SIZE bytes of data from the queue to the buffer
-					//int numBytesToSend = writeSlot
+					int numBytesToSend = writeSlot;
 					// Note:result = bytes sent
-					result = send( m_clientSocket, m_sendBuffer.c_str(), static_cast<int>( m_sendBuffer.size() ) + 1, 0);
-					m_sendBuffer.clear();
+					result = send( m_clientSocket, sendBuffer, numBytesToSend, 0);
 				}
 
-				int recvBufferSize = 1200; // default buffer length
-				m_recvBuffer.resize( 1200 );
-				result = recv( m_clientSocket, m_recvBuffer.data(), recvBufferSize, 0 );
-
-				if( result > 0 )
+				int recvBufferSize = SEND_BUFFER_SIZE; // default buffer length
+				char recvBuffer[ SEND_BUFFER_SIZE ] = {};
+				result = recv( m_clientSocket, recvBuffer, recvBufferSize, 0 );
+				
+				for( int charNum = result - 1; charNum >= 0; charNum-- )
 				{
-					m_recvBuffer.resize( result );
-					m_recvBuffer.append( "remote=true" );
+					m_recvQueue.push_front( recvBuffer[ charNum ] );
+				}
+				if( result > 0 && result < SEND_BUFFER_SIZE - 12 )
+				{
+					std::string remoteString = " remote=true";
+					for( int charIndex = 0; charIndex < 12; charIndex++ )
+					{
+						m_recvQueue.push_back( remoteString[ charIndex ] );
+					}
+				}
+				else if( result < 0 )
+				{
+					DebuggerPrintf( "recv failed: %d\n", WSAGetLastError() );
 				}
 			}
 			break;
@@ -175,20 +190,41 @@ void NetworkSystem::BeginFrame()
 			break;
 
 		case NET_STATE_CLIENT_CONNECTED:
-			if( !m_sendBuffer.empty() )
+			constexpr int SEND_BUFFER_SIZE = 1200;
+			if( !m_sendQueue.empty() )
 			{
-				result = send( m_connectionToServer, m_sendBuffer.c_str(), static_cast<int>( m_sendBuffer.size() ) + 1, 0 );
-				m_sendBuffer.clear();
+				char sendBuffer[ SEND_BUFFER_SIZE ] = {};
+				int writeSlot = 0;
+				while( !m_sendQueue.empty() && writeSlot < SEND_BUFFER_SIZE )
+				{
+					sendBuffer[ writeSlot++ ] = m_sendQueue.back();
+					m_sendQueue.pop_back();
+				}
+				// Add While loop to add up to SEND_BUFFER_SIZE bytes of data from the queue to the buffer
+				int numBytesToSend = writeSlot;
+				// Note:result = bytes sent
+				result = send( m_connectionToServer, sendBuffer, numBytesToSend, 0 );
 			}
 
-			int recvBufferSize = 1200; // default buffer length
-			m_recvBuffer.resize( 1200 );
-			result = recv( m_connectionToServer, m_recvBuffer.data(), recvBufferSize, 0 );
+			int recvBufferSize = SEND_BUFFER_SIZE; // default buffer length
+			char recvBuffer[ SEND_BUFFER_SIZE ] = {};
+			result = recv( m_connectionToServer, recvBuffer, recvBufferSize, 0 );
 
-			if( result > 0 )
+			for( int charNum = result - 1; charNum >= 0; charNum-- )
 			{
-				m_recvBuffer.resize( result );
-				m_recvBuffer.append( "remote=true" );
+				m_recvQueue.push_front( recvBuffer[ charNum ] );
+			}
+			if( result > 0 && result < SEND_BUFFER_SIZE - 12 )
+			{
+				std::string remoteString = " remote=true";
+				for( int charIndex = 0; charIndex < 12; charIndex++ )
+				{
+					m_recvQueue.push_back( remoteString[ charIndex ] );
+				}
+			}
+			else if( result < 0 )
+			{
+				DebuggerPrintf( "recv failed: %d\n", WSAGetLastError() );
 			}
 			break;
 	}
@@ -299,7 +335,10 @@ bool NetworkSystem::Command_RemoteCmd( EventArgs& args )
 		}
 	}
 
-	g_engine->m_networkSys->m_sendBuffer.append( commandToSend );
+	for( unsigned int charIndex = 0; charIndex < commandToSend.size(); charIndex++ )
+	{
+		g_engine->m_networkSys->m_sendQueue.push_front( commandToSend[ charIndex ] );
+	}
 
 	return true;
 }

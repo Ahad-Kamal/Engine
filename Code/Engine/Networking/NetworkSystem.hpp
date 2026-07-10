@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <deque>
 
 
 //-----------------------------------------------------------------------------------------------
@@ -44,8 +45,11 @@ public:
 public:
 	NetworkConfig m_config;
 
-	std::string m_sendBuffer;
-	std::string m_recvBuffer;
+	//std::string m_sendBuffer;
+	//std::string m_recvBuffer;
+
+	std::deque<char> m_sendQueue;
+	std::deque<char> m_recvQueue;
 
 	uint64_t m_listenSocket;
 	uint64_t m_clientSocket;
