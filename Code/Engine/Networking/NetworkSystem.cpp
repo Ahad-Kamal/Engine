@@ -4,6 +4,7 @@
 #include "Engine/Core/StringUtils.hpp"
 #include "Engine/Core/NamedStrings.hpp"
 #include "Engine/Core/EventSystem.hpp"
+#include "Engine/Core/Timer.hpp"
 
 #define WIN32_LEAN_AND_MEAN
 #include <Windows.h>
@@ -51,6 +52,9 @@ void NetworkSystem::Shutdown()
 	{
 		return;
 	}
+
+	delete m_stopTimer;
+	m_stopTimer = nullptr;
 
 	int errorCode = WSACleanup();
 
@@ -236,7 +240,21 @@ void NetworkSystem::BeginFrame()
 //-----------------------------------------------------------------------------------------------
 void NetworkSystem::EndFrame()
 {
-
+	if( m_stopTimer && m_stopTimer->HasPeriodElapsed() )
+	{
+		if( m_netState == NET_STATE_SERVER_LISTENING )
+		{
+			StopServer();
+			delete m_stopTimer;
+			m_stopTimer = nullptr;
+		}
+		else if( m_netState == NET_STATE_CLIENT_CONNECTING || m_netState == NET_STATE_CLIENT_CONNECTED )
+		{
+			StopClient();
+			delete m_stopTimer;
+			m_stopTimer = nullptr;
+		}
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -307,6 +325,10 @@ void NetworkSystem::StopServer()
 	closesocket( m_clientSocket );
 	closesocket( m_listenSocket );
 	m_netState = NET_STATE_IDLE;
+	if( m_clientSocket != SOCKET_ERROR && m_clientSocket != INVALID_SOCKET )	
+	{
+		g_engine->m_devConsole->AddLine( Rgba8::YELLOW, "Disconnected from Client" );
+	}
 	m_numClients = 0;
 }
 
@@ -315,6 +337,10 @@ void NetworkSystem::StopClient()
 {
 	closesocket( m_connectionToServer );
 	m_netState = NET_STATE_IDLE;
+	if( m_connectionToServer != SOCKET_ERROR && m_connectionToServer != INVALID_SOCKET )
+	{
+		g_engine->m_devConsole->AddLine( Rgba8::YELLOW, "Disconnected from Server" );
+	}
 }
 
 //-----------------------------------------------------------------------------------------------

@@ -4,6 +4,7 @@
 
 
 //-----------------------------------------------------------------------------------------------
+class Timer;
 class NamedStrings;
 typedef NamedStrings EventArgs;
 
@@ -46,9 +47,7 @@ public:
 
 public:
 	NetworkConfig m_config;
-
-	//std::string m_sendBuffer;
-	//std::string m_recvBuffer;
+	Timer* m_stopTimer = nullptr;
 
 	std::deque<char> m_sendQueue;
 	std::deque<char> m_recvQueue;
