@@ -82,6 +82,7 @@ void NetworkSystem::BeginFrame()
 				unsigned long blockingMode = 1;
 				ioctlsocket( m_clientSocket, FIONBIO, &blockingMode );
 				m_numClients = 1;
+				g_engine->m_devConsole->AddLine( Rgba8::GREEN, "Client Connected!" );
 			}
 
 			// While connected
@@ -186,6 +187,7 @@ void NetworkSystem::BeginFrame()
 				if( result != 0 ) // If true (nonzero), this socket is in the list of writeable sockets; the connection succeeded!  You can now send() & recv().
 				{
 					m_netState = NET_STATE_CLIENT_CONNECTED;
+					g_engine->m_devConsole->AddLine( Rgba8::GREEN, "Connected to Server!" );
 				}
 			}
 			break;
