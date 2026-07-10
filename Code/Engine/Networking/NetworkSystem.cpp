@@ -78,15 +78,18 @@ void NetworkSystem::BeginFrame()
 	{
 		case NET_STATE_SERVER_LISTENING:
 			// While waiting for a client to connect
-			newClientSocket = accept( m_listenSocket, NULL, NULL );
-			if( newClientSocket != INVALID_SOCKET )
+			if( !m_stopTimer ) // If we are disconnecting, stop listening for new clients
 			{
-				m_clientSocket = newClientSocket;
-				// if the above returned a valid client socket, set it to non-blocking
-				unsigned long blockingMode = 1;
-				ioctlsocket( m_clientSocket, FIONBIO, &blockingMode );
-				m_numClients = 1;
-				g_engine->m_devConsole->AddLine( Rgba8::GREEN, "Client Connected!" );
+				newClientSocket = accept( m_listenSocket, NULL, NULL );
+				if( newClientSocket != INVALID_SOCKET )
+				{
+					m_clientSocket = newClientSocket;
+					// if the above returned a valid client socket, set it to non-blocking
+					unsigned long blockingMode = 1;
+					ioctlsocket( m_clientSocket, FIONBIO, &blockingMode );
+					m_numClients = 1;
+					g_engine->m_devConsole->AddLine( Rgba8::GREEN, "Client Connected!" );
+				}
 			}
 
 			// While connected
