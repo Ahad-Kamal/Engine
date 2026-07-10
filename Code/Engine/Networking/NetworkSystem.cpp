@@ -267,6 +267,7 @@ void NetworkSystem::StartServer()
 	// Listen for new incoming connections on this socket
 	listen( m_listenSocket, SOMAXCONN );
 	m_netState = NET_STATE_SERVER_LISTENING;
+	g_engine->m_devConsole->AddLine( Rgba8::YELLOW, "Listening..." );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -297,6 +298,7 @@ void NetworkSystem::StartClient()
 	addr.sin_port = htons( serverPortU16 );
 	connect( m_connectionToServer, (sockaddr*) (&addr), static_cast<int>( sizeof( addr ) ) );
 	m_netState = NET_STATE_CLIENT_CONNECTING;
+	g_engine->m_devConsole->AddLine( Rgba8::YELLOW, "Connecting..." );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -305,6 +307,7 @@ void NetworkSystem::StopServer()
 	closesocket( m_clientSocket );
 	closesocket( m_listenSocket );
 	m_netState = NET_STATE_IDLE;
+	m_numClients = 0;
 }
 
 //-----------------------------------------------------------------------------------------------
