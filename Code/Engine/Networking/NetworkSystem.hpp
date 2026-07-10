@@ -41,6 +41,8 @@ public:
 	void StopClient();
 
 	static bool Command_RemoteCmd( EventArgs& args );
+	NetState GetNetState() const;
+	int GetNumClients() const;
 
 public:
 	NetworkConfig m_config;
@@ -51,14 +53,15 @@ public:
 	std::deque<char> m_sendQueue;
 	std::deque<char> m_recvQueue;
 
-	uint64_t m_listenSocket;
-	uint64_t m_clientSocket;
-	uint64_t m_connectionToServer;
-
 	std::string m_remoteAddress = "127.0.0.1";
 	std::string m_port = "3100";
 
 private:
+	uint64_t m_listenSocket;
+	uint64_t m_clientSocket;
+	uint64_t m_connectionToServer;
+
+	int m_numClients = 0;
 	NetState m_netState = NET_STATE_INACTIVE;
 };
 

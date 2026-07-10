@@ -81,6 +81,7 @@ void NetworkSystem::BeginFrame()
 				// if the above returned a valid client socket, set it to non-blocking
 				unsigned long blockingMode = 1;
 				ioctlsocket( m_clientSocket, FIONBIO, &blockingMode );
+				m_numClients = 1;
 			}
 
 			// While connected
@@ -341,4 +342,16 @@ bool NetworkSystem::Command_RemoteCmd( EventArgs& args )
 	}
 
 	return true;
+}
+
+//-----------------------------------------------------------------------------------------------
+NetState NetworkSystem::GetNetState() const
+{
+	return m_netState;
+}
+
+//-----------------------------------------------------------------------------------------------
+int NetworkSystem::GetNumClients() const
+{
+	return m_numClients;
 }
