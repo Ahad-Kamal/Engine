@@ -34,6 +34,7 @@ void NetworkSystem::Startup()
 	m_clientSocket = INVALID_SOCKET;
 	m_connectionToServer = INVALID_SOCKET;
 
+
 	WSADATA data;
 	int errorCode = WSAStartup( MAKEWORD( 2,2 ), &data );
 
