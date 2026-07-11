@@ -41,7 +41,7 @@ public:
 	void StopServer();
 	void StopClient();
 
-	static bool Command_RemoteCmd( EventArgs& args );
+	static bool Command_RemoteCmd( EventArgs& args ); // Note: have this function append remote=true instead?
 	NetState GetNetState() const;
 	int GetNumClients() const;
 
