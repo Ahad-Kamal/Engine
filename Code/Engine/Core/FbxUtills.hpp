@@ -175,12 +175,12 @@ public:
 	Model( Mesh* mesh, Skeleton* skeleton, Animations animations );
 	~Model();
 
-	void EvaluateAnimAtTime( double time );
+	std::string GetModelName() const;
 
+	void EvaluateAnimAtTime( double time );
 	void SetAnimationByName( std::string const& name );
 	AnimationClip* GetAnimationByName( std::string const& name );
-
-	double GetCurrentAnimPeriod();
+	double GetCurrentAnimPeriod() const;
 
 public:
 	Mesh* m_mesh = nullptr;

@@ -414,6 +414,14 @@ Model::~Model()
 }
 
 //-----------------------------------------------------------------------------------------------
+std::string Model::GetModelName() const
+{
+	Strings filePathNames = SplitStringOnDelimiter( m_mesh->m_name, '/' );
+	std::string fileName = filePathNames[ filePathNames.size() - 1 ];
+	return fileName;
+}
+
+//-----------------------------------------------------------------------------------------------
 void Model::EvaluateAnimAtTime( double time )
 {
 	if( !m_currentAnimation )
@@ -467,7 +475,7 @@ AnimationClip* Model::GetAnimationByName( std::string const& name )
 }
 
 //-----------------------------------------------------------------------------------------------
-double Model::GetCurrentAnimPeriod()
+double Model::GetCurrentAnimPeriod() const
 {
 	return static_cast<double>( m_currentAnimation->m_frameCount / m_currentAnimation->m_framesPerSecond );
 }
