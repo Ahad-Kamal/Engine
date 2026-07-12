@@ -1,6 +1,6 @@
 #pragma once
 #include "Engine/Core/Vertex.hpp"
-#include "Engine/Core/Vertex.hpp"
+#include "Engine/Core/SkinnedVertex.hpp"
 #include "Engine/Math/AABB2.hpp"
 #include <vector>
 #include <string>
@@ -13,7 +13,8 @@ struct OBB3;
 
 //-----------------------------------------------------------------------------------------------
 typedef std::vector<Vertex> VertexList;
-typedef	std::vector<unsigned int> IndexList; 
+typedef	std::vector<unsigned int> IndexList;
+typedef std::vector<SkinnedVertex> SkinVertexList;
 
 //-----------------------------------------------------------------------------------------------
 constexpr int DISC_VERTS = 3 * 32;
@@ -68,6 +69,12 @@ void AddVertsForArrow3D( VertexList& verts, Vec3 const& start, Vec3 const& midpo
 //-----------------------------------------------------------------------------------------------
 void AddVertsForDoubleQuad3D( VertexList& verts, IndexList& indexes, const Vec3& bottomLeft, const Vec3& bottomRight,
 	const Vec3& topRight, const Vec3& topLeft, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
+
+//-----------------------------------------------------------------------------------------------
+// Skinned Vertex Utils
+void AddVertsForSkinnedSphere( SkinVertexList& verts, IndexList& indexes, const Vec3& center, float radius, 
+	unsigned char jointIndices[ 4 ], float jointWeights[ 3 ], int numSlices = 32,	int numStacks = 16, 
+	const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
 
 //-----------------------------------------------------------------------------------------------
 void GenerateNormalsPerSurface( VertexList& verts );

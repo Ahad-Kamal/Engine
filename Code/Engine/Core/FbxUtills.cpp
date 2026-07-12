@@ -228,10 +228,11 @@ void Mesh::CreateWireframeVerts()
 {
 	for( unsigned int vertIndex = 0; vertIndex < m_vertices.size(); vertIndex++ )
 	{
-		AddVertsForSphere( m_wireframeVerts, m_wireframeIndices, m_vertices[ vertIndex ].m_position, 0.1f, 4, 4 );
+		AddVertsForSkinnedSphere( m_wireframeVerts, m_wireframeIndices, m_vertices[ vertIndex ].m_position, 0.05f,
+			m_vertices[ vertIndex ].m_jointIndices, m_vertices[ vertIndex ].m_jointWeights, 4, 4 );
 	}
 
-	m_wireframeVertBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( m_wireframeVerts.size() ), sizeof( Vertex ) );
+	m_wireframeVertBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( m_wireframeVerts.size() ), sizeof( SkinnedVertex ) );
 	m_wireframeIndexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( m_wireframeIndices.size() ) );
 }
 

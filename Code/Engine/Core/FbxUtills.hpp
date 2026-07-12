@@ -71,7 +71,7 @@ public:
 	SkinVertexList m_vertices;
 	IndexList m_indices;
 
-	VertexList m_wireframeVerts;
+	SkinVertexList m_wireframeVerts;
 	IndexList m_wireframeIndices;
 
 private:

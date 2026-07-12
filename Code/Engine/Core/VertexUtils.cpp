@@ -875,6 +875,75 @@ void AddVertsForArrow3D( VertexList& verts, Vec3 const& start, Vec3 const& midpo
 }
 
 //-----------------------------------------------------------------------------------------------
+void AddVertsForSkinnedSphere( SkinVertexList& verts, IndexList& indexes, const Vec3& center, float radius, unsigned char jointIndices[ 4 ], float jointWeights[ 3 ], int numSlices /*= 32*/, int numStacks /*= 16*/, const Rgba8& color /*= Rgba8::WHITE*/, [[maybe_unused]] const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
+{
+	float degreesPerStack = 180 / static_cast<float>( numStacks );
+	float degreesPerSlice = 360 / static_cast<float>( numSlices );
+	int stride = numSlices + 1;
+	int startingIndex = static_cast<int>( verts.size() );
+
+	// Add verts
+	for( int stack = 0; stack <= numStacks; stack++ )
+	{
+		for( int slice = 0; slice <= numSlices; slice++ )
+		{
+			float leftDegrees = slice * degreesPerSlice;
+			float rightDegrees = ( slice + 1 ) * degreesPerSlice;
+			float bottomDegrees = ( stack * degreesPerStack ) - 90.f;
+			float topDegrees = ( ( stack + 1 ) * degreesPerStack ) - 90.f;
+
+			Vec3 bottomLeft = center + Vec3::MakeFromPolarDegrees( bottomDegrees, leftDegrees, radius );
+			Vec3 bottomRight = center + Vec3::MakeFromPolarDegrees( bottomDegrees, rightDegrees, radius );
+			Vec3 topLeft = center + Vec3::MakeFromPolarDegrees( topDegrees, leftDegrees, radius );
+
+			float bottomV = 1.f - static_cast<float>( stack ) / static_cast<float>( numStacks );
+			float leftU = static_cast<float>( slice ) / static_cast<float>( numSlices );
+
+			Vec3 bottomLeftNormal = ( bottomLeft - center ).GetNormalized();
+			Vec3 tangent = ( bottomRight - bottomLeft ).GetNormalized();
+			Vec3 bitangent = ( bottomLeft - topLeft ).GetNormalized();
+			verts.push_back( SkinnedVertex( bottomLeft, color, Vec2( leftU, bottomV ), 
+				jointIndices[ 0 ], jointIndices[ 1 ], jointIndices[ 2 ], jointIndices[ 3 ],
+				jointWeights[ 0 ], jointWeights[ 1 ], jointWeights[ 2 ],
+				tangent, bitangent, bottomLeftNormal ) );
+		}
+	}
+	// Add indexes
+	for( int stack = 0; stack < numStacks; stack++ )
+	{
+		for( int slice = 0; slice < numSlices; slice++ )
+		{
+			int bLVertIndex = ( stack * stride ) + slice + startingIndex;
+			int bRVertIndex = bLVertIndex + 1;
+			int tRVertIndex = bLVertIndex + stride + 1;
+			int tLVertIndex = bLVertIndex + stride;
+
+			if( stack == numStacks - 1 )
+			{
+				indexes.push_back( bLVertIndex );
+				indexes.push_back( tRVertIndex );
+				indexes.push_back( bRVertIndex );
+			}
+			else if( stack == 0 )
+			{
+				indexes.push_back( bLVertIndex );
+				indexes.push_back( tLVertIndex );
+				indexes.push_back( tRVertIndex );
+			}
+			else
+			{
+				indexes.push_back( bLVertIndex );
+				indexes.push_back( tRVertIndex );
+				indexes.push_back( bRVertIndex );
+				indexes.push_back( bLVertIndex );
+				indexes.push_back( tLVertIndex );
+				indexes.push_back( tRVertIndex );
+			}
+		}
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
 void GenerateNormalsPerSurface( VertexList& verts )
 {
 	for( unsigned int triIndex = 0; triIndex < verts.size(); triIndex += 3 )
