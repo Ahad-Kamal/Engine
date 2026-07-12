@@ -189,7 +189,10 @@ public:
 
 	void EvaluateAnimAtTime( double time );
 	void SetAnimationByName( std::string const& name );
+	void SetAnimationByIndex( unsigned int index );
+	void SwitchAnimation( int animToSwitchTo );
 	AnimationClip* GetAnimationByName( std::string const& name );
+	std::string GetCurrentAnimationName();
 	double GetCurrentAnimPeriod() const;
 
 public:
@@ -197,6 +200,7 @@ public:
 	Skeleton* m_skeleton = nullptr;
 	Animations m_animations;
 	AnimationClip* m_currentAnimation;
+	unsigned int m_animationIndex = 0;
 };
 
 // Wrappers for the FbxAnimStack and FbxAnimLayer classes (Potentially delete later?)

@@ -503,7 +503,35 @@ void Model::SetAnimationByName( std::string const& name )
 		if( m_animations[ animIndex ]->m_name == name )
 		{
 			m_currentAnimation = m_animations[ animIndex ];
+			m_animationIndex = animIndex;
 		}
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void Model::SetAnimationByIndex( unsigned int index )
+{
+	m_currentAnimation = m_animations[ index ];
+	m_animationIndex = index;
+}
+
+//-----------------------------------------------------------------------------------------------
+void Model::SwitchAnimation( int animToSwitchTo )
+{
+	if( animToSwitchTo < 0 )
+	{
+		m_animationIndex = static_cast<unsigned int>( m_animations.size() - 1 );
+		m_currentAnimation = m_animations[ m_animationIndex ];
+	}
+	else if( animToSwitchTo >= m_animations.size() )
+	{
+		m_animationIndex = 0;
+		m_currentAnimation = m_animations[ 0 ];
+	}
+	else
+	{
+		m_animationIndex = static_cast<unsigned int>( animToSwitchTo );
+		m_currentAnimation = m_animations[ m_animationIndex ];
 	}
 }
 
@@ -519,6 +547,17 @@ AnimationClip* Model::GetAnimationByName( std::string const& name )
 	}
 
 	ERROR_AND_DIE( "Error: Animation does not exist" );
+}
+
+//-----------------------------------------------------------------------------------------------
+std::string Model::GetCurrentAnimationName()
+{
+	if( !m_currentAnimation )
+	{
+		return "";
+	}
+
+	return m_currentAnimation->m_name;
 }
 
 //-----------------------------------------------------------------------------------------------
