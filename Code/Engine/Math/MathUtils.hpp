@@ -140,6 +140,7 @@ Vec2  Interpolate( Vec2 startPoint, Vec2 endPoint, float fractionTowardsEnd );
 Vec3  Interpolate( Vec3 startPoint, Vec3 endPoint, float fractionTowardsEnd );
 float GetFractionWithinRange( float value, float rangeStart, float rangeEnd );
 float RangeMap( float inValue, float inStart, float inEnd, float outStart, float outEnd );
+float RangeMap( int inValue, int inStart, int inEnd, float outStart, float outEnd );
 float RangeMapClamped( float inValue, float inStart, float inEnd, float outStart, float outEnd );
 float GetClamped( float value, float minValue, float maxValue );
 int	GetClamped( int value, int minValue, int maxValue );

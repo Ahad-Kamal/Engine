@@ -1792,6 +1792,15 @@ float RangeMap( float inValue, float inStart, float inEnd, float outStart, float
 }
 
 //-----------------------------------------------------------------------------------------------
+float RangeMap( int inValue, int inStart, int inEnd, float outStart, float outEnd )
+{
+	float valueFromZeroToOne = GetFractionWithinRange( static_cast<float>( inValue ), static_cast<float>( inStart ), static_cast<float>( inEnd ) );
+	float outValue = Interpolate( outStart, outEnd, valueFromZeroToOne );
+
+	return outValue;
+}
+
+//-----------------------------------------------------------------------------------------------
 float RangeMapClamped( float inValue, float inStart, float inEnd, float outStart, float outEnd )
 {
 	float valueFromZeroToOne = GetFractionWithinRange( inValue, inStart, inEnd );
