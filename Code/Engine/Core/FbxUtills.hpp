@@ -57,19 +57,29 @@ public:
 	Mesh( SkinVertexList const& vertices, IndexList const& indices, std::string name );
 	~Mesh();
 
+	void CreateWireframeVerts();
+
 	void Render() const;
+	void RenderWireframe() const;
 
 	void SetTexture( std::string textureFilePath );
 
 public:
 	std::string m_name;
 	Mat44 m_modelToWorldTransform;
+
 	SkinVertexList m_vertices;
 	IndexList m_indices;
+
+	VertexList m_wireframeVerts;
+	IndexList m_wireframeIndices;
 
 private:
 	VertexBuffer* m_vertexBuffer = nullptr;
 	IndexBuffer* m_indexBuffer = nullptr;
+
+	VertexBuffer* m_wireframeVertBuffer = nullptr;
+	IndexBuffer* m_wireframeIndexBuffer = nullptr;
 
 	Texture* m_texture = nullptr;
 };

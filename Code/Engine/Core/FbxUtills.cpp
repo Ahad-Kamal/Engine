@@ -167,6 +167,8 @@ Mesh::Mesh( FbxMesh* mesh, std::string name )
 	// Create Buffers
 	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( m_vertices.size() ), sizeof( SkinnedVertex ) );
 	m_indexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( m_indices.size() ) );
+
+	CreateWireframeVerts();
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -182,6 +184,8 @@ Mesh::Mesh( VertexList const& vertices, IndexList const& indices, std::string na
 	// Create Buffers
 	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( vertices.size() ), sizeof( SkinnedVertex ) );
 	m_indexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( m_indices.size() ) );
+
+	CreateWireframeVerts();
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -193,6 +197,8 @@ Mesh::Mesh( SkinVertexList const& vertices, IndexList const& indices, std::strin
 	// Create Buffers
 	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( vertices.size() ), sizeof( SkinnedVertex ) );
 	m_indexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( m_indices.size() ) );
+
+	CreateWireframeVerts();
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -204,11 +210,29 @@ Mesh::Mesh( [[maybe_unused]] MeshList meshes, [[maybe_unused]] std::string name 
 //-----------------------------------------------------------------------------------------------
 Mesh::~Mesh()
 {
+	delete m_wireframeVertBuffer;
+	m_wireframeVertBuffer = nullptr;
+
+	delete m_wireframeIndexBuffer;
+	m_wireframeIndexBuffer = nullptr;
+
 	delete m_vertexBuffer;
 	m_vertexBuffer = nullptr;
 
 	delete m_indexBuffer;
 	m_indexBuffer = nullptr;
+}
+
+//-----------------------------------------------------------------------------------------------
+void Mesh::CreateWireframeVerts()
+{
+	for( unsigned int vertIndex = 0; vertIndex < m_vertices.size(); vertIndex++ )
+	{
+		AddVertsForSphere( m_wireframeVerts, m_wireframeIndices, m_vertices[ vertIndex ].m_position, 0.1f, 4, 4 );
+	}
+
+	m_wireframeVertBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( m_wireframeVerts.size() ), sizeof( Vertex ) );
+	m_wireframeIndexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( m_wireframeIndices.size() ) );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -220,6 +244,13 @@ void Mesh::Render() const
 	}
 	g_engine->m_render->RenderSetup( m_texture, BlendMode::ALPHA, m_modelToWorldTransform );
 	g_engine->m_render->DrawVertexArray( m_vertices, m_indices, m_vertexBuffer, m_indexBuffer );
+}
+
+//-----------------------------------------------------------------------------------------------
+void Mesh::RenderWireframe() const
+{
+	g_engine->m_render->RenderSetup( nullptr, BlendMode::OPAQUE, m_modelToWorldTransform );
+	g_engine->m_render->DrawVertexArray( m_wireframeVerts, m_wireframeIndices, m_wireframeVertBuffer, m_wireframeIndexBuffer );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -281,7 +312,7 @@ void Skeleton::CreateJointsAndBones( float jointRadius, float boneRadius )
 	for( unsigned int boneIndex = 0; boneIndex < m_boneList.size(); boneIndex++ )
 	{
 		Vec3 jointPos = m_boneList[ boneIndex ]->m_globalTransform.GetTranslation3D();
-		AddVertsForSphere( m_vertices, m_indices, jointPos, jointRadius, 16, 8 );
+		AddVertsForSphere( m_vertices, m_indices, jointPos, jointRadius, 8, 8 );
 
 		if( m_boneList[ boneIndex ]->m_parentBone )
 		{
