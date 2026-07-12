@@ -73,8 +73,12 @@ void AddVertsForDoubleQuad3D( VertexList& verts, IndexList& indexes, const Vec3&
 //-----------------------------------------------------------------------------------------------
 // Skinned Vertex Utils
 void AddVertsForSkinnedSphere( SkinVertexList& verts, IndexList& indexes, const Vec3& center, float radius, 
-	unsigned char jointIndices[ 4 ], float jointWeights[ 3 ], int numSlices = 32,	int numStacks = 16, 
+	unsigned char jointIndices[ 4 ], float jointWeights[ 3 ], int numSlices = 32, int numStacks = 16, 
 	const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
+void AddVertsForSkinnedCylinder3D( SkinVertexList& verts, IndexList& indexes, const Vec3& start, const Vec3& end, float radius,
+	unsigned char startJointIndices[ 4 ], float startJointWeights[ 3 ], unsigned char endJointIndices[ 4 ], float endJointWeights[ 3 ],
+	int numSlices = 32, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
+
 
 //-----------------------------------------------------------------------------------------------
 void GenerateNormalsPerSurface( VertexList& verts );
@@ -82,3 +86,4 @@ void GenerateNormalsPerVertex( VertexList& verts, IndexList const& indices );
 void GenerateTangentsFromUVs( VertexList& verts, IndexList const& indices );
 void GenerateTangentsArbitrary( VertexList& verts );
 void Indexify( VertexList& vertsInOut, IndexList& indicesOut ); // indicesOut should be an empty IndexList
+// Note: Write of version of ^this that takes in a full list of indices

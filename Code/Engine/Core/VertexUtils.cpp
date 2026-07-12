@@ -944,6 +944,137 @@ void AddVertsForSkinnedSphere( SkinVertexList& verts, IndexList& indexes, const 
 }
 
 //-----------------------------------------------------------------------------------------------
+void AddVertsForSkinnedCylinder3D( SkinVertexList& verts, IndexList& indexes, const Vec3& start, const Vec3& end, float radius, unsigned char startJointIndices[ 4 ], float startJointWeights[ 3 ], unsigned char endJointIndices[ 4 ], float endJointWeights[ 3 ], int numSlices /*= 32*/, const Rgba8& color /*= Rgba8::WHITE*/, const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
+{
+	Mat44 lookAtMatrix = Mat44::MakeLookAtTransform( start, end );
+	Vec3 lookAtIBasis = lookAtMatrix.GetIBasis3D();
+	float degreesPerSlice = 360.f / static_cast<float>( numSlices );
+
+	SkinnedVertex startCenter = SkinnedVertex( start, color, Vec2(), 
+		startJointIndices[ 0 ], startJointIndices[ 1 ], startJointIndices[ 2 ], startJointIndices[ 3 ],
+		startJointWeights[ 0 ], startJointWeights[ 1 ], startJointWeights[ 2 ] );
+	SkinnedVertex endCenter = SkinnedVertex( end, color, Vec2(),
+		endJointIndices[ 0 ], endJointIndices[ 1 ], endJointIndices[ 2 ], endJointIndices[ 3 ],
+		endJointWeights[ 0 ], endJointWeights[ 1 ], endJointWeights[ 2 ] );
+
+	startCenter.m_uvTexCoords = UVs.GetCenter();
+	startCenter.m_normal = Vec3( 0.f, 0.f, -1.f );
+	startCenter.m_tangent = Vec3( -1.f, 0.f, 0.f );
+	startCenter.m_bitangent = Vec3( 0.f, -1.f, 0.f );
+
+	endCenter.m_uvTexCoords = UVs.GetCenter();
+	endCenter.m_normal = Vec3( 0.f, 0.f, 1.f );
+	endCenter.m_tangent = Vec3( 1.f, 0.f, 0.f );
+	endCenter.m_bitangent = Vec3( 0.f, 1.f, 0.f );
+
+	int stride = 4;
+	int startingIndex = static_cast<int>( verts.size() );
+
+	verts.push_back( startCenter );
+	verts.push_back( endCenter );
+
+	int bCVertIndex = startingIndex;
+	int tCVertIndex = startingIndex + 1;
+
+	// Add verts
+	for( int slice = 0; slice <= numSlices; slice++ )
+	{
+		float leftDegrees = degreesPerSlice * static_cast<float>( slice );
+		float leftDegCos = CosDegrees( leftDegrees );
+		float leftDegSin = SinDegrees( leftDegrees );
+
+		float rightDegrees = degreesPerSlice * static_cast<float>( slice + 1 );
+		float rightDegCos = CosDegrees( rightDegrees );
+		float rightDegSin = SinDegrees( rightDegrees );
+
+		Vec3 left = ( radius * leftDegCos * lookAtMatrix.GetJBasis3D() ) + ( radius * leftDegSin * lookAtMatrix.GetKBasis3D() );
+		Vec3 right = ( radius * rightDegCos * lookAtMatrix.GetJBasis3D() ) + ( radius * rightDegSin * lookAtMatrix.GetKBasis3D() );
+
+		SkinnedVertex startLeft = SkinnedVertex( Vec3( start + left ), color, Vec2(),
+			startJointIndices[ 0 ], startJointIndices[ 1 ], startJointIndices[ 2 ], startJointIndices[ 3 ],
+			startJointWeights[ 0 ], startJointWeights[ 1 ], startJointWeights[ 2 ] );
+		SkinnedVertex endLeft = SkinnedVertex( Vec3( end + left ), color, Vec2(),
+			endJointIndices[ 0 ], endJointIndices[ 1 ], endJointIndices[ 2 ], endJointIndices[ 3 ],
+			endJointWeights[ 0 ], endJointWeights[ 1 ], endJointWeights[ 2 ] );
+
+		// Cap UVs
+		float leftU = leftDegCos;
+		leftU = RangeMapClamped( leftU, -1.f, 1.f, UVs.m_mins.x, UVs.m_maxs.x );
+		float leftV = leftDegSin;
+		leftV = RangeMapClamped( leftV, -1.f, 1.f, UVs.m_mins.y, UVs.m_maxs.y );
+
+		endLeft.m_uvTexCoords = Vec2( leftU, leftV );
+		startLeft.m_uvTexCoords = Vec2( leftU, 1.f - leftV );
+
+		// TO-DO: Add tangent and biTangent
+		// Bottom
+		startLeft.m_normal = Vec3( 0.f, 0.f, -1.f ) * -lookAtIBasis;
+		startLeft.m_tangent = Vec3( -1.f, 0.f, 0.f );
+		startLeft.m_bitangent = Vec3( 0.f, -1.f, 0.f );
+		verts.push_back( startLeft );
+
+		// Top
+		endLeft.m_normal = Vec3( 0.f, 0.f, 1.f ) * lookAtIBasis;
+		endLeft.m_tangent = Vec3( 1.f, 0.f, 0.f );
+		endLeft.m_bitangent = Vec3( 0.f, 1.f, 0.f );
+		verts.push_back( endLeft );
+
+		// Side UVs
+		leftU = static_cast<float>( slice ) / static_cast<float>( numSlices );
+
+		startLeft.m_uvTexCoords = Vec2( leftU, 0.f );
+		endLeft.m_uvTexCoords = Vec2( leftU, 1.f );
+
+		// Side
+		Vec3 sideNormal = left.GetNormalized();
+		Vec3 sideTangent = ( ( start + right ) - ( start + left ) ).GetNormalized();
+		Vec3 sideBitangent = lookAtIBasis;
+
+		startLeft.m_normal = sideNormal;
+		startLeft.m_tangent = sideTangent;
+		startLeft.m_bitangent = sideBitangent;
+		endLeft.m_normal = sideNormal;
+		endLeft.m_tangent = sideTangent;
+		endLeft.m_bitangent = sideBitangent;
+
+		verts.push_back( startLeft );
+		verts.push_back( endLeft );
+	}
+	// Add indexes
+	for( int slice = 0; slice < numSlices; slice++ )
+	{
+		// Bottom Cap
+		int capBLIndex = ( slice * stride ) + 2 + bCVertIndex;
+		int	capBRIndex = capBLIndex + stride;
+
+		indexes.push_back( bCVertIndex );
+		indexes.push_back( capBRIndex );
+		indexes.push_back( capBLIndex );
+
+		// Top Cap
+		int capTLIndex = capBLIndex + 1;
+		int capTRIndex = capTLIndex + stride;
+
+		indexes.push_back( tCVertIndex );
+		indexes.push_back( capTLIndex );
+		indexes.push_back( capTRIndex );
+
+		// Side
+		int sideBLIndex = ( slice * stride ) + stride + bCVertIndex;
+		int sideTLIndex = sideBLIndex + 1;
+		int sideBRIndex = sideBLIndex + stride;
+		int sideTRIndex = sideBRIndex + 1;
+
+		indexes.push_back( sideBLIndex );
+		indexes.push_back( sideBRIndex );
+		indexes.push_back( sideTRIndex );
+		indexes.push_back( sideBLIndex );
+		indexes.push_back( sideTRIndex );
+		indexes.push_back( sideTLIndex );
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
 void GenerateNormalsPerSurface( VertexList& verts )
 {
 	for( unsigned int triIndex = 0; triIndex < verts.size(); triIndex += 3 )
