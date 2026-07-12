@@ -8,6 +8,7 @@
 //-----------------------------------------------------------------------------------------------
 extern unsigned char const KEYCODE_LEFT_MOUSE;
 extern unsigned char const KEYCODE_RIGHT_MOUSE;
+extern unsigned char const KEYCODE_MIDDLE_MOUSE;
 extern unsigned char const KEYCODE_UP_ARROW;
 extern unsigned char const KEYCODE_LEFT_ARROW;
 extern unsigned char const KEYCODE_DOWN_ARROW;

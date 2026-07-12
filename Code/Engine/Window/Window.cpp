@@ -149,6 +149,25 @@ LRESULT CALLBACK WindowsMessageHandlingProcedure( HWND windowHandle, UINT wmMess
 			return 0;
 		}
 
+		// Check if middle mouse button is down
+		case WM_MBUTTONDOWN:
+		{
+			if( g_engine->m_input )
+			{
+				g_engine->m_input->HandleKeyPressed( KEYCODE_MIDDLE_MOUSE );
+			}
+			return 0;
+		}
+
+		// Check if middle mouse button is up
+		case WM_MBUTTONUP:
+		{
+			if( g_engine->m_input )
+			{
+				g_engine->m_input->HandleKeyReleased( KEYCODE_MIDDLE_MOUSE );
+			}
+		}
+		
 		// Mouse wheel scroll
 		case WM_MOUSEWHEEL:
 		{

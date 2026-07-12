@@ -320,7 +320,7 @@ void Skeleton::Render() const
 //-----------------------------------------------------------------------------------------------
 //--------------------------------------------Bone-----------------------------------------------
 //-----------------------------------------------------------------------------------------------
-Bone::Bone( FbxSkeleton* skeleton, std::string name, FbxScene* scene )
+Bone::Bone( FbxSkeleton* skeleton, std::string name, [[maybe_unused]] FbxScene* scene )
 {
 	m_globalTransform = ConvertFbxAMatrixToMat44( skeleton->GetNode()->EvaluateGlobalTransform() );
 	m_localTransform = ConvertFbxAMatrixToMat44( skeleton->GetNode()->EvaluateLocalTransform() );
