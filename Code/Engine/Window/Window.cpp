@@ -149,6 +149,18 @@ LRESULT CALLBACK WindowsMessageHandlingProcedure( HWND windowHandle, UINT wmMess
 			return 0;
 		}
 
+		// Mouse wheel scroll
+		case WM_MOUSEWHEEL:
+		{
+			EventArgs args;
+			int scrollDelta = GET_WHEEL_DELTA_WPARAM( wParam );
+			int scrollValue = scrollDelta / WHEEL_DELTA;
+			args.SetValue( "ScrollValue", Stringf( "%d", scrollValue ) );
+			FireEvent( "MouseScrolled", args );
+
+			return 0;
+		}
+
 		// Raw physical keyboard "key-was-just-depressed" event (case-insensitive, not translated)
 		case WM_KEYDOWN:
 		{
