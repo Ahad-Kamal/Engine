@@ -81,13 +81,13 @@ void NetworkSystem::BeginFrame()
 			// While waiting for a client to connect
 			if( !m_stopTimer ) // If we are disconnecting, stop listening for new clients
 			{
-				newClientSocket = accept( m_listenSocket, NULL, NULL );
+				newClientSocket = accept( (SOCKET)m_listenSocket, NULL, NULL );
 				if( newClientSocket != INVALID_SOCKET )
 				{
 					m_clientSocket = newClientSocket;
 					// if the above returned a valid client socket, set it to non-blocking
 					unsigned long blockingMode = 1;
-					ioctlsocket( m_clientSocket, FIONBIO, &blockingMode );
+					ioctlsocket( (SOCKET)m_clientSocket, FIONBIO, &blockingMode );
 					m_numClients = 1;
 					g_engine->m_devConsole->AddLine( Rgba8::GREEN, "Client Connected!" );
 				}
@@ -110,12 +110,12 @@ void NetworkSystem::BeginFrame()
 					// Add While loop to add up to SEND_BUFFER_SIZE bytes of data from the queue to the buffer
 					int numBytesToSend = writeSlot;
 					// Note:result = bytes sent
-					result = send( m_clientSocket, sendBuffer, numBytesToSend, 0);
+					result = send( (SOCKET)m_clientSocket, sendBuffer, numBytesToSend, 0);
 				}
 
 				int recvBufferSize = SEND_BUFFER_SIZE; // default buffer length
 				char recvBuffer[ SEND_BUFFER_SIZE ] = {};
-				result = recv( m_clientSocket, recvBuffer, recvBufferSize, 0 );
+				result = recv( (SOCKET)m_clientSocket, recvBuffer, recvBufferSize, 0 );
 				
 				for( int charNum = result - 1; charNum >= 0; charNum-- )
 				{
@@ -143,8 +143,8 @@ void NetworkSystem::BeginFrame()
 			FD_ZERO( &writeSockets ); // clear
 			FD_ZERO( &exceptSockets ); // clear
 
-			FD_SET( m_connectionToServer, &writeSockets ); // push back
-			FD_SET( m_connectionToServer, &exceptSockets ); // push back
+			FD_SET( (SOCKET)m_connectionToServer, &writeSockets ); // push back
+			FD_SET( (SOCKET)m_connectionToServer, &exceptSockets ); // push back
 			result = select( 0, NULL, &writeSockets, &exceptSockets, &waitTime ); // gathers connection status information about each socket in both sets 
 			if( result == SOCKET_ERROR ) // If the return code is SOCKET_ERROR the connection attempt failed and you should call connect again.
 			{
@@ -164,7 +164,7 @@ void NetworkSystem::BeginFrame()
 				addr.sin_family = AF_INET;
 				addr.sin_addr.S_un.S_addr = htonl( serverIPAddressU32 );
 				addr.sin_port = htons( serverPortU16 );
-				connect( m_connectionToServer, (sockaddr*)( &addr ), static_cast<int>( sizeof( addr ) ) );
+				connect( (SOCKET)m_connectionToServer, (sockaddr*)( &addr ), static_cast<int>( sizeof( addr ) ) );
 				m_netState = NET_STATE_CLIENT_CONNECTING;
 			}
 			else // If the return code is 0 do nothing and keep checking the socket status each frame.
@@ -188,7 +188,7 @@ void NetworkSystem::BeginFrame()
 					addr.sin_family = AF_INET;
 					addr.sin_addr.S_un.S_addr = htonl( serverIPAddressU32 );
 					addr.sin_port = htons( serverPortU16 );
-					connect( m_connectionToServer, (sockaddr*)( &addr ), static_cast<int>( sizeof( addr ) ) );
+					connect( (SOCKET)m_connectionToServer, (sockaddr*)( &addr ), static_cast<int>( sizeof( addr ) ) );
 					m_netState = NET_STATE_CLIENT_CONNECTING;
 				}
 				result = FD_ISSET( m_connectionToServer, &writeSockets );
@@ -214,12 +214,12 @@ void NetworkSystem::BeginFrame()
 				// Add While loop to add up to SEND_BUFFER_SIZE bytes of data from the queue to the buffer
 				int numBytesToSend = writeSlot;
 				// Note:result = bytes sent
-				result = send( m_connectionToServer, sendBuffer, numBytesToSend, 0 );
+				result = send( (SOCKET)m_connectionToServer, sendBuffer, numBytesToSend, 0 );
 			}
 
 			int recvBufferSize = SEND_BUFFER_SIZE; // default buffer length
 			char recvBuffer[ SEND_BUFFER_SIZE ] = {};
-			result = recv( m_connectionToServer, recvBuffer, recvBufferSize, 0 );
+			result = recv( (SOCKET)m_connectionToServer, recvBuffer, recvBufferSize, 0 );
 
 			for( int charNum = result - 1; charNum >= 0; charNum-- )
 			{
@@ -269,7 +269,7 @@ void NetworkSystem::StartServer()
 
 	// Set listen socket to non-blocking
 	unsigned long blockingMode = 1;
-	ioctlsocket( m_listenSocket, FIONBIO, &blockingMode );
+	ioctlsocket( (SOCKET)m_listenSocket, FIONBIO, &blockingMode );
 
 	// Bind the server listen socket to an incoming port
 	uint32_t myIPAddressU32 = INADDR_ANY;
@@ -278,7 +278,7 @@ void NetworkSystem::StartServer()
 	addr.sin_family = AF_INET;
 	addr.sin_addr.S_un.S_addr = htonl( myIPAddressU32 );
 	addr.sin_port = htons( myListenPortU16 );
-	int result = bind( m_listenSocket, (sockaddr*) &addr, static_cast<int>( sizeof( addr ) ) );
+	int result = bind( (SOCKET)m_listenSocket, (sockaddr*) &addr, static_cast<int>( sizeof( addr ) ) );
 	if( result == SOCKET_ERROR )
 	{
 		result = WSAGetLastError();
@@ -287,7 +287,7 @@ void NetworkSystem::StartServer()
 	}
 
 	// Listen for new incoming connections on this socket
-	listen( m_listenSocket, SOMAXCONN );
+	listen( (SOCKET)m_listenSocket, SOMAXCONN );
 	m_netState = NET_STATE_SERVER_LISTENING;
 	g_engine->m_devConsole->AddLine( Rgba8::YELLOW, "Listening..." );
 }
@@ -300,7 +300,7 @@ void NetworkSystem::StartClient()
 
 	// Set client connect socket to non-blocking
 	unsigned long blockingMode = 1;
-	ioctlsocket( m_connectionToServer, FIONBIO, &blockingMode );
+	ioctlsocket( (SOCKET)m_connectionToServer, FIONBIO, &blockingMode );
 	
 	// Begin connecting to a server
 	IN_ADDR inAddr;
@@ -318,7 +318,7 @@ void NetworkSystem::StartClient()
 	addr.sin_family = AF_INET;
 	addr.sin_addr.S_un.S_addr = htonl( serverIPAddressU32 );
 	addr.sin_port = htons( serverPortU16 );
-	connect( m_connectionToServer, (sockaddr*) (&addr), static_cast<int>( sizeof( addr ) ) );
+	connect( (SOCKET)m_connectionToServer, (sockaddr*) (&addr), static_cast<int>( sizeof( addr ) ) );
 	m_netState = NET_STATE_CLIENT_CONNECTING;
 	g_engine->m_devConsole->AddLine( Rgba8::YELLOW, "Connecting..." );
 }
@@ -326,8 +326,8 @@ void NetworkSystem::StartClient()
 //-----------------------------------------------------------------------------------------------
 void NetworkSystem::StopServer()
 {
-	closesocket( m_clientSocket );
-	closesocket( m_listenSocket );
+	closesocket( (SOCKET)m_clientSocket );
+	closesocket( (SOCKET)m_listenSocket );
 	m_netState = NET_STATE_IDLE;
 	if( m_clientSocket != SOCKET_ERROR && m_clientSocket != INVALID_SOCKET )	
 	{
@@ -339,7 +339,7 @@ void NetworkSystem::StopServer()
 //-----------------------------------------------------------------------------------------------
 void NetworkSystem::StopClient()
 {
-	closesocket( m_connectionToServer );
+	closesocket( (SOCKET)m_connectionToServer );
 	m_netState = NET_STATE_IDLE;
 	if( m_connectionToServer != SOCKET_ERROR && m_connectionToServer != INVALID_SOCKET )
 	{
