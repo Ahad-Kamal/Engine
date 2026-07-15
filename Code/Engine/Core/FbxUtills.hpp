@@ -62,6 +62,7 @@ public:
 	void Render() const;
 	void RenderWireframe() const;
 
+	Texture* GetTexture();
 	void SetTexture( std::string textureFilePath );
 
 public:
@@ -100,6 +101,7 @@ public:
 	std::string m_name;
 	BoneList m_boneList;
 	Mat44 m_modelToWorldTransform;
+	// Note: make this skinned?
 	VertexList m_vertices;
 	IndexList m_indices;
 
@@ -118,7 +120,6 @@ public:
 	std::string m_name;
 	Mat44 m_localTransform;
 	Mat44 m_globalTransform;
-	Mat44 m_bindPose;
 	Mat44 m_inverseBindPose;
 	
 	Bone* m_parentBone = nullptr;
@@ -142,10 +143,10 @@ public:
 	std::string m_name;
 	Vec3 m_position;
 	EulerAngles m_orientation; // Note: replace with Quaternions later
-	Vec3 m_scale;
+	float m_scale;
 
 public:
-	explicit JointPose( std::string const& name, Vec3 const& position, EulerAngles const& orientation, Vec3 scale = Vec3( 1.f, 1.f, 1.f ) );
+	explicit JointPose( std::string const& name, Vec3 const& position, EulerAngles const& orientation, float scale = 1.f );
 
 	Mat44 GetAsMatrix();
 };
@@ -237,7 +238,7 @@ void ConvertBinaryFileToASCII( const char* binaryFilePath );
 Mesh* ImportModelDataFromFile( std::string const& inputFilePath );
 
 // Output Utils
-void ExportModelDataToFile( Mesh* model, std::string outputFile );
+void ExportModelDataToFile( Model* model, std::string outputFile );
 
 // Mesh Utils
 MeshList GetMeshesFromAScene( FbxScene* scene );

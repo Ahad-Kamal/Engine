@@ -270,6 +270,12 @@ void Mesh::RenderWireframe() const
 }
 
 //-----------------------------------------------------------------------------------------------
+Texture* Mesh::GetTexture()
+{
+	return m_texture;
+}
+
+//-----------------------------------------------------------------------------------------------
 void Mesh::SetTexture( std::string textureFilePath )
 {
 	Texture* texture = g_engine->m_render->CreateOrGetTextureFromFile( textureFilePath.c_str() );
@@ -369,8 +375,8 @@ void Skeleton::Render() const
 //-----------------------------------------------------------------------------------------------
 Bone::Bone( FbxSkeleton* skeleton, std::string name, [[maybe_unused]] FbxScene* scene )
 {
-	m_globalTransform = ConvertFbxAMatrixToMat44( skeleton->GetNode()->EvaluateGlobalTransform() );
-	m_localTransform = ConvertFbxAMatrixToMat44( skeleton->GetNode()->EvaluateLocalTransform() );
+	//m_globalTransform = ConvertFbxAMatrixToMat44( skeleton->GetNode()->EvaluateGlobalTransform() );
+	//m_localTransform = ConvertFbxAMatrixToMat44( skeleton->GetNode()->EvaluateLocalTransform() );
 
 	m_isRoot = skeleton->IsSkeletonRoot();
 	m_name = name;
@@ -380,7 +386,7 @@ Bone::Bone( FbxSkeleton* skeleton, std::string name, [[maybe_unused]] FbxScene* 
 //-----------------------------------------------------------------------------------------------
 //------------------------------------------JointPose--------------------------------------------
 //-----------------------------------------------------------------------------------------------
-JointPose::JointPose( std::string const& name, Vec3 const& position, EulerAngles const& orientation, Vec3 scale /*= Vec3( 1.f, 1.f, 1.f )*/ )
+JointPose::JointPose( std::string const& name, Vec3 const& position, EulerAngles const& orientation, float scale /*= 1.f*/ )
 	: m_name( name )
 	, m_position( position )
 	, m_orientation( orientation )
@@ -393,7 +399,7 @@ Mat44 JointPose::GetAsMatrix()
 {
 	Mat44 translationMatrix = Mat44::MakeTranslation3D( m_position );
 	Mat44 rotationMatrix = Mat44::MakeZRotationDegrees( m_orientation.m_yawDegrees ) * Mat44::MakeYRotationDegrees( m_orientation.m_pitchDegrees ) * Mat44::MakeXRotationDegrees( m_orientation.m_rollDegrees );
-	Mat44 scalingMatrix = Mat44::MakeNonUniformScale3D( m_scale );
+	Mat44 scalingMatrix = Mat44::MakeUniformScale3D( m_scale );
 
 	Mat44 matrix = translationMatrix * rotationMatrix * scalingMatrix;
 
@@ -827,25 +833,143 @@ Mesh* ImportModelDataFromFile( std::string const& inputFilePath )
 }
 
 //-----------------------------------------------------------------------------------------------
-void ExportModelDataToFile( Mesh* model, std::string outputFile )
+void ExportModelDataToFile( Model* model, std::string outputFile )
 {
 	g_textFile.open( outputFile, std::ios::out | std::ios::trunc );
 
-	g_textFile << "VERTICES" << std::endl;
-	for( unsigned int i = 0; i < model->m_vertices.size(); i++ )
+	// Output Mesh Data
+	Mesh* mesh = model->m_mesh;
+	if( mesh ) // Idk why a model wouldn't have a mesh, but I'm adding this check here just in case
 	{
-		Vec3 vertPos = model->m_vertices[ i ].m_position;
-		std::string vertString = Stringf( "POSITION: %f,%f,%f", vertPos.x, vertPos.y, vertPos.z );
-		g_textFile << vertString << std::endl;
+		g_textFile << "-MESH-" << std::endl;
+		g_textFile << "NAME " + mesh->m_name << std::endl;
+
+		if( mesh->GetTexture() )
+		{
+			g_textFile << "TEXTURE " + mesh->GetTexture()->GetImageFilePath() << std::endl;
+		}
+
+		g_textFile << "MODELTOWORLD ";
+		float* matrixValues = mesh->m_modelToWorldTransform.GetAsFloatArray();
+		for( int i = 0; i < 16; i++ )
+		{
+			g_textFile << std::to_string( matrixValues[ i ] ) + ' ';
+		}
+		g_textFile << std::endl;
+
+		g_textFile << "VERTICES" << std::endl;
+		for( unsigned int i = 0; i < mesh->m_vertices.size(); i++ )
+		{
+			SkinnedVertex vert = mesh->m_vertices[ i ];
+			Vec3 vertPos = vert.m_position;
+			//Rgba8 color = vert.m_color; // Note: commenting out color since I'm not using it. Uncomment this and below if I find a use for it
+			Vec2 uv = vert.m_uvTexCoords;
+			Vec3 tangent = vert.m_tangent;
+			Vec3 bitangent = vert.m_bitangent;
+			Vec3 normal = vert.m_normal;
+			unsigned char joint1 = vert.m_jointIndices[ 0 ];
+			unsigned char joint2 = vert.m_jointIndices[ 1 ];
+			unsigned char joint3 = vert.m_jointIndices[ 2 ];
+			unsigned char joint4 = vert.m_jointIndices[ 3 ];
+			Vec3 weights = Vec3( vert.m_jointWeights[ 0 ], vert.m_jointWeights[ 1 ], vert.m_jointWeights[ 2 ] );
+
+			// Add %d,%d,%d,%d back here if I decide to use color later
+			std::string vertString = Stringf( "%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%d,%d,%d,%d,%f,%f,%f",
+				vertPos.x, vertPos.y, vertPos.z, /*color.r, color.g, color.b, color.a,*/ uv.x, uv.y,
+				tangent.x, tangent.y, tangent.z, bitangent.x, bitangent.y, bitangent.z, normal.x, normal.y, normal.z,
+				joint1, joint2, joint3, joint4, weights.x, weights.y, weights.z );
+
+			g_textFile << vertString << std::endl;
+		}
+
+		g_textFile << "INDICIES ";
+		for( unsigned int i = 0; i < mesh->m_indices.size(); i++ )
+		{
+			int index = mesh->m_indices[ i ];
+			std::string indexString = Stringf( "%d ", index );
+			g_textFile << indexString;
+		}
+		g_textFile << std::endl;
 	}
 
-	g_textFile << "INDICIES" << std::endl;
-	for( unsigned int i = 0; i < model->m_indices.size(); i++ )
+	// Output Skeleton Data
+	Skeleton* skeleton = model->m_skeleton;
+	if( skeleton )
 	{
-		int index = model->m_indices[ i ];
-		std::string indexString = Stringf( "INDEX: %d", index );
-		g_textFile << indexString << std::endl;
+		g_textFile << "-SKELETON-" << std::endl;
+		g_textFile << "NAME " + skeleton->m_name << std::endl;
+	
+		g_textFile << "MODELTOWORLD ";
+		float* matrixValues = skeleton->m_modelToWorldTransform.GetAsFloatArray();
+		for( int i = 0; i < 16; i++ )
+		{
+			g_textFile << std::to_string( matrixValues[ i ] ) + ' ';
+		}
+	
+		for( unsigned int i = 0; i < skeleton->m_boneList.size(); i++ )
+		{
+			g_textFile << "BONE" << std::endl;
+			Bone* bone = skeleton->m_boneList[ i ];
+			g_textFile << bone->m_name << ' ';
+			float* invBindMatValues = bone->m_inverseBindPose.GetAsFloatArray();
+			for( int j = 0; j < 16; j++ )
+			{
+				g_textFile << std::to_string( invBindMatValues[ j ] ) << ' ';
+			}
+			if( bone->m_parentBone )
+			{
+				g_textFile << bone->m_parentBone->m_name;
+			}
+			else
+			{
+				g_textFile << "1";
+			}
+	
+			g_textFile << std::endl;
+		}
 	}
+
+	Animations animations = model->m_animations;
+	if( !animations.empty() )
+	{
+		g_textFile << "-ANIMATIONS-" << std::endl;
+
+		for( unsigned int i = 0; i < animations.size(); i++ )
+		{
+			g_textFile << "ANIMCLIP" << std::endl;
+
+			AnimationClip* animClip = animations[ i ];
+			g_textFile << animClip->m_name << ' ';
+			g_textFile << animClip->m_framesPerSecond << ' ';
+			g_textFile << animClip->m_framesPerSecond << std::endl;
+
+			for( unsigned int j = 0; j < animClip->m_keyframes.size(); j++ )
+			{
+				g_textFile << "FRAME" << std::endl;
+
+				Keyframe frame = animClip->m_keyframes[ j ];
+				for( unsigned int k = 0; k < frame.m_jointPoses.size(); k++ )
+				{
+					g_textFile << "POSE,";
+					
+					JointPose pose = frame.m_jointPoses[ k ];
+					g_textFile << pose.m_name << ',';
+
+					Vec3 position = pose.m_position;
+					float yaw = pose.m_orientation.m_yawDegrees;
+					float pitch = pose.m_orientation.m_pitchDegrees;
+					float roll = pose.m_orientation.m_rollDegrees;
+					float scale = pose.m_scale;
+					std::string poseTransform = Stringf( "%f,%f,%f,%f,%f,%f,%f",
+						position.x, position.y, position.z,	yaw, pitch, roll, scale );
+					g_textFile << poseTransform << std::endl;
+				}
+			}
+		}
+		g_textFile << std::endl;
+	}
+
+	g_textFile.close();
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -995,7 +1119,7 @@ Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps /*= 30*/ 
 				Vec3 translation = ConvertFbxVector4ToVec3( transformMatrix.GetT() );
 				Vec3 rotation = ConvertFbxVector4ToVec3( transformMatrix.GetR() );
 				EulerAngles orientation = EulerAngles( rotation.z, rotation.y, rotation.x );
-				Vec3 scaling = ConvertFbxVector4ToVec3( transformMatrix.GetS() );
+				float scaling = ConvertFbxVector4ToVec3( transformMatrix.GetS() ).x; // I don't want to deal with non-uniform scale
 
 				JointPose jointPose = JointPose( skeleton->m_boneList[ jointIndex ]->m_name, translation, orientation, scaling );
 				jointPoses.push_back( jointPose );
