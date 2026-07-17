@@ -50,6 +50,26 @@ struct SkinnedVertex
 		m_jointWeights[ 2 ] = jointWeight3;
 	}
 
+	SkinnedVertex( Vec3 const& position, Rgba8 const& color, Vec2 const& uvTexCoords,
+		Vec3 const& tangent = Vec3( 1.f, 0.f, 0.f ), Vec3 const& bitangent = Vec3( 0.f, 1.f, 0.f ), Vec3 const& normal = Vec3( 0.f, 0.f, 1.f ),
+		Rgba8 indices = Rgba8( 0, 0, 0, 0 ), Vec3 weights = Vec3() )
+		: m_position( position )
+		, m_color( color )
+		, m_uvTexCoords( uvTexCoords )
+		, m_tangent( tangent )
+		, m_bitangent( bitangent )
+		, m_normal( normal )
+	{
+		m_jointIndices[ 0 ] = indices.r;
+		m_jointIndices[ 1 ] = indices.g;
+		m_jointIndices[ 2 ] = indices.b;
+		m_jointIndices[ 3 ] = indices.a;
+
+		m_jointWeights[ 0 ] = weights.x;
+		m_jointWeights[ 1 ] = weights.y;
+		m_jointWeights[ 2 ] = weights.z;
+	}
+
 	SkinnedVertex( SkinnedVertex const& copyFrom )
 		: m_position( copyFrom.m_position )
 		, m_color( copyFrom.m_color )

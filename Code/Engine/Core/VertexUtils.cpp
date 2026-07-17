@@ -1195,6 +1195,10 @@ void GenerateTangentsArbitrary( VertexList& verts )
 void Indexify( VertexList& vertsInOut, IndexList& indicesOut )
 {
  	VertexList newVertexList;
+	if( !indicesOut.empty() )
+	{
+		indicesOut.clear();
+	}
 
 	for( int i = 0; i < static_cast<int>( vertsInOut.size() ); i++ )
 	{
