@@ -62,18 +62,19 @@ RenderTexture* RenderTexture::CreateRenderTexture( unsigned int width, unsigned 
 //-----------------------------------------------------------------------------------------------
 void RenderTexture::CreateBlurTextures( RenderTextures& blurUpTextures, RenderTextures& blurDownTextures, unsigned int screenWidth, unsigned int screenHeight )
 {
+	float aspectRatio = static_cast<float>( screenWidth ) / static_cast<float>( screenHeight );
 	unsigned int width = screenWidth;
 	unsigned int height = screenHeight;
 
-	while( width > 64 && height > 64 )
+	while( height > 64 )
 	{
-		width /= 2;
 		height /= 2;
+		width = static_cast<unsigned int>( height * aspectRatio );
 
 		RenderTexture* blurDownTexture = RenderTexture::CreateRenderTexture( width, height );
 		blurDownTextures.push_back( blurDownTexture );
 
-		if( width > 64 && height > 64 )
+		if( height > 64 )
 		{
 			RenderTexture* blurUpTexture = RenderTexture::CreateRenderTexture( width, height );
 			blurUpTextures.push_back( blurUpTexture );

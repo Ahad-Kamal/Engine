@@ -245,7 +245,7 @@ protected:
 	ID3D11Device* m_device = nullptr;
 	ID3D11DeviceContext* m_deviceContext = nullptr;
 	IDXGISwapChain* m_swapChain = nullptr;
-	ID3D11RenderTargetView* m_renderTargetView = nullptr;
+	ID3D11RenderTargetView* m_backBufferRTV = nullptr;
 
 	RasterizerMode m_desiredRasterizerMode = RasterizerMode::SOLID_CULL_BACK;
 	BlendMode m_desiredBlendMode = BlendMode::ALPHA;

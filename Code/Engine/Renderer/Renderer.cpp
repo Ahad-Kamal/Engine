@@ -128,8 +128,9 @@ void Renderer::BeginFrame()
 	SetBlendStateIfChanged();
 	SetSamplerStateIfChanged();
 
-	// Set render target
-	m_deviceContext->OMSetRenderTargets( 1, &m_renderTargetView, m_depthStencilDSV );
+	// Set render targets
+	ID3D11RenderTargetView* RTVs[] = { m_backBufferRTV, m_emissiveTexture->m_renderTargetView };
+	m_deviceContext->OMSetRenderTargets( 2, RTVs, m_depthStencilDSV );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -205,7 +206,7 @@ void Renderer::DirectX11Startup()
 		ERROR_AND_DIE( "Could not get swap chain buffer" );
 	}
 
-	hr = m_device->CreateRenderTargetView( backBuffer, NULL, &m_renderTargetView );
+	hr = m_device->CreateRenderTargetView( backBuffer, NULL, &m_backBufferRTV );
 	if( !SUCCEEDED( hr ) )
 	{
 		ERROR_AND_DIE( "Could create render target view for swap chain buffer" )
@@ -398,7 +399,7 @@ void Renderer::DirectX11Shutdown()
 	}
 	m_depthStencilState = nullptr;
 
-	DX_SAFE_RELEASE( m_renderTargetView );
+	DX_SAFE_RELEASE( m_backBufferRTV );
 	DX_SAFE_RELEASE( m_swapChain );
 	DX_SAFE_RELEASE( m_deviceContext );
 	DX_SAFE_RELEASE( m_device );
@@ -474,12 +475,25 @@ void Renderer::ClearScreen( Rgba8 const& clearColor)
 {
 	//glClearColor( clearColor.r, clearColor.g, clearColor.b, clearColor.a ); // Note; glClearColor takes colors as floats in [0,1], not bytes in [0,255]
 	//glClear( GL_COLOR_BUFFER_BIT ); // ALWAYS clear the screen at the top of each frame's Render()!
+	//Rgba8 clearColor( 127, 127, 127 );
 
 	// Clear the screen
-	//Rgba8 clearColor( 127, 127, 127 );
 	float colorAsFloats[ 4 ];
 	clearColor.GetAsFloats( colorAsFloats );
-	m_deviceContext->ClearRenderTargetView( m_renderTargetView, colorAsFloats );
+	m_deviceContext->ClearRenderTargetView( m_backBufferRTV, colorAsFloats );
+
+	float blackAsFloats[ 4 ] = { 0.f, 0.f, 0.f, 1.f };
+	m_deviceContext->ClearRenderTargetView( m_emissiveTexture->m_renderTargetView, blackAsFloats );
+	m_deviceContext->ClearRenderTargetView( m_blurredEmissiveTexture->m_renderTargetView, blackAsFloats );
+	for( unsigned int index = 0; index < m_blurDownTextures.size(); index++ )
+	{
+		m_deviceContext->ClearRenderTargetView( m_blurDownTextures[ index ]->m_renderTargetView, blackAsFloats);
+	}
+	for( unsigned int index = 0; index < m_blurUpTextures.size(); index++ )
+	{
+		m_deviceContext->ClearRenderTargetView( m_blurUpTextures[ index ]->m_renderTargetView, blackAsFloats );
+	}
+
 	m_deviceContext->ClearDepthStencilView( m_depthStencilDSV, D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.0f, 0 );
 }
 
