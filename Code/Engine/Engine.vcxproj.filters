@@ -238,6 +238,9 @@
     <ClCompile Include="Networking\NetworkSystem.cpp">
       <Filter>Networking</Filter>
     </ClCompile>
+    <ClCompile Include="Renderer\RenderTarget.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Math\Vec2.hpp">
@@ -479,6 +482,9 @@
     </ClInclude>
     <ClInclude Include="Core\SkinnedVertex.hpp">
       <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\RenderTarget.hpp">
+      <Filter>Renderer</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

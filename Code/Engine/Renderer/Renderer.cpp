@@ -213,6 +213,11 @@ void Renderer::DirectX11Startup()
 
 	backBuffer->Release();
 
+	IntVec2 clientDimensions = g_engine->m_window->GetClientDimensions();
+	m_emissiveTexture = RenderTexture::CreateRenderTexture( clientDimensions.x, clientDimensions.y );
+	m_blurredEmissiveTexture = RenderTexture::CreateRenderTexture( clientDimensions.x, clientDimensions.y );
+	RenderTexture::CreateBlurTextures( m_blurUpTextures, m_blurDownTextures, clientDimensions.x, clientDimensions.y );
+
 	// Create shader
 	m_defaultShader = CreateShader( "Default", g_defaultShaderSource );
 	m_loadedShaders.push_back( m_defaultShader );
@@ -327,6 +332,21 @@ void Renderer::DirectX11Shutdown()
 	m_defaultRoughnessTexture = nullptr;
 	delete m_missingTexture;
 	m_missingTexture = nullptr;
+
+	for( unsigned int index = 0; index < m_blurDownTextures.size(); index++ )
+	{
+		delete m_blurDownTextures[ index ];
+		m_blurDownTextures[ index ] = nullptr;
+	}
+	for( unsigned int index = 0; index < m_blurUpTextures.size(); index++ )
+	{
+		delete m_blurUpTextures[ index ];
+		m_blurUpTextures[ index ] = nullptr;
+	}
+	delete m_emissiveTexture;
+	m_emissiveTexture = nullptr;
+	delete m_blurredEmissiveTexture;
+	m_blurredEmissiveTexture = nullptr;
 
 	for( int mode = 0; mode < (int)RasterizerMode::COUNT; mode++ )
 	{

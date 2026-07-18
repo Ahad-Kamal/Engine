@@ -4,6 +4,7 @@
 #include "Engine/Renderer/VertexBuffer.hpp"
 #include "Engine/Renderer/IndexBuffer.hpp"
 #include "Engine/Renderer/ConstantBuffer.hpp"
+#include "Engine/Renderer/RenderTarget.hpp"
 #include "Engine/Core/Image.hpp"
 #include "Engine/Core/SkinnedVertex.hpp"
 #include "Engine/Math/Vec3.hpp"
@@ -52,6 +53,7 @@ struct ID3D11SamplerState;
 struct ID3D11Texture2D;
 struct ID3D11DepthStencilView;
 struct ID3D11DepthStencilState;
+struct RenderTexture;
 
 //-----------------------------------------------------------------------------------------------
 struct RenderConfig
@@ -265,6 +267,9 @@ protected:
 	ID3D11DepthStencilState* m_depthStencilState = nullptr;
 	ID3D11DepthStencilState* m_depthStencilStates[ (int) ( DepthMode::COUNT ) ];
 
+	RenderTexture* m_emissiveTexture = nullptr;
+	RenderTexture* m_blurredEmissiveTexture = nullptr;
+
 private:
 #if defined( ENGINE_FBX_ENABLED )
 
@@ -276,5 +281,6 @@ private:
 	std::vector<Texture*> m_loadedTextures;
 	std::vector<BitmapFont*> m_loadedFonts;
 	std::vector<Shader*> m_loadedShaders;
-
+	RenderTextures m_blurDownTextures;
+	RenderTextures m_blurUpTextures;
 };
