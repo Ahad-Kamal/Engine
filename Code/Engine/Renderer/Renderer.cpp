@@ -1125,6 +1125,9 @@ void Renderer::SetSamplerStateIfChanged()
 		m_deviceContext->PSSetSamplers( 0, 1, &m_samplerState );
 		m_deviceContext->PSSetSamplers( 1, 1, &m_samplerState );
 		m_deviceContext->PSSetSamplers( 2, 1, &m_samplerState );
+		m_deviceContext->PSSetSamplers( 3, 1, &m_samplerState );
+		m_deviceContext->PSSetSamplers( 4, 1, &m_samplerState );
+		m_deviceContext->PSSetSamplers( 5, 1, &m_samplerState );
 	}
 }
 
