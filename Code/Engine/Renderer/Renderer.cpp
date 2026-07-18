@@ -251,13 +251,15 @@ void Renderer::DirectX11Startup()
 	m_defaultNormalTexture = CreateTextureFromImage( defaultNormalImage, defaultNormalImage.GetImageFilePath().c_str() );
 	Image defaultSpecGlossEmitImage = Image( IntVec2( 2, 2 ), Rgba8( 127, 127, 0 ) );
 	m_defaultSpecGlossEmitTexture = CreateTextureFromImage( defaultSpecGlossEmitImage, defaultSpecGlossEmitImage.GetImageFilePath().c_str() );
+	Image defaultMetallicTexture = Image( IntVec2( 2, 2 ), Rgba8::BLACK );
+	m_defaultMetallicTexture = CreateTextureFromImage( defaultMetallicTexture, defaultMetallicTexture.GetImageFilePath().c_str() );
+	Image defaultRoughnessTexture = Image( IntVec2( 2, 2 ), Rgba8::GREY );
+	m_defaultRoughnessTexture = CreateTextureFromImage( defaultRoughnessTexture, defaultRoughnessTexture.GetImageFilePath().c_str() );
 	Image missingTextureImage = Image( "Data/Images/MissingTexture.png" );
 	m_missingTexture = CreateTextureFromImage( missingTextureImage, missingTextureImage.GetImageFilePath().c_str() );
 
 	// Bind default texture
-	BindTexture( nullptr, 0 );
-	BindTexture( nullptr, 1 );
-	BindTexture( nullptr, 2 );
+	BindDefaultTextureToAll();
 
 	// Create Sampler Modes
 	CreateSamplerStates();
@@ -319,6 +321,10 @@ void Renderer::DirectX11Shutdown()
 	m_defaultNormalTexture = nullptr;
 	delete m_defaultSpecGlossEmitTexture;
 	m_defaultSpecGlossEmitTexture = nullptr;
+	delete m_defaultMetallicTexture;
+	m_defaultMetallicTexture = nullptr;
+	delete m_defaultRoughnessTexture;
+	m_defaultRoughnessTexture = nullptr;
 	delete m_missingTexture;
 	m_missingTexture = nullptr;
 
@@ -1048,6 +1054,18 @@ void Renderer::BindTexture( Texture* texture, int slot /*= 0*/ )
 		{
 			m_deviceContext->PSSetShaderResources( 2, 1, &m_defaultSpecGlossEmitTexture->m_shaderResourceView );
 		}
+		else if( slot == 3 )
+		{
+			m_deviceContext->PSSetShaderResources( 3, 1, &m_defaultMetallicTexture->m_shaderResourceView );
+		}
+		else if( slot == 4 )
+		{
+			m_deviceContext->PSSetShaderResources( 4, 1, &m_defaultRoughnessTexture->m_shaderResourceView );
+		}
+		else if( slot == 5 )
+		{
+			m_deviceContext->PSSetShaderResources( 5, 1, &m_defaultDiffuseTexture->m_shaderResourceView );
+		}
 	}
 }
 
@@ -1057,6 +1075,8 @@ void Renderer::BindDefaultTextureToAll()
 	m_deviceContext->PSSetShaderResources( 0, 1, &m_defaultDiffuseTexture->m_shaderResourceView );
 	m_deviceContext->PSSetShaderResources( 1, 1, &m_defaultNormalTexture->m_shaderResourceView );
 	m_deviceContext->PSSetShaderResources( 2, 1, &m_defaultSpecGlossEmitTexture->m_shaderResourceView );
+	m_deviceContext->PSSetShaderResources( 3, 1, &m_defaultMetallicTexture->m_shaderResourceView );
+	m_deviceContext->PSSetShaderResources( 5, 1, &m_defaultDiffuseTexture->m_shaderResourceView ); // default ambient occlusion == white, just like diffuse
 }
 
 //-----------------------------------------------------------------------------------------------

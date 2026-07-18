@@ -127,6 +127,7 @@ const Rgba8 Rgba8::TRANSPARENT_BLACK = Rgba8( 0, 0, 0, 100 );
 const Rgba8 Rgba8::WHITE = Rgba8( 255, 255, 255 );
 const Rgba8 Rgba8::BLACK = Rgba8( 0, 0, 0 );
 const Rgba8 Rgba8::LIGHT_GREY = Rgba8( 179, 179, 179 );
+const Rgba8 Rgba8::GREY = Rgba8( 127, 127, 127 );
 const Rgba8 Rgba8::DARK_GREY = Rgba8( 77, 77, 77 );
 const Rgba8 Rgba8::RED = Rgba8( 255, 0, 0 );
 const Rgba8 Rgba8::GREEN = Rgba8( 0, 255, 0 );

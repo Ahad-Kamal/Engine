@@ -229,6 +229,8 @@ protected:
 	Texture* m_defaultDiffuseTexture = nullptr;
 	Texture* m_defaultNormalTexture = nullptr;
 	Texture* m_defaultSpecGlossEmitTexture = nullptr;
+	Texture* m_defaultMetallicTexture = nullptr;
+	Texture* m_defaultRoughnessTexture = nullptr;
 	Texture* m_missingTexture = nullptr;
 
 	VertexBuffer* m_immediateVBO = nullptr;
@@ -243,23 +245,24 @@ protected:
 	IDXGISwapChain* m_swapChain = nullptr;
 	ID3D11RenderTargetView* m_renderTargetView = nullptr;
 
-	ID3D11RasterizerState* m_rasterizerState = nullptr;
 	RasterizerMode m_desiredRasterizerMode = RasterizerMode::SOLID_CULL_BACK;
+	BlendMode m_desiredBlendMode = BlendMode::ALPHA;
+	SamplerMode m_desiredSamplerMode = SamplerMode::POINT_CLAMP;
+	DepthMode m_desiredDepthMode = DepthMode::READ_WRITE_LESS_EQUAL;
+
+	ID3D11RasterizerState* m_rasterizerState = nullptr;
 	ID3D11RasterizerState* m_rasterizerStates[ (int) ( RasterizerMode::COUNT ) ];
 
 	ID3D11BlendState* m_blendState = nullptr;
-	BlendMode m_desiredBlendMode = BlendMode::ALPHA;
 	ID3D11BlendState* m_blendStates[ (int) ( BlendMode::COUNT ) ];
 
 	ID3D11SamplerState* m_samplerState = nullptr;
-	SamplerMode m_desiredSamplerMode = SamplerMode::POINT_CLAMP;
 	ID3D11SamplerState* m_samplerStates[ (int) ( SamplerMode::COUNT ) ];
 
 	ID3D11Texture2D* m_depthStencilTexture = nullptr;
 	ID3D11DepthStencilView* m_depthStencilDSV= nullptr;
 
 	ID3D11DepthStencilState* m_depthStencilState = nullptr;
-	DepthMode m_desiredDepthMode = DepthMode::READ_WRITE_LESS_EQUAL;
 	ID3D11DepthStencilState* m_depthStencilStates[ (int) ( DepthMode::COUNT ) ];
 
 private:

@@ -25,6 +25,7 @@ public:
 	static const Rgba8 WHITE;
 	static const Rgba8 BLACK;
 	static const Rgba8 LIGHT_GREY;
+	static const Rgba8 GREY;
 	static const Rgba8 DARK_GREY;
 	static const Rgba8 RED;
 	static const Rgba8 GREEN;
