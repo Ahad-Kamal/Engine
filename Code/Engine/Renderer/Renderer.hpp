@@ -149,7 +149,7 @@ public:
 	// Constants
 	void SetPerFrameConstants( int debugID );
 	void SetModelConstants( const Mat44& modelToWorldTransform = Mat44(), const Rgba8& modelColor = Rgba8::WHITE );
-	void SetBlurConstants( Vec2 texelSize, float t, unsigned int sampleCount );
+	void SetBlurConstants( Vec2 texelSize, float t, unsigned int sampleCount, Vec2 smallerTexelSize = Vec2() );
 
 	// Rendering Modes
 	void SetBlendMode( BlendMode blendMode );
@@ -189,7 +189,7 @@ public:
 	void BindConstantBuffer( int slot, ConstantBuffer* cbo );
 
 	// Post Processing
-	void RenderEmissive();
+	void RenderEmissive( Camera* screenCamera );
 
 	// Misc
 	ID3D11Device* GetDevice();
