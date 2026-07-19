@@ -1628,7 +1628,6 @@ void Renderer::RenderEmissive( Camera* screenCamera )
 		BindShader( blurShader );
 
 		float clearColor[] = { 0.f, 0.f, 0.f, 0.f };
-		m_deviceContext->ClearRenderTargetView( renderTargetTexture->m_renderTargetView, clearColor );
 		m_deviceContext->OMSetRenderTargets( 1, &renderTargetTexture->m_renderTargetView, nullptr ); 
 		m_deviceContext->PSSetShaderResources( 0, 1, &shaderResourceTexture->m_shaderResourceView );
 
@@ -1676,7 +1675,6 @@ void Renderer::RenderEmissive( Camera* screenCamera )
 		BindShader( blurShader );
 
 		float clearColor[] = { 0.f, 0.f, 0.f, 0.f };
-		m_deviceContext->ClearRenderTargetView( renderTargetTexture->m_renderTargetView, clearColor );
 		m_deviceContext->OMSetRenderTargets( 1, &renderTargetTexture->m_renderTargetView, nullptr );
 		ID3D11ShaderResourceView* SRVs[] = { blurDownTexture->m_shaderResourceView, smallerBlurUpTexture->m_shaderResourceView };
 		m_deviceContext->PSSetShaderResources( 0, 2, SRVs );
@@ -1718,7 +1716,6 @@ void Renderer::RenderEmissive( Camera* screenCamera )
 	BindShader( blurShader );
 
 	float clearColor[] = { 0.f, 0.f, 0.f, 0.f };
-	m_deviceContext->ClearRenderTargetView( renderTargetTexture->m_renderTargetView, clearColor );
 	m_deviceContext->OMSetRenderTargets( 1, &renderTargetTexture->m_renderTargetView, nullptr );
 	ID3D11ShaderResourceView* SRVs[] = { sameSizeTexture->m_shaderResourceView, smallerBlurUpTexture->m_shaderResourceView };
 	m_deviceContext->PSSetShaderResources( 0, 2, SRVs );
