@@ -89,6 +89,15 @@ struct ModelConstants
 static const int k_modelConstantsSlot = 3;
 
 //-----------------------------------------------------------------------------------------------
+struct BlurConstants
+{
+	Vec2 c_texelSize;
+	float c_lerpT;
+	unsigned int c_sampleCount;
+};
+static const int k_blurConstantsSlot = 5;
+
+//-----------------------------------------------------------------------------------------------
 Renderer::Renderer( RenderConfig const& config )
 	: m_config( config )
 {
@@ -238,6 +247,7 @@ void Renderer::DirectX11Startup()
 	m_perFrameCBO = CreateConstantBuffer( sizeof( PerFrameConstants ) );
 	m_cameraCBO = CreateConstantBuffer( sizeof( CameraConstants ) );
 	m_modelCBO = CreateConstantBuffer( sizeof( ModelConstants ) );
+	m_blurCBO = CreateConstantBuffer( sizeof( BlurConstants ) );
 
 	// Set rasterizer state
 	CreateRasterizerStates();
@@ -367,6 +377,8 @@ void Renderer::DirectX11Shutdown()
 	m_cameraCBO = nullptr;
 	delete m_modelCBO;
 	m_modelCBO = nullptr;
+	delete m_blurCBO;
+	m_blurCBO = nullptr;
 
 	DX_SAFE_RELEASE( m_depthStencilTexture );
 	DX_SAFE_RELEASE( m_depthStencilDSV );
@@ -1186,6 +1198,17 @@ void Renderer::SetModelConstants( const Mat44& modelToWorldTransform /*= Mat44()
 }
 
 //-----------------------------------------------------------------------------------------------
+void Renderer::SetBlurConstants( Vec2 texelSize, float t, unsigned int sampleCount )
+{
+	BlurConstants blurConstants;
+	blurConstants.c_texelSize = texelSize;
+	blurConstants.c_lerpT = t;
+	blurConstants.c_sampleCount = sampleCount;
+	CopyCPUToGPU( &blurConstants, sizeof( BlurConstants ), m_blurCBO );
+	BindConstantBuffer( k_blurConstantsSlot, m_blurCBO );
+}
+
+//-----------------------------------------------------------------------------------------------
 void Renderer::SetRasterizerState( RasterizerMode rasterizerMode )
 {
 	m_desiredRasterizerMode = rasterizerMode; 
@@ -1563,6 +1586,136 @@ void Renderer::BindConstantBuffer( int slot, ConstantBuffer* cbo )
 {
 	m_deviceContext->VSSetConstantBuffers( slot, 1, &cbo->m_buffer );
 	m_deviceContext->PSSetConstantBuffers( slot, 1, &cbo->m_buffer );
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::RenderEmissive()
+{
+	// Unbind Shader Resource and Render Target
+	ID3D11ShaderResourceView* nullSRVs[] = { nullptr, nullptr };
+	ID3D11RenderTargetView* nullRTVs[] = { nullptr, nullptr };
+	m_deviceContext->PSSetShaderResources( 0, 2, nullSRVs );
+	m_deviceContext->OMSetRenderTargets( 2, nullRTVs, nullptr );
+
+	DepthMode prevDepthMode = m_desiredDepthMode;
+	BlendMode prevBlendMode = m_desiredBlendMode;
+	SamplerMode prevSamplerMode = m_desiredSamplerMode;
+	RasterizerMode prevRasterizerMode = m_desiredRasterizerMode;
+
+	ChangeDepthMode( DepthMode::DISABLED );
+	ChangeBlendMode( BlendMode::OPAQUE );
+	ChangeSamplerMode( SamplerMode::POINT_CLAMP );
+	ChangeRasterizerState( RasterizerMode::SOLID_CULL_BACK );
+
+	// Blur Down
+	float lerpT = 1.f;
+	int sampleCount = 13;
+
+	// Largest to Smallest
+	for( unsigned int blurDownIndex = 0; blurDownIndex < m_blurDownTextures.size(); blurDownIndex++ )
+	{
+		RenderTexture*& renderTargetTexture = m_blurDownTextures[ blurDownIndex ];
+		RenderTexture*& shaderResourceTexture = ( blurDownIndex == 0 ) ? m_emissiveTexture : m_blurDownTextures[ blurDownIndex - 1 ];
+
+		float texelSizeX = 1.f / shaderResourceTexture->m_width;
+		float texelSizeY = 1.f / shaderResourceTexture->m_height;
+
+		SetBlurConstants( Vec2( texelSizeX, texelSizeY ), lerpT, sampleCount );
+
+		m_deviceContext->OMSetRenderTargets( 1, &renderTargetTexture->m_renderTargetView, nullptr ); 
+		m_deviceContext->PSSetShaderResources( 0, 1, &shaderResourceTexture->m_shaderResourceView );
+
+		D3D11_VIEWPORT viewport = { };
+		viewport.TopLeftX = 0.f;
+		viewport.TopLeftY = 0.f;
+		viewport.Width = static_cast<float>( renderTargetTexture->m_width );
+		viewport.Height = static_cast<float>( renderTargetTexture->m_height );
+		viewport.MinDepth = 0.f;
+		viewport.MaxDepth = 1.f;
+		m_deviceContext->RSSetViewports( 1, &viewport );
+
+		AABB2 screenBox = AABB2( 0, 0, renderTargetTexture->m_width, renderTargetTexture->m_height );
+		VertexList screenVerts;
+		AddVertsForAABB2D( screenVerts, screenBox, Rgba8(), AABB2::ZERO_TO_ONE );
+		g_engine->m_render->RenderSetup( nullptr, BlendMode::ALPHA );
+		g_engine->m_render->DrawVertexArray( screenVerts );
+
+		m_deviceContext->PSSetShaderResources( 0, 1, nullSRVs );
+	}
+
+	// Blur Up
+	lerpT = 0.85f;
+	sampleCount = 9;
+
+	// Smallest To Largest
+	for( int blurUpIndex = (int)m_blurUpTextures.size() - 1; blurUpIndex >= 0; blurUpIndex-- )
+	{
+		RenderTexture*& renderTargetTexture = m_blurUpTextures[ blurUpIndex ];
+		RenderTexture*& blurDownTexture = m_blurDownTextures[ blurUpIndex ]; // Should be the same size as the blur up texture
+		RenderTexture*& smallerBlurUpTexture = ( blurUpIndex == (int)m_blurUpTextures.size() - 1 ) 
+			? m_blurDownTextures.back() : m_blurUpTextures[ blurUpIndex + 1 ];
+
+		float texelSizeX = 1.f / smallerBlurUpTexture->m_width;
+		float texelSizeY = 1.f / smallerBlurUpTexture->m_height;
+
+		SetBlurConstants( Vec2( texelSizeX, texelSizeY ), lerpT, sampleCount );
+
+		m_deviceContext->OMSetRenderTargets( 1, &renderTargetTexture->m_renderTargetView, nullptr );
+		ID3D11ShaderResourceView* SRVs[] = { blurDownTexture->m_shaderResourceView, smallerBlurUpTexture->m_shaderResourceView };
+		m_deviceContext->PSSetShaderResources( 0, 2, SRVs );
+
+		D3D11_VIEWPORT viewport = { };
+		viewport.TopLeftX = 0.f;
+		viewport.TopLeftY = 0.f;
+		viewport.Width = static_cast<float>( renderTargetTexture->m_width );
+		viewport.Height = static_cast<float>( renderTargetTexture->m_height );
+		viewport.MinDepth = 0.f;
+		viewport.MaxDepth = 1.f;
+		m_deviceContext->RSSetViewports( 1, &viewport );
+
+		AABB2 screenBox = AABB2( 0, 0, renderTargetTexture->m_width, renderTargetTexture->m_height );
+		VertexList screenVerts;
+		AddVertsForAABB2D( screenVerts, screenBox, Rgba8(), AABB2::ZERO_TO_ONE );
+		g_engine->m_render->RenderSetup( nullptr, BlendMode::OPAQUE );
+		g_engine->m_render->DrawVertexArray( screenVerts );
+
+		m_deviceContext->PSSetShaderResources( 0, 2, nullSRVs );
+	}
+
+	RenderTexture* renderTargetTexture = m_blurredEmissiveTexture;
+	RenderTexture* sameSizeTexture = m_emissiveTexture;
+	RenderTexture* smallerBlurUpTexture = m_blurUpTextures.front();
+
+	float texelSizeX = 1.f / smallerBlurUpTexture->m_width;
+	float texelSizeY = 1.f / smallerBlurUpTexture->m_height;
+
+	SetBlurConstants( Vec2( texelSizeX, texelSizeY ), lerpT, sampleCount );
+
+	m_deviceContext->OMSetRenderTargets( 1, &renderTargetTexture->m_renderTargetView, nullptr );
+	ID3D11ShaderResourceView* SRVs[] = { sameSizeTexture->m_shaderResourceView, smallerBlurUpTexture->m_shaderResourceView };
+	m_deviceContext->PSSetShaderResources( 0, 2, SRVs );
+
+	D3D11_VIEWPORT viewport = { };
+	viewport.TopLeftX = 0.f;
+	viewport.TopLeftY = 0.f;
+	viewport.Width = static_cast<float>( renderTargetTexture->m_width );
+	viewport.Height = static_cast<float>( renderTargetTexture->m_height );
+	viewport.MinDepth = 0.f;
+	viewport.MaxDepth = 1.f;
+	m_deviceContext->RSSetViewports( 1, &viewport );
+
+	AABB2 screenBox = AABB2( 0, 0, renderTargetTexture->m_width, renderTargetTexture->m_height );
+	VertexList screenVerts;
+	AddVertsForAABB2D( screenVerts, screenBox, Rgba8(), AABB2::ZERO_TO_ONE );
+	g_engine->m_render->RenderSetup( nullptr, BlendMode::OPAQUE );
+	g_engine->m_render->DrawVertexArray( screenVerts );
+
+	m_deviceContext->PSSetShaderResources( 0, 2, nullSRVs );
+
+	ChangeDepthMode( prevDepthMode );
+	ChangeBlendMode( prevBlendMode );
+	ChangeSamplerMode( prevSamplerMode );
+	ChangeRasterizerState( prevRasterizerMode );
 }
 
 //-----------------------------------------------------------------------------------------------

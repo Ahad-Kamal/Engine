@@ -124,6 +124,7 @@ public:
 	void RenderSetup( Texture* texture = nullptr, BlendMode blendMode = BlendMode::OPAQUE, Mat44 const& modelToWorld = Mat44(), Rgba8 const& color = Rgba8::WHITE );
 	void RenderSetup( Texture* diffuseTexture, Texture* normalTexture, BlendMode blendMode = BlendMode::OPAQUE, Mat44 const& modelToWorld = Mat44(), Rgba8 const& color = Rgba8::WHITE );
 
+	// Draw Functions
 	void DrawVertexArray( int numVertexes, Vertex const* vertexes );	
 	void DrawVertexArray( std::vector<Vertex> const& verts );
 
@@ -139,14 +140,18 @@ public:
 	void DrawVertexBuffer( VertexBuffer* vbo, unsigned int vertexCount );
 	void DrawIndexedVertexBuffer( VertexBuffer* vbo, IndexBuffer* ibo, unsigned int indexCount );
 
+	// Textures
 	Texture* CreateOrGetTextureFromFile( char const* imageFilePath );
 	BitmapFont* CreateOrGetBitmapFont( char const* bitmapFontFilePathWithNoExtension );
 	void BindTexture( Texture* texture, int slot = 0 );
 	void BindDefaultTextureToAll();
 
+	// Constants
 	void SetPerFrameConstants( int debugID );
 	void SetModelConstants( const Mat44& modelToWorldTransform = Mat44(), const Rgba8& modelColor = Rgba8::WHITE );
+	void SetBlurConstants( Vec2 texelSize, float t, unsigned int sampleCount );
 
+	// Rendering Modes
 	void SetBlendMode( BlendMode blendMode );
 	void SetBlendStateIfChanged();
 	void SetSamplerMode( SamplerMode samplerMode );
@@ -161,6 +166,7 @@ public:
 	void ChangeRasterizerState( RasterizerMode rasterizerMode );
 	void ChangeDepthMode( DepthMode depthMode );
 
+	// Shader
 	Shader* GetDefaultShader();
 	void	BindDefaultShader();
 	Shader* CreateOrGetShader( const char* shaderName, VertexType vertexType = VertexType::VERTEX_PCU );
@@ -170,6 +176,7 @@ public:
 		char const* source, char const* entryPoint, char const* target );
 	void BindShader( Shader* shader );
 
+	// Buffers
 	VertexBuffer* CreateVertexBuffer( const unsigned int size, unsigned int stride );
 	IndexBuffer* CreateIndexBuffer( const unsigned int size );
 	void CopyCPUToGPU( const void* data, unsigned int size, VertexBuffer* vbo );
@@ -181,6 +188,10 @@ public:
 	void CopyCPUToGPU( const void* data, unsigned int size, ConstantBuffer* cbo );
 	void BindConstantBuffer( int slot, ConstantBuffer* cbo );
 
+	// Post Processing
+	void RenderEmissive();
+
+	// Misc
 	ID3D11Device* GetDevice();
 	Texture* GetDefaultDiffuseTexture();
 	void CreateMissingTexture();
@@ -241,6 +252,7 @@ protected:
 	ConstantBuffer* m_perFrameCBO = nullptr;
 	ConstantBuffer* m_cameraCBO = nullptr;
 	ConstantBuffer* m_modelCBO = nullptr;
+	ConstantBuffer* m_blurCBO = nullptr;
 
 	ID3D11Device* m_device = nullptr;
 	ID3D11DeviceContext* m_deviceContext = nullptr;
