@@ -172,9 +172,10 @@ Mesh::Mesh( FbxMesh* mesh, std::string name )
 }
 
 //-----------------------------------------------------------------------------------------------
-Mesh::Mesh( VertexList const& vertices, IndexList const& indices, std::string name )
+Mesh::Mesh( VertexList const& vertices, IndexList const& indices, std::string name, Mat44 const& modelToWorld, std::string const& texturePath /*= "null"*/  )
 	: m_indices( indices )
 	, m_name( name )
+	, m_modelToWorldTransform( modelToWorld )
 {
 	for( unsigned int vertexIndex = 0; vertexIndex < vertices.size(); vertexIndex++ )
 	{
@@ -186,19 +187,30 @@ Mesh::Mesh( VertexList const& vertices, IndexList const& indices, std::string na
 	m_indexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( m_indices.size() ) );
 
 	CreateWireframeVerts();
+
+	if( texturePath != "null" )
+	{
+		m_texture = g_engine->m_render->CreateOrGetTextureFromFile( texturePath.c_str() );
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
-Mesh::Mesh( SkinVertexList const& vertices, IndexList const& indices, std::string name )
+Mesh::Mesh( SkinVertexList const& vertices, IndexList const& indices, std::string name, Mat44 const& modelToWorld, std::string const& texturePath /*= "null"*/  )
 	: m_vertices( vertices )
 	, m_indices( indices )
 	, m_name( name )
+	, m_modelToWorldTransform( modelToWorld )
 {
 	// Create Buffers
 	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( vertices.size() ), sizeof( SkinnedVertex ) );
 	m_indexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( m_indices.size() ) );
 
 	CreateWireframeVerts();
+
+	if( texturePath != "null" )
+	{
+		m_texture = g_engine->m_render->CreateOrGetTextureFromFile( texturePath.c_str() );
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -316,6 +328,17 @@ Skeleton::Skeleton( SkelList bones, std::string name, FbxScene* scene )
 }
 
 //-----------------------------------------------------------------------------------------------
+Skeleton::Skeleton( BoneList bones, std::string name, Mat44 const& modelToWorld )
+	: m_boneList( bones )
+	, m_name( name )
+	, m_modelToWorldTransform( modelToWorld )
+{
+	// Create Buffers
+	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( 1 ), sizeof( Vertex ) );
+	m_indexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( 1 ) );
+}
+
+//-----------------------------------------------------------------------------------------------
 Skeleton::~Skeleton()
 {
 	delete m_vertexBuffer;
@@ -373,7 +396,7 @@ void Skeleton::Render() const
 //-----------------------------------------------------------------------------------------------
 //--------------------------------------------Bone-----------------------------------------------
 //-----------------------------------------------------------------------------------------------
-Bone::Bone( FbxSkeleton* skeleton, std::string name, [[maybe_unused]] FbxScene* scene )
+Bone::Bone( FbxSkeleton* skeleton, std::string const& name, [[maybe_unused]] FbxScene* scene )
 {
 	//m_globalTransform = ConvertFbxAMatrixToMat44( skeleton->GetNode()->EvaluateGlobalTransform() );
 	//m_localTransform = ConvertFbxAMatrixToMat44( skeleton->GetNode()->EvaluateLocalTransform() );
@@ -381,6 +404,14 @@ Bone::Bone( FbxSkeleton* skeleton, std::string name, [[maybe_unused]] FbxScene* 
 	m_isRoot = skeleton->IsSkeletonRoot();
 	m_name = name;
 	m_node = skeleton->GetNode();
+}
+
+//-----------------------------------------------------------------------------------------------
+Bone::Bone( std::string const& name, Mat44 const& inverseBindPose, bool isRoot /*= false */ )
+	: m_name( name )
+	, m_inverseBindPose( inverseBindPose )
+	, m_isRoot( isRoot )
+{	
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -782,7 +813,7 @@ void ConvertBinaryFileToASCII( const char* binaryFilePath )
 }
 
 //-----------------------------------------------------------------------------------------------
-Mesh* ImportModelDataFromFile( std::string const& inputFilePath )
+Model* ImportModelDataFromFile( std::string const& inputFilePath )
 {
 	Strings inputString = SplitStringOnDelimiter( inputFilePath, '.' );
 	if( inputString.size() < 2 )
@@ -794,42 +825,174 @@ Mesh* ImportModelDataFromFile( std::string const& inputFilePath )
 		ERROR_AND_DIE( "Import model error: File is not of type '.model' " );
 	}
 
-	VertexList vertices;
-	IndexList indices;
-
 	std::ifstream inputFile( inputFilePath );
 	if( !( inputFile.is_open() ) )
 	{
-		//ERROR_AND_DIE( "Import model error: Could not open file " + inputFilePath );
 		return nullptr;
 	}
 
 	std::string line;
+	bool readingMeshData = false;
+	bool readingSkelData = false;
+	bool readingAnimData = false;
+
+	// Mesh Data
+	std::string meshName;
+	std::string textureName;
+	Mat44 meshModelToWorld;
+	SkinVertexList vertices;
+	IndexList indices;
+
+	// Skeleton Data
+	std::string skelName;
+	Mat44 skelModelToWorld;
+	BoneList boneList;
+	Strings parentNames;
+
 	while( std::getline( inputFile, line ) )
 	{
-		Strings currentLine = SplitStringOnDelimiter( line, ' ' );
-		if( currentLine.size() < 2 )
+		if( line == "-MESH-" )
 		{
+			readingMeshData = true;
+			continue;
+		}
+		if( line == "-SKELETON-" )
+		{
+			readingSkelData = true;
+			readingMeshData = false;
+			continue;
+		}
+		if( line == "-ANIMATIONS-" )
+		{
+			readingAnimData = true;
+			readingSkelData = false;
 			continue;
 		}
 
-		if( currentLine[ 0 ] == "POSITION:" )
+		if( readingMeshData )
 		{
-			Strings posValues = SplitStringOnDelimiter( currentLine[ 1 ], ',' );
-			Vec3 position = Vec3( stof( posValues[ 0 ] ), stof( posValues[ 1 ] ), stof( posValues[ 2 ] ) );
-			Vertex newVertex;
-			newVertex.m_position = position;
-			vertices.push_back( newVertex );
+			Strings currentLine = SplitStringOnDelimiter( line, ' ' );
+			if( currentLine[ 0 ] == "NAME" )
+			{
+				meshName = currentLine[ 1 ];
+				continue;
+			}
+
+			if( currentLine[ 0 ] == "TEXTURE" )
+			{
+				textureName = currentLine[ 1 ];
+				continue;
+			}
+
+			if( currentLine[ 0 ] == "MODELTOWORLD" )
+			{
+				for( int i = 1; i < 17; i++ )
+				{
+					float value = std::stof( currentLine[ i ] );
+					meshModelToWorld.m_values[ i - 1 ] = value;
+				}
+				continue;
+			}
+
+			if( currentLine[ 0 ] == "VERTICES" )
+			{
+				std::string vertexLine;
+				while( std::getline( inputFile, vertexLine ) )
+				{
+					if( vertexLine == "VERTICES_END" )
+					{
+						break;
+					}
+
+					Strings vertexData = SplitStringOnDelimiter( vertexLine, ',' );
+					Vec3 position = Vec3( std::stof( vertexData[ 0 ] ), std::stof( vertexData[ 1 ] ), std::stof( vertexData[ 2 ] ) );
+					// Note: add color here if I end up deciding to use it
+					Vec2 uv = Vec2( std::stof( vertexData[ 3 ] ), std::stof( vertexData[ 4 ] ) );
+					Vec3 tangent = Vec3( std::stof( vertexData[ 5 ] ), std::stof( vertexData[ 6 ] ), std::stof( vertexData[ 7 ] ) );
+					Vec3 bitangent = Vec3( std::stof( vertexData[ 8 ] ), std::stof( vertexData[ 9 ] ), std::stof( vertexData[ 10 ] ) );
+					Vec3 normal = Vec3( std::stof( vertexData[ 11 ] ), std::stof( vertexData[ 12 ] ), std::stof( vertexData[ 13 ] ) );
+					Rgba8 joints = Rgba8( vertexData[ 14 ].c_str()[0], vertexData[ 15 ].c_str()[0], vertexData[ 16 ].c_str()[0], vertexData[ 17 ].c_str()[0] );
+					Vec3 weights = Vec3( std::stof( vertexData[ 18 ] ), std::stof( vertexData[ 19 ] ), std::stof( vertexData[ 20 ] ) );
+
+					SkinnedVertex vertex = SkinnedVertex( position, Rgba8(), uv, tangent, bitangent, normal, joints, weights );
+					vertices.push_back( vertex );
+				}
+				continue;
+			}
+
+			if( currentLine[ 0 ] == "INDICIES" )
+			{
+				for( unsigned int i = 1; i < currentLine.size(); i++ )
+				{
+					indices.push_back( i - 1 );
+				}
+				continue;
+			}
+		}
+		
+		if( readingSkelData )
+		{
+			Strings currentLine = SplitStringOnDelimiter( line, ' ' );
+			if( currentLine[ 0 ] == "NAME" )
+			{
+				skelName = currentLine[ 1 ];
+				continue;
+			}
+
+			if( currentLine[ 0 ] == "MODELTOWORLD" )
+			{
+				for( int i = 1; i < 17; i++ )
+				{
+					float value = std::stof( currentLine[ i ] );
+					skelModelToWorld.m_values[ i - 1 ] = value;
+				}
+				continue;
+			}
+
+			if( currentLine[ 0 ] == "BONE" )
+			{
+				std::string boneLine;
+				std::getline( inputFile, boneLine );
+				Strings boneData = SplitStringOnDelimiter( boneLine, ' ' );
+				
+				std::string boneName = boneData[ 0 ];
+
+				Mat44 invBindPose;
+				for( int i = 1; i < 17; i++ )
+				{
+					float value = std::stof( boneData[ i ] );
+					invBindPose.m_values[ i - 1 ] = value;
+				}
+				
+				std::string parentName = boneData[ 17 ];
+				if( parentName == "1" )
+				{
+					Bone* newBone = new Bone( boneName, invBindPose, true );
+					boneList.push_back( newBone );
+					parentNames.push_back( "null" );
+				}
+				else
+				{
+					Bone* newBone = new Bone( boneName, invBindPose );
+					boneList.push_back( newBone );
+					parentNames.push_back( parentName );
+				}
+
+				continue;
+			}
+
+			if( currentLine[ 0 ] == "BONES_END" )
+			{
+				AssignBonesParents( boneList, parentNames );
+			}
 		}
 
-		if( currentLine[ 0 ] == "INDEX:" )
-		{
-			int index = stoi( currentLine[ 1 ] );
-			indices.push_back( index );
-		}
 	}
 
-	return new Mesh( vertices, indices, inputFilePath );
+	Mesh* mesh = new Mesh( vertices, indices, meshName, meshModelToWorld, textureName );
+	Skeleton* skeleton = new Skeleton( boneList, skelName, skelModelToWorld );
+
+	return nullptr;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -857,7 +1020,7 @@ void ExportModelDataToFile( Model* model, std::string outputFile )
 		}
 		g_textFile << std::endl;
 
-		g_textFile << "VERTICES" << std::endl;
+		g_textFile << "VERTICES " << std::endl;
 		for( unsigned int i = 0; i < mesh->m_vertices.size(); i++ )
 		{
 			SkinnedVertex vert = mesh->m_vertices[ i ];
@@ -881,13 +1044,22 @@ void ExportModelDataToFile( Model* model, std::string outputFile )
 
 			g_textFile << vertString << std::endl;
 		}
+		g_textFile << "VERTICES_END" << std::endl;
 
 		g_textFile << "INDICIES ";
 		for( unsigned int i = 0; i < mesh->m_indices.size(); i++ )
 		{
 			int index = mesh->m_indices[ i ];
-			std::string indexString = Stringf( "%d ", index );
-			g_textFile << indexString;
+			if( i < mesh->m_indices.size() - 1 )
+			{
+				std::string indexString = Stringf( "%d ", index );
+				g_textFile << indexString;
+			}
+			else
+			{
+				std::string indexString = Stringf( "%d", index );
+				g_textFile << indexString;
+			}
 		}
 		g_textFile << std::endl;
 	}
@@ -905,6 +1077,7 @@ void ExportModelDataToFile( Model* model, std::string outputFile )
 		{
 			g_textFile << std::to_string( matrixValues[ i ] ) + ' ';
 		}
+		g_textFile << std::endl;
 	
 		for( unsigned int i = 0; i < skeleton->m_boneList.size(); i++ )
 		{
@@ -927,6 +1100,7 @@ void ExportModelDataToFile( Model* model, std::string outputFile )
 	
 			g_textFile << std::endl;
 		}
+		g_textFile << "BONES_END" << std::endl;
 	}
 
 	Animations animations = model->m_animations;
@@ -1083,6 +1257,31 @@ void AddSkeletonFromNode( SkelList& bones, FbxNode* node )
 	for( int nodeIndex = 0; nodeIndex < nodeChildCount; nodeIndex++ )
 	{
 		AddSkeletonFromNode( bones, node->GetChild( nodeIndex ) );
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void AssignBonesParents( BoneList& bones, Strings const& parents )
+{
+	for( unsigned int childIndex = 0; childIndex < bones.size(); childIndex++ )
+	{
+		std::string currentBoneParent = parents[ childIndex ];
+		if( currentBoneParent == "null" )
+		{
+			continue;
+		}
+
+		for( unsigned int parentIndex = 0; parentIndex < bones.size(); parentIndex++ )
+		{
+			if( currentBoneParent == bones[ parentIndex ]->m_name )
+			{
+				Bone*& childBone = bones[ childIndex ];
+				Bone*& parentBone = bones[ parentIndex ];
+
+				childBone->m_parentBone = parentBone;
+				parentBone->m_childBones.push_back( childBone );
+			}
+		}
 	}
 }
 

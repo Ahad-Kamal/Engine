@@ -53,8 +53,8 @@ class Mesh
 public:
 	Mesh( FbxMesh* mesh, std::string name );
 	Mesh( MeshList meshes, std::string name );
-	Mesh( VertexList const& vertices, IndexList const& indices, std::string name );
-	Mesh( SkinVertexList const& vertices, IndexList const& indices, std::string name );
+	Mesh( VertexList const& vertices, IndexList const& indices, std::string name, Mat44 const& modelToWorld, std::string const& texturePath = "null" );
+	Mesh( SkinVertexList const& vertices, IndexList const& indices, std::string name, Mat44 const& modelToWorld, std::string const& texturePath = "null"  );
 	~Mesh();
 
 	void CreateWireframeVerts();
@@ -90,6 +90,7 @@ class Skeleton
 {
 public:
 	Skeleton( SkelList bones, std::string name, FbxScene* scene );
+	Skeleton( BoneList bones, std::string name, Mat44 const& modelToWorld );
 	~Skeleton();
 
 	void CreateJointsAndBones( float jointRadius = 5.f, float boneRadius = 1.f );
@@ -114,7 +115,8 @@ private:
 class Bone
 {
 public:
-	Bone( FbxSkeleton* skeleton, std::string name, FbxScene* scene );
+	Bone( FbxSkeleton* skeleton, std::string const& name, FbxScene* scene );
+	Bone( std::string const& name, Mat44 const& inverseBindPose, bool isRoot = false );
 
 public:
 	std::string m_name;
@@ -235,7 +237,7 @@ fbxsdk::FbxString GetAttributeTypeName( FbxNodeAttribute::EType type );
 void PrintFbxHierarchyToFile( std::string fbxFileName, std::string outputFile );
 void ConvertASCIIFileToBinary( const char* asciiFilePath );
 void ConvertBinaryFileToASCII( const char* binaryFilePath );
-Mesh* ImportModelDataFromFile( std::string const& inputFilePath );
+Model* ImportModelDataFromFile( std::string const& inputFilePath );
 
 // Output Utils
 void ExportModelDataToFile( Model* model, std::string outputFile );
@@ -249,6 +251,7 @@ std::vector<Vec3> GetNormalsFromPolygonVertex( FbxMesh const* mesh, std::vector<
 // Skeleton Utils
 SkelList GetSkeletonsFromAScene( FbxScene* scene );
 void AddSkeletonFromNode( SkelList& skeletons, FbxNode* node );
+void AssignBonesParents( BoneList& bones, Strings const& parents );
 
 // Animation Utils
 Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps = 30 );
