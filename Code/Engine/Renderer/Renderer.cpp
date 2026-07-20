@@ -935,12 +935,34 @@ Skeleton* Renderer::CreateOrGetSkeleton( const char* fbxSkelFilePath )
 //-----------------------------------------------------------------------------------------------
 Model* Renderer::CreateOrGetModel( const char* fbxModelFilePath )
 {
+	// Get
+	std::string fbxModelString = fbxModelFilePath;
+	std::string replacedString = "Models";
+	std::string replacingString = "TextFiles";
+
+	size_t wordPosition = fbxModelString.find( replacedString );
+	fbxModelString.replace( wordPosition, replacedString.size(), replacingString );
+
+	replacedString = ".fbx";
+	replacingString = ".model";
+
+	wordPosition = fbxModelString.find( replacedString );
+	fbxModelString.replace( wordPosition, replacedString.size(), replacingString );
+
+	Model* model = ImportModelDataFromFile( fbxModelString );
+
+	if( model )
+	{
+		return model;
+	}
+
+	// Create
 	FbxScene* scene = CreateOrGetFbxScene( fbxModelFilePath );
 	Mesh* mesh = CreateOrGetMesh( fbxModelFilePath );
 	Skeleton* skeleton = CreateOrGetSkeleton( fbxModelFilePath );
 	Animations animations = GetAnimations( scene, skeleton );
 
-	Model* model = new Model( mesh, skeleton, animations );
+	model = new Model( mesh, skeleton, animations );
 
 	MeshList meshes = GetMeshesFromAScene( scene );
 	CalculateInverseBindPoses( model, meshes[ 0 ] );

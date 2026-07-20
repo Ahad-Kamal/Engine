@@ -805,6 +805,16 @@ Mat44 const Mat44::operator*( Mat44 const& matToMultiply ) const
 	return result;
 }
 
+//-----------------------------------------------------------------------------------------------
+bool Mat44::operator==( Mat44 const& compare ) const
+{
+	return ( m_values[ 0 ] == compare.m_values[ 0 ] && m_values[ 1 ] == compare.m_values[ 1 ] && m_values[ 2 ] == compare.m_values[ 2 ] && m_values[ 3 ] == compare.m_values[ 3 ] &&
+		m_values[ 4 ] == compare.m_values[ 4 ] && m_values[ 5 ] == compare.m_values[ 5 ] && m_values[ 6 ] == compare.m_values[ 6 ] && m_values[ 7 ] == compare.m_values[ 7 ] &&
+		m_values[ 8 ] == compare.m_values[ 8 ] && m_values[ 9 ] == compare.m_values[ 9 ] && m_values[ 10 ] == compare.m_values[ 10 ] && m_values[ 11 ] == compare.m_values[ 11 ] &&
+		m_values[ 12 ] == compare.m_values[ 12 ] && m_values[ 13 ] == compare.m_values[ 13 ] && m_values[ 14 ] == compare.m_values[ 14 ] && m_values[ 15 ] == compare.m_values[ 15 ] );
+}
+
+//-----------------------------------------------------------------------------------------------
 const Mat44 Mat44::DirectXCameraToRenderMatrix = Mat44(
 	Vec4( 0.f, 0.f, 1.f, 0.f ),
 	Vec4( -1.f, 0.f, 0.f, 0.f ),

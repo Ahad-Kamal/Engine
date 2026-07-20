@@ -53,8 +53,8 @@ class Mesh
 public:
 	Mesh( FbxMesh* mesh, std::string name );
 	Mesh( MeshList meshes, std::string name );
-	Mesh( VertexList const& vertices, IndexList const& indices, std::string name, Mat44 const& modelToWorld, std::string const& texturePath = "null" );
-	Mesh( SkinVertexList const& vertices, IndexList const& indices, std::string name, Mat44 const& modelToWorld, std::string const& texturePath = "null"  );
+	Mesh( VertexList const& vertices, IndexList const& indices, std::string name, Mat44 const& modelToWorld, std::string const& texturePath = "" );
+	Mesh( SkinVertexList const& vertices, IndexList const& indices, std::string name, Mat44 const& modelToWorld, std::string const& texturePath = ""  );
 	~Mesh();
 
 	void CreateWireframeVerts();
@@ -168,13 +168,12 @@ public:
 struct AnimationClip
 {
 public:
-	AnimationClip( std::string const& animName, Skeleton* skeleton, Keyframes keyframes, int fps, int frameCount ); // Note: make this explicit later
+	AnimationClip( std::string const& animName, Keyframes keyframes, int fps, int frameCount ); // Note: make this explicit later
 
 	Keyframe GetKeyframeAtTime( float time );
 
 public:
 	std::string m_name;
-	Skeleton* m_skeleton;
 	Keyframes m_keyframes;
 	unsigned int m_framesPerSecond;
 	unsigned int m_frameCount;

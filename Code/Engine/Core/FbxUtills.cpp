@@ -188,7 +188,7 @@ Mesh::Mesh( VertexList const& vertices, IndexList const& indices, std::string na
 
 	CreateWireframeVerts();
 
-	if( texturePath != "null" )
+	if( texturePath != "" )
 	{
 		m_texture = g_engine->m_render->CreateOrGetTextureFromFile( texturePath.c_str() );
 	}
@@ -207,7 +207,7 @@ Mesh::Mesh( SkinVertexList const& vertices, IndexList const& indices, std::strin
 
 	CreateWireframeVerts();
 
-	if( texturePath != "null" )
+	if( texturePath != "" )
 	{
 		m_texture = g_engine->m_render->CreateOrGetTextureFromFile( texturePath.c_str() );
 	}
@@ -448,9 +448,8 @@ Keyframe::Keyframe( std::vector<JointPose> const& jointPoses )
 //-----------------------------------------------------------------------------------------------
 //----------------------------------------AnimationClip------------------------------------------
 //-----------------------------------------------------------------------------------------------
-AnimationClip::AnimationClip( std::string const& animName, Skeleton* skeleton, Keyframes keyframes, int fps, int frameCount )
+AnimationClip::AnimationClip( std::string const& animName, Keyframes keyframes, int fps, int frameCount )
 	: m_name( animName )
-	, m_skeleton( skeleton )
 	, m_keyframes( keyframes )
 	, m_framesPerSecond( static_cast<unsigned int>( fps ) )
 	, m_frameCount( static_cast<unsigned int>( frameCount ) )
@@ -849,6 +848,9 @@ Model* ImportModelDataFromFile( std::string const& inputFilePath )
 	BoneList boneList;
 	Strings parentNames;
 
+	// Animation Data
+	Animations animations;
+
 	while( std::getline( inputFile, line ) )
 	{
 		if( line == "-MESH-" )
@@ -911,7 +913,7 @@ Model* ImportModelDataFromFile( std::string const& inputFilePath )
 					Vec3 tangent = Vec3( std::stof( vertexData[ 5 ] ), std::stof( vertexData[ 6 ] ), std::stof( vertexData[ 7 ] ) );
 					Vec3 bitangent = Vec3( std::stof( vertexData[ 8 ] ), std::stof( vertexData[ 9 ] ), std::stof( vertexData[ 10 ] ) );
 					Vec3 normal = Vec3( std::stof( vertexData[ 11 ] ), std::stof( vertexData[ 12 ] ), std::stof( vertexData[ 13 ] ) );
-					Rgba8 joints = Rgba8( vertexData[ 14 ].c_str()[0], vertexData[ 15 ].c_str()[0], vertexData[ 16 ].c_str()[0], vertexData[ 17 ].c_str()[0] );
+					Rgba8 joints = Rgba8( (unsigned char)std::stoi( vertexData[ 14 ] ), (unsigned char)std::stoi( vertexData[ 15 ] ), (unsigned char)std::stoi( vertexData[ 16 ] ), (unsigned char)std::stoi( vertexData[ 17 ] ) );
 					Vec3 weights = Vec3( std::stof( vertexData[ 18 ] ), std::stof( vertexData[ 19 ] ), std::stof( vertexData[ 20 ] ) );
 
 					SkinnedVertex vertex = SkinnedVertex( position, Rgba8(), uv, tangent, bitangent, normal, joints, weights );
@@ -924,7 +926,7 @@ Model* ImportModelDataFromFile( std::string const& inputFilePath )
 			{
 				for( unsigned int i = 1; i < currentLine.size(); i++ )
 				{
-					indices.push_back( i - 1 );
+					indices.push_back( std::stoi( currentLine[ i] ) );
 				}
 				continue;
 			}
@@ -987,12 +989,62 @@ Model* ImportModelDataFromFile( std::string const& inputFilePath )
 			}
 		}
 
+		if( readingAnimData )
+		{
+			Strings currentLine = SplitStringOnDelimiter( line, ' ' );
+			if( currentLine[ 0 ] == "ANIMCLIP" )
+			{
+				std::string clipLine;
+				std::getline( inputFile, clipLine );
+				Strings clipData = SplitStringOnDelimiter( clipLine, ',' );
+
+				std::string animName = clipData[ 0 ];
+				int fps = std::stoi( clipData[ 1 ] );
+				int frameCount = std::stoi( clipData[ 2 ] );
+
+				std::string poseLine;
+				Keyframes keyframes;
+				std::vector<JointPose> jointPoses;
+				while( std::getline( inputFile, poseLine ) )
+				{
+					Strings poseData = SplitStringOnDelimiter( poseLine, ',' );
+					if( poseData[ 0 ] == "POSE" )
+					{
+						std::string jointName = poseData[ 1 ];
+						Vec3 position = Vec3( std::stof( poseData[ 2 ] ), std::stof( poseData[ 3 ] ), std::stof( poseData[ 4 ] ) );
+						EulerAngles orientation = EulerAngles( std::stof( poseData[ 5 ] ), std::stof( poseData[ 6 ] ), std::stof( poseData[ 7 ] ) );
+						float scale = std::stof( poseData[ 8 ] );
+
+						JointPose jointPose = JointPose( jointName, position, orientation, scale );
+						jointPoses.push_back( jointPose );
+						continue;
+					}
+
+					if( poseData[ 0 ] == "POSES_END" )
+					{
+						Keyframe keyframe = Keyframe( jointPoses );
+						keyframes.push_back( keyframe );
+						jointPoses.clear();
+						continue;
+					}
+
+					if( poseData[ 0 ] == "FRAMES_END" )
+					{
+						AnimationClip* animClip = new AnimationClip( animName, keyframes, fps, frameCount );
+						animations.push_back( animClip );
+						break;
+					}
+				}
+			}
+		}
 	}
 
 	Mesh* mesh = new Mesh( vertices, indices, meshName, meshModelToWorld, textureName );
 	Skeleton* skeleton = new Skeleton( boneList, skelName, skelModelToWorld );
+	
+	Model* model = new Model( mesh, skeleton, animations );
 
-	return nullptr;
+	return model;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -1113,14 +1165,12 @@ void ExportModelDataToFile( Model* model, std::string outputFile )
 			g_textFile << "ANIMCLIP" << std::endl;
 
 			AnimationClip* animClip = animations[ i ];
-			g_textFile << animClip->m_name << ' ';
-			g_textFile << animClip->m_framesPerSecond << ' ';
-			g_textFile << animClip->m_framesPerSecond << std::endl;
+			g_textFile << animClip->m_name << ',';
+			g_textFile << animClip->m_framesPerSecond << ',';
+			g_textFile << animClip->m_frameCount << std::endl;
 
 			for( unsigned int j = 0; j < animClip->m_keyframes.size(); j++ )
 			{
-				g_textFile << "FRAME" << std::endl;
-
 				Keyframe frame = animClip->m_keyframes[ j ];
 				for( unsigned int k = 0; k < frame.m_jointPoses.size(); k++ )
 				{
@@ -1138,7 +1188,10 @@ void ExportModelDataToFile( Model* model, std::string outputFile )
 						position.x, position.y, position.z,	yaw, pitch, roll, scale );
 					g_textFile << poseTransform << std::endl;
 				}
+
+				g_textFile << "POSES_END" << std::endl;
 			}
+			g_textFile << "FRAMES_END" << std::endl;
 		}
 		g_textFile << std::endl;
 	}
@@ -1328,7 +1381,7 @@ Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps /*= 30*/ 
 			keyframes.push_back( keyframe );
 		}
 		
-		AnimationClip* animClip = new AnimationClip( stack->m_name, skeleton, keyframes, fps, frameCount );
+		AnimationClip* animClip = new AnimationClip( stack->m_name, keyframes, fps, frameCount );
 		animations.push_back( animClip );
 	}
 	

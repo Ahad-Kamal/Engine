@@ -15,4 +15,6 @@ public:
 	Vec4() {}
 	Vec4( Vec4 const& copyFrom );
 	explicit Vec4( float initialX, float initialY, float initialZ, float initialW );
+
+	bool		operator==( Vec4 const& compare ) const;
 };
