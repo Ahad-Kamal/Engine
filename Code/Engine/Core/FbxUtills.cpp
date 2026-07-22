@@ -322,6 +322,13 @@ Skeleton::Skeleton( SkelList bones, std::string name, FbxScene* scene )
 		}
 	}
 
+	// Debug get bone names
+	Strings boneNames;
+	for( unsigned int index = 0; index < m_boneList.size(); index++ )
+	{
+		boneNames.push_back( m_boneList[ index ]->m_name );
+	}
+
 	// Create Buffers
 	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( 1 ), sizeof( Vertex ) );
 	m_indexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( 1 ) );

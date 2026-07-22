@@ -967,22 +967,6 @@ Model* Renderer::CreateOrGetModel( const char* fbxModelFilePath )
 	MeshList meshes = GetMeshesFromAScene( scene );
 	CalculateInverseBindPoses( model, meshes[ 0 ] );
 
-	//// Export
-	//std::string fbxModelString = fbxModelFilePath;
-	//std::string replacedString = "Models";
-	//std::string replacingString = "TextFiles";
-
-	//size_t wordPosition = fbxModelString.find( replacedString );
-	//fbxModelString.replace( wordPosition, replacedString.size(), replacingString );
-
-	//replacedString = ".fbx";
-	//replacingString = ".model";
-
-	//wordPosition = fbxModelString.find( replacedString );
-	//fbxModelString.replace( wordPosition, replacedString.size(), replacingString );
-
-	//ExportModelDataToFile( model, fbxModelString );
-
 	return model;
 }
 
