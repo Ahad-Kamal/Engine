@@ -147,7 +147,7 @@ public:
 	void BindDefaultTextureToAll();
 
 	// Constants
-	void SetPerFrameConstants( int debugID );
+	void SetPerFrameConstants( int debugID, Vec3 const& cameraPosition );
 	void SetModelConstants( const Mat44& modelToWorldTransform = Mat44(), const Rgba8& modelColor = Rgba8::WHITE );
 	void SetBlurConstants( Vec2 texelSize, float t, unsigned int sampleCount, Vec2 smallerTexelSize = Vec2() );
 

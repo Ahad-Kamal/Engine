@@ -64,8 +64,9 @@ HGLRC m_apiRenderingContext = nullptr;
 struct PerFrameConstants
 {
 	float c_time;
+	Vec3 c_cameraPosition = Vec3();
 	int c_debugID = 0;
-	float PER_FRAME_EMPTY_PADDING[ 2 ];
+	float PER_FRAME_EMPTY_PADDING[ 3 ];
 };
 static const int k_perFrameConstantSlot = 1;
 
@@ -75,8 +76,6 @@ struct CameraConstants
 	Mat44 c_worldToCameraTransform;	// View Transform
 	Mat44 c_cameraToRenderTransform;	// Non-standard transform from game to DirectX conventions
 	Mat44 c_renderToClipTransform;	// Projection transform
-	Vec3 c_cameraPosition;
-	float CAMERA_EMPTY_PADDING;
 };
 static const int k_cameraConstantSlot = 2;
 
@@ -562,7 +561,6 @@ void Renderer::BeginCamera( Camera const& camera, Vec2 topLeft, float width, flo
 	constantCamera.c_worldToCameraTransform = camera.GetWorldToCameraTransform();
 	constantCamera.c_cameraToRenderTransform = camera.GetCameraToRenderTransform();
 	constantCamera.c_renderToClipTransform = camera.GetRenderToClipTransform();
-	constantCamera.c_cameraPosition = camera.GetPosition();
 	CopyCPUToGPU( &constantCamera, sizeof( CameraConstants ), m_cameraCBO );
 	BindConstantBuffer( k_cameraConstantSlot, m_cameraCBO );
 }
@@ -1186,12 +1184,13 @@ void Renderer::SetSamplerStateIfChanged()
 }
 
 //-----------------------------------------------------------------------------------------------
-void Renderer::SetPerFrameConstants( int debugID )
+void Renderer::SetPerFrameConstants( int debugID, Vec3 const& cameraPosition )
 {
-	PerFrameConstants perFramConstants;
-	perFramConstants.c_time = static_cast<float>( GetCurrentTimeSeconds() );
-	perFramConstants.c_debugID = debugID;
-	CopyCPUToGPU( &perFramConstants, sizeof( PerFrameConstants ), m_perFrameCBO );
+	PerFrameConstants perFrameConstants;
+	perFrameConstants.c_time = static_cast<float>( GetCurrentTimeSeconds() );
+	perFrameConstants.c_debugID = debugID;
+	perFrameConstants.c_cameraPosition = cameraPosition;
+	CopyCPUToGPU( &perFrameConstants, sizeof( PerFrameConstants ), m_perFrameCBO );
 	BindConstantBuffer( k_perFrameConstantSlot, m_perFrameCBO );
 }
 
