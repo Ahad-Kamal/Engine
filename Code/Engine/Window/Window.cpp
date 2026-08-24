@@ -231,7 +231,15 @@ void Window::CreateOSWindow(  )
 	RegisterClassEx( &windowClassDescription );
 
 	// #SD1ToDo: Add support for fullscreen mode (requires different window style flags than windowed mode)
-	DWORD const windowStyleFlags = WS_CAPTION | WS_BORDER | WS_SYSMENU | WS_OVERLAPPED;
+	DWORD windowStyleFlags;
+	if( m_config.m_isFullscreen )
+	{
+		windowStyleFlags = WS_POPUP;
+	}
+	else
+	{
+		windowStyleFlags = WS_CAPTION | WS_BORDER | WS_SYSMENU | WS_OVERLAPPED;
+	}
 	DWORD const windowStyleExFlags = WS_EX_APPWINDOW;
 
 	// Get desktop rect, dimensions, aspect
@@ -244,10 +252,16 @@ void Window::CreateOSWindow(  )
 
 	// Calculate maximum client size (as some % of desktop size)
 	constexpr float maxClientFractionOfDesktop = 0.90f;
-	float clientWidth = desktopWidth * maxClientFractionOfDesktop;
-	float clientHeight = desktopHeight * maxClientFractionOfDesktop;
 
-	if( m_config.m_clientAspect > desktopAspect )
+	float clientWidth = desktopWidth;
+	float clientHeight = desktopHeight;
+	if( !m_config.m_isFullscreen )
+	{
+		clientWidth *= maxClientFractionOfDesktop;
+		clientHeight *= maxClientFractionOfDesktop;
+	}
+
+	if( m_config.m_clientAspect > desktopAspect && !m_config.m_isFullscreen )
 	{
 		// Client window has a wider aspect than desktop; shrink client height to match its width
 		clientHeight = clientWidth / m_config.m_clientAspect;

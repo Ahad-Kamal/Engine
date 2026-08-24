@@ -10,6 +10,7 @@ struct Vec2;
 struct WindowConfig
 {
 	bool			m_isEnabled = true;
+	bool			m_isFullscreen = false;
 	float			m_clientAspect = 2.0f;
 	std::string		m_windowTitle = "Unnamed Application";
 };
