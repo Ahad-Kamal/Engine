@@ -137,6 +137,8 @@ public:
 	void DrawVertexArray( int numVertexes, int numIndexes, Vertex const* vertexes, unsigned int const* indexes, VertexBuffer* vbo, IndexBuffer* ibo );
 	void DrawVertexArray( int numVertexes, int numIndexes, SkinnedVertex const* vertexes, unsigned int const* indexes, VertexBuffer* vbo, IndexBuffer* ibo );
 
+	void DrawVertexArrayNoCopy( int numIndices, VertexBuffer* vbo, IndexBuffer* ibo );
+
 	void DrawVertexBuffer( VertexBuffer* vbo, unsigned int vertexCount );
 	void DrawIndexedVertexBuffer( VertexBuffer* vbo, IndexBuffer* ibo, unsigned int indexCount );
 

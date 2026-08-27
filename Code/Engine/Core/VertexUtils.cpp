@@ -451,7 +451,7 @@ void AddVertsForCube( VertexList& verts, const AABB3& bounds, const Rgba8& color
 }
 
 //-----------------------------------------------------------------------------------------------
-void AddVertsForCube( VertexList& verts, IndexList& indexes, AABB3& bounds, const Rgba8& color /*= Rgba8::WHITE*/, const AABB2 UVs /*= AABB2::ZERO_TO_ONE */ )
+void AddVertsForCube( VertexList& verts, IndexList& indexes, AABB3 const& bounds, const Rgba8& color /*= Rgba8::WHITE*/, const AABB2 UVs /*= AABB2::ZERO_TO_ONE */ )
 {
 	// +X Face
 	AddVertsForQuad3D( verts, indexes, Vec3( bounds.m_maxs.x, bounds.m_mins.y, bounds.m_mins.z ), Vec3( bounds.m_maxs.x, bounds.m_maxs.y, bounds.m_mins.z ), bounds.m_maxs, Vec3( bounds.m_maxs.x, bounds.m_mins.y, bounds.m_maxs.z ), color, UVs );
