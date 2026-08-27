@@ -656,7 +656,7 @@ void Renderer::DrawVertexArray( std::vector<SkinnedVertex> const& verts, std::ve
 }
 
 //-----------------------------------------------------------------------------------------------
-void Renderer::DrawVertexArrayNoCopy( int numIndices, VertexBuffer* vbo, IndexBuffer* ibo )
+void Renderer::DrawVertexArrayNoCopy( unsigned int numIndices, VertexBuffer* vbo, IndexBuffer* ibo )
 {
 	DrawIndexedVertexBuffer( vbo, ibo, numIndices );
 }
