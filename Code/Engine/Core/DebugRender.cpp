@@ -180,10 +180,18 @@ void DebugRenderWorld( [[maybe_unused]] const Camera& camera )
 					BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Fonts/SquirrelFixedFont" );
 
 					std::vector<Vertex> tempVerts = debugShapes[ debugIndex ]->m_verts;
-					Mat44 transform = GetBillboardTransform( BillboardType::FULL_OPPOSING, camera.GetCameraToWorldTransform(), debugShapes[ debugIndex ]->m_position );
-					TransformVertexArray3D( tempVerts, transform );
 
-					g_engine->m_render->RenderSetup( &font->GetTexture(), BlendMode::OPAQUE, Mat44() );
+					if( debugShapes[ debugIndex ]->m_isBillboard )
+					{
+						Mat44 transform = GetBillboardTransform( BillboardType::FULL_OPPOSING, camera.GetCameraToWorldTransform(), debugShapes[ debugIndex ]->m_position );
+						TransformVertexArray3D( tempVerts, transform );
+						g_engine->m_render->RenderSetup( &font->GetTexture(), BlendMode::OPAQUE, Mat44() );
+					}
+					else
+					{
+						g_engine->m_render->RenderSetup( &font->GetTexture(), BlendMode::OPAQUE, modelMatrix );
+					}
+
 					g_engine->m_render->DrawVertexArray( tempVerts );
 				}
 				else
@@ -248,10 +256,18 @@ void DebugRenderWorld( [[maybe_unused]] const Camera& camera )
 					BitmapFont* font = g_engine->m_render->CreateOrGetBitmapFont( "Data/Fonts/SquirrelFixedFont" );
 
 					std::vector<Vertex> tempVerts = debugShapes[ debugIndex ]->m_verts;
-					Mat44 transform = GetBillboardTransform( BillboardType::FULL_OPPOSING, camera.GetCameraToWorldTransform(), debugShapes[ debugIndex ]->m_position );
-					TransformVertexArray3D( tempVerts, transform );
 
-					g_engine->m_render->RenderSetup( &font->GetTexture(), BlendMode::OPAQUE, Mat44() );
+					if( debugShapes[ debugIndex ]->m_isBillboard )
+					{
+						Mat44 transform = GetBillboardTransform( BillboardType::FULL_OPPOSING, camera.GetCameraToWorldTransform(), debugShapes[ debugIndex ]->m_position );
+						TransformVertexArray3D( tempVerts, transform );
+						g_engine->m_render->RenderSetup( &font->GetTexture(), BlendMode::OPAQUE, Mat44() );
+					}
+					else
+					{
+						g_engine->m_render->RenderSetup( &font->GetTexture(), BlendMode::OPAQUE, modelMatrix );
+					}
+
 					g_engine->m_render->DrawVertexArray( tempVerts );
 				}
 				else
