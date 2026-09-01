@@ -24,7 +24,7 @@ Mesh::Mesh( FbxMesh* mesh, std::string name )
 	m_vertices.reserve( numControlPoints );
 
 	// Get Material
-	m_texture = GetMeshDiffuseMaterial( mesh );
+	//m_texture = GetMeshDiffuseMaterial( mesh );
 
 	FbxStringList fbxStrings;
 	mesh->GetUVSetNames( fbxStrings );
@@ -392,6 +392,23 @@ void Skeleton::EvaluateBone( Bone* bone )
 }
 
 //-----------------------------------------------------------------------------------------------
+void Skeleton::SetToBindPose()
+{
+	for( Bone* bone : m_boneList )
+	{
+		bone->m_localTransform = bone->m_bindPose;
+	}
+
+	for( Bone* bone : m_boneList )
+	{
+		if( bone->m_isRoot )
+		{
+			EvaluateBone( bone );
+		}
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
 void Skeleton::Render() const
 {
 	g_engine->m_render->BindDefaultTextureToAll();
@@ -411,6 +428,8 @@ Bone::Bone( FbxSkeleton* skeleton, std::string const& name, [[maybe_unused]] Fbx
 	m_isRoot = skeleton->IsSkeletonRoot();
 	m_name = name;
 	m_node = skeleton->GetNode();
+	//m_bindPose = ConvertFbxAMatrixToMat44( m_node->EvaluateLocalTransform() );
+	//m_localTransform = m_bindPose;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -1480,7 +1499,27 @@ void CalculateInverseBindPoses( Model* model, FbxMesh* fbxMesh )
 		FbxAMatrix inverseBindMatrix = transformLinkMatrix.Inverse() * transformMatrix;
 		inverseBindMatrix = inverseBindMatrix * geometryMatrix; 
 
-		skeleton->m_boneList[ clusterIndex ]->m_inverseBindPose = ConvertFbxAMatrixToMat44( inverseBindMatrix );
+		if( clusterIndex < skeleton->m_boneList.size() )
+		{
+			Bone*& bone = skeleton->m_boneList[ clusterIndex ];
+			bone->m_inverseBindPose = ConvertFbxAMatrixToMat44( inverseBindMatrix );
+			bone->m_globalBindPose = ConvertFbxAMatrixToMat44( transformLinkMatrix );		
+		}
+	}
+
+	for( Bone* bone : skeleton->m_boneList )
+	{
+		if( bone->m_isRoot || bone->m_parentBone == nullptr )
+		{
+			bone->m_bindPose = bone->m_globalBindPose;
+		}
+		else
+		{
+			Mat44 parentGlobalBindPose = bone->m_parentBone->m_globalBindPose;
+			bone->m_bindPose = parentGlobalBindPose.GetOrthonormalInverse() * bone->m_globalBindPose;
+		}
+
+		//bone->m_localTransform = bone->m_bindPose;
 	}
 }
 

@@ -95,6 +95,7 @@ public:
 
 	void CreateJointsAndBones( float jointRadius = 5.f, float boneRadius = 1.f );
 	void EvaluateBone( Bone* bone );
+	void SetToBindPose();
 
 	void Render() const;
 
@@ -120,8 +121,12 @@ public:
 
 public:
 	std::string m_name;
+
 	Mat44 m_localTransform;
 	Mat44 m_globalTransform;
+
+	Mat44 m_bindPose;
+	Mat44 m_globalBindPose;
 	Mat44 m_inverseBindPose;
 	
 	Bone* m_parentBone = nullptr;
