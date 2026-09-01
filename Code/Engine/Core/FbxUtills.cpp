@@ -1369,7 +1369,7 @@ Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps /*= 30*/ 
 		for( int frameIndex = 0; frameIndex < frameCount; frameIndex++ ) // Per Keyframe
 		{
 			FbxTime time;
-			time.SetSecondDouble( frameIndex * deltaTime );
+			time.SetSecondDouble( timeSpan.GetStart().GetSecondDouble() + frameIndex * deltaTime );
 			std::vector<JointPose> jointPoses;
 
 			for( unsigned int jointIndex = 0; jointIndex < skeleton->m_boneList.size(); jointIndex++ ) // Per Joint
