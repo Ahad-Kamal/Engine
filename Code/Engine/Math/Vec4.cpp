@@ -20,6 +20,75 @@ Vec4::Vec4( float initialX, float initialY, float initialZ, float initialW )
 }
 
 //-----------------------------------------------------------------------------------------------
+Vec4 const Vec4::operator+( Vec4 const& vecToAdd ) const
+{
+	return Vec4( x + vecToAdd.x, y + vecToAdd.y, z + vecToAdd.z, w + vecToAdd.w );
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec4 const Vec4::operator-( Vec4 const& vecToSubtract ) const
+{
+	return Vec4( x - vecToSubtract.x, y - vecToSubtract.y, z - vecToSubtract.z, w - vecToSubtract.w );
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec4 const Vec4::operator*( float uniformScale ) const
+{
+	return Vec4( x * uniformScale, y * uniformScale, z * uniformScale, w * uniformScale );
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec4 const Vec4::operator*( Vec4 const& vecToMultiply ) const
+{
+	return Vec4( x * vecToMultiply.x, y * vecToMultiply.y, z * vecToMultiply.z, w * vecToMultiply.w );
+}
+
+//-----------------------------------------------------------------------------------------------
+void Vec4::operator+=( Vec4 const& vecToAdd )
+{
+	x += vecToAdd.x;
+	y += vecToAdd.y;
+	z += vecToAdd.z;
+	w += vecToAdd.w;
+}
+
+//-----------------------------------------------------------------------------------------------
+void Vec4::operator-=( Vec4 const& vecToSubtract )
+{
+	x -= vecToSubtract.x;
+	y -= vecToSubtract.y;
+	z -= vecToSubtract.z;
+	w -= vecToSubtract.w;
+}
+
+//-----------------------------------------------------------------------------------------------
+void Vec4::operator*=( const float uniformScale )
+{
+	x *= uniformScale;
+	y *= uniformScale;
+	z *= uniformScale;
+	w *= uniformScale;
+}
+
+//-----------------------------------------------------------------------------------------------
+void Vec4::operator*=( Vec4 const& vecToMultiply )
+{
+	x *= vecToMultiply.x;
+	y *= vecToMultiply.y;
+	z *= vecToMultiply.z;
+	w *= vecToMultiply.w;
+}
+
+//-----------------------------------------------------------------------------------------------
+void Vec4::operator=( Vec4 const& copyFrom )
+{
+	x = copyFrom.x;
+	y = copyFrom.y;
+	z = copyFrom.z;
+	w = copyFrom.w;
+}
+
+//-----------------------------------------------------------------------------------------------
 bool Vec4::operator==( Vec4 const& compare ) const
 {
 	return ( x == compare.x && y == compare.y && z == compare.z && w == compare.w );

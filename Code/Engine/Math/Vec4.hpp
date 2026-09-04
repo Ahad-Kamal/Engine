@@ -17,4 +17,14 @@ public:
 	explicit Vec4( float initialX, float initialY, float initialZ, float initialW );
 
 	bool		operator==( Vec4 const& compare ) const;
+	Vec4 const	operator+( Vec4 const& vecToAdd ) const;
+	Vec4 const	operator-( Vec4 const& vecToSubtract ) const;
+	Vec4 const	operator*( float uniformScale ) const;
+	Vec4 const	operator*( Vec4 const& vecToMultiply ) const;
+
+	void		operator+=( Vec4 const& vecToAdd );
+	void		operator-=( Vec4 const& vecToSubtract );
+	void		operator*=( const float uniformScale );
+	void		operator*=( Vec4 const& vecToMultiply );
+	void		operator=( Vec4 const& copyFrom );
 };

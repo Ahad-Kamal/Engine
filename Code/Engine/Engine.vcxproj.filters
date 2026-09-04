@@ -41,6 +41,9 @@
     <Filter Include="Networking">
       <UniqueIdentifier>{62798316-df29-4aa3-8d6f-725cec3d72d7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ThirdParty\noise">
+      <UniqueIdentifier>{f03bd5e6-8faa-4e26-943d-1683025a0872}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Math\Vec2.cpp">
@@ -240,6 +243,12 @@
     </ClCompile>
     <ClCompile Include="Renderer\RenderTarget.cpp">
       <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdParty\SquirrelNoise\Noise\RawNoise.cpp">
+      <Filter>ThirdParty\noise</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdParty\SquirrelNoise\Noise\SmoothNoise.cpp">
+      <Filter>ThirdParty\noise</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -485,6 +494,12 @@
     </ClInclude>
     <ClInclude Include="Renderer\RenderTarget.hpp">
       <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\SquirrelNoise\Noise\RawNoise.hpp">
+      <Filter>ThirdParty\noise</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\SquirrelNoise\Noise\SmoothNoise.hpp">
+      <Filter>ThirdParty\noise</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

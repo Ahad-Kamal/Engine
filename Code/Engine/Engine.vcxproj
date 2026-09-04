@@ -330,6 +330,8 @@
     <ClCompile Include="..\ThirdParty\DearImGui\imgui_stdlib.cpp" />
     <ClCompile Include="..\ThirdParty\DearImGui\imgui_tables.cpp" />
     <ClCompile Include="..\ThirdParty\DearImGui\imgui_widgets.cpp" />
+    <ClCompile Include="..\ThirdParty\SquirrelNoise\Noise\RawNoise.cpp" />
+    <ClCompile Include="..\ThirdParty\SquirrelNoise\Noise\SmoothNoise.cpp" />
     <ClCompile Include="..\ThirdParty\TinyXML2\tinyxml2.cpp" />
     <ClCompile Include="Audio\AudioSystem.cpp" />
     <ClCompile Include="Core\Clock.cpp" />
@@ -409,6 +411,8 @@
     <ClInclude Include="..\ThirdParty\fmod\fmod_dsp_effects.h" />
     <ClInclude Include="..\ThirdParty\fmod\fmod_errors.h" />
     <ClInclude Include="..\ThirdParty\fmod\fmod_output.h" />
+    <ClInclude Include="..\ThirdParty\SquirrelNoise\Noise\RawNoise.hpp" />
+    <ClInclude Include="..\ThirdParty\SquirrelNoise\Noise\SmoothNoise.hpp" />
     <ClInclude Include="..\ThirdParty\stb\stb_image.h" />
     <ClInclude Include="..\ThirdParty\TinyXML2\tinyxml2.h" />
     <ClInclude Include="Audio\AudioSystem.hpp" />
