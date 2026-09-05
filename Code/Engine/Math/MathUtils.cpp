@@ -10,12 +10,14 @@
 #include "Engine/Math/Mat44.hpp"
 #include "Engine/Math/OBB3.hpp"
 #include "Engine/Math/Plane3D.hpp"
+#include "Engine/Math/EulerAngles.hpp"
+#include "Engine/Math/Quaternions.hpp"
 #include "Engine/Core/Vertex.hpp"
+#include "Engine/Core/DebugRender.hpp"
 #define _USE_MATH_DEFINES
 #include <math.h>
 #include <algorithm>
 #include <cmath>
-#include "../Core/DebugRender.hpp"
 
 
 // Angle Utilities
@@ -96,6 +98,31 @@ float GetAngleDegreesBetweenVectors3D( Vec3 const& vectorA, Vec3 const& vectorB 
 Vec2 GetNormalFromDegrees( float degrees )
 {
 	return Vec2( CosDegrees( degrees ), SinDegrees( degrees ) );
+}
+
+// Euler and Quaternion Utilities
+//-----------------------------------------------------------------------------------------------
+EulerAngles GetQuaternionToEuler( Quaternion const& quaternion )
+{
+	return EulerAngles();
+}
+
+//-----------------------------------------------------------------------------------------------
+EulerAngles GetQuaternionToEuler( float x, float y, float z, float w )
+{
+	return EulerAngles();
+}
+
+//-----------------------------------------------------------------------------------------------
+Quaternion GetEulerAsQuaternion( EulerAngles const& euler )
+{
+	return Quaternion();
+}
+
+//-----------------------------------------------------------------------------------------------
+Quaternion GetEulerAsQuaternion( float yawDegrees, float pitchDegrees, float rollDegrees )
+{
+	return Quaternion();
 }
 
 // 2D Utilities

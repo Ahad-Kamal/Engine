@@ -36,3 +36,27 @@ EulerAngles Quaternion::GetAsEulerAngle_IFwd_JLeft_KUp() const
 {
 	return EulerAngles();
 }
+
+//-----------------------------------------------------------------------------------------------
+Quaternion const Quaternion::operator+( Quaternion const& quaternionToAdd )
+{
+	return Quaternion();
+}
+
+//-----------------------------------------------------------------------------------------------
+Quaternion const Quaternion::operator-( Quaternion const& quaternionToAdd )
+{
+	return Quaternion();
+}
+
+//-----------------------------------------------------------------------------------------------
+void Quaternion::operator-=( Quaternion const& quaternionToSubtract )
+{
+	
+}
+
+//-----------------------------------------------------------------------------------------------
+void Quaternion::operator+=( Quaternion const& quaternionToSubtract )
+{
+
+}

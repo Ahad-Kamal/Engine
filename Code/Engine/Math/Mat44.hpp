@@ -6,6 +6,7 @@ struct Vec2;
 struct Vec3;
 struct Vec4;
 struct EulerAngles;
+struct Quaternion;
 
 //----------------------------------------------------------------------------------------------
 struct Mat44
@@ -53,7 +54,8 @@ struct Mat44
 	Vec4 const	GetKBasis4D() const;
 	Vec4 const	GetTranslation4D() const;
 	Mat44 const GetOrthonormalInverse() const;
-	EulerAngles const	GetEulerAngles() const;
+	EulerAngles const GetEulerAngles() const;
+	Quaternion const GetQuaternion() const; // NEEDS IMPLEMENTING
 
 	void	SetTranslation2D( Vec2 const& translationXY );
 	void	SetTranslation3D( Vec3 const& translationXYZ );
@@ -70,6 +72,7 @@ struct Mat44
 	void	AppendYRotation( float degreesRotationAboutY );
 	void	AppendXRotation( float degreesRotationAboutX );
 	void	AppendRotation( EulerAngles const& rotationDegrees );
+	void	AppendRotation( Quaternion const& quaternion ); // NEEDS IMPLEMENTING
 	void	AppendTranslation2D( Vec2 const& translationXY );
 	void	AppendTranslation3D( Vec3 const& translationXYZ );
 	void	AppendScaleUniform2D( float uniformScaleXY );

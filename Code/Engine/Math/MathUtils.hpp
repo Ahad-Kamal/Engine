@@ -14,6 +14,8 @@ struct OBB2;
 struct Mat44;
 struct OBB3;
 struct Plane3D;
+struct EulerAngles;
+struct Quaternion;
 
 //-----------------------------------------------------------------------------------------------
 // Angle Utilities
@@ -27,6 +29,12 @@ float GetTurnedTowardDegrees( float currentDegrees, float goalDegrees, float max
 float GetAngleDegreesBetweenVectors2D( Vec2 const& vectorA, Vec2 const& vectorB );
 float GetAngleDegreesBetweenVectors3D( Vec3 const& vectorA, Vec3 const& vectorB );
 Vec2  GetNormalFromDegrees( float degrees );
+
+// Euler and Quaternion Utilities
+EulerAngles GetQuaternionToEuler( Quaternion const& quaternion ); // NEEDS IMPLEMENTING
+EulerAngles GetQuaternionToEuler( float x, float y, float z, float w ); // NEEDS IMPLEMENTING
+Quaternion GetEulerAsQuaternion( EulerAngles const& euler ); // NEEDS IMPLEMENTING
+Quaternion GetEulerAsQuaternion( float yawDegrees, float pitchDegrees, float rollDegrees ); // NEEDS IMPLEMENTING
 
 // 2D Utilities
 float GetDistance2D( Vec2 const& positionA, Vec2 const& positionB );

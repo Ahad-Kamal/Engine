@@ -4,6 +4,7 @@
 #include "Engine/Math/Vec4.hpp"
 #include "Engine/Math/MathUtils.hpp"
 #include "Engine/Math/EulerAngles.hpp"
+#include "Engine/Math/Quaternions.hpp"
 #include <math.h>
 
 //-----------------------------------------------------------------------------------------------
@@ -378,6 +379,12 @@ EulerAngles const Mat44::GetEulerAngles() const
 }
 
 //-----------------------------------------------------------------------------------------------
+Quaternion const Mat44::GetQuaternion() const
+{
+	return Quaternion();
+}
+
+//-----------------------------------------------------------------------------------------------
 Vec4 const Mat44::GetIBasis4D() const
 {
 	return Vec4( m_values[ Ix ], m_values[ Iy ], m_values[ Iz ], m_values[ Iw ] );
@@ -676,6 +683,11 @@ void Mat44::AppendRotation( EulerAngles const& rotationDegrees )
 	AppendXRotation( rotationDegrees.m_rollDegrees );
 	AppendYRotation( rotationDegrees.m_pitchDegrees );
 	AppendZRotation( rotationDegrees.m_yawDegrees );
+}
+
+void Mat44::AppendRotation( Quaternion const& quaternion )
+{
+
 }
 
 //-----------------------------------------------------------------------------------------------

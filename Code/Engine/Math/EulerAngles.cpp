@@ -1,6 +1,7 @@
 #include "Engine/Math/EulerAngles.hpp"
 #include "Engine/Math/Vec3.hpp"
 #include "Engine/Math/Mat44.hpp"
+#include "Engine/Math/Quaternions.hpp"
 #include "Engine/Math/MathUtils.hpp"
 #include <cmath>
 
@@ -78,6 +79,12 @@ Mat44 EulerAngles::GetAsMatrix_IFwd_JLeft_KUp() const
 	Vec3 Kup = Vec3( Kx, Ky, Kz );
 
 	return Mat44( IFwd, JLeft, Kup, Vec3() );
+}
+
+//-----------------------------------------------------------------------------------------------
+Quaternion EulerAngles::GetAsQuaternion_IFwd_JLeft_KUp() const
+{
+	return Quaternion();
 }
 
 //-----------------------------------------------------------------------------------------------

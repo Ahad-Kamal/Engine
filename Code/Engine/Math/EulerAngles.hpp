@@ -4,6 +4,7 @@
 //-----------------------------------------------------------------------------------------------
 struct Vec3;
 struct Mat44;
+struct Quaternion;
 
 //-----------------------------------------------------------------------------------------------
 struct EulerAngles
@@ -17,6 +18,7 @@ public:
 //	Vec3 GetAsVectors_IRight_JUp_KFwd( Vec3& out_rightIBasis, Vec3& out_upJBasis, Vec3& out_forwardKBasis) const;
 	Mat44 GetAsMatrix_IFwd_JLeft_KUp() const;
 //	Mat44 GetAsMatrix_IRight_JUp_KFwd() const;
+	Quaternion GetAsQuaternion_IFwd_JLeft_KUp() const; // NEEDS IMPLEMENTING
 
 	EulerAngles const operator+( EulerAngles const& anglesToAdd );
 	EulerAngles const operator-( EulerAngles const& anglesToAdd );
