@@ -13,15 +13,19 @@ public:
 	Quaternion() = default;
 	Quaternion( float initialX, float initialY, float initialZ, float initialW );
 
+	float GetLength() const;
+	void Normalize();
+	Quaternion GetNormalized() const;
+
 	Vec3 GetForwardDir_IFwd_JLeft_KUp() const; // NEEDS IMPLEMENTING
 	void GetAsVectors_IFwd_JLeft_KUp( Vec3& out_forwardIBasis, Vec3& out_leftJBasis, Vec3& out_upKBasis ) const; // NEEDS IMPLEMENTING
 	Mat44 GetAsMatrix_IFwd_JLeft_KUp() const; // NEEDS IMPLEMENTING
 	EulerAngles GetAsEulerAngle_IFwd_JLeft_KUp() const; // NEEDS IMPLEMENTING
 
-	Quaternion const operator+( Quaternion const& quaternionToAdd );  // NEEDS IMPLEMENTING
-	Quaternion const operator-( Quaternion const& quaternionToAdd );  // NEEDS IMPLEMENTING
-	void operator+=( Quaternion const& quaternionToSubtract ); // NEEDS IMPLEMENTING
-	void operator-=( Quaternion const& quaternionToSubtract ); // NEEDS IMPLEMENTING
+	Quaternion const operator+( Quaternion const& quaternionToAdd );  
+	void operator+=( Quaternion const& quaternionToAdd );
+	Quaternion const operator-( Quaternion const& quaternionToSubtract );
+	void operator-=( Quaternion const& quaternionToSubtract );
 
 	friend Quaternion const Interpolate( Quaternion const& from, Quaternion const& to, float lerpFraction ); // NEEDS IMPLEMENTING
 

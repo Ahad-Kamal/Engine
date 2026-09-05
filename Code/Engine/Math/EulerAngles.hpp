@@ -21,8 +21,8 @@ public:
 	Quaternion GetAsQuaternion_IFwd_JLeft_KUp() const; // NEEDS IMPLEMENTING
 
 	EulerAngles const operator+( EulerAngles const& anglesToAdd );
-	EulerAngles const operator-( EulerAngles const& anglesToAdd );
-	void operator+=( EulerAngles const& anglesToSubtract );
+	void operator+=( EulerAngles const& anglesToAdd );
+	EulerAngles const operator-( EulerAngles const& anglesToSubtract );
 	void operator-=( EulerAngles const& anglesToSubtract );
 
 	friend EulerAngles const Interpolate( EulerAngles const& from, EulerAngles const& to, float lerpFraction );
