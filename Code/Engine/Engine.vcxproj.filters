@@ -250,6 +250,9 @@
     <ClCompile Include="..\ThirdParty\SquirrelNoise\Noise\SmoothNoise.cpp">
       <Filter>ThirdParty\noise</Filter>
     </ClCompile>
+    <ClCompile Include="Math\Quaternions.cpp">
+      <Filter>Math</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Math\Vec2.hpp">
@@ -500,6 +503,9 @@
     </ClInclude>
     <ClInclude Include="..\ThirdParty\SquirrelNoise\Noise\SmoothNoise.hpp">
       <Filter>ThirdParty\noise</Filter>
+    </ClInclude>
+    <ClInclude Include="Math\Quaternions.hpp">
+      <Filter>Math</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
