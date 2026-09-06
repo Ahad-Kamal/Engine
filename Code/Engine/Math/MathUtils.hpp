@@ -31,10 +31,10 @@ float GetAngleDegreesBetweenVectors3D( Vec3 const& vectorA, Vec3 const& vectorB 
 Vec2  GetNormalFromDegrees( float degrees );
 
 // Euler and Quaternion Utilities
-EulerAngles GetQuaternionToEuler( Quaternion const& quaternion ); // NEEDS IMPLEMENTING
-EulerAngles GetQuaternionToEuler( float x, float y, float z, float w ); // NEEDS IMPLEMENTING
-Quaternion GetEulerAsQuaternion( EulerAngles const& euler ); // NEEDS IMPLEMENTING
-Quaternion GetEulerAsQuaternion( float yawDegrees, float pitchDegrees, float rollDegrees ); // NEEDS IMPLEMENTING
+EulerAngles GetQuaternionAsEuler( Quaternion const& quaternion );
+EulerAngles GetQuaternionAsEuler( float x, float y, float z, float w );
+Quaternion GetEulerAsQuaternion( EulerAngles const& euler );
+Quaternion GetEulerAsQuaternion( float yawDegrees, float pitchDegrees, float rollDegrees );
 
 // 2D Utilities
 float GetDistance2D( Vec2 const& positionA, Vec2 const& positionB );

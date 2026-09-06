@@ -18,7 +18,9 @@ public:
 //	Vec3 GetAsVectors_IRight_JUp_KFwd( Vec3& out_rightIBasis, Vec3& out_upJBasis, Vec3& out_forwardKBasis) const;
 	Mat44 GetAsMatrix_IFwd_JLeft_KUp() const;
 //	Mat44 GetAsMatrix_IRight_JUp_KFwd() const;
-	Quaternion GetAsQuaternion_IFwd_JLeft_KUp() const; // NEEDS IMPLEMENTING
+	Quaternion GetAsQuaternion_IFwd_JLeft_KUp() const;
+
+	void GetAsFloats( float* floatArray ) const; // 0 = roll, 1 = pitch, 2 = yaw
 
 	EulerAngles const operator+( EulerAngles const& anglesToAdd );
 	void operator+=( EulerAngles const& anglesToAdd );

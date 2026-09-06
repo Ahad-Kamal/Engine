@@ -102,27 +102,29 @@ Vec2 GetNormalFromDegrees( float degrees )
 
 // Euler and Quaternion Utilities
 //-----------------------------------------------------------------------------------------------
-EulerAngles GetQuaternionToEuler( Quaternion const& quaternion )
+EulerAngles GetQuaternionAsEuler( Quaternion const& quaternion )
 {
-	return EulerAngles();
+	return quaternion.GetAsEulerAngle_IFwd_JLeft_KUp();
 }
 
 //-----------------------------------------------------------------------------------------------
-EulerAngles GetQuaternionToEuler( float x, float y, float z, float w )
+EulerAngles GetQuaternionAsEuler( float x, float y, float z, float w )
 {
-	return EulerAngles();
+	Quaternion quaternion = Quaternion( x, y, z, w );
+	return quaternion.GetAsEulerAngle_IFwd_JLeft_KUp();
 }
 
 //-----------------------------------------------------------------------------------------------
 Quaternion GetEulerAsQuaternion( EulerAngles const& euler )
 {
-	return Quaternion();
+	return euler.GetAsQuaternion_IFwd_JLeft_KUp();
 }
 
 //-----------------------------------------------------------------------------------------------
 Quaternion GetEulerAsQuaternion( float yawDegrees, float pitchDegrees, float rollDegrees )
 {
-	return Quaternion();
+	EulerAngles euler = EulerAngles( yawDegrees, pitchDegrees, rollDegrees );
+	return euler.GetAsQuaternion_IFwd_JLeft_KUp();
 }
 
 // 2D Utilities

@@ -84,7 +84,31 @@ Mat44 EulerAngles::GetAsMatrix_IFwd_JLeft_KUp() const
 //-----------------------------------------------------------------------------------------------
 Quaternion EulerAngles::GetAsQuaternion_IFwd_JLeft_KUp() const
 {
-	return Quaternion();
+	// Calculate half angles
+	float cosYaw = CosDegrees( m_yawDegrees * 0.5f );
+	float sinYaw = SinDegrees( m_yawDegrees * 0.5f );
+	
+	float cosPitch = CosDegrees( m_pitchDegrees * 0.5f );
+	float sinPitch = SinDegrees( m_pitchDegrees * 0.5f );
+	
+	float cosRoll = CosDegrees( m_rollDegrees * 0.5f );
+	float sinRoll = SinDegrees( m_rollDegrees * 0.5f );
+
+	// Calculate quaternion components
+	float x = ( cosYaw * cosPitch * sinRoll ) - ( sinYaw * sinPitch * cosRoll );
+	float y = ( cosYaw * sinPitch * cosRoll ) + ( sinYaw * cosPitch * sinRoll );
+	float z = ( sinYaw * cosPitch * cosRoll ) - ( cosYaw * sinPitch * sinRoll );
+	float w = ( cosYaw * cosPitch * cosRoll ) + ( sinYaw * sinPitch * sinRoll );
+
+	return Quaternion( x, y, z, w );
+}
+
+//-----------------------------------------------------------------------------------------------
+void EulerAngles::GetAsFloats( float* floatArray ) const
+{
+	floatArray[ 0 ] = m_rollDegrees;
+	floatArray[ 1 ] = m_pitchDegrees;
+	floatArray[ 2 ] = m_yawDegrees;
 }
 
 //-----------------------------------------------------------------------------------------------
