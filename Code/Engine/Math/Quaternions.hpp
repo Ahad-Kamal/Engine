@@ -18,9 +18,9 @@ public:
 	void Normalize();
 	Quaternion GetNormalized() const;
 
-	Vec3 GetForwardDir_IFwd_JLeft_KUp() const; // NEEDS IMPLEMENTING
-	void GetAsVectors_IFwd_JLeft_KUp( Vec3& out_forwardIBasis, Vec3& out_leftJBasis, Vec3& out_upKBasis ) const; // NEEDS IMPLEMENTING
-	Mat44 GetAsMatrix_IFwd_JLeft_KUp() const; // NEEDS IMPLEMENTING
+	Vec3 GetForwardDir_IFwd_JLeft_KUp() const;
+	void GetAsVectors_IFwd_JLeft_KUp( Vec3& out_forwardIBasis, Vec3& out_leftJBasis, Vec3& out_upKBasis ) const;
+	Mat44 GetAsMatrix_IFwd_JLeft_KUp() const;
 	EulerAngles GetAsEulerAngle_IFwd_JLeft_KUp() const;
 
 	void GetAsFloats( float* floatArray ) const; // 0 = x, 1 = y, 2 = z, 3 = w

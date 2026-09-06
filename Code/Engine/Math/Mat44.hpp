@@ -8,6 +8,11 @@ struct Vec4;
 struct EulerAngles;
 struct Quaternion;
 
+// NOTE: Mat44 is column major
+// Ix Jx Kx Tx
+// Iy Jy Ky Ty
+// Iz Jz Kz Tz
+// Iw Jw Kw Tw
 //----------------------------------------------------------------------------------------------
 struct Mat44
 {
@@ -41,6 +46,8 @@ struct Mat44
 
 	float*			GetAsFloatArray();
 	float const*	GetAsFloatArray() const;
+	void const		GetAsFloatArray( float* floatArray );
+	void const		GetIJKVectors( Vec3& out_iBasis, Vec3& out_jBasis, Vec3& out_kBasis );
 
 	Vec2 const	GetIBasis2D() const;
 	Vec2 const	GetJBasis2D() const;
@@ -55,7 +62,7 @@ struct Mat44
 	Vec4 const	GetTranslation4D() const;
 	Mat44 const GetOrthonormalInverse() const;
 	EulerAngles const GetEulerAngles() const;
-	Quaternion const GetQuaternion() const; // NEEDS IMPLEMENTING
+	Quaternion const GetQuaternion() const;
 
 	void	SetTranslation2D( Vec2 const& translationXY );
 	void	SetTranslation3D( Vec3 const& translationXYZ );
@@ -72,7 +79,7 @@ struct Mat44
 	void	AppendYRotation( float degreesRotationAboutY );
 	void	AppendXRotation( float degreesRotationAboutX );
 	void	AppendRotation( EulerAngles const& rotationDegrees );
-	void	AppendRotation( Quaternion const& quaternion ); // NEEDS IMPLEMENTING
+	void	AppendRotation( Quaternion const& quaternion );
 	void	AppendTranslation2D( Vec2 const& translationXY );
 	void	AppendTranslation3D( Vec3 const& translationXYZ );
 	void	AppendScaleUniform2D( float uniformScaleXY );

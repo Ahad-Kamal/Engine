@@ -66,19 +66,52 @@ Quaternion Quaternion::GetNormalized() const
 //-----------------------------------------------------------------------------------------------
 Vec3 Quaternion::GetForwardDir_IFwd_JLeft_KUp() const
 {
-	return Vec3();
+	float Ix = 1.f - ( 2.f * y * y ) - ( 2.f * z * z );
+	float Iy = ( 2.f * x * y ) + ( 2.f * w * z );
+	float Iz = ( 2.f * x * z ) - ( 2.f * w * y );
+	Vec3 IFwd = Vec3( Ix, Iy, Iz );
+
+	return IFwd;
 }
 
 //-----------------------------------------------------------------------------------------------
 void Quaternion::GetAsVectors_IFwd_JLeft_KUp( Vec3& out_forwardIBasis, Vec3& out_leftJBasis, Vec3& out_upKBasis ) const
 {
-	
+	float Ix = 1.f - ( 2.f * y * y ) - ( 2.f * z * z );
+	float Iy = ( 2.f * x * y ) + ( 2.f * w * z );
+	float Iz = ( 2.f * x * z ) - ( 2.f * w * y );
+	out_forwardIBasis = Vec3( Ix, Iy, Iz );
+
+	float Jx = ( 2.f * x * y ) - ( 2.f * w * z );
+	float Jy = 1.f - ( 2.f * x * x ) - ( 2.f * z * z );
+	float Jz = ( 2.f * y * z ) + ( 2.f * w * x );
+	out_leftJBasis = Vec3( Jx, Jy, Jz );
+
+	float Kx = ( 2.f * x * z ) + ( 2.f * w * y );
+	float Ky = ( 2.f * y * z ) - ( 2.f * w * x );
+	float Kz = ( 1.f - ( 2.f * x * x ) - ( 2.f * y * y ) );
+	out_upKBasis = Vec3( Kx, Ky, Kz );
 }
 
 //-----------------------------------------------------------------------------------------------
 Mat44 Quaternion::GetAsMatrix_IFwd_JLeft_KUp() const
 {
-	return Mat44();
+	float Ix = 1.f - ( 2.f * y * y ) - ( 2.f * z * z );
+	float Iy = ( 2.f * x * y ) + ( 2.f * w * z );
+	float Iz = ( 2.f * x * z ) - ( 2.f * w * y );
+	Vec3 IFwd = Vec3( Ix, Iy, Iz );
+
+	float Jx = ( 2.f * x * y ) - ( 2.f * w * z );
+	float Jy = 1.f - ( 2.f * x * x ) - ( 2.f * z * z );
+	float Jz = ( 2.f * y * z ) + ( 2.f * w * x );
+	Vec3 JLeft = Vec3( Jx, Jy, Jz );
+
+	float Kx = ( 2.f * x * z ) + ( 2.f * w * y );
+	float Ky = ( 2.f * y * z ) - ( 2.f * w * x );
+	float Kz = ( 1.f - ( 2.f * x * x ) - ( 2.f * y * y ) );
+	Vec3 KUp = Vec3( Kx, Ky, Kz );
+
+	return Mat44( IFwd, JLeft, KUp, Vec3() );
 }
 
 //-----------------------------------------------------------------------------------------------

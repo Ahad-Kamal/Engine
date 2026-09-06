@@ -327,6 +327,23 @@ float const* Mat44::GetAsFloatArray() const
 }
 
 //-----------------------------------------------------------------------------------------------
+void const Mat44::GetAsFloatArray( float* floatArray )
+{
+	for( int i = 0; i < 16; i++ )
+	{
+		floatArray[ i ] = m_values[ i ];
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void const Mat44::GetIJKVectors( Vec3& out_iBasis, Vec3& out_jBasis, Vec3& out_kBasis )
+{
+	out_iBasis = GetIBasis3D();
+	out_jBasis = GetJBasis3D();
+	out_kBasis = GetKBasis3D();
+}
+
+//-----------------------------------------------------------------------------------------------
 Vec2 const Mat44::GetIBasis2D() const
 {
 	return Vec2( m_values[ Ix ], m_values[ Iy ] );
@@ -381,7 +398,39 @@ EulerAngles const Mat44::GetEulerAngles() const
 //-----------------------------------------------------------------------------------------------
 Quaternion const Mat44::GetQuaternion() const
 {
-	return Quaternion();
+	float trace = m_values[ Ix ] + m_values[ Jy ] + m_values[ Kz ];
+	float x, y, z, w;
+
+	if( trace > 0.f ) // Calculate w first
+	{
+		w = sqrtf( trace + 1.f ) * 0.5f;
+		x = ( m_values[ Jz ] - m_values[ Ky ] ) / ( 4.f * w );
+		y = ( m_values[ Kx ] - m_values[ Iz ] ) / ( 4.f * w );
+		z = ( m_values[ Iy ] - m_values[ Jx ] ) / ( 4.f * w );
+	}
+	else if( m_values[ Ix ] > m_values[ Jy ] && m_values[ Ix ] > m_values[ Kz ] ) // Calculate x first
+	{
+		x = sqrtf( m_values[ Ix ] - m_values[ Jy ] - m_values[ Kz ] + 1.f ) * 0.5f;
+		y = ( m_values[ Iy ] + m_values[ Jx ] ) / ( 4.f * x );
+		z = ( m_values[ Kx ] + m_values[ Iz ] )	/ ( 4.f * x );
+		w = ( m_values[ Jz ] - m_values[ Ky ] )	/ ( 4.f * x );
+	}
+	else if( m_values[ Jy ] > m_values[ Kz ] ) // Calculate y first
+	{
+		y = sqrtf( -m_values[ Ix ] + m_values[ Jy ] - m_values[ Kz ] + 1.f ) * 0.5f;
+		x = ( m_values[ Iy ] + m_values[ Jx ] ) / ( 4.f * y );
+		z = ( m_values[ Jz ] + m_values[ Ky ] )	/ ( 4.f * y );
+		w = ( m_values[ Kx ] - m_values[ Iz ] )	/ ( 4.f * y );
+	}
+	else // Calculate z first
+	{
+		z = sqrtf( -m_values[ Ix ] - m_values[ Jy ] + m_values[ Kz ] + 1.f ) * 0.5f;
+		x = ( m_values[ Kx ] + m_values[ Iz ] ) / ( 4.f * z );
+		y = ( m_values[ Jz ] + m_values[ Ky ] ) / ( 4.f * z );
+		w = ( m_values[ Iy ] - m_values[ Jx ] ) / ( 4.f * z );
+	}
+
+	return Quaternion( x, y, z, w );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -685,9 +734,11 @@ void Mat44::AppendRotation( EulerAngles const& rotationDegrees )
 	AppendZRotation( rotationDegrees.m_yawDegrees );
 }
 
+//-----------------------------------------------------------------------------------------------
 void Mat44::AppendRotation( Quaternion const& quaternion )
 {
-
+	Mat44 rotationMatrix = quaternion.GetAsMatrix_IFwd_JLeft_KUp();
+	Append( rotationMatrix );
 }
 
 //-----------------------------------------------------------------------------------------------
