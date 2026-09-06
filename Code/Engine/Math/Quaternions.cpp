@@ -18,13 +18,13 @@ Quaternion::Quaternion( float initialX, float initialY, float initialZ, float in
 //-----------------------------------------------------------------------------------------------
 float Quaternion::GetLength() const
 {
-	return sqrtf( ( x*x ) + ( y*y ) + ( z*z ) );
+	return sqrtf( ( x*x ) + ( y*y ) + ( z*z ) + ( w*w ) );
 }
 
 //-----------------------------------------------------------------------------------------------
 float Quaternion::GetLengthSquared() const
 {
-	return ( x*x ) + ( y*y ) + ( z*z );
+	return ( x*x ) + ( y*y ) + ( z*z ) + ( w*w );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -197,7 +197,25 @@ void Quaternion::operator-=( Quaternion const& quaternionToSubtract )
 }
 
 //-----------------------------------------------------------------------------------------------
-Quaternion const Interpolate( Quaternion const& from, Quaternion const& to, float lerpFraction )
+Quaternion const NInterpolate( Quaternion const& from, Quaternion to, float lerpFraction )
 {
-	return Quaternion();
+	float dotResult = DotProductQuat( from, to );
+
+	if( dotResult < 0.f ) // This check is so that we always take the shortest path
+	{
+		to.x *= -1.f;
+		to.y *= -1.f;
+		to.z *= -1.f;
+		to.w *= -1.f;
+	}
+
+	float xDisp = Interpolate( from.x, to.x, lerpFraction );
+	float yDisp = Interpolate( from.y, to.y, lerpFraction );
+	float zDisp = Interpolate( from.z, to.z, lerpFraction );
+	float wDisp = Interpolate( from.w, to.w, lerpFraction );
+
+	Quaternion result = Quaternion( xDisp, yDisp, zDisp, wDisp );
+	result.Normalize();
+
+	return result;
 }

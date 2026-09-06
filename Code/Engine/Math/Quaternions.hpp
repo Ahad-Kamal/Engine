@@ -30,7 +30,7 @@ public:
 	Quaternion const operator-( Quaternion const& quaternionToSubtract );
 	void operator-=( Quaternion const& quaternionToSubtract );
 
-	friend Quaternion const Interpolate( Quaternion const& from, Quaternion const& to, float lerpFraction ); // NEEDS IMPLEMENTING
+	friend Quaternion const NInterpolate( Quaternion const& from, Quaternion to, float lerpFraction ); // NEEDS IMPLEMENTING
 
 public:
 	float x = 0.f;
