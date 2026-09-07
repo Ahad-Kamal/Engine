@@ -39,6 +39,7 @@ Quaternion GetEulerAsQuaternion( float yawDegrees, float pitchDegrees, float rol
 // 2D Utilities
 float GetDistance2D( Vec2 const& positionA, Vec2 const& positionB );
 float GetDistanceSquared2D( Vec2 const& positionA, Vec2 const& positionB );
+int   GetDistanceSquared2D( IntVec2 const& positionA, IntVec2 const& positionB );
 int	  GetTaxicabDistance2D( IntVec2 const& pointA, IntVec2 const& pointB );
 float GetProjectedLength2D( Vec2 const& vectorToProject, Vec2 const& vectorToProjectOnto );
 Vec2  GetProjectedVector2D( Vec2 const& vectorToProject, Vec2 const& vectorToProjectOnto );

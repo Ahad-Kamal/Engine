@@ -138,7 +138,14 @@ float GetDistance2D(Vec2 const& positionA, Vec2 const& positionB)
 //-----------------------------------------------------------------------------------------------
 float GetDistanceSquared2D(Vec2 const& positionA, Vec2 const& positionB)
 {
-	float distanceSquared = ((positionB.x - positionA.x) * (positionB.x - positionA.x)) + ((positionB.y - positionA.y) * (positionB.y - positionA.y));
+	float distanceSquared = ( ( positionB.x - positionA.x ) * ( positionB.x - positionA.x ) ) + ( ( positionB.y - positionA.y ) * ( positionB.y - positionA.y ) );
+	return distanceSquared;
+}
+
+//-----------------------------------------------------------------------------------------------
+int GetDistanceSquared2D( IntVec2 const& positionA, IntVec2 const& positionB )
+{
+	int distanceSquared = ( ( positionB.x - positionA.x ) * ( positionB.x - positionA.x ) ) + ( ( positionB.y - positionA.y ) * ( positionB.y - positionA.y ) );
 	return distanceSquared;
 }
 
