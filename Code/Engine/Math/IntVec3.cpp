@@ -1,5 +1,6 @@
 #include "Engine/Math/IntVec3.hpp"
 #include "Engine/Math/IntVec2.hpp"
+#include "Engine/Math/Vec3.hpp"
 #include "Engine/Core/StringUtils.hpp"
 #include "Engine/Core/ErrorWarningAssert.hpp"
 
@@ -25,6 +26,14 @@ IntVec3::IntVec3( IntVec2 const& copyFrom )
 	: x( copyFrom.x )
 	, y( copyFrom.y )
 {
+}
+
+//-----------------------------------------------------------------------------------------------
+IntVec3::IntVec3( Vec3 const& copyFrom )
+{
+	x = static_cast<int>( copyFrom.x );
+	y = static_cast<int>( copyFrom.y );
+	z = static_cast<int>( copyFrom.z );
 }
 
 //-----------------------------------------------------------------------------------------------

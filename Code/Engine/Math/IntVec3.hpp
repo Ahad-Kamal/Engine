@@ -3,6 +3,7 @@
 
 //-----------------------------------------------------------------------------------------------
 struct IntVec2;
+struct Vec3;
 
 //-----------------------------------------------------------------------------------------------
 struct IntVec3
@@ -15,6 +16,7 @@ public:
 	~IntVec3() {}												// destructor (do nothing)
 	IntVec3() {}												// default constructor (do nothing)
 	IntVec3( IntVec3 const& copyFrom );							// copy constructor (from another vec3)
+	IntVec3( Vec3 const& copyFrom );
 	explicit IntVec3( int initialX, int initialY, int initialZ = 0.f );		// explicit constructor (from x, y, z)
 	IntVec3( IntVec2 const& copyFrom );	
 
