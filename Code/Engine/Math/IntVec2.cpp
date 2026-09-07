@@ -146,6 +146,12 @@ IntVec2 const IntVec2::operator*( float uniformScale ) const
 }
 
 //-----------------------------------------------------------------------------------------------
+IntVec2 const IntVec2::operator*( int uniformScale ) const
+{
+	return IntVec2( x * uniformScale, y * uniformScale );
+}
+
+//-----------------------------------------------------------------------------------------------
 void IntVec2::operator=( IntVec2 const& copyFrom )
 {
 	x = copyFrom.x;

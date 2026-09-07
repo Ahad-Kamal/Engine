@@ -87,7 +87,7 @@ double Clock::GetTimeScale() const
 //-----------------------------------------------------------------------------------------------
 void Clock::SetMaxFrameRate( double frameRate )
 {
-	m_maxFrameRate = frameRate;
+	m_maxFrameRate = 1 / frameRate;
 }
 
 //-----------------------------------------------------------------------------------------------
