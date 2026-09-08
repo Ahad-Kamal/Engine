@@ -64,7 +64,7 @@ void AddVertsForCone3D( VertexList& verts, const Vec3& start, const Vec3& end, f
 void AddVertsForArrow3D( VertexList& verts, const Vec3& start, const Vec3& end, float radius,
 	int numSlices = 32, const Rgba8& color = Rgba8::WHITE );
 void AddVertsForArrow3D( VertexList& verts, Vec3 const& start, Vec3 const& midpoint, Vec3 const& end, float radius,
-	int numSlices = 32, Rgba8 const& color = Rgba8::WHITE );
+	int numSlices = 32, Rgba8 const& rodColor = Rgba8::WHITE, Rgba8 const& coneColor = Rgba8::WHITE );
 
 //-----------------------------------------------------------------------------------------------
 void AddVertsForDoubleQuad3D( VertexList& verts, IndexList& indexes, const Vec3& bottomLeft, const Vec3& bottomRight,
