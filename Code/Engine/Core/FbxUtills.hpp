@@ -10,6 +10,7 @@
 
 #if defined( ENGINE_FBX_ENABLED )
 #include <fbxsdk.h>
+#include "../Math/Quaternions.hpp"
 
 
 //-----------------------------------------------------------------------------------------------
@@ -149,11 +150,11 @@ struct JointPose
 public:
 	std::string m_name;
 	Vec3 m_position;
-	EulerAngles m_orientation; // Note: replace with Quaternions later
+	Quaternion m_orientation; // Note: replace with Quaternions later
 	float m_scale;
 
 public:
-	explicit JointPose( std::string const& name, Vec3 const& position, EulerAngles const& orientation, float scale = 1.f );
+	explicit JointPose( std::string const& name, Vec3 const& position, Quaternion const& orientation, float scale = 1.f );
 
 	Mat44 GetAsMatrix();
 };

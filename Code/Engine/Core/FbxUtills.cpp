@@ -9,6 +9,7 @@
 #include <iostream>
 #include <fstream>
 #include <algorithm>
+#include "../Math/MathUtils.hpp"
 
 #if defined( ENGINE_FBX_ENABLED )
 
@@ -443,7 +444,7 @@ Bone::Bone( std::string const& name, Mat44 const& inverseBindPose, bool isRoot /
 //-----------------------------------------------------------------------------------------------
 //------------------------------------------JointPose--------------------------------------------
 //-----------------------------------------------------------------------------------------------
-JointPose::JointPose( std::string const& name, Vec3 const& position, EulerAngles const& orientation, float scale /*= 1.f*/ )
+JointPose::JointPose( std::string const& name, Vec3 const& position, Quaternion const& orientation, float scale /*= 1.f*/ )
 	: m_name( name )
 	, m_position( position )
 	, m_orientation( orientation )
@@ -455,7 +456,8 @@ JointPose::JointPose( std::string const& name, Vec3 const& position, EulerAngles
 Mat44 JointPose::GetAsMatrix()
 {
 	Mat44 translationMatrix = Mat44::MakeTranslation3D( m_position );
-	Mat44 rotationMatrix = Mat44::MakeZRotationDegrees( m_orientation.m_yawDegrees ) * Mat44::MakeYRotationDegrees( m_orientation.m_pitchDegrees ) * Mat44::MakeXRotationDegrees( m_orientation.m_rollDegrees );
+	//Mat44 rotationMatrix = Mat44::MakeZRotationDegrees( m_orientation.m_yawDegrees ) * Mat44::MakeYRotationDegrees( m_orientation.m_pitchDegrees ) * Mat44::MakeXRotationDegrees( m_orientation.m_rollDegrees );
+	Mat44 rotationMatrix = m_orientation.GetAsMatrix_IFwd_JLeft_KUp();
 	Mat44 scalingMatrix = Mat44::MakeUniformScale3D( m_scale );
 
 	Mat44 matrix = translationMatrix * rotationMatrix * scalingMatrix;
@@ -1036,13 +1038,13 @@ Model* ImportModelDataFromFile( std::string const& inputFilePath )
 					Strings poseData = SplitStringOnDelimiter( poseLine, ',' );
 					if( poseData[ 0 ] == "POSE" )
 					{
-						std::string jointName = poseData[ 1 ];
-						Vec3 position = Vec3( std::stof( poseData[ 2 ] ), std::stof( poseData[ 3 ] ), std::stof( poseData[ 4 ] ) );
-						EulerAngles orientation = EulerAngles( std::stof( poseData[ 5 ] ), std::stof( poseData[ 6 ] ), std::stof( poseData[ 7 ] ) );
-						float scale = std::stof( poseData[ 8 ] );
+						//std::string jointName = poseData[ 1 ];
+						//Vec3 position = Vec3( std::stof( poseData[ 2 ] ), std::stof( poseData[ 3 ] ), std::stof( poseData[ 4 ] ) );
+						//EulerAngles orientation = EulerAngles( std::stof( poseData[ 5 ] ), std::stof( poseData[ 6 ] ), std::stof( poseData[ 7 ] ) );
+						//float scale = std::stof( poseData[ 8 ] );
 
-						JointPose jointPose = JointPose( jointName, position, orientation, scale );
-						jointPoses.push_back( jointPose );
+						//JointPose jointPose = JointPose( jointName, position, orientation, scale );
+						//jointPoses.push_back( jointPose );
 						continue;
 					}
 
@@ -1206,12 +1208,13 @@ void ExportModelDataToFile( Model* model, std::string outputFile )
 					g_textFile << pose.m_name << ',';
 
 					Vec3 position = pose.m_position;
-					float yaw = pose.m_orientation.m_yawDegrees;
-					float pitch = pose.m_orientation.m_pitchDegrees;
-					float roll = pose.m_orientation.m_rollDegrees;
-					float scale = pose.m_scale;
-					std::string poseTransform = Stringf( "%f,%f,%f,%f,%f,%f,%f",
-						position.x, position.y, position.z,	yaw, pitch, roll, scale );
+					//float yaw = pose.m_orientation.m_yawDegrees;
+					//float pitch = pose.m_orientation.m_pitchDegrees;
+					//float roll = pose.m_orientation.m_rollDegrees;
+					//float scale = pose.m_scale;
+					//std::string poseTransform = Stringf( "%f,%f,%f,%f,%f,%f,%f",
+					//	position.x, position.y, position.z,	yaw, pitch, roll, scale );
+					std::string poseTransform;
 					g_textFile << poseTransform << std::endl;
 				}
 
@@ -1396,7 +1399,7 @@ Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps /*= 30*/ 
 				FbxAMatrix transformMatrix = skeleton->m_boneList[ jointIndex ]->m_node->EvaluateLocalTransform(time);
 				Vec3 translation = ConvertFbxVector4ToVec3( transformMatrix.GetT() );
 				Vec3 rotation = ConvertFbxVector4ToVec3( transformMatrix.GetR() );
-				EulerAngles orientation = EulerAngles( rotation.z, rotation.y, rotation.x );
+				Quaternion orientation = GetEulerAsQuaternion( EulerAngles( rotation.z, rotation.y, rotation.x ) );
 				float scaling = ConvertFbxVector4ToVec3( transformMatrix.GetS() ).x; // I don't want to deal with non-uniform scale
 
 				JointPose jointPose = JointPose( skeleton->m_boneList[ jointIndex ]->m_name, translation, orientation, scaling );
