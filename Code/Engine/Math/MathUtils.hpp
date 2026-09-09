@@ -35,6 +35,7 @@ EulerAngles GetQuaternionAsEuler( Quaternion const& quaternion );
 EulerAngles GetQuaternionAsEuler( float x, float y, float z, float w );
 Quaternion GetEulerAsQuaternion( EulerAngles const& euler );
 Quaternion GetEulerAsQuaternion( float yawDegrees, float pitchDegrees, float rollDegrees );
+Quaternion GetRotationFromTo( Vec3 const& fromVector, Vec3 const& toVector );
 
 // 2D Utilities
 float GetDistance2D( Vec2 const& positionA, Vec2 const& positionB );
@@ -84,7 +85,7 @@ bool DoPlaneAndAABB3Overlap( Plane3D const& plane, AABB3 const& box );
 bool DoPlaneAndOBB3Overlap( Plane3D const& plane, OBB3 const& box );
 
 // Push Out Of 3D
-bool PushCylinderOutOfFixedCylinder( Vec3& mobileDiscCenter, float mobileDiscHeight ,float mobileDiscRadius, Vec3 const& fixedDiscCenter, float fixedDiscHeight, float fixedDiscRadius );
+bool PushCylinderOutOfFixedCylinder( Vec3& mobileDiscCenter, float mobileDiscHeight, float mobileDiscRadius, Vec3 const& fixedDiscCenter, float fixedDiscHeight, float fixedDiscRadius );
 bool PushCylindersOutOfEachOther( Vec3& centerA, float heightA, float radiusA, Vec3& centerB, float heightB, float radiusB );
 bool PushCylinderOutOfFixedAABB2D( Vec3& mobileDiscCenter, float discRadius, AABB2 const& fixedBox );
 
@@ -153,8 +154,10 @@ float RangeMap( float inValue, float inStart, float inEnd, float outStart, float
 float RangeMap( int inValue, int inStart, int inEnd, float outStart, float outEnd );
 float RangeMapClamped( float inValue, float inStart, float inEnd, float outStart, float outEnd );
 float GetClamped( float value, float minValue, float maxValue );
-int	GetClamped( int value, int minValue, int maxValue );
+int	  GetClamped( int value, int minValue, int maxValue );
 float GetClampedZeroToOne( float value );
+float GetClampedMax( float value, float maxValue );
+float GetClampedMin( float value, float minValue );
 int RoundDownToInt( float value );
 
 // Bezier Functions
@@ -176,6 +179,10 @@ float SmoothStep3( float t );
 float SmoothStep5( float t );
 float Hesitate3( float t );
 float Hesitate5( float t );
+
+// Inverse Kinematics
+void SolveTwoBoneIK( Vec3 const& target, Vec3 const& rootPosition, Quaternion& rootRotation, 
+	Vec3& midPosition, Quaternion& midRotation, Vec3& endPosition, Quaternion& endRotation );
 
 // Normalize Bytes
 float			NormalizeByte( unsigned char byteValue );

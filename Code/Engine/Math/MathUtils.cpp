@@ -127,6 +127,34 @@ Quaternion GetEulerAsQuaternion( float yawDegrees, float pitchDegrees, float rol
 	return euler.GetAsQuaternion_IFwd_JLeft_KUp();
 }
 
+//-----------------------------------------------------------------------------------------------
+Quaternion GetRotationFromTo( Vec3 const& fromVector, Vec3 const& toVector )
+{
+	float dotResult = DotProduct3D( fromVector, toVector );
+
+	if( dotResult > 0.999999f ) // Parallel vectors 
+	{
+		return Quaternion();
+	}
+	if( dotResult < -0.999999f ) // Opposite vectors
+	{
+		Vec3 axisOfRotation = CrossProduct3D( Vec3( 1.f, 0.f, 0.f ), fromVector );
+		if( axisOfRotation.GetLengthXYSquared() < 0.000001f ) // If the axis of rotation is parallel to the x plane, cross with the y axis instead
+		{
+			axisOfRotation = CrossProduct3D( Vec3( 0.f, 1.f, 0.f ), fromVector );
+		}
+		axisOfRotation.Normalize();
+
+		return Quaternion( axisOfRotation.x, axisOfRotation.y, axisOfRotation.z, 0.f );
+	}
+
+	Vec3 axisOfRotation = CrossProduct3D( fromVector, toVector );
+	float scalar = sqrtf( ( 1.f + dotResult ) * 2.f );
+	float inverseScaler = 1.f / scalar;
+
+	return Quaternion( axisOfRotation.x * inverseScaler, axisOfRotation.y * inverseScaler, axisOfRotation.z * inverseScaler, 0.5f * scalar );
+}
+
 // 2D Utilities
 //-----------------------------------------------------------------------------------------------
 float GetDistance2D(Vec2 const& positionA, Vec2 const& positionB)
@@ -1904,6 +1932,28 @@ float GetClampedZeroToOne( float value )
 }
 
 //-----------------------------------------------------------------------------------------------
+float GetClampedMax( float value, float maxValue )
+{
+	if( value > maxValue )
+	{
+		return maxValue;
+	}
+
+	return value;
+}
+
+//-----------------------------------------------------------------------------------------------
+float GetClampedMin( float value, float minValue )
+{
+	if( value < minValue )
+	{
+		return minValue;
+	}
+
+	return value;
+}
+
+//-----------------------------------------------------------------------------------------------
 int RoundDownToInt( float value )
 {
 	return static_cast<int>( floor( value ) );
@@ -2037,6 +2087,28 @@ float Hesitate5( float t )
 	float partD = 10 * ( t * t * t ) * ( oneMinusT * oneMinusT );
 	float partF = t * t * t * t * t;
 	return partB + partD + partF;
+}
+
+// Inverse Kinematics
+//-----------------------------------------------------------------------------------------------
+void SolveTwoBoneIK( Vec3 const& target, Vec3 const& rootPosition, Quaternion& rootRotation, Vec3& midPosition, Quaternion& midRotation, Vec3& endPosition, Quaternion& endRotation )
+{
+	Vec3 in_midPosition = midPosition;
+	Vec3 in_endPosition = endPosition;
+
+	float boneRMLength = ( midPosition - rootPosition ).GetLength();
+	float boneMELength = ( endPosition - midPosition ).GetLength();
+	float maxArmLength = boneRMLength + boneMELength - 0.01f; // clamp max length
+
+	Vec3 rootToEnd = ( endPosition - rootPosition ).GetNormalized();
+	Vec3 projectedAxis = GetProjectedVector3D( midPosition - rootPosition, rootToEnd );
+
+	Vec3 targetOffset = target - rootPosition;
+	if( targetOffset.GetLengthSquared() > maxArmLength * maxArmLength )
+	{
+		targetOffset = targetOffset.GetNormalized() * maxArmLength;
+	}
+
 }
 
 // Normalize Bytes
