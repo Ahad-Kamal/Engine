@@ -197,6 +197,22 @@ void Quaternion::operator-=( Quaternion const& quaternionToSubtract )
 }
 
 //-----------------------------------------------------------------------------------------------
+Quaternion const Quaternion::operator*( Quaternion const& quaternionToMult )
+{
+	float x2 = quaternionToMult.x;
+	float y2 = quaternionToMult.y;
+	float z2 = quaternionToMult.z;
+	float w2 = quaternionToMult.w;
+
+	float newZ = ( w * z2 ) + ( x * y2 ) - ( y * x2 ) + ( z * x2 );
+	float newW = ( w * w2 ) - ( x * x2 ) - ( y * y2 ) - ( z * z2 );
+	float newX = ( w * x2 ) + ( x * w2 ) + ( y * z2 ) - ( z * y2 );
+	float newY = ( w * y2 ) - ( x * z2 ) + ( y * w2 ) + ( z * x2 );
+
+	return Quaternion( newX, newY, newZ, newW );
+}
+
+//-----------------------------------------------------------------------------------------------
 Quaternion const NInterpolate( Quaternion const& from, Quaternion to, float lerpFraction )
 {
 	float dotResult = DotProductQuat( from, to );

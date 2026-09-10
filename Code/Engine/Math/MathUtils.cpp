@@ -155,6 +155,19 @@ Quaternion GetRotationFromTo( Vec3 const& fromVector, Vec3 const& toVector )
 	return Quaternion( axisOfRotation.x * inverseScaler, axisOfRotation.y * inverseScaler, axisOfRotation.z * inverseScaler, 0.5f * scalar );
 }
 
+//-----------------------------------------------------------------------------------------------
+Vec3 GetVecRotatedByQuat( Quaternion const& quaternion, Vec3 const& vecToRotate )
+{
+	Vec3 qVectorComponents = Vec3( quaternion.x, quaternion.y, quaternion.z );
+	float scaler = quaternion.w;
+
+	Vec3 result = ( 2.f * DotProduct3D( vecToRotate, qVectorComponents ) * qVectorComponents ) +
+				  ( scaler * scaler - DotProduct3D( qVectorComponents, qVectorComponents ) ) * vecToRotate +
+				  ( 2.f * scaler * CrossProduct3D( qVectorComponents, vecToRotate ) );
+
+	return result;
+}
+
 // 2D Utilities
 //-----------------------------------------------------------------------------------------------
 float GetDistance2D(Vec2 const& positionA, Vec2 const& positionB)
@@ -2096,8 +2109,8 @@ void SolveTwoBoneIK( Vec3 const& target, Vec3 const& rootPosition, Quaternion& r
 	Vec3 in_midPosition = midPosition;
 	Vec3 in_endPosition = endPosition;
 
-	float boneRMLength = ( midPosition - rootPosition ).GetLength();
-	float boneMELength = ( endPosition - midPosition ).GetLength();
+	float boneRMLength = ( midPosition - rootPosition ).GetLength(); // Upper Bone
+	float boneMELength = ( endPosition - midPosition ).GetLength(); // Lower Bone
 	float maxArmLength = boneRMLength + boneMELength - 0.01f; // clamp max length
 
 	Vec3 rootToEnd = ( endPosition - rootPosition ).GetNormalized();
@@ -2108,7 +2121,39 @@ void SolveTwoBoneIK( Vec3 const& target, Vec3 const& rootPosition, Quaternion& r
 	{
 		targetOffset = targetOffset.GetNormalized() * maxArmLength;
 	}
+	float toTargetDist = targetOffset.GetLength();
+	Vec3 toTarget = targetOffset / toTargetDist;
+	Quaternion toTargetRot = GetRotationFromTo( rootToEnd, toTarget );
+	Vec3 axisOfRotation = GetVecRotatedByQuat( toTargetRot, projectedAxis );
 
+	float numerator = ( ( toTargetDist * toTargetDist ) + ( boneMELength * boneMELength ) + ( boneRMLength * boneRMLength ) );
+	float denominator = 2.f * boneRMLength * toTargetDist;
+	float cosAngle = 0.f;
+	if( denominator > 0.00000f )
+	{
+		cosAngle = numerator / denominator;
+	}
+	float angle = acosf( cosAngle );
+	float axisDist = boneRMLength * sinf( angle );
+	float effectorDist = boneRMLength * cosAngle;
+
+	Vec3 out_endPos = rootPosition + targetOffset;
+	Vec3 out_midPos = rootPosition + ( effectorDist * toTarget ) + ( axisDist * axisOfRotation );
+
+	Vec3 in_toMid = in_midPosition - rootPosition;
+	Vec3 out_toMid = out_midPos - rootPosition;
+	Quaternion rootSwing = GetRotationFromTo( in_toMid, out_toMid );
+
+	Vec3 in_endPosAfterSwing = rootPosition + GetVecRotatedByQuat( rootSwing, in_endPosition - rootPosition );
+	Vec3 in_toEnd = in_endPosAfterSwing - out_midPos;
+	Vec3 out_toEnd = out_endPos - out_midPos;
+	Quaternion midSwing = GetRotationFromTo( in_toEnd, out_toEnd ) * rootSwing;
+
+	rootRotation = rootSwing * rootRotation;
+	midPosition = out_midPos;
+	midRotation = midSwing * midRotation;
+	endPosition = out_endPos;
+	endRotation = midSwing * endRotation;
 }
 
 // Normalize Bytes

@@ -36,6 +36,7 @@ EulerAngles GetQuaternionAsEuler( float x, float y, float z, float w );
 Quaternion GetEulerAsQuaternion( EulerAngles const& euler );
 Quaternion GetEulerAsQuaternion( float yawDegrees, float pitchDegrees, float rollDegrees );
 Quaternion GetRotationFromTo( Vec3 const& fromVector, Vec3 const& toVector );
+Vec3 GetVecRotatedByQuat( Quaternion const& quaternion, Vec3 const& vecToRotate );
 
 // 2D Utilities
 float GetDistance2D( Vec2 const& positionA, Vec2 const& positionB );
