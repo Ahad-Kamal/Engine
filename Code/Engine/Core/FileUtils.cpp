@@ -42,3 +42,15 @@ int FileReadToString( std::string& outString, const std::string& filename )
 	return numRead;
 }
 
+//-----------------------------------------------------------------------------------------------
+int FileWriteFromBuffer( std::vector<uint8_t>& inBuffer, const std::string& filename )
+{
+
+}
+
+//-----------------------------------------------------------------------------------------------
+bool FileExists( const std::string& filename )
+{
+	struct stat buffer;
+	return stat( filename.c_str(), & buffer) == 0;
+}
