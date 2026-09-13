@@ -14,19 +14,19 @@ int FileReadToBuffer( std::vector<uint8_t>& outBuffer, const std::string& filena
 		return 0;
 	}
 
-	std::fseek( filePointer, 0, SEEK_END );
-	const size_t filesize = std::ftell( filePointer );
-	std::fseek( filePointer, 0, SEEK_SET );
+	fseek( filePointer, 0, SEEK_END );
+	const size_t filesize = ftell( filePointer );
+	fseek( filePointer, 0, SEEK_SET );
 
 	outBuffer.resize( filesize );
-	const size_t numRead = std::fread( outBuffer.data(), 1, filesize, filePointer);
+	const size_t numRead = fread( outBuffer.data(), 1, filesize, filePointer);
 
 	if( numRead == 0 )
 	{
 		ERROR_RECOVERABLE( filename + " could not be read" );
 	}
 
-	std::fclose( filePointer );
+	fclose( filePointer );
 
 	return static_cast<int>( numRead );
 }
@@ -45,7 +45,24 @@ int FileReadToString( std::string& outString, const std::string& filename )
 //-----------------------------------------------------------------------------------------------
 int FileWriteFromBuffer( std::vector<uint8_t>& inBuffer, const std::string& filename )
 {
+	FILE* filePointer;
+	errno_t err = fopen_s( &filePointer, filename.c_str(), "wb" );
+	if( err )
+	{
+		ERROR_RECOVERABLE( filename + " could not be opened" );
+		return 0;
+	}
 
+	const size_t numWriten = fwrite( inBuffer.data(), sizeof( uint8_t ), inBuffer.size(), filePointer );
+
+	if( numWriten == 0 )
+	{
+		ERROR_RECOVERABLE( filename + " could not be read" );
+	}
+
+	fclose( filePointer );
+
+	return static_cast<int>( numWriten );
 }
 
 //-----------------------------------------------------------------------------------------------
