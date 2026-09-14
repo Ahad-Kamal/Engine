@@ -100,6 +100,8 @@ public:
 
 	void Render() const;
 
+	Bone* GetRootBone();
+
 public:
 	std::string m_name;
 	BoneList m_boneList;

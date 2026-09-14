@@ -417,6 +417,19 @@ void Skeleton::Render() const
 	g_engine->m_render->DrawVertexArray( m_vertices, m_indices, m_vertexBuffer, m_indexBuffer );
 }
 
+//-----------------------------------------------------------------------------------------------
+Bone* Skeleton::GetRootBone()
+{
+	for( int boneIndex = 0; boneIndex < m_boneList.size(); boneIndex++ )
+	{
+		if( m_boneList[ boneIndex ]->m_isRoot )
+		{
+			return m_boneList[ boneIndex ];
+		}
+	}
+
+	return nullptr;
+}
 
 //-----------------------------------------------------------------------------------------------
 //--------------------------------------------Bone-----------------------------------------------
