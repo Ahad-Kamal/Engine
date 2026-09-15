@@ -795,7 +795,7 @@ void AddVertsForCylinder3D( VertexList& verts, IndexList& indexes, const Vec3& s
 	{
 		// Bottom Cap
 		int capBLIndex = ( slice * stride ) + 2 + bCVertIndex;
-		int	capBRIndex = capBLIndex + stride; 
+		int	capBRIndex = capBLIndex + stride;
 
 		indexes.push_back( bCVertIndex );
 		indexes.push_back( capBRIndex );
@@ -872,6 +872,12 @@ void AddVertsForArrow3D( VertexList& verts, Vec3 const& start, Vec3 const& midpo
 
 	AddVertsForCylinder3D( verts, start, midpoint, halfRadius, numSlices, rodColor );
 	AddVertsForCone3D( verts, midpoint, end, radius, numSlices, coneColor );
+}
+
+//-----------------------------------------------------------------------------------------------
+void AddVertsForBone( SkinVertexList& verts, IndexList& indexes, const Vec3& start, const Vec3& end, float thickness, const Rgba8& color /*= Rgba8::WHITE*/, const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
+{
+	
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -1072,6 +1078,12 @@ void AddVertsForSkinnedCylinder3D( SkinVertexList& verts, IndexList& indexes, co
 		indexes.push_back( sideTRIndex );
 		indexes.push_back( sideTLIndex );
 	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void AddVertsForSkinnedBone( SkinVertexList& verts, IndexList& indexes, const Vec3& start, const Vec3& end, float thickness, unsigned char startJointIndices[ 4 ], float startJointWeights[ 3 ], unsigned char endJointIndices[ 4 ], float endJointWeights[ 3 ], const Rgba8& color /*= Rgba8::WHITE*/, const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
+{
+
 }
 
 //-----------------------------------------------------------------------------------------------

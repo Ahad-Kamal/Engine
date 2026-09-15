@@ -78,6 +78,9 @@ void AddVertsForSkinnedSphere( SkinVertexList& verts, IndexList& indexes, const 
 void AddVertsForSkinnedCylinder3D( SkinVertexList& verts, IndexList& indexes, const Vec3& start, const Vec3& end, float radius,
 	unsigned char startJointIndices[ 4 ], float startJointWeights[ 3 ], unsigned char endJointIndices[ 4 ], float endJointWeights[ 3 ],
 	int numSlices = 32, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
+void AddVertsForBone( SkinVertexList& verts, IndexList& indexes, const Vec3& start, const Vec3& end, float thickness,
+	unsigned char startJointIndices[ 4 ], float startJointWeights[ 3 ], unsigned char endJointIndices[ 4 ], float endJointWeights[ 3 ],
+	const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
 
 
 //-----------------------------------------------------------------------------------------------
