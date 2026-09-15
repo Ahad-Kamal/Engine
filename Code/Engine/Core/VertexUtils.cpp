@@ -875,9 +875,90 @@ void AddVertsForArrow3D( VertexList& verts, Vec3 const& start, Vec3 const& midpo
 }
 
 //-----------------------------------------------------------------------------------------------
-void AddVertsForBone( SkinVertexList& verts, IndexList& indexes, const Vec3& start, const Vec3& end, float thickness, const Rgba8& color /*= Rgba8::WHITE*/, const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
+void AddVertsForBone( VertexList& verts, IndexList& indexes, const Vec3& start, const Vec3& end, float thickness, const Rgba8& color /*= Rgba8::WHITE*/, [[maybe_unused]] const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
 {
-	
+	int startingIndex = static_cast<int>( verts.size() );
+
+	// Start and End Points
+	Vertex startPoint = Vertex( start, color, Vec2() );
+	Vertex endPoint = Vertex( end, color, Vec2() );
+
+	// Calculate base center position
+	float length = GetDistance3D( start, end );
+	Vec3 startToEnd = ( end - start ).GetNormalized();
+	float baseLength = length * 0.1f;
+	Vec3 basePoint = ( startToEnd * baseLength ) + start;
+	float halfThickness = thickness * 0.5f;
+
+	// Calculate base points
+	Mat44 lookAtMatrix = Mat44::MakeLookAtTransform( start, end );
+	Vec3 lookAtJBasis = lookAtMatrix.GetJBasis3D();
+	Vec3 lookAtKBasis = lookAtMatrix.GetKBasis3D();
+
+	Vec3 basePointBackLeft = basePoint + ( halfThickness * lookAtJBasis ) + ( -halfThickness * lookAtKBasis );
+	Vec3 basePointBackRight = basePoint + ( -halfThickness * lookAtJBasis ) + ( -halfThickness * lookAtKBasis );
+	Vec3 basePointFrontLeft = basePoint + ( halfThickness * lookAtJBasis ) + ( halfThickness * lookAtKBasis );
+	Vec3 basePointFrontRight = basePoint + ( -halfThickness * lookAtJBasis ) + ( halfThickness * lookAtKBasis );
+
+	Vertex backLeftVert = Vertex( basePointBackLeft, color, Vec2() );
+	Vertex backRightVert = Vertex( basePointBackRight, color, Vec2() );
+	Vertex frontLeftVert = Vertex( basePointFrontLeft, color, Vec2() );
+	Vertex frontRightVert = Vertex( basePointFrontRight, color, Vec2() );
+
+	// Push back verts
+	verts.push_back( startPoint ); // startingIndex
+	verts.push_back( backLeftVert ); // startingIndex + 1
+	verts.push_back( backRightVert ); // startingIndex + 2
+	verts.push_back( frontLeftVert ); // startingIndex + 3
+	verts.push_back( frontRightVert ); // startingIndex + 4
+	verts.push_back( endPoint ); // startingIndex + 5
+
+	// Push back indices
+	int backLeftIndex = startingIndex + 1;
+	int backRightIndex = startingIndex + 2;
+	int frontLeftIndex = startingIndex + 3;
+	int frontRightIndex = startingIndex + 4;
+	int endingIndex = startingIndex + 5;
+
+	indexes.push_back( startingIndex );
+	indexes.push_back( backRightIndex );
+	indexes.push_back( backLeftIndex );
+
+	indexes.push_back( startingIndex );
+	indexes.push_back( frontRightIndex );
+	indexes.push_back( backRightIndex );
+
+	indexes.push_back( startingIndex );
+	indexes.push_back( frontLeftIndex );
+	indexes.push_back( frontRightIndex );
+
+	indexes.push_back( startingIndex );
+	indexes.push_back( backLeftIndex );
+	indexes.push_back( frontLeftIndex );
+
+	indexes.push_back( backLeftIndex );
+	indexes.push_back( backRightIndex );
+	indexes.push_back( frontRightIndex );
+
+	indexes.push_back( backLeftIndex );
+	indexes.push_back( frontRightIndex );
+	indexes.push_back( frontLeftIndex );
+
+	indexes.push_back( endingIndex );
+	indexes.push_back( backLeftIndex );
+	indexes.push_back( backRightIndex );
+
+	indexes.push_back( endingIndex );
+	indexes.push_back( backRightIndex );
+	indexes.push_back( frontRightIndex );
+
+	indexes.push_back( endingIndex );
+	indexes.push_back( frontRightIndex );
+	indexes.push_back( frontLeftIndex );
+
+	indexes.push_back( endingIndex );
+	indexes.push_back( frontLeftIndex );
+	indexes.push_back( backLeftIndex );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -1081,9 +1162,102 @@ void AddVertsForSkinnedCylinder3D( SkinVertexList& verts, IndexList& indexes, co
 }
 
 //-----------------------------------------------------------------------------------------------
-void AddVertsForSkinnedBone( SkinVertexList& verts, IndexList& indexes, const Vec3& start, const Vec3& end, float thickness, unsigned char startJointIndices[ 4 ], float startJointWeights[ 3 ], unsigned char endJointIndices[ 4 ], float endJointWeights[ 3 ], const Rgba8& color /*= Rgba8::WHITE*/, const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
+void AddVertsForSkinnedBone( SkinVertexList& verts, IndexList& indexes, const Vec3& start, const Vec3& end, float thickness, unsigned char startJointIndices[ 4 ], float startJointWeights[ 3 ], unsigned char endJointIndices[ 4 ], float endJointWeights[ 3 ], const Rgba8& color /*= Rgba8::WHITE*/, [[maybe_unused]] const AABB2& UVs /*= AABB2::ZERO_TO_ONE */ )
 {
+	int startingIndex = static_cast<int>( verts.size() );
 
+	// Start and End Points
+	SkinnedVertex startPoint = SkinnedVertex( start, color, Vec2(),
+		startJointIndices[ 0 ], startJointIndices[ 1 ], startJointIndices[ 2 ], startJointIndices[ 3 ],
+		startJointWeights[ 0 ], startJointWeights[ 1 ], startJointWeights[ 2 ] );
+	SkinnedVertex endPoint = SkinnedVertex( end, color, Vec2(),
+		endJointIndices[ 0 ], endJointIndices[ 1 ], endJointIndices[ 2 ], endJointIndices[ 3 ],
+		endJointWeights[ 0 ], endJointWeights[ 1 ], endJointWeights[ 2 ] );
+
+	// Calculate base center position
+	float length = GetDistance3D( start, end );
+	Vec3 startToEnd = ( end - start ).GetNormalized();
+	float baseLength = length * 0.1f;
+	Vec3 basePoint = ( startToEnd * baseLength ) + start;
+	float halfThickness = thickness * 0.5f;
+
+	// Calculate base points
+	Mat44 lookAtMatrix = Mat44::MakeLookAtTransform( start, end );
+	Vec3 lookAtJBasis = lookAtMatrix.GetJBasis3D();
+	Vec3 lookAtKBasis = lookAtMatrix.GetKBasis3D();
+
+	Vec3 basePointBackLeft = basePoint + ( halfThickness * lookAtJBasis ) + ( -halfThickness * lookAtKBasis );
+	Vec3 basePointBackRight = basePoint + ( -halfThickness * lookAtJBasis ) + ( -halfThickness * lookAtKBasis );
+	Vec3 basePointFrontLeft = basePoint + ( halfThickness * lookAtJBasis ) + ( halfThickness * lookAtKBasis );
+	Vec3 basePointFrontRight = basePoint + ( -halfThickness * lookAtJBasis ) + ( halfThickness * lookAtKBasis );
+
+	SkinnedVertex backLeftVert = SkinnedVertex( basePointBackLeft, color, Vec2(),
+		startJointIndices[ 0 ], startJointIndices[ 1 ], startJointIndices[ 2 ], startJointIndices[ 3 ],
+		startJointWeights[ 0 ], startJointWeights[ 1 ], startJointWeights[ 2 ] );
+	SkinnedVertex backRightVert = SkinnedVertex( basePointBackRight, color, Vec2(),
+		startJointIndices[ 0 ], startJointIndices[ 1 ], startJointIndices[ 2 ], startJointIndices[ 3 ],
+		startJointWeights[ 0 ], startJointWeights[ 1 ], startJointWeights[ 2 ] );
+	SkinnedVertex frontLeftVert = SkinnedVertex( basePointFrontLeft, color, Vec2(),
+		startJointIndices[ 0 ], startJointIndices[ 1 ], startJointIndices[ 2 ], startJointIndices[ 3 ],
+		startJointWeights[ 0 ], startJointWeights[ 1 ], startJointWeights[ 2 ] );
+	SkinnedVertex frontRightVert = SkinnedVertex( basePointFrontRight, color, Vec2(),
+		startJointIndices[ 0 ], startJointIndices[ 1 ], startJointIndices[ 2 ], startJointIndices[ 3 ],
+		startJointWeights[ 0 ], startJointWeights[ 1 ], startJointWeights[ 2 ] );
+
+	// Push back verts
+	verts.push_back( startPoint ); // startingIndex
+	verts.push_back( backLeftVert ); // startingIndex + 1
+	verts.push_back( backRightVert ); // startingIndex + 2
+	verts.push_back( frontLeftVert ); // startingIndex + 3
+	verts.push_back( frontRightVert ); // startingIndex + 4
+	verts.push_back( endPoint ); // startingIndex + 5
+
+	// Push back indices
+	int backLeftIndex = startingIndex + 1;
+	int backRightIndex = startingIndex + 2;
+	int frontLeftIndex = startingIndex + 3;
+	int frontRightIndex = startingIndex + 4;
+	int endingIndex = startingIndex + 5;
+
+	indexes.push_back( startingIndex );
+	indexes.push_back( backRightIndex );
+	indexes.push_back( backLeftIndex );
+
+	indexes.push_back( startingIndex );
+	indexes.push_back( frontRightIndex );
+	indexes.push_back( backRightIndex );
+
+	indexes.push_back( startingIndex );
+	indexes.push_back( frontLeftIndex );
+	indexes.push_back( frontRightIndex );
+
+	indexes.push_back( startingIndex );
+	indexes.push_back( backLeftIndex );
+	indexes.push_back( frontLeftIndex );
+
+	indexes.push_back( backLeftIndex );
+	indexes.push_back( backRightIndex );
+	indexes.push_back( frontRightIndex );
+
+	indexes.push_back( backLeftIndex );
+	indexes.push_back( frontRightIndex );
+	indexes.push_back( frontLeftIndex );
+
+	indexes.push_back( endingIndex );
+	indexes.push_back( backLeftIndex );
+	indexes.push_back( backRightIndex );
+
+	indexes.push_back( endingIndex );
+	indexes.push_back( backRightIndex );
+	indexes.push_back( frontRightIndex );
+
+	indexes.push_back( endingIndex );
+	indexes.push_back( frontRightIndex );
+	indexes.push_back( frontLeftIndex );
+
+	indexes.push_back( endingIndex );
+	indexes.push_back( frontLeftIndex );
+	indexes.push_back( backLeftIndex );
 }
 
 //-----------------------------------------------------------------------------------------------

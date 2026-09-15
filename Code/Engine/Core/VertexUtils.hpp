@@ -65,6 +65,8 @@ void AddVertsForArrow3D( VertexList& verts, const Vec3& start, const Vec3& end, 
 	int numSlices = 32, const Rgba8& color = Rgba8::WHITE );
 void AddVertsForArrow3D( VertexList& verts, Vec3 const& start, Vec3 const& midpoint, Vec3 const& end, float radius,
 	int numSlices = 32, Rgba8 const& rodColor = Rgba8::WHITE, Rgba8 const& coneColor = Rgba8::WHITE );
+void AddVertsForBone( VertexList& verts, IndexList& indexes, const Vec3& start, const Vec3& end, 
+	float thickness, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
 
 //-----------------------------------------------------------------------------------------------
 void AddVertsForDoubleQuad3D( VertexList& verts, IndexList& indexes, const Vec3& bottomLeft, const Vec3& bottomRight,
@@ -78,7 +80,7 @@ void AddVertsForSkinnedSphere( SkinVertexList& verts, IndexList& indexes, const 
 void AddVertsForSkinnedCylinder3D( SkinVertexList& verts, IndexList& indexes, const Vec3& start, const Vec3& end, float radius,
 	unsigned char startJointIndices[ 4 ], float startJointWeights[ 3 ], unsigned char endJointIndices[ 4 ], float endJointWeights[ 3 ],
 	int numSlices = 32, const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
-void AddVertsForBone( SkinVertexList& verts, IndexList& indexes, const Vec3& start, const Vec3& end, float thickness,
+void AddVertsForSkinnedBone( SkinVertexList& verts, IndexList& indexes, const Vec3& start, const Vec3& end, float thickness,
 	unsigned char startJointIndices[ 4 ], float startJointWeights[ 3 ], unsigned char endJointIndices[ 4 ], float endJointWeights[ 3 ],
 	const Rgba8& color = Rgba8::WHITE, const AABB2& UVs = AABB2::ZERO_TO_ONE );
 

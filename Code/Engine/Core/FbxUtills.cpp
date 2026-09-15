@@ -369,7 +369,8 @@ void Skeleton::CreateJointsAndBones( float jointRadius, float boneRadius )
 
 		if( m_boneList[ boneIndex ]->m_parentBone )
 		{
-			AddVertsForCylinder3D( m_vertices, m_indices, jointPos, m_boneList[ boneIndex ]->m_parentBone->m_globalTransform.GetTranslation3D(), boneRadius, 16 );
+			//AddVertsForCylinder3D( m_vertices, m_indices, jointPos, m_boneList[ boneIndex ]->m_parentBone->m_globalTransform.GetTranslation3D(), boneRadius, 16 );
+			AddVertsForBone( m_vertices, m_indices, m_boneList[ boneIndex ]->m_parentBone->m_globalTransform.GetTranslation3D(), jointPos, boneRadius );
 		}
 	}
 }
