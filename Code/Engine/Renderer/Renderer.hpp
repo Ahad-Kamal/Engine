@@ -100,6 +100,15 @@ enum class DepthMode
 };
 
 //-----------------------------------------------------------------------------------------------
+enum class TopologyMode
+{
+	POINT_LIST,
+	LINE_LIST,
+	TRIANGLE_LIST,
+	COUNT
+};
+
+//-----------------------------------------------------------------------------------------------
 class Renderer
 {
 	friend class DearImGui;
@@ -125,22 +134,32 @@ public:
 	void RenderSetup( Texture* diffuseTexture, Texture* normalTexture, BlendMode blendMode = BlendMode::OPAQUE, Mat44 const& modelToWorld = Mat44(), Rgba8 const& color = Rgba8::WHITE );
 
 	// Draw Functions
+	// Just Vertices
 	void DrawVertexArray( int numVertexes, Vertex const* vertexes );	
 	void DrawVertexArray( std::vector<Vertex> const& verts );
 
+	// Vertices and Indices
 	void DrawVertexArray( std::vector<Vertex> const& verts, std::vector<unsigned int> const& indexes );
 	void DrawVertexArray( int numVertexes, int numIndexes, Vertex const* vertexes, unsigned int const* indexes );
 
+	// With VBO and IBO
 	void DrawVertexArray( std::vector<Vertex> const& verts, std::vector<unsigned int> const& indexes, VertexBuffer* vbo, IndexBuffer* ibo );
-	void DrawVertexArray( std::vector<SkinnedVertex> const& verts, std::vector<unsigned int> const& indexes, VertexBuffer* vbo, IndexBuffer* ibo );
-	// TO-DO: Get rid of the CPU to GPU calls or make another version that doesn't do that
 	void DrawVertexArray( int numVertexes, int numIndexes, Vertex const* vertexes, unsigned int const* indexes, VertexBuffer* vbo, IndexBuffer* ibo );
+
+	// Skinned Vertices
+	void DrawVertexArray( std::vector<SkinnedVertex> const& verts, std::vector<unsigned int> const& indexes, VertexBuffer* vbo, IndexBuffer* ibo );
 	void DrawVertexArray( int numVertexes, int numIndexes, SkinnedVertex const* vertexes, unsigned int const* indexes, VertexBuffer* vbo, IndexBuffer* ibo );
 
-	void DrawVertexArrayNoCopy( unsigned int numIndices, VertexBuffer* vbo, IndexBuffer* ibo );
+	// Bypass CopyToGPU
+	void DrawVertexArrayNoCopy( unsigned int numIndices, VertexBuffer* vbo, IndexBuffer* ibo );	
 
-	void DrawVertexBuffer( VertexBuffer* vbo, unsigned int vertexCount );
-	void DrawIndexedVertexBuffer( VertexBuffer* vbo, IndexBuffer* ibo, unsigned int indexCount );
+	// With Topology
+	void DrawVertexArrayTopology( std::vector<Vertex> const& verts, std::vector<unsigned int> const& indexes, VertexBuffer* vbo, IndexBuffer* ibo, TopologyMode topology );
+	void DrawVertexArrayTopology( int numVertexes, int numIndexes, Vertex const* vertexes, unsigned int const* indexes, VertexBuffer* vbo, IndexBuffer* ibo, TopologyMode topology );
+
+	// Draw Buffers
+	void DrawVertexBuffer( VertexBuffer* vbo, unsigned int vertexCount, TopologyMode topology = TopologyMode::TRIANGLE_LIST );
+	void DrawIndexedVertexBuffer( VertexBuffer* vbo, IndexBuffer* ibo, unsigned int indexCount, TopologyMode topology = TopologyMode::TRIANGLE_LIST );
 
 	// Textures
 	Texture* CreateOrGetTextureFromFile( char const* imageFilePath );
@@ -183,7 +202,7 @@ public:
 	IndexBuffer* CreateIndexBuffer( const unsigned int size );
 	void CopyCPUToGPU( const void* data, unsigned int size, VertexBuffer* vbo );
 	void CopyCPUToGPU( const void* data, unsigned int size, IndexBuffer* ibo );
-	void BindVertexBuffer( VertexBuffer* vbo );
+	void BindVertexBuffer( VertexBuffer* vbo, TopologyMode topology = TopologyMode::TRIANGLE_LIST );
 	void BindIndexBuffer( IndexBuffer* ibo );
 
 	ConstantBuffer* CreateConstantBuffer( const unsigned int size );

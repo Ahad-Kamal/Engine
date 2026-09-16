@@ -662,18 +662,32 @@ void Renderer::DrawVertexArrayNoCopy( unsigned int numIndices, VertexBuffer* vbo
 }
 
 //-----------------------------------------------------------------------------------------------
-void Renderer::DrawVertexBuffer( VertexBuffer* vbo, unsigned int vertexCount )
+void Renderer::DrawVertexArrayTopology( std::vector<Vertex> const& verts, std::vector<unsigned int> const& indexes, VertexBuffer* vbo, IndexBuffer* ibo, TopologyMode topology )
+{
+	DrawVertexArrayTopology( static_cast<int>( verts.size() ), static_cast<int>( indexes.size() ), verts.data(), indexes.data(), vbo, ibo, topology );
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::DrawVertexArrayTopology( int numVertexes, int numIndexes, Vertex const* vertexes, unsigned int const* indexes, VertexBuffer* vbo, IndexBuffer* ibo, TopologyMode topology )
+{
+	CopyCPUToGPU( vertexes, numVertexes * sizeof( Vertex ), vbo );
+	CopyCPUToGPU( indexes, numIndexes * sizeof( unsigned int ), ibo );
+	DrawIndexedVertexBuffer( vbo, ibo, numIndexes, topology );
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::DrawVertexBuffer( VertexBuffer* vbo, unsigned int vertexCount, TopologyMode topology /*= TopologyMode::TRIANGLE_LIST*/ )
 {
 	// Draw
-	BindVertexBuffer( vbo );
+	BindVertexBuffer( vbo, topology );
 	m_deviceContext->Draw( vertexCount, 0 );
 }
 
 //-----------------------------------------------------------------------------------------------
-void Renderer::DrawIndexedVertexBuffer( VertexBuffer* vbo, IndexBuffer* ibo, unsigned int indexCount )
+void Renderer::DrawIndexedVertexBuffer( VertexBuffer* vbo, IndexBuffer* ibo, unsigned int indexCount, TopologyMode topology /*= TopologyMode::TRIANGLE_LIST*/ )
 {
 	// Draw
-	BindVertexBuffer( vbo );
+	BindVertexBuffer( vbo, topology );
 	BindIndexBuffer( ibo );
 	m_deviceContext->DrawIndexed( indexCount, 0, 0 );
 }
@@ -1558,11 +1572,23 @@ void Renderer::CopyCPUToGPU( const void* data, unsigned int size, IndexBuffer* i
 }
 
 //-----------------------------------------------------------------------------------------------
-void Renderer::BindVertexBuffer( VertexBuffer* vbo )
+void Renderer::BindVertexBuffer( VertexBuffer* vbo, TopologyMode topology /*= TopologyMode::TRIANGLE_LIST*/ )
 {
 	UINT startOffset = 0;
 	m_deviceContext->IASetVertexBuffers( 0, 1, &vbo->m_buffer, &vbo->m_stride, &startOffset );
-	m_deviceContext->IASetPrimitiveTopology( D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST );
+
+	if( topology == TopologyMode::TRIANGLE_LIST )
+	{
+		m_deviceContext->IASetPrimitiveTopology( D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST );
+	}
+	else if( topology == TopologyMode::LINE_LIST )
+	{
+		m_deviceContext->IASetPrimitiveTopology( D3D11_PRIMITIVE_TOPOLOGY_LINELIST );
+	}
+	else if( topology == TopologyMode::POINT_LIST )
+	{
+		m_deviceContext->IASetPrimitiveTopology( D3D11_PRIMITIVE_TOPOLOGY_POINTLIST );
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
