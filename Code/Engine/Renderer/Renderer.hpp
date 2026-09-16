@@ -133,6 +133,7 @@ public:
 	void RenderSetup( Texture* texture = nullptr, BlendMode blendMode = BlendMode::OPAQUE, Mat44 const& modelToWorld = Mat44(), Rgba8 const& color = Rgba8::WHITE );
 	void RenderSetup( Texture* diffuseTexture, Texture* normalTexture, BlendMode blendMode = BlendMode::OPAQUE, Mat44 const& modelToWorld = Mat44(), Rgba8 const& color = Rgba8::WHITE );
 
+	//-----------------------------------------------------------------------------------------------
 	// Draw Functions
 	// Just Vertices
 	void DrawVertexArray( int numVertexes, Vertex const* vertexes );	
@@ -157,10 +158,15 @@ public:
 	void DrawVertexArrayTopology( std::vector<Vertex> const& verts, std::vector<unsigned int> const& indexes, VertexBuffer* vbo, IndexBuffer* ibo, TopologyMode topology );
 	void DrawVertexArrayTopology( int numVertexes, int numIndexes, Vertex const* vertexes, unsigned int const* indexes, VertexBuffer* vbo, IndexBuffer* ibo, TopologyMode topology );
 
+	// With Topology (Skinned)
+	void DrawVertexArrayTopology( std::vector<SkinnedVertex> const& verts, std::vector<unsigned int> const& indexes, VertexBuffer* vbo, IndexBuffer* ibo, TopologyMode topology );
+	void DrawVertexArrayTopology( int numVertexes, int numIndexes, SkinnedVertex const* vertexes, unsigned int const* indexes, VertexBuffer* vbo, IndexBuffer* ibo, TopologyMode topology );
+
 	// Draw Buffers
 	void DrawVertexBuffer( VertexBuffer* vbo, unsigned int vertexCount, TopologyMode topology = TopologyMode::TRIANGLE_LIST );
 	void DrawIndexedVertexBuffer( VertexBuffer* vbo, IndexBuffer* ibo, unsigned int indexCount, TopologyMode topology = TopologyMode::TRIANGLE_LIST );
 
+	//-----------------------------------------------------------------------------------------------
 	// Textures
 	Texture* CreateOrGetTextureFromFile( char const* imageFilePath );
 	BitmapFont* CreateOrGetBitmapFont( char const* bitmapFontFilePathWithNoExtension );

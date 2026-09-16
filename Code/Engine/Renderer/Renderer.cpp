@@ -676,6 +676,20 @@ void Renderer::DrawVertexArrayTopology( int numVertexes, int numIndexes, Vertex 
 }
 
 //-----------------------------------------------------------------------------------------------
+void Renderer::DrawVertexArrayTopology( std::vector<SkinnedVertex> const& verts, std::vector<unsigned int> const& indexes, VertexBuffer* vbo, IndexBuffer* ibo, TopologyMode topology )
+{
+	DrawVertexArrayTopology( static_cast<int>( verts.size() ), static_cast<int>( indexes.size() ), verts.data(), indexes.data(), vbo, ibo, topology );
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::DrawVertexArrayTopology( int numVertexes, int numIndexes, SkinnedVertex const* vertexes, unsigned int const* indexes, VertexBuffer* vbo, IndexBuffer* ibo, TopologyMode topology )
+{
+	CopyCPUToGPU( vertexes, numVertexes * sizeof( SkinnedVertex ), vbo );
+	CopyCPUToGPU( indexes, numIndexes * sizeof( unsigned int ), ibo );
+	DrawIndexedVertexBuffer( vbo, ibo, numIndexes, topology );
+}
+
+//-----------------------------------------------------------------------------------------------
 void Renderer::DrawVertexBuffer( VertexBuffer* vbo, unsigned int vertexCount, TopologyMode topology /*= TopologyMode::TRIANGLE_LIST*/ )
 {
 	// Draw
