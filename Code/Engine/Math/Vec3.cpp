@@ -162,13 +162,12 @@ Vec3 const Vec3::GetClampledToMaxLength(float maxLength) const
 
 Vec3 const Vec3::GetNormalized() const
 {
-	/*float orientation = GetOrientationAboutZDegrees();
-	float length = 1;
-
-	float newX = length * CosDegrees(orientation);
-	float newY = length * SinDegrees(orientation);*/
-
 	float length = GetLength();
+	
+	if( length == 0.f )
+	{
+		return Vec3();
+	}
 
 	return Vec3( x / length, y / length, z / length );
 }
@@ -199,6 +198,15 @@ void Vec3::RotateZRadians(float rotationRadiansAboutZ)
 void Vec3::Normalize()
 {
 	float length = GetLength();
+
+	if( length == 0.f )
+	{
+		x = 0.f;
+		y = 0.f;
+		z = 0.f;
+		return;
+	}
+
 	x /= length;
 	y /= length;
 	z /= length;

@@ -127,7 +127,7 @@ Quaternion GetEulerAsQuaternion( float yawDegrees, float pitchDegrees, float rol
 	return euler.GetAsQuaternion_IFwd_JLeft_KUp();
 }
 
-//-----------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------- Broken???
 Quaternion GetRotationFromTo( Vec3 const& fromVector, Vec3 const& toVector )
 {
 	float dotResult = DotProduct3D( fromVector, toVector );
@@ -160,7 +160,7 @@ Vec3 GetVecRotatedByQuat( Quaternion const& quaternion, Vec3 const& vecToRotate 
 {
 	Quaternion qNormalized = quaternion.GetNormalized();
 	Vec3 qVectorComponents = Vec3( qNormalized.x, qNormalized.y, qNormalized.z );
-	float scaler = quaternion.w;
+	float scaler = qNormalized.w;
 
 	Vec3 result = ( 2.f * DotProduct3D( vecToRotate, qVectorComponents ) * qVectorComponents ) +
 				  ( scaler * scaler - DotProduct3D( qVectorComponents, qVectorComponents ) ) * vecToRotate +
@@ -2112,27 +2112,63 @@ void SolveTwoBoneIK( Vec3 const& target, Vec3 const& rootPosition, Quaternion& r
 
 	float boneRMLength = ( midPosition - rootPosition ).GetLength(); // "Upper" Bone
 	float boneMELength = ( endPosition - midPosition ).GetLength(); // "Lower" Bone
-	float maxArmLength = boneRMLength + boneMELength - 0.01f; // clamp max length
+	float maxArmLength = boneRMLength + boneMELength; // clamp max length
+	float minArmLength = fabsf( boneRMLength - boneMELength );
 
 	Vec3 rootToEnd = ( endPosition - rootPosition ).GetNormalized();
-	Vec3 projectedAxis = GetProjectedVector3D( midPosition - rootPosition, rootToEnd ).GetNormalized();
+	Vec3 projectedAxis = ( midPosition - rootPosition ) - GetProjectedVector3D( midPosition - rootPosition, rootToEnd );
+	projectedAxis.Normalize();
 
 	Vec3 targetOffset = target - rootPosition;
-	if( targetOffset.GetLengthSquared() > maxArmLength * maxArmLength )
-	{
-		targetOffset = targetOffset.GetNormalized() * maxArmLength;
-	}
 	float toTargetDist = targetOffset.GetLength();
-	Vec3 toTarget = targetOffset / toTargetDist;
-	Quaternion toTargetRot = GetRotationFromTo( rootToEnd, toTarget );
-	Vec3 axisOfRotation = GetVecRotatedByQuat( toTargetRot, projectedAxis );
+	Vec3 toTarget;
 
-	float numerator = ( ( toTargetDist * toTargetDist ) + ( boneMELength * boneMELength ) - ( boneRMLength * boneRMLength ) );
+	// Adjust target if it is too far or too close
+	if( toTargetDist > 0.000001f )
+	{
+		toTarget = targetOffset / toTargetDist;
+	}
+	else
+	{
+		toTarget = rootToEnd;
+	}
+	toTargetDist = GetClamped( toTargetDist, minArmLength, maxArmLength );
+	targetOffset = toTarget * toTargetDist;
+
+	// Check for perpendicular axis to bend around. If the axis is parallel, bend around a different axis
+	Vec3 bendNormal = CrossProduct3D( midPosition - rootPosition, endPosition - rootPosition );
+	if( bendNormal.GetLengthSquared() > 0.000001f )
+	{
+		bendNormal.Normalize();
+	}
+	else
+	{
+		Vec3 fallbackAxis = Vec3( 0.f, 0.f, 1.f );
+		if( fabsf( DotProduct3D( fallbackAxis, rootToEnd ) ) > 0.999f )
+		{
+			fallbackAxis = Vec3( 0.f, 1.f, 0.f );
+		}
+
+		bendNormal = CrossProduct3D( rootToEnd, fallbackAxis ).GetNormalized();
+	}
+
+	Vec3 axisOfRotation = CrossProduct3D( bendNormal, toTarget );
+	if( axisOfRotation.GetLengthSquared() > 0.000001f )
+	{
+		axisOfRotation.Normalize();
+	}
+	else
+	{
+		axisOfRotation = CrossProduct3D( bendNormal, rootToEnd ).GetNormalized();
+	}
+
+	// Law of Cosines
+	float numerator = ( ( toTargetDist * toTargetDist ) + ( boneRMLength * boneRMLength ) - ( boneMELength * boneMELength ) );
 	float denominator = 2.f * boneRMLength * toTargetDist;
 	float cosAngle = 0.f;
-	if( denominator > 0.00000f )
+	if( denominator > 0.000001f )
 	{
-		cosAngle = numerator / denominator;
+		cosAngle = GetClamped( numerator / denominator, -1.f, 1.f );
 	}
 	float angle = acosf( cosAngle );
 	float axisDist = boneRMLength * sinf( angle );
@@ -2148,7 +2184,7 @@ void SolveTwoBoneIK( Vec3 const& target, Vec3 const& rootPosition, Quaternion& r
 	Vec3 in_endPosAfterSwing = rootPosition + GetVecRotatedByQuat( rootSwing, in_endPosition - rootPosition );
 	Vec3 in_toEnd = ( in_endPosAfterSwing - out_midPos ).GetNormalized();
 	Vec3 out_toEnd = ( out_endPos - out_midPos ).GetNormalized();
-	Quaternion midSwing = GetRotationFromTo( in_toEnd, out_toEnd ) /** rootSwing*/;
+	Quaternion midSwing = GetRotationFromTo( in_toEnd, out_toEnd ) /* rootSwing*/;
 
 	rootRotation = rootSwing * rootRotation;
 	midPosition = out_midPos;
