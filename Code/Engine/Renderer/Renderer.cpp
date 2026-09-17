@@ -12,7 +12,7 @@
 #include "Engine/Core/StringUtils.hpp"
 #include "Engine/Core/FileUtils.hpp"
 #include "Engine/Core/Time.hpp"
-#include "Engine/Core/FbxUtills.hpp"
+#include "Engine/3DAnimation/FbxUtills.hpp"
 #include "ThirdParty/stb/stb_image.h"
 
 #define WIN32_LEAN_AND_MEAN
@@ -46,8 +46,7 @@ void* m_dxgiDebugModule = nullptr;
 #endif
 
 #if defined( ENGINE_FBX_ENABLED )
-#include "Engine/Core/FbxUtills.hpp"
-#include <fbxsdk.h>
+#include "Engine/3DAnimation/FbxUtills.hpp"
 #endif
 
 

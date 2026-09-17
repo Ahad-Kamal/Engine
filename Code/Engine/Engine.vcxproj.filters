@@ -44,6 +44,9 @@
     <Filter Include="ThirdParty\noise">
       <UniqueIdentifier>{f03bd5e6-8faa-4e26-943d-1683025a0872}</UniqueIdentifier>
     </Filter>
+    <Filter Include="3DAnimation">
+      <UniqueIdentifier>{580c2c87-860b-4405-8cad-f51ccd4b269a}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Math\Vec2.cpp">
@@ -211,9 +214,6 @@
     <ClCompile Include="Core\ObjUtils.cpp">
       <Filter>Core</Filter>
     </ClCompile>
-    <ClCompile Include="Core\FbxUtills.cpp">
-      <Filter>Core</Filter>
-    </ClCompile>
     <ClCompile Include="..\ThirdParty\DearImGui\imgui.cpp">
       <Filter>ThirdParty\DearImGui</Filter>
     </ClCompile>
@@ -255,6 +255,9 @@
     </ClCompile>
     <ClCompile Include="Core\JobSystem.cpp">
       <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="3DAnimation\FbxUtills.cpp">
+      <Filter>3DAnimation</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -459,9 +462,6 @@
     <ClInclude Include="..\ThirdParty\FBX\include\fbxsdk.h">
       <Filter>ThirdParty\FBX</Filter>
     </ClInclude>
-    <ClInclude Include="Core\FbxUtills.hpp">
-      <Filter>Core</Filter>
-    </ClInclude>
     <ClInclude Include="..\ThirdParty\DearImGui\imconfig.h">
       <Filter>ThirdParty\DearImGui</Filter>
     </ClInclude>
@@ -512,6 +512,9 @@
     </ClInclude>
     <ClInclude Include="Core\JobSystem.hpp">
       <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="3DAnimation\FbxUtills.hpp">
+      <Filter>3DAnimation</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
