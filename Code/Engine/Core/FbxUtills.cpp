@@ -651,34 +651,6 @@ double Model::GetCurrentAnimPeriod() const
 	return static_cast<double>( m_currentAnimation->m_frameCount / m_currentAnimation->m_framesPerSecond );
 }
 
-//-----------------------------------------------------------------------------------------------
-//------------------------------------------AnimStack--------------------------------------------
-//-----------------------------------------------------------------------------------------------
-AnimStack::AnimStack( FbxAnimStack* stack )
-	: m_stack( stack )
-{
-	m_name = stack->GetName();
-
-	int numLayers = stack->GetMemberCount<FbxAnimLayer>();
-	for( int layerIndex = 0; layerIndex < numLayers; layerIndex++ )
-	{
-		FbxAnimLayer* layer = stack->GetMember<FbxAnimLayer>( layerIndex );
-		AnimLayer* animLayer = new AnimLayer( layer );
-		m_layers.push_back( animLayer );
-	}
-}
-
-
-//-----------------------------------------------------------------------------------------------
-//------------------------------------------AnimLayer--------------------------------------------
-//-----------------------------------------------------------------------------------------------
-AnimLayer::AnimLayer( FbxAnimLayer* layer )
-	: m_layer( layer )
-{
-	m_name = layer->GetName();
-}
-
-
 
 // Helper functions
 //-----------------------------------------------------------------------------------------------
@@ -1394,15 +1366,12 @@ Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps /*= 30*/ 
 	Animations animations;
 
 	int numStacks = scene->GetSrcObjectCount<FbxAnimStack>();
-	std::vector<AnimStack*> animStacks;
 	float deltaTime = 1.f / static_cast<float>( fps );
 
 	for( int stackIndex = 0; stackIndex < numStacks; stackIndex++ ) // Per Animation
 	{
 		FbxAnimStack* fbxStack = scene->GetSrcObject<FbxAnimStack>( stackIndex );
 		scene->SetCurrentAnimationStack( fbxStack );
-		AnimStack* stack = new AnimStack( fbxStack );
-		animStacks.push_back( stack );
 		
 		FbxTimeSpan timeSpan = fbxStack->GetLocalTimeSpan();
 		float totalAnimTime = static_cast<float>( timeSpan.GetDuration().GetSecondDouble() );
@@ -1431,7 +1400,7 @@ Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps /*= 30*/ 
 			keyframes.push_back( keyframe );
 		}
 		
-		AnimationClip* animClip = new AnimationClip( stack->m_name, keyframes, fps, frameCount );
+		AnimationClip* animClip = new AnimationClip( fbxStack->GetName(), keyframes, fps, frameCount );
 		animations.push_back( animClip );
 	}
 	

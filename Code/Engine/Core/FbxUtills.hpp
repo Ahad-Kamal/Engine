@@ -213,29 +213,6 @@ public:
 	unsigned int m_animationIndex = 0;
 };
 
-// Wrappers for the FbxAnimStack and FbxAnimLayer classes (Potentially delete later?)
-//-----------------------------------------------------------------------------------------------
-struct AnimStack
-{
-public:
-	std::string m_name;
-	std::vector<AnimLayer*> m_layers;
-	FbxAnimStack* m_stack = nullptr;
-
-public:
-	AnimStack( FbxAnimStack* stack );
-};
-
-//-----------------------------------------------------------------------------------------------
-struct AnimLayer
-{
-public:
-	std::string m_name;
-	FbxAnimLayer* m_layer = nullptr;
-
-public:
-	AnimLayer( FbxAnimLayer* layer );
-};
 
 //-----------------------------------------------------------------------------------------------
 // Loading Utils
