@@ -1,6 +1,7 @@
 #pragma once
 #include "Engine/Core/EventSystem.hpp"
 #include "Engine/Core/DevConsole.hpp"
+#include "Engine/Core/JobSystem.hpp"
 #include "Engine/Renderer/Renderer.hpp"
 #include "Engine/Audio/AudioSystem.hpp"
 #include "Engine/Input/InputSystem.hpp"
@@ -25,6 +26,7 @@ struct EngineConfig
 	AudioConfig			m_audioConfig;
 	InputConfig			m_inputConfig;
 	NetworkConfig		m_networkConfig;
+	JobSystemConfig		m_jobSysConfig;
 	DearImGUIConfig		m_dearImGuiConfig;
 };
 
@@ -45,6 +47,7 @@ public:
 	AudioSystem* m_audio = nullptr;
 	InputSystem* m_input = nullptr;
 	NetworkSystem* m_networkSys = nullptr;
+	JobSystem* m_jobSys = nullptr;
 	DearImGui* m_dearImGui = nullptr;
 
 	EngineConfig m_config;

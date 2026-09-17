@@ -253,6 +253,9 @@
     <ClCompile Include="Math\Quaternions.cpp">
       <Filter>Math</Filter>
     </ClCompile>
+    <ClCompile Include="Core\JobSystem.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Math\Vec2.hpp">
@@ -506,6 +509,9 @@
     </ClInclude>
     <ClInclude Include="Math\Quaternions.hpp">
       <Filter>Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\JobSystem.hpp">
+      <Filter>Core</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
