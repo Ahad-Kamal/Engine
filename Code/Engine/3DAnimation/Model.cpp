@@ -1,6 +1,8 @@
 #include "Engine/3DAnimation/Model.hpp"
 #include "Engine/Core/ErrorWarningAssert.hpp"
 
+#if defined( ENGINE_FBX_ENABLED )
+
 
 //-----------------------------------------------------------------------------------------------
 Model::Model( Mesh* mesh, Skeleton* skeleton, Animations animations )
@@ -131,3 +133,5 @@ double Model::GetCurrentAnimPeriod() const
 {
 	return static_cast<double>( m_currentAnimation->m_frameCount / m_currentAnimation->m_framesPerSecond );
 }
+
+#endif

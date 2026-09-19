@@ -1,5 +1,7 @@
 #include "Engine/3DAnimation/Animation.hpp"
 
+#if defined( ENGINE_FBX_ENABLED )
+
 
 //-----------------------------------------------------------------------------------------------
 JointPose::JointPose( std::string const& name, Vec3 const& position, Quaternion const& orientation, float scale /*= 1.f*/ )
@@ -53,3 +55,5 @@ Keyframe AnimationClip::GetKeyframeAtTime( float time )
 
 	return m_keyframes[ numFramesIn ];
 }
+
+#endif
