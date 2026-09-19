@@ -414,6 +414,7 @@
     <ClCompile Include="3DAnimation\Animation.cpp" />
     <ClCompile Include="3DAnimation\FbxUtills.cpp" />
     <ClCompile Include="3DAnimation\Mesh.cpp" />
+    <ClCompile Include="3DAnimation\Model.cpp" />
     <ClCompile Include="3DAnimation\Skeleton.cpp" />
     <ClCompile Include="Audio\AudioSystem.cpp" />
     <ClCompile Include="Core\Clock.cpp" />
@@ -501,6 +502,7 @@
     <ClInclude Include="3DAnimation\Animation.hpp" />
     <ClInclude Include="3DAnimation\FbxUtills.hpp" />
     <ClInclude Include="3DAnimation\Mesh.hpp" />
+    <ClInclude Include="3DAnimation\Model.hpp" />
     <ClInclude Include="3DAnimation\Skeleton.hpp" />
     <ClInclude Include="Audio\AudioSystem.hpp" />
     <ClInclude Include="Core\Clock.hpp" />
