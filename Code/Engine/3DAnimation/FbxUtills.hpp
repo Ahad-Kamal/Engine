@@ -49,59 +49,6 @@ typedef std::map<int, std::vector<BoneIW>> BoneIndexWeightMap;
 
 
 //-----------------------------------------------------------------------------------------------
-class Skeleton
-{
-public:
-	Skeleton( SkelList bones, std::string name, FbxScene* scene );
-	Skeleton( BoneList bones, std::string name, Mat44 const& modelToWorld );
-	~Skeleton();
-
-	void CreateJointsAndBones( float jointRadius = 5.f, float boneRadius = 1.f );
-	void EvaluateBone( Bone* bone );
-	void SetToBindPose();
-
-	void Render() const;
-
-	Bone* GetRootBone();
-
-public:
-	std::string m_name;
-	BoneList m_boneList;
-	Mat44 m_modelToWorldTransform;
-	// Note: make this skinned?
-	VertexList m_vertices;
-	IndexList m_indices;
-
-private:
-	VertexBuffer* m_vertexBuffer = nullptr;
-	IndexBuffer* m_indexBuffer = nullptr;
-};
-
-//-----------------------------------------------------------------------------------------------
-class Bone
-{
-public:
-	Bone( FbxSkeleton* skeleton, std::string const& name, FbxScene* scene );
-	Bone( std::string const& name, Mat44 const& inverseBindPose, bool isRoot = false );
-
-public:
-	std::string m_name;
-
-	Mat44 m_localTransform;
-	Mat44 m_globalTransform;
-
-	Mat44 m_bindPose;
-	Mat44 m_globalBindPose;
-	Mat44 m_inverseBindPose;
-	
-	Bone* m_parentBone = nullptr;
-	std::vector<Bone*> m_childBones;
-
-	FbxNode* m_node;
-	bool m_isRoot;
-};
-
-//-----------------------------------------------------------------------------------------------
 struct BoneIW
 {
 	unsigned char m_index = 0;
