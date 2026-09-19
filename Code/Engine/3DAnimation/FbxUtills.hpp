@@ -15,15 +15,15 @@
 
 //-----------------------------------------------------------------------------------------------
 class Mesh;
-class VertexBuffer;
-class IndexBuffer;
-class ConstantBuffer;
-class Texture;
+class Skeleton;
 class Bone;
 struct BoneIW;
-struct AnimLayer;
 struct Keyframe;
 struct AnimationClip;
+class VertexBuffer;
+class IndexBuffer;
+class Texture;
+class ConstantBuffer;
 
 //-----------------------------------------------------------------------------------------------
 namespace fbxsdk
@@ -35,8 +35,6 @@ namespace fbxsdk
 	class FbxString;
 	class FbxVector2;
 	class FbxVector4;
-	class FbxAnimStack;
-	class FbxAnimLayer;
 	class FbxSkin;
 }
 

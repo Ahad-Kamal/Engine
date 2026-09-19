@@ -262,6 +262,9 @@
     <ClCompile Include="3DAnimation\Mesh.cpp">
       <Filter>3DAnimation</Filter>
     </ClCompile>
+    <ClCompile Include="3DAnimation\Skeleton.cpp">
+      <Filter>3DAnimation</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Math\Vec2.hpp">
@@ -520,6 +523,9 @@
       <Filter>3DAnimation</Filter>
     </ClInclude>
     <ClInclude Include="3DAnimation\Mesh.hpp">
+      <Filter>3DAnimation</Filter>
+    </ClInclude>
+    <ClInclude Include="3DAnimation\Skeleton.hpp">
       <Filter>3DAnimation</Filter>
     </ClInclude>
   </ItemGroup>
