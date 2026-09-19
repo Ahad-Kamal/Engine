@@ -1325,7 +1325,7 @@ void Renderer::BindDefaultShader()
 }
 
 //-----------------------------------------------------------------------------------------------
-Shader* Renderer::CreateOrGetShader( const char* shaderName, VertexType vertexType /*= VertexType::VERTEX_PCU */ )
+Shader* Renderer::CreateOrGetShader( const char* shaderName, VertexType vertexType /*= VertexType::VERTEX_PCU */, bool makeGeoShader /*= false*/ )
 {
 	Shader* existingShader = GetShaderFromFileName( shaderName );
 	if( existingShader )
@@ -1333,13 +1333,13 @@ Shader* Renderer::CreateOrGetShader( const char* shaderName, VertexType vertexTy
 		return existingShader;
 	}
 	
-	Shader* newShader = CreateShader( shaderName, vertexType );
+	Shader* newShader = CreateShader( shaderName, vertexType, makeGeoShader );
 	m_loadedShaders.push_back( newShader );
 	return newShader;
 }
 
 //-----------------------------------------------------------------------------------------------
-Shader* Renderer::CreateShader( char const* shaderName, char const* shaderSource, VertexType vertexType /*= VertexType::Vertex_PCU*/ )
+Shader* Renderer::CreateShader( char const* shaderName, char const* shaderSource, VertexType vertexType /*= VertexType::Vertex_PCU*/, bool makeGeoShader /*= false*/ )
 {
 	ShaderConfig config;
 	config.m_name = shaderName;
@@ -1362,6 +1362,25 @@ Shader* Renderer::CreateShader( char const* shaderName, char const* shaderSource
 		ERROR_AND_DIE( "Could not create vertex shader." );
 	}
 
+	// Make geometry shader ONLY IF we're asked to, otherwise it is nullptr
+	if( makeGeoShader )
+	{
+		// Compile geometry shader
+		std::vector<uint8_t> geometryShaderBytes;
+		CompileShaderToByteCode( geometryShaderBytes, config.m_name.c_str(), shaderSource, config.m_geometryEntryPoint.c_str(), "gs_5_0" );
+
+		// Create geometry shader
+		hr = m_device->CreateGeometryShader(
+			geometryShaderBytes.data(),
+			geometryShaderBytes.size(),
+			NULL, &shader->m_geometryShader
+		);
+		if( !SUCCEEDED( hr ) )
+		{
+			ERROR_AND_DIE( "Could not create geometry shader." );
+		}
+	}
+
 	// Compile pixel shader
 	std::vector<uint8_t> pixelShaderBytes;
 	CompileShaderToByteCode( pixelShaderBytes, config.m_name.c_str(), shaderSource, config.m_pixelEntryPoint.c_str(), "ps_5_0" );
@@ -1377,9 +1396,9 @@ Shader* Renderer::CreateShader( char const* shaderName, char const* shaderSource
 		ERROR_AND_DIE( "Could not create pixel shader." );
 	}
 
+	// Create Input Layout
 	if( vertexType == VertexType::VERTEX_PCU )
 	{
-		// Create Input Layout
 		D3D11_INPUT_ELEMENT_DESC inputElementDesc[] = {
 			{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0},
 			{"COLOR", 0, DXGI_FORMAT_R8G8B8A8_UNORM, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0},
@@ -1455,7 +1474,7 @@ Shader* Renderer::CreateShader( char const* shaderName, char const* shaderSource
 }
 
 //-----------------------------------------------------------------------------------------------
-Shader* Renderer::CreateShader( char const* shaderName, VertexType vertexType /*= VertexType::Vertex_PCU*/ )
+Shader* Renderer::CreateShader( char const* shaderName, VertexType vertexType /*= VertexType::Vertex_PCU*/, bool makeGeoShader /*= false*/ )
 {
 	std::string fileName = shaderName;
 	fileName.append( ".hlsl" );
@@ -1463,7 +1482,7 @@ Shader* Renderer::CreateShader( char const* shaderName, VertexType vertexType /*
 	std::string shaderSource;
 	FileReadToString( shaderSource, fileName );
 
-	Shader* shader = CreateShader( shaderName, shaderSource.c_str(), vertexType );
+	Shader* shader = CreateShader( shaderName, shaderSource.c_str(), vertexType, makeGeoShader );
 	shader->m_vertexType = vertexType;
 	return shader;
 }
@@ -1523,6 +1542,7 @@ void Renderer::BindShader( Shader* shader )
 	}
 	
 	m_deviceContext->VSSetShader( shader->m_vertexShader, nullptr, 0 );
+	m_deviceContext->GSSetShader( shader->m_geometryShader, nullptr, 0 );
 	m_deviceContext->PSSetShader( shader->m_pixelShader, nullptr, 0 );
 	m_deviceContext->IASetInputLayout( shader->m_inputLayout );
 	m_currentShader = shader;
@@ -1641,6 +1661,7 @@ void Renderer::CopyCPUToGPU( const void* data, unsigned int size, ConstantBuffer
 void Renderer::BindConstantBuffer( int slot, ConstantBuffer* cbo )
 {
 	m_deviceContext->VSSetConstantBuffers( slot, 1, &cbo->m_buffer );
+	m_deviceContext->GSSetConstantBuffers( slot, 1, &cbo->m_buffer );
 	m_deviceContext->PSSetConstantBuffers( slot, 1, &cbo->m_buffer );
 }
 

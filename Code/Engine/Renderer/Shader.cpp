@@ -23,6 +23,7 @@ Shader::~Shader()
 {
 	DX_SAFE_RELEASE( m_vertexShader );
 	DX_SAFE_RELEASE( m_pixelShader );
+	DX_SAFE_RELEASE( m_geometryShader );
 	DX_SAFE_RELEASE( m_inputLayout );
 }
 

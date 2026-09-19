@@ -277,9 +277,11 @@ void Mesh::RenderWireframe() const
 {
 	g_engine->m_render->RenderSetup( nullptr, BlendMode::OPAQUE, m_modelToWorldTransform );
 	g_engine->m_render->ChangeDepthMode( DepthMode::READ_ONLY_LESS_EQUAL );
+	g_engine->m_render->ChangeRasterizerState( RasterizerMode::SOLID_CULL_NONE );
 
 	g_engine->m_render->DrawVertexArrayTopology( m_wireframeVerts, m_wireframeIndices, m_wireframeVertBuffer, m_wireframeIndexBuffer, TopologyMode::POINT_LIST );
 	g_engine->m_render->ChangeDepthMode( DepthMode::READ_WRITE_LESS_EQUAL );
+	g_engine->m_render->ChangeRasterizerState( RasterizerMode::SOLID_CULL_BACK );
 }
 
 //-----------------------------------------------------------------------------------------------
