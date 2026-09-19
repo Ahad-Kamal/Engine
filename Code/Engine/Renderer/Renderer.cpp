@@ -47,6 +47,7 @@ void* m_dxgiDebugModule = nullptr;
 
 #if defined( ENGINE_FBX_ENABLED )
 #include "Engine/3DAnimation/FbxUtills.hpp"
+#include "Engine/3DAnimation/Mesh.hpp"
 #endif
 
 

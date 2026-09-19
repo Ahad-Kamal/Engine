@@ -259,6 +259,9 @@
     <ClCompile Include="3DAnimation\FbxUtills.cpp">
       <Filter>3DAnimation</Filter>
     </ClCompile>
+    <ClCompile Include="3DAnimation\Mesh.cpp">
+      <Filter>3DAnimation</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Math\Vec2.hpp">
@@ -514,6 +517,9 @@
       <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="3DAnimation\FbxUtills.hpp">
+      <Filter>3DAnimation</Filter>
+    </ClInclude>
+    <ClInclude Include="3DAnimation\Mesh.hpp">
       <Filter>3DAnimation</Filter>
     </ClInclude>
   </ItemGroup>
