@@ -20,6 +20,8 @@ class Bone;
 struct BoneIW;
 struct Keyframe;
 struct AnimationClip;
+class Model;
+
 class VertexBuffer;
 class IndexBuffer;
 class Texture;
@@ -54,33 +56,6 @@ struct BoneIW
 	unsigned char m_index = 0;
 	float m_weight = 0.f;
 };
-
-//-----------------------------------------------------------------------------------------------
-class Model
-{
-public:
-	Model() = default;
-	Model( Mesh* mesh, Skeleton* skeleton, Animations animations );
-	~Model();
-
-	std::string GetModelName() const;
-
-	void EvaluateAnimAtTime( double time );
-	void SetAnimationByName( std::string const& name );
-	void SetAnimationByIndex( unsigned int index );
-	void SwitchAnimation( int animToSwitchTo );
-	AnimationClip* GetAnimationByName( std::string const& name );
-	std::string GetCurrentAnimationName();
-	double GetCurrentAnimPeriod() const;
-
-public:
-	Mesh* m_mesh = nullptr;
-	Skeleton* m_skeleton = nullptr;
-	Animations m_animations;
-	AnimationClip* m_currentAnimation;
-	unsigned int m_animationIndex = 0;
-};
-
 
 //-----------------------------------------------------------------------------------------------
 // Loading Utils
