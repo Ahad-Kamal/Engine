@@ -1,6 +1,8 @@
 #pragma once
 #include "Engine/Math/RaycastUtils.hpp"
 #include <string>
+#include <vector>
+
 
 //-----------------------------------------------------------------------------------------------
 struct Vec2;
@@ -184,6 +186,7 @@ float Hesitate5( float t );
 // Inverse Kinematics
 void SolveTwoBoneIK( Vec3 const& target, Vec3 const& rootPosition, Quaternion& rootRotation, 
 	Vec3& midPosition, Quaternion& midRotation, Vec3& endPosition, Quaternion& endRotation );
+void SolveFABRIK( std::vector<Vec3*> jointPositions, Vec3 const& targetPos );
 
 // Normalize Bytes
 float			NormalizeByte( unsigned char byteValue );

@@ -2193,6 +2193,58 @@ void SolveTwoBoneIK( Vec3 const& target, Vec3 const& rootPosition, Quaternion& r
 	endRotation = midSwing * endRotation;
 }
 
+//-----------------------------------------------------------------------------------------------
+// Positions are assumed to be in the correct hierarchy
+void SolveFABRIK( std::vector<Vec3*> jointPositions, Vec3 const& targetPos )
+{
+	if( jointPositions.size() < 2 )
+	{
+		return;
+	}
+
+	int numPositions = static_cast<int>( jointPositions.size() );
+	Vec3 rootPos = *jointPositions[ 0 ];
+
+	// Store bone lengths
+	std::vector<float> boneLengths;
+	for( int boneIndex = 0; boneIndex < numPositions - 1; boneIndex++ )
+	{
+		Vec3 currPos = *jointPositions[ boneIndex ];
+		Vec3 nextPos = *jointPositions[ boneIndex + 1 ];
+
+		float length = ( nextPos - currPos ).GetLength();
+		boneLengths.push_back( length );
+	}
+
+	// Backwards Solve
+	*jointPositions[ numPositions - 1 ] = targetPos; // Set the end to the target
+	for( int jointIndex = numPositions - 1; jointIndex > 0; jointIndex-- )
+	{
+		Vec3 currPos = *jointPositions[ jointIndex ]; // Current Position, Already moved
+		Vec3* prevPos = jointPositions[ jointIndex - 1 ]; // Previous Position, Needs to be moved
+
+		float boneLength = boneLengths[ jointIndex - 1 ];
+		Vec3 currToPrev = *prevPos - currPos;
+
+		Vec3 newPos = currPos + ( currToPrev.GetNormalized() * boneLength );
+		*prevPos = newPos;
+	}
+
+	// Forwards Solve
+	*jointPositions[ 0 ] = rootPos; // Set the beginning back to the root
+	for( int jointIndex = 0; jointIndex < numPositions - 1; jointIndex++ )
+	{
+		Vec3 currPos = *jointPositions[ jointIndex ]; // Current Position, Already moved
+		Vec3* nextPos = jointPositions[ jointIndex + 1 ]; // Next Position, Needs to be moved
+
+		float boneLength = boneLengths[ jointIndex ];
+		Vec3 currToNext = *nextPos - currPos;
+
+		Vec3 newPos = currPos + ( currToNext.GetNormalized() * boneLength );
+		*nextPos = newPos;
+	}
+}
+
 // Normalize Bytes
 //-----------------------------------------------------------------------------------------------
 float NormalizeByte( unsigned char byteValue )

@@ -1,8 +1,9 @@
 #pragma once
-#include <condition_variable>
 #include <vector>
 #include <deque>
+#include <thread>
 #include <mutex>
+#include <condition_variable>
 
 
 //-----------------------------------------------------------------------------------------------
@@ -25,7 +26,7 @@ public:
 class JobWorkerThread
 {
 public:
-	JobWorkerThread( JobSystem* jobSystem, int id );
+	JobWorkerThread( JobSystem* jobSystem );
 	~JobWorkerThread();
 
 	void ThreadMain();
@@ -33,8 +34,7 @@ public:
 
 public:
 	JobSystem* m_owner;
-	int m_threadID;
-
+	std::thread* m_thread;
 	std::condition_variable condition;
 };
 
@@ -49,6 +49,23 @@ public:
 	void Shutdown();
 	void BeginFrame();
 	void EndFrame();
+
+	int GetNumCores();
+
+	void AddJob();
+	Job* RetreiveNextCompletedJob();
+
+	bool HasPendingJobs();
+	bool HasExecutingJobs();
+	bool HasCompletedJobs();
+
+	void CompleteAllPendingJobs();
+	void WaitForExecutingJobs();
+	bool IsQuitting();
+
+private:
+	Job* MoveNextJobFromPendingToExecuting();
+	void MoveJobFromExecutingToCompleted();
 
 public:
 	std::vector<JobWorkerThread> m_workerThreads;
