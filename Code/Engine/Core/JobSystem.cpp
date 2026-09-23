@@ -17,7 +17,11 @@ JobSystem::~JobSystem()
 //-----------------------------------------------------------------------------------------------
 void JobSystem::Startup()
 {
-
+ 	for( int threadIndex = 0; threadIndex < m_config.m_numThreads; threadIndex++ )
+	{
+		JobWorkerThread* newThread = new JobWorkerThread( this );
+		m_workerThreads.push_back( newThread );
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -41,11 +45,11 @@ void JobSystem::EndFrame()
 //-----------------------------------------------------------------------------------------------
 int JobSystem::GetNumCores()
 {
-	return 0;
+	return std::thread::hardware_concurrency();
 }
 
 //-----------------------------------------------------------------------------------------------
-void JobSystem::AddJob()
+void JobSystem::AddJob( Job* pendingJob )
 {
 
 }
@@ -59,19 +63,19 @@ Job* JobSystem::RetreiveNextCompletedJob()
 //-----------------------------------------------------------------------------------------------
 bool JobSystem::HasPendingJobs()
 {
-	return false;
+	return !m_pendingJobs.empty();
 }
 
 //-----------------------------------------------------------------------------------------------
 bool JobSystem::HasExecutingJobs()
 {
-	return false;
+	return !m_executingJobs.empty();
 }
 
 //-----------------------------------------------------------------------------------------------
 bool JobSystem::HasCompletedJobs()
 {
-	return false;
+	return !m_completedJobs.empty();
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -111,7 +115,7 @@ void JobSystem::MoveJobFromExecutingToCompleted()
 JobWorkerThread::JobWorkerThread( JobSystem* jobSystem )
 	: m_owner( jobSystem )
 {
-
+	m_thread = new std::thread;
 }
 
 //-----------------------------------------------------------------------------------------------

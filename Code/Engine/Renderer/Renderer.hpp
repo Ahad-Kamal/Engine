@@ -242,7 +242,7 @@ private:
 #if defined( ENGINE_FBX_ENABLED )
 public:
 	fbxsdk::FbxScene* CreateOrGetFbxScene( const char* fbxSceneFilePath );
-	Mesh* CreateOrGetMesh( const char* fbxMeshFilePath );
+	Mesh* CreateOrGetMesh( const char* fbxMeshFilePath, Skeleton* skeleton );
 	Skeleton* CreateOrGetSkeleton( const char* fbxSkelFilePath );
 	Model* CreateOrGetModel( const char* fbxModelFilePath );
 	fbxsdk::FbxManager* GetFbxManager();
@@ -253,7 +253,7 @@ private:
 
 	fbxsdk::FbxScene* CreateFbxSceneFromFile( char const* fbxSceneFilePath );
 	fbxsdk::FbxScene* GetFbxSceneFromFile( char const* fbxSceneFilePath );
-	Mesh* CreateMeshFromFile( std::string const& fbxModelFilePath );
+	Mesh* CreateMeshFromFile( std::string const& fbxModelFilePath, Skeleton* skeleton );
 	Mesh* GetMeshFromFile( std::string const& fbxModelFilePath );
 	Skeleton* CreateSkeletonFromFile( std::string const& fbxSkelFilePath );
 	Skeleton* GetSkeletonFromFile( std::string const& fbxSkelFilePath );

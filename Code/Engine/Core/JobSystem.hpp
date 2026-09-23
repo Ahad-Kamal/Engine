@@ -13,6 +13,7 @@ class JobSystem;
 struct JobSystemConfig
 {
 	bool m_isEnabled = false;
+	int m_numThreads = 0;
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -35,7 +36,6 @@ public:
 public:
 	JobSystem* m_owner;
 	std::thread* m_thread;
-	std::condition_variable condition;
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -52,7 +52,7 @@ public:
 
 	int GetNumCores();
 
-	void AddJob();
+	void AddJob( Job* pendingJob );
 	Job* RetreiveNextCompletedJob();
 
 	bool HasPendingJobs();
@@ -68,7 +68,7 @@ private:
 	void MoveJobFromExecutingToCompleted();
 
 public:
-	std::vector<JobWorkerThread> m_workerThreads;
+	std::vector<JobWorkerThread*> m_workerThreads;
 
 	std::deque<Job*> m_pendingJobs;
 	std::mutex m_pendingJobsMutex;
@@ -78,6 +78,9 @@ public:
 
 	std::deque<Job*> m_completedJobs;
 	std::mutex m_completedJobsMutex;
+
+	std::mutex m_jobAvailableMutex;
+	std::condition_variable m_jobAvailabelCV;
 
 	JobSystemConfig m_config;
 };

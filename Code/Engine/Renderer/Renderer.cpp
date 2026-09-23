@@ -941,7 +941,7 @@ FbxScene* Renderer::CreateOrGetFbxScene( const char* fbxSceneFilePath )
 }
 
 //-----------------------------------------------------------------------------------------------
-Mesh* Renderer::CreateOrGetMesh( const char* fbxMeshFilePath )
+Mesh* Renderer::CreateOrGetMesh( const char* fbxMeshFilePath, Skeleton* skeleton )
 {
 	Mesh* existingModel = GetMeshFromFile( fbxMeshFilePath );
 	if( existingModel )
@@ -949,7 +949,7 @@ Mesh* Renderer::CreateOrGetMesh( const char* fbxMeshFilePath )
 		return existingModel;
 	}
 
-	Mesh* newModel = CreateMeshFromFile( fbxMeshFilePath );
+	Mesh* newModel = CreateMeshFromFile( fbxMeshFilePath, skeleton );
 	return newModel;
 }
 
@@ -992,8 +992,8 @@ Model* Renderer::CreateOrGetModel( const char* fbxModelFilePath )
 
 	// Create
 	FbxScene* scene = CreateOrGetFbxScene( fbxModelFilePath );
-	Mesh* mesh = CreateOrGetMesh( fbxModelFilePath );
 	Skeleton* skeleton = CreateOrGetSkeleton( fbxModelFilePath );
+	Mesh* mesh = CreateOrGetMesh( fbxModelFilePath, skeleton );
 	Animations animations = GetAnimations( scene, skeleton );
 
 	Model* model = new Model( mesh, skeleton, animations );
@@ -1051,14 +1051,14 @@ FbxScene* Renderer::GetFbxSceneFromFile( char const* fbxSceneFilePath )
 }
 
 //-----------------------------------------------------------------------------------------------
-Mesh* Renderer::CreateMeshFromFile( std::string const& fbxModelFilePath )
+Mesh* Renderer::CreateMeshFromFile( std::string const& fbxModelFilePath, Skeleton* skeleton )
 {
 	FbxScene* scene = g_engine->m_render->CreateOrGetFbxScene( fbxModelFilePath.c_str() );
 	MeshList meshes = GetMeshesFromAScene( scene );
 	Mesh* newModel;
 	if( meshes[ 0 ] )
 	{
-		newModel = new Mesh( meshes[ 0 ], fbxModelFilePath );
+		newModel = new Mesh( meshes[ 0 ], fbxModelFilePath, skeleton );
 	}
 	else
 	{
