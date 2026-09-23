@@ -11,6 +11,7 @@
 
 
 //-----------------------------------------------------------------------------------------------
+class Skeleton;
 class Texture;
 class VertexBuffer;
 class IndexBuffer;
@@ -20,7 +21,7 @@ class IndexBuffer;
 class Mesh
 {
 public:
-	Mesh( FbxMesh* mesh, std::string name );
+	Mesh( FbxMesh* mesh, std::string name, Skeleton* skeleton );
 	Mesh( MeshList meshes, std::string name );
 	Mesh( VertexList const& vertices, IndexList const& indices, std::string name, Mat44 const& modelToWorld, std::string const& texturePath = "" );
 	Mesh( SkinVertexList const& vertices, IndexList const& indices, std::string name, Mat44 const& modelToWorld, std::string const& texturePath = "" );

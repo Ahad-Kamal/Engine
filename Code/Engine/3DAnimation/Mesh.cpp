@@ -1,4 +1,5 @@
 #include "Engine/3DAnimation/Mesh.hpp"
+#include "Engine/3DAnimation/Skeleton.hpp"
 #include "Engine/Core/StringUtils.hpp"
 #include "Engine/Renderer/Texture.hpp"
 #include "Engine/Renderer/VertexBuffer.hpp"
@@ -10,7 +11,7 @@
 
 
 //-----------------------------------------------------------------------------------------------
-Mesh::Mesh( FbxMesh* mesh, std::string name )
+Mesh::Mesh( FbxMesh* mesh, std::string name, Skeleton* skeleton )
 	: m_name( name )
 {
 	// Control Points = Vertices
@@ -47,7 +48,7 @@ Mesh::Mesh( FbxMesh* mesh, std::string name )
 
 	// Get the Bone Indices and Weights for each control point
 	FbxSkin* skin = static_cast<FbxSkin*>( mesh->GetDeformer( 0, FbxDeformer::eSkin ) );
-	BoneIndexWeightMap controlPointWeights = GetBoneIndexAndWeights( skin );
+	BoneIndexWeightMap controlPointWeights = GetBoneIndexAndWeights( skin, skeleton );
 
 	for( int polygonIndex = 0; polygonIndex < numPolygons; polygonIndex++ )
 	{
@@ -64,9 +65,13 @@ Mesh::Mesh( FbxMesh* mesh, std::string name )
 			std::vector<Vec2> uvs = GetUVsFromPolygonVertex( mesh, uvName, polygonIndices, polygonIndex );
 			std::vector<Vec3> normals = GetNormalsFromPolygonVertex( mesh, polygonIndices, polygonIndex );
 
-			std::vector<BoneIW> boneIW1 = controlPointWeights.at( polygonIndices[ 0 ] );
-			std::vector<BoneIW> boneIW2 = controlPointWeights.at( polygonIndices[ 1 ] );
-			std::vector<BoneIW> boneIW3 = controlPointWeights.at( polygonIndices[ 2 ] );
+			std::vector<BoneIW> boneIW1 = GetControlPoints( controlPointWeights, polygonIndices[ 0 ] );
+			std::vector<BoneIW> boneIW2 = GetControlPoints( controlPointWeights, polygonIndices[ 1 ] );
+			std::vector<BoneIW> boneIW3 = GetControlPoints( controlPointWeights, polygonIndices[ 2 ] );
+
+			//std::vector<BoneIW> boneIW1 = controlPointWeights.at( polygonIndices[ 0 ] );
+			//std::vector<BoneIW> boneIW2 = controlPointWeights.at( polygonIndices[ 1 ] );
+			//std::vector<BoneIW> boneIW3 = controlPointWeights.at( polygonIndices[ 2 ] );
 
 			SkinnedVertex vert1, vert2, vert3;
 
@@ -105,10 +110,15 @@ Mesh::Mesh( FbxMesh* mesh, std::string name )
 			std::vector<Vec2> uvs = GetUVsFromPolygonVertex( mesh, uvName, polygonIndices, polygonIndex );
 			std::vector<Vec3> normals = GetNormalsFromPolygonVertex( mesh, polygonIndices, polygonIndex );
 
-			std::vector<BoneIW> boneIW1 = controlPointWeights.at( polygonIndices[ 0 ] );
-			std::vector<BoneIW> boneIW2 = controlPointWeights.at( polygonIndices[ 1 ] );
-			std::vector<BoneIW> boneIW3 = controlPointWeights.at( polygonIndices[ 2 ] );
-			std::vector<BoneIW> boneIW4 = controlPointWeights.at( polygonIndices[ 3 ] );
+			std::vector<BoneIW> boneIW1 = GetControlPoints( controlPointWeights, polygonIndices[ 0 ] );
+			std::vector<BoneIW> boneIW2 = GetControlPoints( controlPointWeights, polygonIndices[ 1 ] );
+			std::vector<BoneIW> boneIW3 = GetControlPoints( controlPointWeights, polygonIndices[ 2 ] );
+			std::vector<BoneIW> boneIW4 = GetControlPoints( controlPointWeights, polygonIndices[ 3 ] );
+
+			//std::vector<BoneIW> boneIW1 = controlPointWeights.at( polygonIndices[ 0 ] );
+			//std::vector<BoneIW> boneIW2 = controlPointWeights.at( polygonIndices[ 1 ] );
+			//std::vector<BoneIW> boneIW3 = controlPointWeights.at( polygonIndices[ 2 ] );
+			//std::vector<BoneIW> boneIW4 = controlPointWeights.at( polygonIndices[ 3 ] );
 
 			SkinnedVertex vert1, vert2, vert3, vert4;
 

@@ -662,6 +662,24 @@ std::vector<Vec3> GetNormalsFromPolygonVertex( FbxMesh const* mesh, std::vector<
 }
 
 //-----------------------------------------------------------------------------------------------
+std::vector<BoneIW> GetControlPoints( BoneIndexWeightMap const& map, int index )
+{
+	auto iter = map.find( index );
+	if( iter == map.end() )
+	{
+		std::vector<BoneIW> weights;
+		weights.push_back( BoneIW() );
+		weights.push_back( BoneIW() );
+		weights.push_back( BoneIW() );
+		weights.push_back( BoneIW() );
+
+		return weights;
+	}
+
+	return map.at( index );
+}
+
+//-----------------------------------------------------------------------------------------------
 SkelList GetSkeletonsFromAScene( FbxScene* scene )
 {
 	SkelList bones;
@@ -677,10 +695,7 @@ SkelList GetSkeletonsFromAScene( FbxScene* scene )
 			continue;
 		}
 		
-		for( int skelNodeIndex = 0; skelNodeIndex < rootChildCount; skelNodeIndex++ )
-		{
-			AddSkeletonFromNode( bones, skeletalRoot->GetChild( skelNodeIndex) );
-		}
+		AddSkeletonFromNode( bones, skeletalRoot );
 	}
 
 	return bones;
@@ -691,7 +706,7 @@ void AddSkeletonFromNode( SkelList& bones, FbxNode* node )
 {
 	int nodeChildCount = node->GetChildCount();
 
-	if( node->GetNodeAttribute() || node->GetNodeAttribute()->GetAttributeType() == FbxNodeAttribute::eSkeleton )
+	if( node->GetNodeAttribute() && node->GetNodeAttribute()->GetAttributeType() == FbxNodeAttribute::eSkeleton )
 	{
 		bones.push_back( node->GetSkeleton() );
 	}
@@ -724,6 +739,20 @@ void AssignBonesParents( BoneList& bones, Strings const& parents )
 			}
 		}
 	}
+}
+
+//-----------------------------------------------------------------------------------------------
+Bone* GetBoneFromNode( Skeleton const* skeleton, FbxNode* node )
+{
+	for( Bone* bone : skeleton->m_boneList )
+	{
+		if( bone->m_node == node )
+		{
+			return bone;
+		}
+	}
+
+	return nullptr;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -774,7 +803,7 @@ Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps /*= 30*/ 
 }
 
 //-----------------------------------------------------------------------------------------------
-BoneIndexWeightMap GetBoneIndexAndWeights( FbxSkin* skin )
+BoneIndexWeightMap GetBoneIndexAndWeights( FbxSkin* skin, Skeleton* skeleton )
 {
 	BoneIndexWeightMap controlPointWeights;
 	int clusterCount = skin->GetClusterCount();
@@ -783,7 +812,23 @@ BoneIndexWeightMap GetBoneIndexAndWeights( FbxSkin* skin )
 	for( int clusterIndex = 0; clusterIndex < clusterCount; clusterIndex++ )
 	{
 		FbxCluster* cluster = skin->GetCluster( clusterIndex );
-		clusterNames.push_back( cluster->GetName() );
+		FbxNode* linkNode = cluster->GetLink();
+		//clusterNames.push_back( cluster->GetName() );
+
+		int boneIndex = -1;
+		for( int index = 0; index < skeleton->m_boneList.size(); index++ )
+		{
+			Bone*& bone = skeleton->m_boneList[ index ];
+			if( bone->m_node == linkNode )
+			{
+				boneIndex = index;
+			}
+		}
+
+		if( boneIndex < 0 )
+		{
+			continue;
+		}
 
 		int numIndices = cluster->GetControlPointIndicesCount();
 		int* indexArray = cluster->GetControlPointIndices();
@@ -795,7 +840,7 @@ BoneIndexWeightMap GetBoneIndexAndWeights( FbxSkin* skin )
 		for( int index = 0; index < numIndices; index++ )
 		{
 			BoneIW boneIW;
-			boneIW.m_index = static_cast<unsigned char>( clusterIndex );
+			boneIW.m_index = static_cast<unsigned char>( boneIndex );
 			boneIW.m_weight = static_cast<float>( weights[ index ] );
 
 			controlPointWeights[ indices[ index ] ].push_back( boneIW );
@@ -841,7 +886,18 @@ void CalculateInverseBindPoses( Model* model, FbxMesh* fbxMesh )
 	for( int clusterIndex = 0; clusterIndex < clusterCount; clusterIndex++ )
 	{
 		FbxCluster* cluster = skin->GetCluster( clusterIndex );
-		//FbxNode* linkNode = cluster->GetLink();
+		FbxNode* linkNode = cluster->GetLink();
+		Bone* bone = GetBoneFromNode( skeleton, linkNode );
+
+		if( !bone )
+		{
+			DebuggerPrintf(
+				"Could not find bone for cluster: %s\n",
+				linkNode ? linkNode->GetName() : "NULL"
+			);
+
+			continue;
+		}
 
 		FbxAMatrix transformLinkMatrix;
 		cluster->GetTransformLinkMatrix( transformLinkMatrix );
@@ -850,20 +906,38 @@ void CalculateInverseBindPoses( Model* model, FbxMesh* fbxMesh )
 		cluster->GetTransformMatrix( transformMatrix );
 
 		FbxAMatrix geometryMatrix;
-		FbxVector4 translation = fbxMesh->GetNode()->GetGeometricTranslation(FbxNode::eSourcePivot);
-		FbxVector4 rotation = fbxMesh->GetNode()->GetGeometricRotation(FbxNode::eSourcePivot);
-		FbxVector4 scaling = fbxMesh->GetNode()->GetGeometricScaling(FbxNode::eSourcePivot);
+		FbxVector4 translation = fbxMesh->GetNode()->GetGeometricTranslation( FbxNode::eSourcePivot );
+		FbxVector4 rotation = fbxMesh->GetNode()->GetGeometricRotation( FbxNode::eSourcePivot );
+		FbxVector4 scaling = fbxMesh->GetNode()->GetGeometricScaling( FbxNode::eSourcePivot );
 		geometryMatrix.SetTRS( translation, rotation, scaling );
 
 		FbxAMatrix inverseBindMatrix = transformLinkMatrix.Inverse() * transformMatrix;
 		inverseBindMatrix = inverseBindMatrix * geometryMatrix; 
 
-		if( clusterIndex < skeleton->m_boneList.size() )
+		bone->m_inverseBindPose = ConvertFbxAMatrixToMat44( inverseBindMatrix );
+		bone->m_globalBindPose = ConvertFbxAMatrixToMat44( transformLinkMatrix );		
+
+		//-----------------------------------------------------------------------------------------------
+		DebuggerPrintf(
+			"CLUSTER %d: link=%s\n",
+			clusterIndex,
+			linkNode ? linkNode->GetName() : "NULL"
+		);
+
+		for( int boneIndex = 0; boneIndex < static_cast<int>( skeleton->m_boneList.size() ); boneIndex++ )
 		{
-			Bone*& bone = skeleton->m_boneList[ clusterIndex ];
-			bone->m_inverseBindPose = ConvertFbxAMatrixToMat44( inverseBindMatrix );
-			bone->m_globalBindPose = ConvertFbxAMatrixToMat44( transformLinkMatrix );		
+			Bone* thisBone = skeleton->m_boneList[ boneIndex ];
+
+			if( thisBone->m_node == linkNode )
+			{
+				DebuggerPrintf(
+					"    -> Bone %d: %s\n",
+					boneIndex,
+					thisBone->m_name.c_str()
+				);
+			}
 		}
+		//-----------------------------------------------------------------------------------------------
 	}
 
 	for( Bone* bone : skeleton->m_boneList )
@@ -878,7 +952,7 @@ void CalculateInverseBindPoses( Model* model, FbxMesh* fbxMesh )
 			bone->m_bindPose = parentGlobalBindPose.GetOrthonormalInverse() * bone->m_globalBindPose;
 		}
 
-		//bone->m_localTransform = bone->m_bindPose;
+		bone->m_localTransform = bone->m_bindPose;
 	}
 }
 

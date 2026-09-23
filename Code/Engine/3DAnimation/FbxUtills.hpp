@@ -74,15 +74,17 @@ MeshList GetMeshesFromAScene( FbxScene* scene );
 Texture* GetMeshDiffuseMaterial( FbxMesh* mesh );
 std::vector<Vec2> GetUVsFromPolygonVertex( FbxMesh const* mesh, std::string const& uvName, std::vector<int> const& indices, int polygonIndex );
 std::vector<Vec3> GetNormalsFromPolygonVertex( FbxMesh const* mesh, std::vector<int> const& indices, int polygonIndex );
+std::vector<BoneIW> GetControlPoints( BoneIndexWeightMap const& map, int index );
 
 // Skeleton Utils
 SkelList GetSkeletonsFromAScene( FbxScene* scene );
 void AddSkeletonFromNode( SkelList& skeletons, FbxNode* node );
 void AssignBonesParents( BoneList& bones, Strings const& parents );
+Bone* GetBoneFromNode( Skeleton const* skeleton, FbxNode* node );
 
 // Animation Utils
 Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps = 30 );
-BoneIndexWeightMap GetBoneIndexAndWeights( FbxSkin* skin ); // NOTE: This might not work if a model has bones with no clusters, if such a problem occurs look here first.
+BoneIndexWeightMap GetBoneIndexAndWeights( FbxSkin* skin, Skeleton* skeleton ); // NOTE: This might not work if a model has bones with no clusters, if such a problem occurs look here first.
 void CalculateInverseBindPoses( Model* model, FbxMesh* fbxMesh );
 std::vector<Mat44> GetSkinningMatrices( Skeleton const* skeleton );
 SkinVertexList SkinMesh( Model* model ); // Note: CPU side skinning, used for testing purposes
