@@ -31,7 +31,6 @@ public:
 	~JobWorkerThread();
 
 	void ThreadMain();
-	void Execute();
 
 public:
 	JobSystem* m_owner;
@@ -41,6 +40,8 @@ public:
 //-----------------------------------------------------------------------------------------------
 class JobSystem
 {
+	friend JobWorkerThread;
+
 public:
 	JobSystem( JobSystemConfig const config );
 	~JobSystem();
@@ -59,13 +60,13 @@ public:
 	bool HasExecutingJobs();
 	bool HasCompletedJobs();
 
-	void CompleteAllPendingJobs();
+	void WaitForPendingJobs();
 	void WaitForExecutingJobs();
 	bool IsQuitting();
 
 private:
 	Job* MoveNextJobFromPendingToExecuting();
-	void MoveJobFromExecutingToCompleted();
+	void MoveJobFromExecutingToCompleted( Job* executingJob );
 
 public:
 	std::vector<JobWorkerThread*> m_workerThreads;
@@ -80,7 +81,8 @@ public:
 	std::mutex m_completedJobsMutex;
 
 	std::mutex m_jobAvailableMutex;
-	std::condition_variable m_jobAvailabelCV;
+	std::condition_variable m_jobAvailableCV;
 
 	JobSystemConfig m_config;
+	bool m_isQuiting;
 };

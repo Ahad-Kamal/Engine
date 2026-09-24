@@ -11,6 +11,13 @@ JobSystem::JobSystem( JobSystemConfig const config )
 //-----------------------------------------------------------------------------------------------
 JobSystem::~JobSystem()
 {
+	WaitForPendingJobs();
+	WaitForExecutingJobs();
+
+	/*for( unsigned int threadIndex = 0; threadIndex < m_workerThreads.size(); threadIndex++ )
+	{
+		m_workerThreads[ threadIndex ]->m_thread->join();
+	}*/
 
 }
 
@@ -27,7 +34,7 @@ void JobSystem::Startup()
 //-----------------------------------------------------------------------------------------------
 void JobSystem::Shutdown()
 {
-
+	m_isQuiting = true;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -51,13 +58,33 @@ int JobSystem::GetNumCores()
 //-----------------------------------------------------------------------------------------------
 void JobSystem::AddJob( Job* pendingJob )
 {
+	std::unique_lock lock( m_jobAvailableMutex );
+	m_pendingJobsMutex.lock();
 
+	m_pendingJobs.push_back( pendingJob );
+	m_jobAvailableCV.notify_all();
+
+	m_pendingJobsMutex.unlock();
+	lock.unlock();
 }
 
 //-----------------------------------------------------------------------------------------------
 Job* JobSystem::RetreiveNextCompletedJob()
 {
-	return nullptr;
+	m_completedJobsMutex.lock();
+
+	if( m_completedJobs.empty() )
+	{
+		m_completedJobsMutex.unlock();
+		return nullptr;
+	}
+
+	Job* jobToReturn = m_completedJobs[ 0 ];
+	m_completedJobs.pop_front();
+
+	m_completedJobsMutex.unlock();
+
+	return jobToReturn;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -79,33 +106,98 @@ bool JobSystem::HasCompletedJobs()
 }
 
 //-----------------------------------------------------------------------------------------------
-void JobSystem::CompleteAllPendingJobs()
+void JobSystem::WaitForPendingJobs()
 {
+	bool doneWaiting = false;
 
+	while( !doneWaiting )
+	{
+		m_pendingJobsMutex.lock();
+		bool jobsPending = HasPendingJobs();
+		m_pendingJobsMutex.unlock();
+
+		if( jobsPending )
+		{
+			std::this_thread::yield();
+		}
+		else
+		{
+			doneWaiting = true;
+		}
+	}	
 }
 
 //-----------------------------------------------------------------------------------------------
 void JobSystem::WaitForExecutingJobs()
 {
+	bool doneWaiting = false;
 
+	while( !doneWaiting )
+	{
+		m_executingJobsMutex.lock();
+		bool jobsExecuting = HasExecutingJobs();
+		m_executingJobsMutex.unlock();
+
+		if( jobsExecuting )
+		{
+			std::this_thread::yield();
+		}
+		else
+		{
+			doneWaiting = true;
+		}
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
 bool JobSystem::IsQuitting()
 {
-	return false;
+	return m_isQuiting;
 }
 
 //-----------------------------------------------------------------------------------------------
 Job* JobSystem::MoveNextJobFromPendingToExecuting()
 {
-	return nullptr;
+	m_executingJobsMutex.lock();
+	m_pendingJobsMutex.lock();
+
+	if( m_pendingJobs.empty() )
+	{
+		m_pendingJobsMutex.unlock();
+		m_executingJobsMutex.unlock();
+
+		return nullptr;
+	}
+
+	Job* jobToMove = m_pendingJobs[ 0 ];
+	m_pendingJobs.pop_front();
+	m_executingJobs.push_back( jobToMove );
+
+	m_pendingJobsMutex.unlock();
+	m_executingJobsMutex.unlock();
+
+	return jobToMove;
 }
 
 //-----------------------------------------------------------------------------------------------
-void JobSystem::MoveJobFromExecutingToCompleted()
+void JobSystem::MoveJobFromExecutingToCompleted( Job* executingJob )
 {
+	m_completedJobsMutex.lock();
+	m_executingJobsMutex.lock();
 
+	if( m_executingJobs.empty() || executingJob == nullptr )
+	{
+		m_executingJobsMutex.unlock();
+		m_completedJobsMutex.unlock();
+
+		return;
+	}
+
+	m_executingJobs.pop_front();
+	m_completedJobs.push_back( executingJob );
+
+	m_executingJobsMutex.unlock();
+	m_completedJobsMutex.unlock();
 }
 
 // Job Worker Thread
@@ -115,23 +207,31 @@ void JobSystem::MoveJobFromExecutingToCompleted()
 JobWorkerThread::JobWorkerThread( JobSystem* jobSystem )
 	: m_owner( jobSystem )
 {
-	m_thread = new std::thread;
+	m_thread = new std::thread( &JobWorkerThread::ThreadMain, this );
 }
 
 //-----------------------------------------------------------------------------------------------
 JobWorkerThread::~JobWorkerThread()
 {
-
+	m_thread->join();
 }
 
 //-----------------------------------------------------------------------------------------------
 void JobWorkerThread::ThreadMain()
 {
+	while( !m_owner->IsQuitting() )
+	{
+		{
+			std::unique_lock lock( m_owner->m_jobAvailableMutex );
+			m_owner->m_jobAvailableCV.wait( lock );
+		}
 
-}
+		Job* jobToExecute = m_owner->MoveNextJobFromPendingToExecuting();
 
-//-----------------------------------------------------------------------------------------------
-void JobWorkerThread::Execute()
-{
+		jobToExecute->Execute();
 
+		m_owner->MoveJobFromExecutingToCompleted( jobToExecute );
+
+		std::this_thread::yield();
+	}
 }
