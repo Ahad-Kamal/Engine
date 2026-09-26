@@ -51,7 +51,7 @@ public:
 	void BeginFrame();
 	void EndFrame();
 
-	int GetNumCores();
+	static int GetNumCores();
 
 	void AddJob( Job* pendingJob );
 	Job* RetreiveNextCompletedJob();

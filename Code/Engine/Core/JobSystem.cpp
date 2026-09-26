@@ -11,14 +11,18 @@ JobSystem::JobSystem( JobSystemConfig const config )
 //-----------------------------------------------------------------------------------------------
 JobSystem::~JobSystem()
 {
-	WaitForPendingJobs();
-	WaitForExecutingJobs();
-
-	/*for( unsigned int threadIndex = 0; threadIndex < m_workerThreads.size(); threadIndex++ )
+	if( this )
 	{
-		m_workerThreads[ threadIndex ]->m_thread->join();
-	}*/
+		WaitForPendingJobs();
+		WaitForExecutingJobs();
 
+		for( unsigned int threadIndex = 0; threadIndex < m_workerThreads.size(); threadIndex++ )
+		{
+			m_workerThreads[ threadIndex ]->m_thread->join();
+			delete m_workerThreads[ threadIndex ]->m_thread;
+			m_workerThreads[ threadIndex ]->m_thread = nullptr;
+		}
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -34,7 +38,11 @@ void JobSystem::Startup()
 //-----------------------------------------------------------------------------------------------
 void JobSystem::Shutdown()
 {
-	m_isQuiting = true;
+	if( this )
+	{
+		m_isQuiting = true;
+		m_jobAvailableCV.notify_all();
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -90,19 +98,31 @@ Job* JobSystem::RetreiveNextCompletedJob()
 //-----------------------------------------------------------------------------------------------
 bool JobSystem::HasPendingJobs()
 {
-	return !m_pendingJobs.empty();
+	m_pendingJobsMutex.lock();
+	bool hasPending = !m_pendingJobs.empty();
+	m_pendingJobsMutex.unlock();
+
+	return hasPending;
 }
 
 //-----------------------------------------------------------------------------------------------
 bool JobSystem::HasExecutingJobs()
 {
-	return !m_executingJobs.empty();
+	m_executingJobsMutex.lock();
+	bool hasExecuting = !m_executingJobs.empty();
+	m_executingJobsMutex.unlock();
+
+	return hasExecuting;
 }
 
 //-----------------------------------------------------------------------------------------------
 bool JobSystem::HasCompletedJobs()
 {
-	return !m_completedJobs.empty();
+	m_completedJobsMutex.lock();
+	bool hasCompleted = !m_completedJobs.empty();
+	m_completedJobsMutex.unlock();
+
+	return hasCompleted;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -112,11 +132,7 @@ void JobSystem::WaitForPendingJobs()
 
 	while( !doneWaiting )
 	{
-		m_pendingJobsMutex.lock();
-		bool jobsPending = HasPendingJobs();
-		m_pendingJobsMutex.unlock();
-
-		if( jobsPending )
+		if( HasPendingJobs() )
 		{
 			std::this_thread::yield();
 		}
@@ -134,11 +150,7 @@ void JobSystem::WaitForExecutingJobs()
 
 	while( !doneWaiting )
 	{
-		m_executingJobsMutex.lock();
-		bool jobsExecuting = HasExecutingJobs();
-		m_executingJobsMutex.unlock();
-
-		if( jobsExecuting )
+		if( HasExecutingJobs() )
 		{
 			std::this_thread::yield();
 		}
@@ -224,13 +236,20 @@ void JobWorkerThread::ThreadMain()
 		{
 			std::unique_lock lock( m_owner->m_jobAvailableMutex );
 			m_owner->m_jobAvailableCV.wait( lock );
+
+			if( m_owner->IsQuitting() )
+			{
+				continue;
+			}
 		}
 
 		Job* jobToExecute = m_owner->MoveNextJobFromPendingToExecuting();
 
-		jobToExecute->Execute();
-
-		m_owner->MoveJobFromExecutingToCompleted( jobToExecute );
+		if( jobToExecute )
+		{
+			jobToExecute->Execute();
+			m_owner->MoveJobFromExecutingToCompleted( jobToExecute );
+		}
 
 		std::this_thread::yield();
 	}
