@@ -875,7 +875,7 @@ BoneIndexWeightMap GetBoneIndexAndWeights( FbxSkin* skin, Skeleton* skeleton )
 }
 
 //-----------------------------------------------------------------------------------------------
-void CalculateInverseBindPoses( Model* model, FbxMesh* fbxMesh )
+void CalculateBindPosesAndInverse( Model* model, FbxMesh* fbxMesh )
 {
 	//Mesh* mesh = model->m_mesh;
 	Skeleton* skeleton = model->m_skeleton;
@@ -912,32 +912,9 @@ void CalculateInverseBindPoses( Model* model, FbxMesh* fbxMesh )
 		geometryMatrix.SetTRS( translation, rotation, scaling );
 
 		FbxAMatrix inverseBindMatrix = transformLinkMatrix.Inverse() * transformMatrix;
-		inverseBindMatrix = inverseBindMatrix * geometryMatrix; 
 
 		bone->m_inverseBindPose = ConvertFbxAMatrixToMat44( inverseBindMatrix );
 		bone->m_globalBindPose = ConvertFbxAMatrixToMat44( transformLinkMatrix );		
-
-		//-----------------------------------------------------------------------------------------------
-		DebuggerPrintf(
-			"CLUSTER %d: link=%s\n",
-			clusterIndex,
-			linkNode ? linkNode->GetName() : "NULL"
-		);
-
-		for( int boneIndex = 0; boneIndex < static_cast<int>( skeleton->m_boneList.size() ); boneIndex++ )
-		{
-			Bone* thisBone = skeleton->m_boneList[ boneIndex ];
-
-			if( thisBone->m_node == linkNode )
-			{
-				DebuggerPrintf(
-					"    -> Bone %d: %s\n",
-					boneIndex,
-					thisBone->m_name.c_str()
-				);
-			}
-		}
-		//-----------------------------------------------------------------------------------------------
 	}
 
 	for( Bone* bone : skeleton->m_boneList )
@@ -949,7 +926,7 @@ void CalculateInverseBindPoses( Model* model, FbxMesh* fbxMesh )
 		else
 		{
 			Mat44 parentGlobalBindPose = bone->m_parentBone->m_globalBindPose;
-			bone->m_bindPose = parentGlobalBindPose.GetOrthonormalInverse() * bone->m_globalBindPose;
+			bone->m_bindPose = parentGlobalBindPose.GetInverse() * bone->m_globalBindPose;
 		}
 
 		bone->m_localTransform = bone->m_bindPose;

@@ -458,6 +458,143 @@ Vec4 const Mat44::GetTranslation4D() const
 }
 
 //-----------------------------------------------------------------------------------------------
+Mat44 const Mat44::GetInverse() const
+{
+	Mat44 inverse;
+	Mat44 output;
+	
+	inverse.m_values[ Ix ] = m_values[ Jy ] * m_values[ Kz ] * m_values[ Tw ] -
+							m_values[ Jy ] * m_values[ Kw ] * m_values[ Tz ] -
+							m_values[ Ky ] * m_values[ Jz ] * m_values[ Tw ] +
+							m_values[ Ky ] * m_values[ Jw ] * m_values[ Tz ] +
+							m_values[ Ty ] * m_values[ Jz ] * m_values[ Kw ] -
+							m_values[ Ty ] * m_values[ Jw ] * m_values[ Kz ];
+
+	inverse.m_values[ Jx ] = -m_values[ Jx ] * m_values[ Kz ] * m_values[ Tw ] +
+							m_values[ Jx ] * m_values[ Kw ] * m_values[ Tz ] +
+							m_values[ Kx ] * m_values[ Jz ] * m_values[ Tw ] -
+							m_values[ Kx ] * m_values[ Jw ] * m_values[ Tz ] -
+							m_values[ Tx ] * m_values[ Jz ] * m_values[ Kw ] +
+							m_values[ Tx ] * m_values[ Jw ] * m_values[ Kz ];
+
+	inverse.m_values[ Kx ] = m_values[ Jx ] * m_values[ Ky ] * m_values[ Tw ] -
+							m_values[ Jx ] * m_values[ Kw ] * m_values[ Ty ] -
+							m_values[ Kx ] * m_values[ Jy ] * m_values[ Tw ] +
+							m_values[ Kx ] * m_values[ Jw ] * m_values[ Ty ] +
+							m_values[ Tx ] * m_values[ Jy ] * m_values[ Kw ] -
+							m_values[ Tx ] * m_values[ Jw ] * m_values[ Ky ];
+
+	inverse.m_values[ Tx ] = -m_values[ Jx ] * m_values[ Ky ] * m_values[ Tz ] +
+							m_values[ Jx ] * m_values[ Kz ] * m_values[ Ty ] +
+							m_values[ Kx ] * m_values[ Jy ] * m_values[ Tz ] -
+							m_values[ Kx ] * m_values[ Jz ] * m_values[ Ty ] -
+							m_values[ Tx ] * m_values[ Jy ] * m_values[ Kz ] +
+							m_values[ Tx ] * m_values[ Jz ] * m_values[ Ky ];
+
+	inverse.m_values[ Iy ] = -m_values[ Iy ] * m_values[ Kz ] * m_values[ Tw ] +
+							m_values[ Iy ] * m_values[ Kw ] * m_values[ Tz ] +
+							m_values[ Ky ] * m_values[ Iz ] * m_values[ Tw ] -
+							m_values[ Ky ] * m_values[ Iw ] * m_values[ Tz ] -
+							m_values[ Ty ] * m_values[ Iz ] * m_values[ Kw ] +
+							m_values[ Ty ] * m_values[ Iw ] * m_values[ Kz ];
+
+	inverse.m_values[ Jy ] = m_values[ Ix ] * m_values[ Kz ] * m_values[ Tw ] -
+							m_values[ Ix ] * m_values[ Kw ] * m_values[ Tz ] -
+							m_values[ Kx ] * m_values[ Iz ] * m_values[ Tw ] +
+							m_values[ Kx ] * m_values[ Iw ] * m_values[ Tz ] +
+							m_values[ Tx ] * m_values[ Iz ] * m_values[ Kw ] -
+							m_values[ Tx ] * m_values[ Iw ] * m_values[ Kz ];
+
+	inverse.m_values[ Ky ] = -m_values[ Ix ] * m_values[ Ky ] * m_values[ Tw ] +
+							m_values[ Ix ] * m_values[ Kw ] * m_values[ Ty ] +
+							m_values[ Kx ] * m_values[ Iy ] * m_values[ Tw ] -
+							m_values[ Kx ] * m_values[ Iw ] * m_values[ Ty ] -
+							m_values[ Tx ] * m_values[ Iy ] * m_values[ Kw ] +
+							m_values[ Tx ] * m_values[ Iw ] * m_values[ Ky ];
+
+	inverse.m_values[ Ty ] = m_values[ Ix ] * m_values[ Ky ] * m_values[ Tz ] -
+							m_values[ Ix ] * m_values[ Kz ] * m_values[ Ty ] -
+							m_values[ Kx ] * m_values[ Iy ] * m_values[ Tz ] +
+							m_values[ Kx ] * m_values[ Iz ] * m_values[ Ty ] +
+							m_values[ Tx ] * m_values[ Iy ] * m_values[ Kz ] -
+							m_values[ Tx ] * m_values[ Iz ] * m_values[ Ky ];
+
+	inverse.m_values[ Iz ] = m_values[ Iy ] * m_values[ Jz ] * m_values[ Tw ] -
+							m_values[ Iy ] * m_values[ Jw ] * m_values[ Tz ] -
+							m_values[ Jy ] * m_values[ Iz ] * m_values[ Tw ] +
+							m_values[ Jy ] * m_values[ Iw ] * m_values[ Tz ] +
+							m_values[ Ty ] * m_values[ Iz ] * m_values[ Jw ] -
+							m_values[ Ty ] * m_values[ Iw ] * m_values[ Jz ];
+
+	inverse.m_values[ Jz ] = -m_values[ Ix ] * m_values[ Jz ] * m_values[ Tw ] +
+							m_values[ Ix ] * m_values[ Jw ] * m_values[ Tz ] +
+							m_values[ Jx ] * m_values[ Iz ] * m_values[ Tw ] -
+							m_values[ Jx ] * m_values[ Iw ] * m_values[ Tz ] -
+							m_values[ Tx ] * m_values[ Iz ] * m_values[ Jw ] +
+							m_values[ Tx ] * m_values[ Iw ] * m_values[ Jz ];
+
+	inverse.m_values[ Kz ] = m_values[ Ix ] * m_values[ Jy ] * m_values[ Tw ] -
+							m_values[ Ix ] * m_values[ Jw ] * m_values[ Ty ] -
+							m_values[ Jx ] * m_values[ Iy ] * m_values[ Tw ] +
+							m_values[ Jx ] * m_values[ Iw ] * m_values[ Ty ] +
+							m_values[ Tx ] * m_values[ Iy ] * m_values[ Jw ] -
+							m_values[ Tx ] * m_values[ Iw ] * m_values[ Jy ];
+
+	inverse.m_values[ Tz ] = -m_values[ Ix ] * m_values[ Jy ] * m_values[ Tz ] +
+							m_values[ Ix ] * m_values[ Jz ] * m_values[ Ty ] +
+							m_values[ Jx ] * m_values[ Iy ] * m_values[ Tz ] -
+							m_values[ Jx ] * m_values[ Iz ] * m_values[ Ty ] -
+							m_values[ Tx ] * m_values[ Iy ] * m_values[ Jz ] +
+							m_values[ Tx ] * m_values[ Iz ] * m_values[ Jy ];
+
+	inverse.m_values[ Iw ] = -m_values[ Iy ] * m_values[ Jz ] * m_values[ Kw ] +
+							m_values[ Iy ] * m_values[ Jw ] * m_values[ Kz ] +
+							m_values[ Jy ] * m_values[ Iz ] * m_values[ Kw ] -
+							m_values[ Jy ] * m_values[ Iw ] * m_values[ Kz ] -
+							m_values[ Ky ] * m_values[ Iz ] * m_values[ Jw ] +
+							m_values[ Ky ] * m_values[ Iw ] * m_values[ Jz ];
+
+	inverse.m_values[ Jw ] = m_values[ Ix ] * m_values[ Jz ] * m_values[ Kw ] -
+							m_values[ Ix ] * m_values[ Jw ] * m_values[ Kz ] -
+							m_values[ Jx ] * m_values[ Iz ] * m_values[ Kw ] +
+							m_values[ Jx ] * m_values[ Iw ] * m_values[ Kz ] +
+							m_values[ Kx ] * m_values[ Iz ] * m_values[ Jw ] -
+							m_values[ Kx ] * m_values[ Iw ] * m_values[ Jz ];
+
+	inverse.m_values[ Kw ] = -m_values[ Ix ] * m_values[ Jy ] * m_values[ Kw ] +
+							m_values[ Ix ] * m_values[ Jw ] * m_values[ Ky ] +
+							m_values[ Jx ] * m_values[ Iy ] * m_values[ Kw ] -
+							m_values[ Jx ] * m_values[ Iw ] * m_values[ Ky ] -
+							m_values[ Kx ] * m_values[ Iy ] * m_values[ Jw ] +
+							m_values[ Kx ] * m_values[ Iw ] * m_values[ Jy ];
+
+	inverse.m_values[ Tw ] = m_values[ Ix ] * m_values[ Jy ] * m_values[ Kz ] -
+							m_values[ Ix ] * m_values[ Jz ] * m_values[ Ky ] -
+							m_values[ Jx ] * m_values[ Iy ] * m_values[ Kz ] +
+							m_values[ Jx ] * m_values[ Iz ] * m_values[ Ky ] +
+							m_values[ Kx ] * m_values[ Iy ] * m_values[ Jz ] -
+							m_values[ Kx ] * m_values[ Iz ] * m_values[ Jy ];
+
+	float deter = ( m_values[ Ix ] * inverse.m_values[ Ix ] ) + ( m_values[ Iy ] * inverse.m_values[ Jx ] ) +
+					( m_values[ Iz ] * inverse.m_values[ Kx ] ) + ( m_values[ Iw ] * inverse.m_values[ Tx ] );
+	
+	if( fabsf( deter ) < 0.000001f )
+	{
+		return Mat44();
+	}
+
+	deter = 1.f / deter;
+
+	for( int i = 0; i < 16; i++ )
+	{
+		output.m_values[ i ] = inverse.m_values[ i ] * deter;
+	}
+
+	return output;
+
+}
+
+//-----------------------------------------------------------------------------------------------
 Mat44 const Mat44::GetOrthonormalInverse() const
 {
 	Mat44 inverse;

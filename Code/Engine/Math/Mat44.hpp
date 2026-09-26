@@ -60,6 +60,7 @@ struct Mat44
 	Vec4 const	GetJBasis4D() const;
 	Vec4 const	GetKBasis4D() const;
 	Vec4 const	GetTranslation4D() const;
+	Mat44 const GetInverse() const;
 	Mat44 const GetOrthonormalInverse() const;
 	EulerAngles const GetEulerAngles() const;
 	Quaternion const GetQuaternion() const;

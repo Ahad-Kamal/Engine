@@ -85,7 +85,7 @@ Bone* GetBoneFromNode( Skeleton const* skeleton, FbxNode* node );
 // Animation Utils
 Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps = 30 );
 BoneIndexWeightMap GetBoneIndexAndWeights( FbxSkin* skin, Skeleton* skeleton ); // NOTE: This might not work if a model has bones with no clusters, if such a problem occurs look here first.
-void CalculateInverseBindPoses( Model* model, FbxMesh* fbxMesh );
+void CalculateBindPosesAndInverse( Model* model, FbxMesh* fbxMesh );
 std::vector<Mat44> GetSkinningMatrices( Skeleton const* skeleton );
 SkinVertexList SkinMesh( Model* model ); // Note: CPU side skinning, used for testing purposes
 
