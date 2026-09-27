@@ -13,9 +13,6 @@ JobSystem::~JobSystem()
 {
 	if( this )
 	{
-		WaitForPendingJobs();
-		WaitForExecutingJobs();
-
 		for( unsigned int threadIndex = 0; threadIndex < m_workerThreads.size(); threadIndex++ )
 		{
 			m_workerThreads[ threadIndex ]->m_thread->join();
@@ -40,6 +37,9 @@ void JobSystem::Shutdown()
 {
 	if( this )
 	{
+		WaitForPendingJobs();
+		WaitForExecutingJobs();
+
 		m_isQuiting = true;
 		m_jobAvailableCV.notify_all();
 	}
@@ -70,9 +70,9 @@ void JobSystem::AddJob( Job* pendingJob )
 	m_pendingJobsMutex.lock();
 
 	m_pendingJobs.push_back( pendingJob );
-	m_jobAvailableCV.notify_all();
-
 	m_pendingJobsMutex.unlock();
+
+	m_jobAvailableCV.notify_all();
 	lock.unlock();
 }
 
