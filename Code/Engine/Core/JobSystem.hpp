@@ -20,6 +20,7 @@ struct JobSystemConfig
 class Job
 {
 public:
+	virtual ~Job() = default;
 	virtual void Execute() = 0;
 };
 
