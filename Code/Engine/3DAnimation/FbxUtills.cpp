@@ -881,6 +881,11 @@ void CalculateBindPosesAndInverse( Model* model, FbxMesh* fbxMesh )
 	Skeleton* skeleton = model->m_skeleton;
 
 	FbxSkin* skin = static_cast<FbxSkin*>( fbxMesh->GetDeformer( 0, FbxDeformer::eSkin ) );
+	if( !skin )
+	{
+		return;
+	}
+
 	int clusterCount = skin->GetClusterCount();
 
 	for( int clusterIndex = 0; clusterIndex < clusterCount; clusterIndex++ )

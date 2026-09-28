@@ -304,6 +304,17 @@ Vec3 const Mat44::TransformPosition3D( Vec3 const& postiton3D ) const
 }
 
 //-----------------------------------------------------------------------------------------------
+Vec4 const Mat44::TransformHomogeneous3D( Vec3 const& homogenousPoint3D ) const
+{
+	float x = ( m_values[ Ix ] * homogenousPoint3D.x ) + ( m_values[ Jx ] * homogenousPoint3D.y ) + ( m_values[ Kx ] * homogenousPoint3D.z ) + ( m_values[ Tx ] * 1.f );
+	float y = ( m_values[ Iy ] * homogenousPoint3D.x ) + ( m_values[ Jy ] * homogenousPoint3D.y ) + ( m_values[ Ky ] * homogenousPoint3D.z ) + ( m_values[ Ty ] * 1.f );
+	float z = ( m_values[ Iz ] * homogenousPoint3D.x ) + ( m_values[ Jz ] * homogenousPoint3D.y ) + ( m_values[ Kz ] * homogenousPoint3D.z ) + ( m_values[ Tz ] * 1.f );
+	float w = ( m_values[ Iw ] * homogenousPoint3D.x ) + ( m_values[ Jw ] * homogenousPoint3D.y ) + ( m_values[ Kw ] * homogenousPoint3D.z ) + ( m_values[ Tw ] * 1.f );
+
+	return Vec4( x, y, z, w );
+}
+
+//-----------------------------------------------------------------------------------------------
 Vec4 const Mat44::TransformHomogeneous3D( Vec4 const& homogenousPoint3D ) const
 {
 	float x = ( m_values[ Ix ] * homogenousPoint3D.x ) + ( m_values[ Jx ] * homogenousPoint3D.y ) + ( m_values[ Kx ] * homogenousPoint3D.z ) + ( m_values[ Tx ] * homogenousPoint3D.w );

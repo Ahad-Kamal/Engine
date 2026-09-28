@@ -48,7 +48,11 @@ Mesh::Mesh( FbxMesh* mesh, std::string name, Skeleton* skeleton )
 
 	// Get the Bone Indices and Weights for each control point
 	FbxSkin* skin = static_cast<FbxSkin*>( mesh->GetDeformer( 0, FbxDeformer::eSkin ) );
-	BoneIndexWeightMap controlPointWeights = GetBoneIndexAndWeights( skin, skeleton );
+	BoneIndexWeightMap controlPointWeights;
+	if( skeleton )
+	{
+		controlPointWeights = GetBoneIndexAndWeights( skin, skeleton );
+	}
 
 	for( int polygonIndex = 0; polygonIndex < numPolygons; polygonIndex++ )
 	{

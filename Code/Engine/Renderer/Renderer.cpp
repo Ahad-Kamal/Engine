@@ -1092,11 +1092,16 @@ Mesh* Renderer::GetMeshFromFile( std::string const& fbxModelFilePath )
 Skeleton* Renderer::CreateSkeletonFromFile( std::string const& fbxSkelFilePath )
 {
 	FbxScene* scene = g_engine->m_render->CreateOrGetFbxScene( fbxSkelFilePath.c_str() );
-	SkelList bones = GetSkeletonsFromAScene( scene );
-	Skeleton* skel;
-	if( bones[ 0 ] )
+	SkelList skeletons = GetSkeletonsFromAScene( scene );
+	if( skeletons.empty() )
 	{
-		skel = new Skeleton( bones, fbxSkelFilePath, scene );
+		return nullptr;
+	}
+
+	Skeleton* skel;
+	if( skeletons[ 0 ] )
+	{
+		skel = new Skeleton( skeletons, fbxSkelFilePath, scene );
 	}
 	else
 	{

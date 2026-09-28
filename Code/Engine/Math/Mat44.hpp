@@ -42,6 +42,7 @@ struct Mat44
 	Vec3 const	TransformVectorQuantity3D( Vec3 const& vectorQuantityXYZ ) const;
 	Vec2 const	TransformPosition2D( Vec2 const& positionXY ) const;
 	Vec3 const	TransformPosition3D( Vec3 const& position3D ) const;
+	Vec4 const	TransformHomogeneous3D( Vec3 const& homogenousPoint3D ) const;
 	Vec4 const	TransformHomogeneous3D( Vec4 const& homogenousPoint3D ) const;
 
 	float*			GetAsFloatArray();
