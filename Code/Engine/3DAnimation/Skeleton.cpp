@@ -64,20 +64,27 @@ Skeleton::~Skeleton()
 }
 
 //-----------------------------------------------------------------------------------------------
-void Skeleton::CreateJointsAndBones( float jointRadius, float boneRadius )
+void Skeleton::CreateJointsAndBones( float jointRadius, float boneRadius, int selectedIndex /*= -1*/ )
 {
 	m_vertices.clear();
 	m_indices.clear();
 
-	for( unsigned int boneIndex = 0; boneIndex < m_boneList.size(); boneIndex++ )
+
+	for( int boneIndex = 0; boneIndex < static_cast<int>( m_boneList.size() ); boneIndex++ )
 	{
+		Rgba8 color = Rgba8::WHITE;
+		if( selectedIndex == boneIndex )
+		{
+			color = Rgba8( 255, 175, 75 );
+		}
+
 		Vec3 jointPos = m_boneList[ boneIndex ]->m_globalTransform.GetTranslation3D();
-		AddVertsForSphere( m_vertices, m_indices, jointPos, jointRadius, 8, 8 );
+		AddVertsForSphere( m_vertices, m_indices, jointPos, jointRadius, 8, 8, color );
 
 		if( m_boneList[ boneIndex ]->m_parentBone )
 		{
 			//AddVertsForCylinder3D( m_vertices, m_indices, jointPos, m_boneList[ boneIndex ]->m_parentBone->m_globalTransform.GetTranslation3D(), boneRadius, 16 );
-			AddVertsForBone( m_vertices, m_indices, m_boneList[ boneIndex ]->m_parentBone->m_globalTransform.GetTranslation3D(), jointPos, boneRadius );
+			AddVertsForBone( m_vertices, m_indices, m_boneList[ boneIndex ]->m_parentBone->m_globalTransform.GetTranslation3D(), jointPos, boneRadius, color );
 		}
 	}
 }
