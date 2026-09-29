@@ -252,24 +252,7 @@ void Mesh::CreateWireframeVerts()
 	for( unsigned int vertIndex = 0; vertIndex < m_wireframeVerts.size(); vertIndex++ )
 	{
 		m_wireframeVerts[ vertIndex ].m_color = Rgba8::CYAN;
-		/*AddVertsForSkinnedSphere( m_wireframeVerts, m_wireframeIndices, m_vertices[ vertIndex ].m_position, 0.05f,
-			m_vertices[ vertIndex ].m_jointIndices, m_vertices[ vertIndex ].m_jointWeights, 4, 2 );*/
 	}
-
-	// Note: If I need a performance boost later, I should try implementing a version of this that doesn't create repeat cylinders
-	/*for( unsigned int triIndex = 0; triIndex < m_indices.size(); triIndex += 3 )
-	{
-		SkinnedVertex vert1 = m_vertices[ m_indices[ triIndex ] ];
-		SkinnedVertex vert2 = m_vertices[ m_indices[ triIndex + 1 ] ];
-		SkinnedVertex vert3 = m_vertices[ m_indices[ triIndex + 2 ] ];
-
-		AddVertsForSkinnedCylinder3D( m_wireframeVerts, m_wireframeIndices, vert1.m_position, vert2.m_position, 0.02f,
-			vert1.m_jointIndices, vert1.m_jointWeights, vert2.m_jointIndices, vert2.m_jointWeights, 2 );
-		AddVertsForSkinnedCylinder3D( m_wireframeVerts, m_wireframeIndices, vert2.m_position, vert3.m_position, 0.02f,
-			vert2.m_jointIndices, vert2.m_jointWeights, vert3.m_jointIndices, vert3.m_jointWeights, 2 );
-		AddVertsForSkinnedCylinder3D( m_wireframeVerts, m_wireframeIndices, vert3.m_position, vert1.m_position, 0.02f,
-			vert3.m_jointIndices, vert3.m_jointWeights, vert1.m_jointIndices, vert1.m_jointWeights, 2 );
-	}*/
 
 	m_wireframeVertBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( m_wireframeVerts.size() ), sizeof( SkinnedVertex ) );
 	m_wireframeIndexBuffer = g_engine->m_render->CreateIndexBuffer( static_cast<unsigned int>( m_wireframeIndices.size() ) );
