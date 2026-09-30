@@ -19,6 +19,7 @@ public:
 
 	void CreateJointsAndBones( float jointRadius = 5.f, float boneRadius = 1.f, int selectedIndex = -1 );
 	void EvaluateBone( Bone* bone );
+	void EvaluateBones();
 	void SetToBindPose();
 
 	void Render() const;

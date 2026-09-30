@@ -108,6 +108,24 @@ void Skeleton::EvaluateBone( Bone* bone )
 }
 
 //-----------------------------------------------------------------------------------------------
+void Skeleton::EvaluateBones()
+{
+	Bone* rootBone = nullptr;
+	for( unsigned int boneIndex = 0; boneIndex < m_boneList.size(); boneIndex++ )
+	{
+		if( m_boneList[ boneIndex ]->m_isRoot )
+		{
+			rootBone = m_boneList[ boneIndex ];
+		}
+	}
+
+	if( rootBone )
+	{
+		EvaluateBone( rootBone );
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
 void Skeleton::SetToBindPose()
 {
 	for( Bone* bone : m_boneList )
