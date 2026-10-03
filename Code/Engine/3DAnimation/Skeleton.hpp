@@ -59,8 +59,26 @@ public:
 	Bone* m_parentBone = nullptr;
 	std::vector<Bone*> m_childBones;
 
-	FbxNode* m_node;
+	FbxNode* m_node = nullptr;
 	bool m_isRoot;
+};
+
+//-----------------------------------------------------------------------------------------------
+class IKTarget
+{
+	friend Bone;
+
+public:
+	IKTarget() = default;
+	IKTarget( bool isActive, Bone* targetBone, Vec3 position = Vec3(), int chainLength = 1 );
+
+	void Solve();
+
+public:
+	Bone* m_targetBone = nullptr;
+	Vec3 m_position;
+	int m_chainLength = 1;
+	bool m_isActive = false;
 };
 
 #endif

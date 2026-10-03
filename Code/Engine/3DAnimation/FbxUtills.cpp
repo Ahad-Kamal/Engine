@@ -756,6 +756,25 @@ Bone* GetBoneFromNode( Skeleton const* skeleton, FbxNode* node )
 }
 
 //-----------------------------------------------------------------------------------------------
+int GetChainLengthToRoot( Bone const* bone )
+{
+	if( bone == nullptr )
+	{
+		return 0;
+	}
+
+	int chainLength = 0;
+	Bone* parentBone = bone->m_parentBone;
+	while( parentBone != nullptr )
+	{
+		chainLength++;
+		parentBone = parentBone->m_parentBone;
+	}
+
+	return chainLength;
+}
+
+//-----------------------------------------------------------------------------------------------
 Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps /*= 30*/ )
 {
 	Animations animations;

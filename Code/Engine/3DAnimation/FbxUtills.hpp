@@ -81,6 +81,7 @@ SkelList GetSkeletonsFromAScene( FbxScene* scene );
 void AddSkeletonFromNode( SkelList& skeletons, FbxNode* node );
 void AssignBonesParents( BoneList& bones, Strings const& parents );
 Bone* GetBoneFromNode( Skeleton const* skeleton, FbxNode* node );
+int GetChainLengthToRoot( Bone const* bone );
 
 // Animation Utils
 Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps = 30 );

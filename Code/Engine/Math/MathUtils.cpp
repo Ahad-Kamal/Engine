@@ -2195,7 +2195,7 @@ void SolveTwoBoneIK( Vec3 const& target, Vec3 const& rootPosition, Quaternion& r
 
 //-----------------------------------------------------------------------------------------------
 // Positions are assumed to be in the correct hierarchy
-void SolveFABRIK( std::vector<Vec3*> jointPositions, Vec3 const& targetPos )
+void SolveFABRIK( std::vector<Vec3*>& jointPositions, Vec3 const& targetPos )
 {
 	if( jointPositions.size() < 2 )
 	{
@@ -2242,6 +2242,57 @@ void SolveFABRIK( std::vector<Vec3*> jointPositions, Vec3 const& targetPos )
 
 		Vec3 newPos = currPos + ( currToNext.GetNormalized() * boneLength );
 		*nextPos = newPos;
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void SolveFABRIK( std::vector<Mat44*>& jointMatrices, Vec3 const& targetPos )
+{
+	if( jointMatrices.size() < 2 )
+	{
+		return;
+	}
+
+	int numPositions = static_cast<int>( jointMatrices.size() );
+	Vec3 rootPos = jointMatrices[ 0 ]->GetTranslation3D();
+
+	// Store bone lengths
+	std::vector<float> boneLengths;
+	for( int boneIndex = 0; boneIndex < numPositions - 1; boneIndex++ )
+	{
+		Vec3 currPos = jointMatrices[ boneIndex ]->GetTranslation3D();
+		Vec3 nextPos = jointMatrices[ boneIndex + 1 ]->GetTranslation3D();
+
+		float length = ( nextPos - currPos ).GetLength();
+		boneLengths.push_back( length );
+	}
+
+	// Backwards Solve
+	jointMatrices[ numPositions - 1 ]->SetTranslation3D( targetPos ); // Set the end to the target
+	for( int jointIndex = numPositions - 1; jointIndex > 0; jointIndex-- )
+	{
+		Vec3 currPos = jointMatrices[ jointIndex ]->GetTranslation3D(); // Current Position, Already moved
+		Vec3 prevPos = jointMatrices[ jointIndex - 1 ]->GetTranslation3D(); // Previous Position, Needs to be moved
+
+		float boneLength = boneLengths[ jointIndex - 1 ];
+		Vec3 currToPrev = prevPos - currPos;
+
+		Vec3 newPos = currPos + ( currToPrev.GetNormalized() * boneLength );
+		jointMatrices[ jointIndex - 1 ]->SetTranslation3D( newPos );
+	}
+
+	// Forwards Solve
+	jointMatrices[ 0 ]->SetTranslation3D( rootPos ); // Set the beginning back to the root
+	for( int jointIndex = 0; jointIndex < numPositions - 1; jointIndex++ )
+	{
+		Vec3 currPos = jointMatrices[ jointIndex ]->GetTranslation3D(); // Current Position, Already moved
+		Vec3 nextPos = jointMatrices[ jointIndex + 1 ]->GetTranslation3D(); // Next Position, Needs to be moved
+
+		float boneLength = boneLengths[ jointIndex ];
+		Vec3 currToNext = nextPos - currPos;
+
+		Vec3 newPos = currPos + ( currToNext.GetNormalized() * boneLength );
+		jointMatrices[ jointIndex + 1 ]->SetTranslation3D( nextPos );
 	}
 }
 

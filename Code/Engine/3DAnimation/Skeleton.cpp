@@ -169,14 +169,9 @@ Bone* Skeleton::GetRootBone()
 //-----------------------------------------------------------------------------------------------
 Bone::Bone( FbxSkeleton* skeleton, std::string const& name, [[maybe_unused]] FbxScene* scene )
 {
-	//m_globalTransform = ConvertFbxAMatrixToMat44( skeleton->GetNode()->EvaluateGlobalTransform() );
-	//m_localTransform = ConvertFbxAMatrixToMat44( skeleton->GetNode()->EvaluateLocalTransform() );
-
 	m_isRoot = skeleton->IsSkeletonRoot();
 	m_name = name;
 	m_node = skeleton->GetNode();
-	//m_bindPose = ConvertFbxAMatrixToMat44( m_node->EvaluateLocalTransform() );
-	//m_localTransform = m_bindPose;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -185,6 +180,23 @@ Bone::Bone( std::string const& name, Mat44 const& inverseBindPose, bool isRoot /
 	, m_inverseBindPose( inverseBindPose )
 	, m_isRoot( isRoot )
 {
+}
+
+//-----------------------------------------------------------------------------------------------
+//------------------------------------------IKTarget---------------------------------------------
+//-----------------------------------------------------------------------------------------------
+IKTarget::IKTarget( bool isActive, Bone* targetBone, Vec3 position /*= Vec3()*/, int chainLength /*= 1 */ )
+	: m_isActive( isActive )
+	, m_targetBone( targetBone )
+	, m_position( position )
+	, m_chainLength( chainLength )
+{
+}
+
+//-----------------------------------------------------------------------------------------------
+void IKTarget::Solve()
+{
+	//std::vector<Vec3
 }
 
 #endif
