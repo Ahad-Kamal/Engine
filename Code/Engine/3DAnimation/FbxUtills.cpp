@@ -765,7 +765,7 @@ int GetChainLengthToRoot( Bone const* bone )
 
 	int chainLength = 0;
 	Bone* parentBone = bone->m_parentBone;
-	while( parentBone != nullptr )
+	while( !parentBone )
 	{
 		chainLength++;
 		parentBone = parentBone->m_parentBone;

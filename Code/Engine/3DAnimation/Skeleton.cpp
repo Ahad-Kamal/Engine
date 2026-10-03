@@ -1,5 +1,6 @@
 #include "Engine/3DAnimation/Skeleton.hpp"
 #include "Engine/Core/Engine.hpp"
+#include "Engine/Math/MathUtils.hpp"
 
 #if defined( ENGINE_FBX_ENABLED )
 
@@ -196,7 +197,32 @@ IKTarget::IKTarget( bool isActive, Bone* targetBone, Vec3 position /*= Vec3()*/,
 //-----------------------------------------------------------------------------------------------
 void IKTarget::Solve()
 {
-	//std::vector<Vec3
+	if( !m_targetBone )
+	{
+		return;
+	}
+
+	std::vector<Mat44*> boneMatrices;
+	int chainLength = m_chainLength;
+	if( chainLength == 0 )
+	{
+		chainLength = GetChainLengthToRoot( m_targetBone );
+	}
+
+	boneMatrices.push_back( &m_targetBone->m_localTransform );
+	Bone* parentBone = m_targetBone->m_parentBone;
+	for( int i = 1; i < chainLength; i++ )
+	{
+		if( !parentBone )
+		{
+			break;
+		}
+
+		boneMatrices.push_back( &parentBone->m_localTransform );
+		parentBone = parentBone->m_parentBone; 
+	}
+
+	SolveFABRIK( boneMatrices, m_position );
 }
 
 #endif
