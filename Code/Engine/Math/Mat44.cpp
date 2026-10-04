@@ -445,6 +445,29 @@ Quaternion const Mat44::GetQuaternion() const
 }
 
 //-----------------------------------------------------------------------------------------------
+Vec3 const Mat44::GetScale() const 
+{
+	Vec3 iBasis = GetIBasis3D();
+	Vec3 jBasis = GetJBasis3D();
+	Vec3 kBasis = GetKBasis3D();
+
+	float xScale = iBasis.GetLength();
+	float yScale = jBasis.GetLength();
+	float zScale = kBasis.GetLength();
+
+	return Vec3( xScale, yScale, zScale );
+}
+
+//-----------------------------------------------------------------------------------------------
+float const Mat44::GetUniformScale() const // assumes the matrix is of uniform scale
+{
+	Vec3 iBasis = GetIBasis3D();
+	float scale = iBasis.GetLength();
+
+	return scale;
+}
+
+//-----------------------------------------------------------------------------------------------
 Vec4 const Mat44::GetIBasis4D() const
 {
 	return Vec4( m_values[ Ix ], m_values[ Iy ], m_values[ Iz ], m_values[ Iw ] );

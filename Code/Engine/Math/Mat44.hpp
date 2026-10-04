@@ -65,6 +65,9 @@ struct Mat44
 	Mat44 const GetOrthonormalInverse() const;
 	EulerAngles const GetEulerAngles() const;
 	Quaternion const GetQuaternion() const;
+	Vec3 const GetScale() const;
+	float const GetUniformScale() const; // assumes the matrix is of uniform scale
+
 
 	void	SetTranslation2D( Vec2 const& translationXY );
 	void	SetTranslation3D( Vec3 const& translationXYZ );
