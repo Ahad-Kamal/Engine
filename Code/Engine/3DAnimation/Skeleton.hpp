@@ -8,6 +8,7 @@
 //-----------------------------------------------------------------------------------------------
 class VertexBuffer;
 class IndexBuffer;
+class IKTarget;
 
 //-----------------------------------------------------------------------------------------------
 class Skeleton
@@ -17,7 +18,7 @@ public:
 	Skeleton( BoneList bones, std::string name, Mat44 const& modelToWorld );
 	~Skeleton();
 
-	void CreateJointsAndBones( float jointRadius = 5.f, float boneRadius = 1.f, int selectedIndex = -1 );
+	void CreateJointsAndBones( float jointRadius = 5.f, float boneRadius = 1.f, int selectedIndex = -1, bool showIK = false );
 	void EvaluateBone( Bone* bone );
 	void EvaluateBones();
 	void SetToBindPose();
@@ -25,6 +26,7 @@ public:
 	void Render() const;
 
 	Bone* GetRootBone();
+	void SetAllIKTargetsToJoint();
 
 public:
 	std::string m_name;
@@ -59,6 +61,8 @@ public:
 	Bone* m_parentBone = nullptr;
 	std::vector<Bone*> m_childBones;
 
+	IKTarget* m_ikTarget = nullptr;
+
 	FbxNode* m_node = nullptr;
 	bool m_isRoot;
 };
@@ -72,7 +76,8 @@ public:
 	IKTarget() = default;
 	IKTarget( bool isActive, Bone* targetBone, Vec3 position = Vec3(), int chainLength = 1 );
 
-	void Solve();
+	void Solve( Skeleton* skeleton );
+	void SetTargetPosToJoint();
 
 public:
 	Bone* m_targetBone = nullptr;

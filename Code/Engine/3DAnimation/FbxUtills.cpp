@@ -775,6 +775,39 @@ int GetChainLengthToRoot( Bone const* bone )
 }
 
 //-----------------------------------------------------------------------------------------------
+Mat44 GetLocalTransformFromWorld( Bone const* bone, Vec3 position )
+{
+	Vec3 localPosition;
+	if( bone->m_parentBone )
+	{
+		localPosition = bone->m_parentBone->m_globalTransform.GetInverse().TransformPosition3D( position );
+	}
+
+	Mat44 localTransform = bone->m_localTransform;
+	localTransform.SetTranslation3D( localPosition );
+	return localTransform;
+}
+
+//-----------------------------------------------------------------------------------------------
+Mat44 GetWorldTransformFromLocal( Bone const* bone, Vec3 position )
+{
+	Vec3 worldPosition;
+
+	if( bone->m_parentBone )
+	{
+		worldPosition = bone->m_parentBone->m_globalTransform.TransformPosition3D( position );
+	}
+	else
+	{
+		return bone->m_globalTransform;
+	}
+
+	Mat44 worldTransform = bone->m_globalTransform;
+	worldTransform.SetTranslation3D( worldPosition );
+	return worldTransform;
+}
+
+//-----------------------------------------------------------------------------------------------
 Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps /*= 30*/ )
 {
 	Animations animations;

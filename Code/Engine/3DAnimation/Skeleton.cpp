@@ -65,27 +65,33 @@ Skeleton::~Skeleton()
 }
 
 //-----------------------------------------------------------------------------------------------
-void Skeleton::CreateJointsAndBones( float jointRadius, float boneRadius, int selectedIndex /*= -1*/ )
+void Skeleton::CreateJointsAndBones( float jointRadius, float boneRadius, int selectedIndex /*= -1*/, bool showIK /*= false*/ )
 {
 	m_vertices.clear();
 	m_indices.clear();
 
-
 	for( int boneIndex = 0; boneIndex < static_cast<int>( m_boneList.size() ); boneIndex++ )
 	{
-		Rgba8 color = Rgba8::WHITE;
-		if( selectedIndex == boneIndex )
+		Bone*& currentBone = m_boneList[ boneIndex ];
+
+		Rgba8 color = Rgba8::LIGHT_GREY;
+		bool isSelected = ( selectedIndex == boneIndex );
+		if( isSelected )
 		{
 			color = Rgba8( 255, 175, 75 );
 		}
 
-		Vec3 jointPos = m_boneList[ boneIndex ]->m_globalTransform.GetTranslation3D();
+		Vec3 jointPos = currentBone->m_globalTransform.GetTranslation3D();
 		AddVertsForSphere( m_vertices, m_indices, jointPos, jointRadius, 8, 8, color );
 
-		if( m_boneList[ boneIndex ]->m_parentBone )
+		if( currentBone->m_parentBone )
 		{
-			//AddVertsForCylinder3D( m_vertices, m_indices, jointPos, m_boneList[ boneIndex ]->m_parentBone->m_globalTransform.GetTranslation3D(), boneRadius, 16 );
-			AddVertsForBone( m_vertices, m_indices, m_boneList[ boneIndex ]->m_parentBone->m_globalTransform.GetTranslation3D(), jointPos, boneRadius, color );
+			AddVertsForBone( m_vertices, m_indices, currentBone->m_parentBone->m_globalTransform.GetTranslation3D(), jointPos, boneRadius, color );
+		}
+
+		if( isSelected && showIK )
+		{
+			AddVertsForSphere( m_vertices, m_indices, currentBone->m_ikTarget->m_position, jointRadius, 8, 8, Rgba8::YELLOW );
 		}
 	}
 }
@@ -166,6 +172,15 @@ Bone* Skeleton::GetRootBone()
 }
 
 //-----------------------------------------------------------------------------------------------
+void Skeleton::SetAllIKTargetsToJoint()
+{
+	for( int boneIndex = 0; boneIndex < m_boneList.size(); boneIndex++ )
+	{
+		m_boneList[ boneIndex ]->m_ikTarget->SetTargetPosToJoint();
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
 //--------------------------------------------Bone-----------------------------------------------
 //-----------------------------------------------------------------------------------------------
 Bone::Bone( FbxSkeleton* skeleton, std::string const& name, [[maybe_unused]] FbxScene* scene )
@@ -173,6 +188,8 @@ Bone::Bone( FbxSkeleton* skeleton, std::string const& name, [[maybe_unused]] Fbx
 	m_isRoot = skeleton->IsSkeletonRoot();
 	m_name = name;
 	m_node = skeleton->GetNode();
+
+	m_ikTarget = new IKTarget( true, this );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -195,21 +212,23 @@ IKTarget::IKTarget( bool isActive, Bone* targetBone, Vec3 position /*= Vec3()*/,
 }
 
 //-----------------------------------------------------------------------------------------------
-void IKTarget::Solve()
+void IKTarget::Solve( Skeleton* skeleton )
 {
 	if( !m_targetBone )
 	{
 		return;
 	}
 
-	std::vector<Mat44*> boneMatrices;
+	BoneList bones;
 	int chainLength = m_chainLength;
-	if( chainLength == 0 )
+	int maxChainLength = GetChainLengthToRoot( m_targetBone );
+
+	if( chainLength == 0 || chainLength > maxChainLength )
 	{
-		chainLength = GetChainLengthToRoot( m_targetBone );
+		chainLength = maxChainLength;
 	}
 
-	boneMatrices.push_back( &m_targetBone->m_localTransform );
+	bones.push_back( m_targetBone );
 	Bone* parentBone = m_targetBone->m_parentBone;
 	for( int i = 1; i < chainLength; i++ )
 	{
@@ -218,11 +237,53 @@ void IKTarget::Solve()
 			break;
 		}
 
-		boneMatrices.push_back( &parentBone->m_localTransform );
+		bones.push_back( parentBone );
 		parentBone = parentBone->m_parentBone; 
 	}
 
-	SolveFABRIK( boneMatrices, m_position );
+	if( bones.size() > 1 )
+	{
+		std::vector<Mat44> globalTransforms;
+
+		for( Bone* bone : bones )
+		{
+			globalTransforms.push_back( bone->m_globalTransform );
+		}
+
+		std::reverse( bones.begin(), bones.end() );
+		std::reverse( globalTransforms.begin(), globalTransforms.end() );
+		SolveFABRIK( globalTransforms, m_position );
+
+		for( unsigned int boneIndex = 0; boneIndex < bones.size(); boneIndex++ )
+		{
+			Bone* bone = bones[ boneIndex ];
+
+			if( bone->m_parentBone )
+			{
+				bone->m_localTransform = bone->m_parentBone->m_globalTransform.GetInverse() * globalTransforms[ boneIndex ];
+			}
+			else
+			{
+				bone->m_localTransform = globalTransforms[ boneIndex ];
+			}
+
+			bone->m_globalTransform = globalTransforms[ boneIndex ];
+		}
+
+		Bone* root = skeleton->GetRootBone();
+		skeleton->EvaluateBone( root );
+	}
+	else
+	{
+		bones[ 0 ]->m_localTransform = GetLocalTransformFromWorld( m_targetBone, m_position );
+		skeleton->EvaluateBone( m_targetBone );
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void IKTarget::SetTargetPosToJoint()
+{
+	m_position = m_targetBone->m_globalTransform.GetTranslation3D();
 }
 
 #endif
