@@ -1050,6 +1050,27 @@ SkinVertexList SkinMesh( Model* model )
 }
 
 //-----------------------------------------------------------------------------------------------
+Keyframe CreateKeyframeFromPose( Skeleton const* skeleton )
+{
+	std::vector<JointPose> jointPoses;
+
+	for( Bone const* bone : skeleton->m_boneList )
+	{
+		Mat44 transformMatrix = bone->m_localTransform;
+
+		std::string name = bone->m_name;
+		Vec3 position = transformMatrix.GetTranslation3D();
+		Quaternion orientation = transformMatrix.GetQuaternion();
+		float scale = transformMatrix.GetUniformScale();
+
+		JointPose jointPose = JointPose( name, position, orientation, scale );
+		jointPoses.push_back( jointPose );
+	}
+
+	return Keyframe( jointPoses );
+}
+
+//-----------------------------------------------------------------------------------------------
 Vec2 ConvertFbxVector2ToVec2( FbxVector2 fbxVector2 )
 {
 	float x = static_cast<float>( fbxVector2.mData[ 0 ] );

@@ -87,10 +87,11 @@ Mat44 GetWorldTransformFromLocal( Bone const* bone, Vec3 position );
 
 // Animation Utils
 Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps = 30 );
-BoneIndexWeightMap GetBoneIndexAndWeights( FbxSkin* skin, Skeleton* skeleton ); // NOTE: This might not work if a model has bones with no clusters, if such a problem occurs look here first.
+BoneIndexWeightMap GetBoneIndexAndWeights( FbxSkin* skin, Skeleton* skeleton );
 void CalculateBindPosesAndInverse( Model* model, FbxMesh* fbxMesh );
 std::vector<Mat44> GetSkinningMatrices( Skeleton const* skeleton );
-SkinVertexList SkinMesh( Model* model ); // Note: CPU side skinning, used for testing purposes
+SkinVertexList SkinMesh( Model* model );
+Keyframe CreateKeyframeFromPose( Skeleton const* skeleton );
 
 // Struct Utils
 Vec2 ConvertFbxVector2ToVec2( FbxVector2 fbxVector2 );

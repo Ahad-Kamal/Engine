@@ -11,7 +11,7 @@ struct JointPose
 public:
 	std::string m_name;
 	Vec3 m_position;
-	Quaternion m_orientation; // Note: replace with Quaternions later
+	Quaternion m_orientation;
 	float m_scale;
 
 public:
@@ -27,6 +27,7 @@ public:
 	std::vector<JointPose> m_jointPoses;
 
 public:
+	Keyframe() = default;
 	explicit Keyframe( std::vector<JointPose> const& jointPoses );
 };
 
