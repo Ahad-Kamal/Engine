@@ -201,6 +201,34 @@ Bone::Bone( std::string const& name, Mat44 const& inverseBindPose, bool isRoot /
 }
 
 //-----------------------------------------------------------------------------------------------
+float Bone::GetLengthToParent()
+{
+	if( !m_parentBone )
+	{
+		return 0.f;
+	}
+
+	Vec3 boneDisplacement = ( m_parentBone->m_globalTransform.GetTranslation3D() - m_globalTransform.GetTranslation3D() );
+	float boneLength = boneDisplacement.GetLength();
+	return boneLength;
+}
+
+//-----------------------------------------------------------------------------------------------
+std::vector<float> Bone::GetLengthToChildren()
+{
+	std::vector<float> boneLengths;
+	for( unsigned int childIndex = 0; childIndex < m_childBones.size(); childIndex++ )
+	{
+		Bone* childBone = m_childBones[ childIndex ];
+		Vec3 boneDisplacement = ( m_globalTransform.GetTranslation3D() - childBone->m_globalTransform.GetTranslation3D() );
+		float boneLength = boneDisplacement.GetLength();
+		boneLengths.push_back( boneLength );
+	}
+
+	return boneLengths;
+}
+
+//-----------------------------------------------------------------------------------------------
 //------------------------------------------IKTarget---------------------------------------------
 //-----------------------------------------------------------------------------------------------
 IKTarget::IKTarget( bool isActive, Bone* targetBone, Vec3 position /*= Vec3()*/, int chainLength /*= 1 */ )
@@ -273,9 +301,24 @@ void IKTarget::Solve( Skeleton* skeleton )
 		Bone* root = skeleton->GetRootBone();
 		skeleton->EvaluateBone( root );
 	}
-	else
+	else if( bones.size() == 1 )
 	{
-		bones[ 0 ]->m_localTransform = GetLocalTransformFromWorld( m_targetBone, m_position );
+		if( parentBone )
+		{	
+			Vec3 parentPosition = parentBone->m_globalTransform.GetTranslation3D();
+			Mat44 lookAtMatrix = Mat44::MakeLookAtTransform( parentPosition, m_position );
+			Vec3 fwdDirection = lookAtMatrix.GetIBasis3D().GetNormalized();
+			float boneLength = m_targetBone->GetLengthToParent();
+
+			Vec3 newWorldPos = ( fwdDirection * boneLength ) + parentBone->m_globalTransform.GetTranslation3D(); 
+			Vec3 newLocalPos = GetLocalTransformFromWorld( m_targetBone, newWorldPos ).GetTranslation3D();
+			m_targetBone->m_localTransform.SetTranslation3D( newLocalPos );
+		}
+		else
+		{
+			m_targetBone->m_localTransform = GetLocalTransformFromWorld( m_targetBone, m_position );
+		}
+
 		skeleton->EvaluateBone( m_targetBone );
 	}
 }

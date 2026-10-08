@@ -48,6 +48,9 @@ public:
 	Bone( FbxSkeleton* skeleton, std::string const& name, FbxScene* scene );
 	Bone( std::string const& name, Mat44 const& inverseBindPose, bool isRoot = false );
 
+	float GetLengthToParent();
+	std::vector<float> GetLengthToChildren();
+
 public:
 	std::string m_name;
 
