@@ -22,11 +22,40 @@ void Timer::Stop()
 }
 
 //-----------------------------------------------------------------------------------------------
+void Timer::Pause()
+{
+	if( m_isPaused )
+	{
+		return;
+	}
+
+	m_pauseTime = GetElaspedTime();
+	m_isPaused = true;
+}
+
+//-----------------------------------------------------------------------------------------------
+void Timer::Unpause()
+{
+	if( !m_isPaused )
+	{
+		return;
+	}
+
+	m_startTime = m_clock->GetTotalSeconds() - m_pauseTime;
+	m_isPaused = false;
+	m_pauseTime = 0.0;
+}
+
+//-----------------------------------------------------------------------------------------------
 double Timer::GetElaspedTime() const
 {
-	if( m_startTime == -1.0 )
+	if( IsStopped() )
 	{
 		return 0.0;
+	}
+	if( IsPaused() )
+	{
+		return m_pauseTime;
 	}
 
 	return m_clock->GetTotalSeconds() - m_startTime;
@@ -41,7 +70,7 @@ double Timer::GetElaspedFraction() const
 //-----------------------------------------------------------------------------------------------
 void Timer::ElaspePeriod()
 {
-	if( m_startTime != -1.0 )
+	if( !IsStopped() && !IsPaused() )
 	{
 		m_startTime = m_clock->GetTotalSeconds() - m_period;
 	}
@@ -59,9 +88,15 @@ bool Timer::IsStopped() const
 }
 
 //-----------------------------------------------------------------------------------------------
+bool Timer::IsPaused() const
+{
+	return m_isPaused;
+}
+
+//-----------------------------------------------------------------------------------------------
 bool Timer::HasPeriodElapsed() const
 {
-	if( !IsStopped() && ( GetElaspedTime() >= m_period ) )
+	if( !IsStopped() && !IsPaused() && GetElaspedTime() >= m_period )
 	{
 		return true;
 	}
@@ -72,20 +107,11 @@ bool Timer::HasPeriodElapsed() const
 //-----------------------------------------------------------------------------------------------
 bool Timer::DecrementPeriodIfElapsed()
 {
-	if( GetElaspedTime() >= m_period )
+	if( !IsPaused() && GetElaspedTime() >= m_period )
 	{
 		m_startTime += m_period;
 		return true;
 	}
 	return false;
-	/*bool didElapse = false;
-
-	while( GetElaspedTime() >= m_period )
-	{
-		m_startTime += m_period;
-		didElapse = true;
-	}
-
-	return didElapse;*/
 }
 
