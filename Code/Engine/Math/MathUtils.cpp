@@ -90,6 +90,12 @@ float GetAngleDegreesBetweenVectors3D( Vec3 const& vectorA, Vec3 const& vectorB 
 {
 	float numerator = DotProduct3D( vectorA, vectorB );
 	float denominator = vectorA.GetLength() * vectorB.GetLength();
+
+	if( denominator == 0.f )
+	{
+		return 0.f;
+	}
+
 	float theta = acosf( numerator / denominator );
 	return ConvertRadiansToDegrees( theta );
 }
@@ -268,6 +274,31 @@ Vec3 GetProjectedVector3D( Vec3 const& vectorToProject, Vec3 const& vectorToProj
 	Vec3 projectedVector = projection * projectedOntoNormalized;
 
 	return projectedVector;
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec3 GetVectorProjectedOntoPlane( Vec3 const& vectorToProject, Vec3 const& planeNormal )
+{
+	Vec3 projectedVector = vectorToProject - ( ( DotProduct3D( vectorToProject, planeNormal ) / ( planeNormal.GetLengthSquared() ) ) * planeNormal );
+	return projectedVector;
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec3 GetVectorProjectedOntoYZPlane( Vec3 const& vectorToProject )
+{
+	return Vec3( 0.f, vectorToProject.y, vectorToProject.z );
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec3 GetVectorProjectedOntoXZPlane( Vec3 const& vectorToProject )
+{
+	return Vec3( vectorToProject.x, 0.f, vectorToProject.z );
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec3 GetVectorProjectedOntoXYPlane( Vec3 const& vectorToProject )
+{
+	return Vec3( vectorToProject.x, vectorToProject.y, 0.f );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -517,6 +548,63 @@ bool IsPointInsideOBB3D( Vec3 const& point, OBB3 const& orientedBox )
 	}
 
 	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool IsPointInsideYZPlaneSector( Vec3 const& point, Vec3 const& sectorTip, EulerAngles const& sectorForwardNormal, float sectorApertureDegrees )
+{
+	Vec3 tipToPoint = point - sectorTip;
+
+	Mat44 sectorMatrix = sectorForwardNormal.GetAsMatrix_IFwd_JLeft_KUp().GetInverse();
+	Vec3 localVector = sectorMatrix.TransformVectorQuantity3D( tipToPoint );
+	Vec3 rollVector = GetVectorProjectedOntoYZPlane( localVector ).GetNormalized();
+
+	float angularDisplacementDegrees = GetAngleDegreesBetweenVectors3D( rollVector, Vec3( 0.f, 0.f, 1.f ) );
+
+	if( fabs( angularDisplacementDegrees ) >= sectorApertureDegrees * 0.5f )
+	{
+		return false;
+	}
+
+	return true;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool IsPointInsideXZPlaneSector( Vec3 const& point, Vec3 const& sectorTip, EulerAngles const& sectorForwardNormal, float sectorApertureDegrees )
+{
+	Vec3 tipToPoint = point - sectorTip;
+
+	Mat44 sectorMatrix = sectorForwardNormal.GetAsMatrix_IFwd_JLeft_KUp().GetInverse();
+	Vec3 localVector = sectorMatrix.TransformVectorQuantity3D( tipToPoint );
+	Vec3 pitchVector = GetVectorProjectedOntoXZPlane( localVector ).GetNormalized();
+
+	float angularDisplacementDegrees = GetAngleDegreesBetweenVectors3D( pitchVector, Vec3( 1.f, 0.f, 0.f ) );
+
+	if( fabs( angularDisplacementDegrees ) >= sectorApertureDegrees * 0.5f )
+	{
+		return false;
+	}
+
+	return true;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool IsPointInsideXYPlaneSector( Vec3 const& point, Vec3 const& sectorTip, EulerAngles const& sectorForwardNormal, float sectorApertureDegrees )
+{
+	Vec3 tipToPoint = point - sectorTip;
+
+	Mat44 sectorMatrix = sectorForwardNormal.GetAsMatrix_IFwd_JLeft_KUp().GetInverse();
+	Vec3 localVector = sectorMatrix.TransformVectorQuantity3D( tipToPoint );
+	Vec3 pitchVector = GetVectorProjectedOntoXYPlane( localVector ).GetNormalized();
+
+	float angularDisplacementDegrees = GetAngleDegreesBetweenVectors3D( pitchVector, Vec3( 1.f, 0.f, 0.f ) );
+
+	if( fabs( angularDisplacementDegrees ) >= sectorApertureDegrees * 0.5f )
+	{
+		return false;
+	}
+
+	return true;
 }
 
 //-----------------------------------------------------------------------------------------------

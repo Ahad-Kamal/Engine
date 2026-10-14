@@ -55,6 +55,10 @@ float GetDistanceSquared3D( Vec3 const& positionA, Vec3 const& positionB );
 float GetDistanceXYSquared3D( Vec3 const& positionA, Vec3 const& positionB );
 float GetProjectedLength3D( Vec3 const& vectorToProject, Vec3 const& vectorToProjectOnto );
 Vec3  GetProjectedVector3D( Vec3 const& vectorToProject, Vec3 const& vectorToProjectOnto );
+Vec3  GetVectorProjectedOntoPlane( Vec3 const& vectorToProject, Vec3 const& planeNormal );
+Vec3  GetVectorProjectedOntoYZPlane( Vec3 const& vectorToProject );
+Vec3  GetVectorProjectedOntoXZPlane( Vec3 const& vectorToProject );
+Vec3  GetVectorProjectedOntoXYPlane( Vec3 const& vectorToProject );
 
 // Geometric Querys 2D
 bool DoDiscsOverlap( Vec2 const& centerA, float radiusA, Vec2 const& centerB, float radiusB );
@@ -114,6 +118,9 @@ Vec2 GetNearestPointOnLineSegment2D( Vec2 const& referencePosition, Vec2 const& 
 bool IsPointInsideSphere( Vec3 const& point, Vec3 const& center, float radius );
 bool IsPointInsideAABB3D( Vec3 const& point, AABB3 const& alignedBox );
 bool IsPointInsideOBB3D( Vec3 const& point, OBB3 const& orientedBox );
+bool IsPointInsideYZPlaneSector( Vec3 const& point, Vec3 const& sectorTip, EulerAngles const& sectorForwardNormal, float sectorApertureDegrees ); // Is point in Roll range
+bool IsPointInsideXZPlaneSector( Vec3 const& point, Vec3 const& sectorTip, EulerAngles const& sectorForwardNormal, float sectorApertureDegrees ); // Is point in Pitch range
+bool IsPointInsideXYPlaneSector( Vec3 const& point, Vec3 const& sectorTip, EulerAngles const& sectorForwardNormal, float sectorApertureDegrees ); // Is point in Yaw range
 
 // Get Nearest Point On 3D
 Vec3 GetNearestPointOnSphere( Vec3 const& referencePosition, Vec3 const& center, float radius );
