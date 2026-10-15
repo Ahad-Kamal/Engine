@@ -47,6 +47,9 @@
     <Filter Include="3DAnimation">
       <UniqueIdentifier>{580c2c87-860b-4405-8cad-f51ccd4b269a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ThirdParty\ImPlot">
+      <UniqueIdentifier>{1c726a42-70bd-414d-bb93-511b732eca39}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Math\Vec2.cpp">
@@ -270,6 +273,15 @@
     </ClCompile>
     <ClCompile Include="3DAnimation\Model.cpp">
       <Filter>3DAnimation</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdParty\ImPlot\implot.cpp">
+      <Filter>ThirdParty\ImPlot</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdParty\ImPlot\implot_demo.cpp">
+      <Filter>ThirdParty\ImPlot</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdParty\ImPlot\implot_items.cpp">
+      <Filter>ThirdParty\ImPlot</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -539,6 +551,12 @@
     </ClInclude>
     <ClInclude Include="3DAnimation\Model.hpp">
       <Filter>3DAnimation</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\ImPlot\implot.h">
+      <Filter>ThirdParty\ImPlot</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\ImPlot\implot_internal.h">
+      <Filter>ThirdParty\ImPlot</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
