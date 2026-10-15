@@ -12,15 +12,6 @@ LinearCurve1D::LinearCurve1D( float start, float end )
 //-----------------------------------------------------------------------------------------------
 float LinearCurve1D::Evaluate( float t )
 {
-	if( t < m_startValue )
-	{
-		return 0;
-	}
-	if( t >= m_endValue )
-	{
-		return 1;
-	}
-
 	return Interpolate( m_startValue, m_endValue, t );
 }
 
