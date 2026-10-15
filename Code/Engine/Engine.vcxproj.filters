@@ -283,6 +283,9 @@
     <ClCompile Include="..\ThirdParty\ImPlot\implot_items.cpp">
       <Filter>ThirdParty\ImPlot</Filter>
     </ClCompile>
+    <ClCompile Include="Math\Curve1D.cpp">
+      <Filter>Math</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Math\Vec2.hpp">
@@ -557,6 +560,9 @@
     </ClInclude>
     <ClInclude Include="..\ThirdParty\ImPlot\implot_internal.h">
       <Filter>ThirdParty\ImPlot</Filter>
+    </ClInclude>
+    <ClInclude Include="Math\Curve1D.hpp">
+      <Filter>Math</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
