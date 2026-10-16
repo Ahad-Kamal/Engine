@@ -327,6 +327,12 @@ void IKTarget::Solve( Skeleton* skeleton )
 void IKTarget::SetTargetPosToJoint()
 {
 	m_position = m_targetBone->m_globalTransform.GetTranslation3D();
+
+	Bone* parentBone = m_targetBone->m_parentBone;
+	if( parentBone )
+	{
+		m_storedFwd = ( m_position - parentBone->m_globalTransform.GetTranslation3D() ).GetNormalized();
+	}
 }
 
 #endif
