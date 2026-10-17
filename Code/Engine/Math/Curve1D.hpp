@@ -26,6 +26,11 @@ public:
 //-----------------------------------------------------------------------------------------------
 struct SubCurve
 {
+public:
+	SubCurve() = default;
+	SubCurve( float t, Curve1D* curve );
+
+public:
 	float m_t;
 	Curve1D* m_curve;
 };
@@ -37,7 +42,7 @@ public:
 	PiecewiseCurve1D() = default;
 	PiecewiseCurve1D( std::vector<SubCurve> curves );
 
-	virtual float Evaluate( float t ) = 0;
+	virtual float Evaluate( float t ) override;
 
 public:
 	std::vector<SubCurve> m_curves; // Assume curves are stored in ascending order

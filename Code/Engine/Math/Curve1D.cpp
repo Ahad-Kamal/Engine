@@ -16,6 +16,13 @@ float LinearCurve1D::Evaluate( float t )
 }
 
 //-----------------------------------------------------------------------------------------------
+SubCurve::SubCurve( float t, Curve1D* curve )
+	: m_t( t )
+	, m_curve( curve )
+{
+}
+
+//-----------------------------------------------------------------------------------------------
 PiecewiseCurve1D::PiecewiseCurve1D( std::vector<SubCurve> curves )
 	: m_curves( curves )
 {
