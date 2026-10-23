@@ -26,6 +26,7 @@ public:
 	void operator+=( EulerAngles const& anglesToAdd );
 	EulerAngles const operator-( EulerAngles const& anglesToSubtract );
 	void operator-=( EulerAngles const& anglesToSubtract );
+	EulerAngles const operator*( float uniformScale ) const;
 
 	friend EulerAngles const Interpolate( EulerAngles const& from, EulerAngles const& to, float lerpFraction );
 

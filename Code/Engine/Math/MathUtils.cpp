@@ -18,6 +18,8 @@
 #include <math.h>
 #include <algorithm>
 #include <cmath>
+#include "../Core/ErrorWarningAssert.hpp"
+#include "../Core/StringUtils.hpp"
 
 
 // Angle Utilities
@@ -553,15 +555,21 @@ bool IsPointInsideOBB3D( Vec3 const& point, OBB3 const& orientedBox )
 //-----------------------------------------------------------------------------------------------
 bool IsPointInsideYZPlaneSector( Vec3 const& point, Vec3 const& sectorTip, EulerAngles const& sectorForwardNormal, float sectorApertureDegrees )
 {
+	if( sectorApertureDegrees > 360.f || sectorApertureDegrees < 0.f )
+	{
+		sectorApertureDegrees = fmodf( sectorApertureDegrees, 360.f );
+	}
+
 	Vec3 tipToPoint = point - sectorTip;
 
 	Mat44 sectorMatrix = sectorForwardNormal.GetAsMatrix_IFwd_JLeft_KUp().GetInverse();
 	Vec3 localVector = sectorMatrix.TransformVectorQuantity3D( tipToPoint );
 	Vec3 rollVector = GetVectorProjectedOntoYZPlane( localVector ).GetNormalized();
 
-	float angularDisplacementDegrees = GetAngleDegreesBetweenVectors3D( rollVector, Vec3( 0.f, 0.f, 1.f ) );
+	//float angularDisplacementDegrees = GetAngleDegreesBetweenVectors3D( rollVector, Vec3( 0.f, 0.f, 1.f ) );
+	float angularDisplacementDegrees = Atan2Degrees( rollVector.z, rollVector.y );
 
-	if( fabs( angularDisplacementDegrees ) >= sectorApertureDegrees * 0.5f )
+	if( fabs( angularDisplacementDegrees ) > sectorApertureDegrees * 0.5f )
 	{
 		return false;
 	}
@@ -572,15 +580,21 @@ bool IsPointInsideYZPlaneSector( Vec3 const& point, Vec3 const& sectorTip, Euler
 //-----------------------------------------------------------------------------------------------
 bool IsPointInsideXZPlaneSector( Vec3 const& point, Vec3 const& sectorTip, EulerAngles const& sectorForwardNormal, float sectorApertureDegrees )
 {
+	if( sectorApertureDegrees > 360.f || sectorApertureDegrees < 0.f )
+	{
+		sectorApertureDegrees = fmodf( sectorApertureDegrees, 360.f );
+	}
+
 	Vec3 tipToPoint = point - sectorTip;
 
 	Mat44 sectorMatrix = sectorForwardNormal.GetAsMatrix_IFwd_JLeft_KUp().GetInverse();
 	Vec3 localVector = sectorMatrix.TransformVectorQuantity3D( tipToPoint );
 	Vec3 pitchVector = GetVectorProjectedOntoXZPlane( localVector ).GetNormalized();
 
-	float angularDisplacementDegrees = GetAngleDegreesBetweenVectors3D( pitchVector, Vec3( 1.f, 0.f, 0.f ) );
+	//float angularDisplacementDegrees = GetAngleDegreesBetweenVectors3D( pitchVector, Vec3( 1.f, 0.f, 0.f ) );
+	float angularDisplacementDegrees = Atan2Degrees( pitchVector.z, pitchVector.x );
 
-	if( fabs( angularDisplacementDegrees ) >= sectorApertureDegrees * 0.5f )
+	if( fabs( angularDisplacementDegrees ) > sectorApertureDegrees * 0.5f )
 	{
 		return false;
 	}
@@ -591,15 +605,21 @@ bool IsPointInsideXZPlaneSector( Vec3 const& point, Vec3 const& sectorTip, Euler
 //-----------------------------------------------------------------------------------------------
 bool IsPointInsideXYPlaneSector( Vec3 const& point, Vec3 const& sectorTip, EulerAngles const& sectorForwardNormal, float sectorApertureDegrees )
 {
+	if( sectorApertureDegrees > 360.f || sectorApertureDegrees < 0.f )
+	{
+		sectorApertureDegrees = fmodf( sectorApertureDegrees, 360.f );
+	}
+
 	Vec3 tipToPoint = point - sectorTip;
 
 	Mat44 sectorMatrix = sectorForwardNormal.GetAsMatrix_IFwd_JLeft_KUp().GetInverse();
 	Vec3 localVector = sectorMatrix.TransformVectorQuantity3D( tipToPoint );
-	Vec3 pitchVector = GetVectorProjectedOntoXYPlane( localVector ).GetNormalized();
+	Vec3 yawVector = GetVectorProjectedOntoXYPlane( localVector ).GetNormalized();
 
-	float angularDisplacementDegrees = GetAngleDegreesBetweenVectors3D( pitchVector, Vec3( 1.f, 0.f, 0.f ) );
+	//float angularDisplacementDegrees = GetAngleDegreesBetweenVectors3D( yawVector, Vec3( 1.f, 0.f, 0.f ) );
+	float angularDisplacementDegrees = Atan2Degrees( yawVector.y, yawVector.x );
 
-	if( fabs( angularDisplacementDegrees ) >= sectorApertureDegrees * 0.5f )
+	if( fabs( angularDisplacementDegrees ) > sectorApertureDegrees * 0.5f )
 	{
 		return false;
 	}
@@ -2337,7 +2357,7 @@ void SolveFABRIK( std::vector<Vec3*>& jointPositions, Vec3 const& targetPos )
 // Positions are assumed to be in the correct hierarchy
 void SolveFABRIK( std::vector<Mat44>& jointMatrices, Vec3 const& targetPos )
 {
-	if( jointMatrices.size() < 1 )
+	if( jointMatrices.empty() )
 	{
 		return;
 	}
@@ -2383,6 +2403,225 @@ void SolveFABRIK( std::vector<Mat44>& jointMatrices, Vec3 const& targetPos )
 		Vec3 newPos = currPos + ( currToNext.GetNormalized() * boneLength );
 		jointMatrices[ jointIndex + 1 ].SetTranslation3D( newPos );
 	}
+}
+
+//-----------------------------------------------------------------------------------------------
+// Positions are assumed to be in the correct hierarchy
+void SolveFABRIKWithConstraints( std::vector<Vec3*>& jointPositions, Vec3 const& targetPos, std::vector<EulerAngles> const& constraints, std::vector<EulerAngles> jointFwds )
+{
+	if( jointPositions.size() < 2 )
+	{
+		return;
+	}
+
+	int numPositions = static_cast<int>( jointPositions.size() );
+	Vec3 rootPos = *jointPositions[ 0 ];
+
+	// Store bone lengths
+	std::vector<float> boneLengths;
+	for( int boneIndex = 0; boneIndex < numPositions - 1; boneIndex++ )
+	{
+		Vec3 currPos = *jointPositions[ boneIndex ];
+		Vec3 nextPos = *jointPositions[ boneIndex + 1 ];
+
+		float length = ( nextPos - currPos ).GetLength();
+		boneLengths.push_back( length );
+	}
+
+	// Backwards Solve
+	*jointPositions[ numPositions - 1 ] = targetPos; // Set the end to the target
+	for( int jointIndex = numPositions - 1; jointIndex > 0; jointIndex-- )
+	{
+		Vec3 currPos = *jointPositions[ jointIndex ]; // Current Position, Already moved
+		Vec3* prevPos = jointPositions[ jointIndex - 1 ]; // Previous Position, Needs to be moved
+
+		float boneLength = boneLengths[ jointIndex - 1 ];
+		EulerAngles& jointFwd = jointFwds[ jointIndex - 1 ];
+		EulerAngles constraint = constraints[ jointIndex - 1 ];
+
+		Vec3 currToPrev = *prevPos - currPos;
+		Vec3 newPos = currPos + ( currToPrev.GetNormalized() * boneLength );
+
+		bool constrainRoll = !IsPointInsideYZPlaneSector( currPos, newPos, jointFwd, constraint.m_rollDegrees );
+		bool constrainPitch = !IsPointInsideXZPlaneSector( currPos, newPos, jointFwd, constraint.m_pitchDegrees );
+		bool constrainYaw =	!IsPointInsideXYPlaneSector( currPos, newPos, jointFwd, constraint.m_yawDegrees );
+
+		if( constrainYaw )
+		{
+			Vec3 parentToChild = currPos - newPos;
+			Vec3 newFwd = ClampYaw( parentToChild, jointFwd, constraint.m_yawDegrees );
+			newPos = currPos - ( newFwd * boneLength );
+		}
+		if( constrainPitch )
+		{
+			Vec3 parentToChild = currPos - newPos;
+			Vec3 newFwd = ClampPitch( parentToChild, jointFwd, constraint.m_pitchDegrees );
+			newPos = currPos - ( newFwd * boneLength );
+		}
+		/*if( constrainRoll )
+		{
+			Vec3 parentToChild = currPos - newPos;
+			Vec3 newFwd = ClampRoll( parentToChild, jointFwd, constraint.m_rollDegrees );
+			newPos = currPos - ( newFwd * boneLength );
+		}*/
+
+		*prevPos = newPos;
+	}
+
+	// Forwards Solve
+	*jointPositions[ 0 ] = rootPos; // Set the beginning back to the root
+	for( int jointIndex = 0; jointIndex < numPositions - 1; jointIndex++ )
+	{
+		Vec3 currPos = *jointPositions[ jointIndex ]; // Current Position, Already moved
+		Vec3* nextPos = jointPositions[ jointIndex + 1 ]; // Next Position, Needs to be moved
+
+		float boneLength = boneLengths[ jointIndex ];
+		EulerAngles& jointFwd = jointFwds[ jointIndex ];
+		EulerAngles constraint = constraints[ jointIndex ];
+
+		Vec3 currToNext = *nextPos - currPos;
+		Vec3 newPos = currPos + ( currToNext.GetNormalized() * boneLength );
+
+		bool constrainRoll = !IsPointInsideYZPlaneSector( newPos, currPos, jointFwd, constraint.m_rollDegrees );
+		bool constrainPitch = !IsPointInsideXZPlaneSector( newPos, currPos, jointFwd, constraint.m_pitchDegrees );
+		bool constrainYaw = !IsPointInsideXYPlaneSector( newPos, currPos, jointFwd, constraint.m_yawDegrees );
+
+		if( constrainYaw )
+		{
+			Vec3 parentToChild = newPos - currPos;
+			Vec3 newFwd = ClampYaw( parentToChild, jointFwd, constraint.m_yawDegrees );
+			newPos = currPos + ( newFwd * boneLength );
+		}
+		if( constrainPitch )
+		{
+			Vec3 parentToChild = newPos - currPos;
+			Vec3 newFwd = ClampPitch( parentToChild, jointFwd, constraint.m_pitchDegrees );
+			newPos = currPos + ( newFwd * boneLength );
+		}
+		/*if( constrainRoll )
+		{
+			Vec3 parentToChild = newPos - currPos;
+			Vec3 newFwd = ClampRoll( parentToChild, jointFwd, constraint.m_rollDegrees );
+			newPos = currPos + ( newFwd * boneLength );
+		}*/
+
+		*nextPos = newPos;
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+// Positions are assumed to be in the correct hierarchy
+void SolveFABRIKWithConstraints( std::vector<Mat44>& jointMatrices, Vec3 const& targetPos, std::vector<EulerAngles> const& constraints, std::vector<EulerAngles> const& jointFwds )
+{
+	if( jointMatrices.empty() )
+	{
+		return;
+	}
+
+	int numPositions = static_cast<int>( jointMatrices.size() );
+	Vec3 rootPos = jointMatrices[ 0 ].GetTranslation3D();
+
+	// Store bone lengths
+	std::vector<float> boneLengths;
+	for( int boneIndex = 0; boneIndex < numPositions - 1; boneIndex++ )
+	{
+		Vec3 currPos = jointMatrices[ boneIndex ].GetTranslation3D();
+		Vec3 nextPos = jointMatrices[ boneIndex + 1 ].GetTranslation3D();
+
+		float length = ( nextPos - currPos ).GetLength();
+		boneLengths.push_back( length );
+	}
+
+	// Backwards Solve
+	jointMatrices[ numPositions - 1 ].SetTranslation3D( targetPos ); // Set the end to the target
+	for( int jointIndex = numPositions - 1; jointIndex > 0; jointIndex-- )
+	{
+		Vec3 currPos = jointMatrices[ jointIndex ].GetTranslation3D(); // Current Position, Already moved
+		Vec3 prevPos = jointMatrices[ jointIndex - 1 ].GetTranslation3D(); // Previous Position, Needs to be moved
+
+		float boneLength = boneLengths[ jointIndex - 1 ];
+		Vec3 currToPrev = prevPos - currPos;
+
+		Vec3 newPos = currPos + ( currToPrev.GetNormalized() * boneLength );
+		jointMatrices[ jointIndex - 1 ].SetTranslation3D( newPos );
+	}
+
+	// Forwards Solve
+	jointMatrices[ 0 ].SetTranslation3D( rootPos ); // Set the beginning back to the root
+	for( int jointIndex = 0; jointIndex < numPositions - 1; jointIndex++ )
+	{
+		Vec3 currPos = jointMatrices[ jointIndex ].GetTranslation3D(); // Current Position, Already moved
+		Vec3 nextPos = jointMatrices[ jointIndex + 1 ].GetTranslation3D(); // Next Position, Needs to be moved
+
+		float boneLength = boneLengths[ jointIndex ];
+		Vec3 currToNext = nextPos - currPos;
+
+		Vec3 newPos = currPos + ( currToNext.GetNormalized() * boneLength );
+		jointMatrices[ jointIndex + 1 ].SetTranslation3D( newPos );
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec3 ClampYaw( Vec3 const& worldVector, EulerAngles const& jointFwd, float yawApertureDegrees )
+{
+	Mat44 worldMatrix = jointFwd.GetAsMatrix_IFwd_JLeft_KUp();
+	Mat44 localMatrix = worldMatrix.GetInverse();
+
+	Vec3 localVector = localMatrix.TransformVectorQuantity3D( worldVector ).GetNormalized();
+
+	float yawDegrees = Atan2Degrees( localVector.y, localVector.x );
+	float halfMaxYaw = yawApertureDegrees * 0.5f;
+
+	yawDegrees = GetClamped( yawDegrees, -halfMaxYaw, halfMaxYaw );
+	float xyLength = sqrtf( ( localVector.x * localVector.x ) + ( localVector.y * localVector.y ) );
+	
+	localVector.x = xyLength * CosDegrees( yawDegrees );
+	localVector.y = xyLength * SinDegrees( yawDegrees );
+
+	Vec3 yawVector = worldMatrix.TransformVectorQuantity3D( localVector ).GetNormalized();
+	return yawVector;
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec3 ClampPitch( Vec3 const& worldVector, EulerAngles const& jointFwd, float pitchApertureDegrees )
+{
+	Mat44 worldMatrix = jointFwd.GetAsMatrix_IFwd_JLeft_KUp();
+	Mat44 localMatrix = worldMatrix.GetInverse();
+
+	Vec3 localVector = localMatrix.TransformVectorQuantity3D( worldVector ).GetNormalized();
+
+	float pitchDegrees = Atan2Degrees( localVector.z, localVector.x );
+	float halfMaxPitch = pitchApertureDegrees * 0.5f;
+
+	pitchDegrees = GetClamped( pitchDegrees, -halfMaxPitch, halfMaxPitch );
+	float xzLength = sqrtf( ( localVector.x * localVector.x ) + ( localVector.z * localVector.z ) );
+
+	localVector.x = xzLength * CosDegrees( pitchDegrees );
+	localVector.z = xzLength * SinDegrees( pitchDegrees );
+
+	Vec3 pitchVector = worldMatrix.TransformVectorQuantity3D( localVector ).GetNormalized();
+	return pitchVector;
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec3 ClampRoll( Vec3 const& worldVector, EulerAngles const& jointFwd, float rollApertureDegrees )
+{
+	Mat44 worldMatrix = jointFwd.GetAsMatrix_IFwd_JLeft_KUp();
+	Mat44 localMatrix = worldMatrix.GetInverse();
+
+	Vec3 localVector = localMatrix.TransformVectorQuantity3D( worldVector ).GetNormalized();
+
+	float rollDegrees = Atan2Degrees( localVector.z, localVector.y );
+	float halfMaxRoll = rollApertureDegrees * 0.5f;
+
+	rollDegrees = GetClamped( rollDegrees, -halfMaxRoll, halfMaxRoll );
+	float yzLength = sqrtf( ( localVector.y * localVector.y ) + ( localVector.z * localVector.z ) );
+
+	localVector.y = yzLength * CosDegrees( rollDegrees );
+	localVector.z = yzLength * SinDegrees( rollDegrees );
+
+	Vec3 rollVector = worldMatrix.TransformVectorQuantity3D( localVector ).GetNormalized();
+	return rollVector;
 }
 
 // Normalize Bytes

@@ -195,6 +195,11 @@ void SolveTwoBoneIK( Vec3 const& target, Vec3 const& rootPosition, Quaternion& r
 	Vec3& midPosition, Quaternion& midRotation, Vec3& endPosition, Quaternion& endRotation );
 void SolveFABRIK( std::vector<Vec3*>& jointPositions, Vec3 const& targetPos );
 void SolveFABRIK( std::vector<Mat44>& jointMatrices, Vec3 const& targetPos );
+void SolveFABRIKWithConstraints( std::vector<Vec3*>& jointPositions, Vec3 const& targetPos, std::vector<EulerAngles> const& constraints, std::vector<EulerAngles> jointFwds );
+void SolveFABRIKWithConstraints( std::vector<Mat44>& jointMatrices, Vec3 const& targetPos, std::vector<EulerAngles> const& constraints, std::vector<EulerAngles> const& jointFwds );
+Vec3 ClampYaw( Vec3 const& worldVector, EulerAngles const& jointFwd, float yawApertureDegrees );
+Vec3 ClampPitch( Vec3 const& worldVector, EulerAngles const& jointFwd, float pitchApertureDegrees );
+Vec3 ClampRoll( Vec3 const& worldVector, EulerAngles const& jointFwd, float rollApertureDegrees );
 
 // Normalize Bytes
 float			NormalizeByte( unsigned char byteValue );
