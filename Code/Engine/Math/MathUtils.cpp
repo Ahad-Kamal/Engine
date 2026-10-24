@@ -555,11 +555,7 @@ bool IsPointInsideOBB3D( Vec3 const& point, OBB3 const& orientedBox )
 //-----------------------------------------------------------------------------------------------
 bool IsPointInsideYZPlaneSector( Vec3 const& point, Vec3 const& sectorTip, EulerAngles const& sectorForwardNormal, float sectorApertureDegrees )
 {
-	if( sectorApertureDegrees > 360.f || sectorApertureDegrees < 0.f )
-	{
-		sectorApertureDegrees = fmodf( sectorApertureDegrees, 360.f );
-	}
-
+	sectorApertureDegrees = GetClamped( sectorApertureDegrees, 0.f, 360.f );
 	Vec3 tipToPoint = point - sectorTip;
 
 	Mat44 sectorMatrix = sectorForwardNormal.GetAsMatrix_IFwd_JLeft_KUp().GetInverse();
@@ -580,11 +576,7 @@ bool IsPointInsideYZPlaneSector( Vec3 const& point, Vec3 const& sectorTip, Euler
 //-----------------------------------------------------------------------------------------------
 bool IsPointInsideXZPlaneSector( Vec3 const& point, Vec3 const& sectorTip, EulerAngles const& sectorForwardNormal, float sectorApertureDegrees )
 {
-	if( sectorApertureDegrees > 360.f || sectorApertureDegrees < 0.f )
-	{
-		sectorApertureDegrees = fmodf( sectorApertureDegrees, 360.f );
-	}
-
+	sectorApertureDegrees = GetClamped( sectorApertureDegrees, 0.f, 360.f );
 	Vec3 tipToPoint = point - sectorTip;
 
 	Mat44 sectorMatrix = sectorForwardNormal.GetAsMatrix_IFwd_JLeft_KUp().GetInverse();
@@ -605,11 +597,7 @@ bool IsPointInsideXZPlaneSector( Vec3 const& point, Vec3 const& sectorTip, Euler
 //-----------------------------------------------------------------------------------------------
 bool IsPointInsideXYPlaneSector( Vec3 const& point, Vec3 const& sectorTip, EulerAngles const& sectorForwardNormal, float sectorApertureDegrees )
 {
-	if( sectorApertureDegrees > 360.f || sectorApertureDegrees < 0.f )
-	{
-		sectorApertureDegrees = fmodf( sectorApertureDegrees, 360.f );
-	}
-
+	sectorApertureDegrees = GetClamped( sectorApertureDegrees, 0.f, 360.f );
 	Vec3 tipToPoint = point - sectorTip;
 
 	Mat44 sectorMatrix = sectorForwardNormal.GetAsMatrix_IFwd_JLeft_KUp().GetInverse();
@@ -2407,7 +2395,7 @@ void SolveFABRIK( std::vector<Mat44>& jointMatrices, Vec3 const& targetPos )
 
 //-----------------------------------------------------------------------------------------------
 // Positions are assumed to be in the correct hierarchy
-void SolveFABRIKWithConstraints( std::vector<Vec3*>& jointPositions, Vec3 const& targetPos, std::vector<EulerAngles> const& constraints, std::vector<EulerAngles> jointFwds )
+void SolveFABRIKWithConstraints( std::vector<Vec3*>& jointPositions, Vec3 const& targetPos, std::vector<EulerAngles> const& constraints, std::vector<EulerAngles> const& jointFwds )
 {
 	if( jointPositions.size() < 2 )
 	{
@@ -2436,13 +2424,13 @@ void SolveFABRIKWithConstraints( std::vector<Vec3*>& jointPositions, Vec3 const&
 		Vec3* prevPos = jointPositions[ jointIndex - 1 ]; // Previous Position, Needs to be moved
 
 		float boneLength = boneLengths[ jointIndex - 1 ];
-		EulerAngles& jointFwd = jointFwds[ jointIndex - 1 ];
+		EulerAngles jointFwd = jointFwds[ jointIndex - 1 ];
 		EulerAngles constraint = constraints[ jointIndex - 1 ];
 
 		Vec3 currToPrev = *prevPos - currPos;
 		Vec3 newPos = currPos + ( currToPrev.GetNormalized() * boneLength );
 
-		bool constrainRoll = !IsPointInsideYZPlaneSector( currPos, newPos, jointFwd, constraint.m_rollDegrees );
+		//bool constrainRoll = !IsPointInsideYZPlaneSector( currPos, newPos, jointFwd, constraint.m_rollDegrees );
 		bool constrainPitch = !IsPointInsideXZPlaneSector( currPos, newPos, jointFwd, constraint.m_pitchDegrees );
 		bool constrainYaw =	!IsPointInsideXYPlaneSector( currPos, newPos, jointFwd, constraint.m_yawDegrees );
 
@@ -2476,13 +2464,13 @@ void SolveFABRIKWithConstraints( std::vector<Vec3*>& jointPositions, Vec3 const&
 		Vec3* nextPos = jointPositions[ jointIndex + 1 ]; // Next Position, Needs to be moved
 
 		float boneLength = boneLengths[ jointIndex ];
-		EulerAngles& jointFwd = jointFwds[ jointIndex ];
+		EulerAngles jointFwd = jointFwds[ jointIndex ];
 		EulerAngles constraint = constraints[ jointIndex ];
 
 		Vec3 currToNext = *nextPos - currPos;
 		Vec3 newPos = currPos + ( currToNext.GetNormalized() * boneLength );
 
-		bool constrainRoll = !IsPointInsideYZPlaneSector( newPos, currPos, jointFwd, constraint.m_rollDegrees );
+		//bool constrainRoll = !IsPointInsideYZPlaneSector( newPos, currPos, jointFwd, constraint.m_rollDegrees );
 		bool constrainPitch = !IsPointInsideXZPlaneSector( newPos, currPos, jointFwd, constraint.m_pitchDegrees );
 		bool constrainYaw = !IsPointInsideXYPlaneSector( newPos, currPos, jointFwd, constraint.m_yawDegrees );
 
@@ -2540,9 +2528,35 @@ void SolveFABRIKWithConstraints( std::vector<Mat44>& jointMatrices, Vec3 const& 
 		Vec3 prevPos = jointMatrices[ jointIndex - 1 ].GetTranslation3D(); // Previous Position, Needs to be moved
 
 		float boneLength = boneLengths[ jointIndex - 1 ];
-		Vec3 currToPrev = prevPos - currPos;
+		EulerAngles jointFwd = jointFwds[ jointIndex - 1 ];
+		EulerAngles constraint = constraints[ jointIndex - 1 ];
 
+		Vec3 currToPrev = prevPos - currPos;
 		Vec3 newPos = currPos + ( currToPrev.GetNormalized() * boneLength );
+
+		//bool constrainRoll = !IsPointInsideYZPlaneSector( currPos, newPos, jointFwd, constraint.m_rollDegrees );
+		bool constrainPitch = !IsPointInsideXZPlaneSector( currPos, newPos, jointFwd, constraint.m_pitchDegrees );
+		bool constrainYaw =	!IsPointInsideXYPlaneSector( currPos, newPos, jointFwd, constraint.m_yawDegrees );
+
+		if( constrainYaw )
+		{
+			Vec3 parentToChild = currPos - newPos;
+			Vec3 newFwd = ClampYaw( parentToChild, jointFwd, constraint.m_yawDegrees );
+			newPos = currPos - ( newFwd * boneLength );
+		}
+		if( constrainPitch )
+		{
+			Vec3 parentToChild = currPos - newPos;
+			Vec3 newFwd = ClampPitch( parentToChild, jointFwd, constraint.m_pitchDegrees );
+			newPos = currPos - ( newFwd * boneLength );
+		}
+		/*if( constrainRoll )
+		{
+			Vec3 parentToChild = currPos - newPos;
+			Vec3 newFwd = ClampRoll( parentToChild, jointFwd, constraint.m_rollDegrees );
+			newPos = currPos - ( newFwd * boneLength );
+		}*/
+		
 		jointMatrices[ jointIndex - 1 ].SetTranslation3D( newPos );
 	}
 
@@ -2554,9 +2568,35 @@ void SolveFABRIKWithConstraints( std::vector<Mat44>& jointMatrices, Vec3 const& 
 		Vec3 nextPos = jointMatrices[ jointIndex + 1 ].GetTranslation3D(); // Next Position, Needs to be moved
 
 		float boneLength = boneLengths[ jointIndex ];
-		Vec3 currToNext = nextPos - currPos;
+		EulerAngles jointFwd = jointFwds[ jointIndex ];
+		EulerAngles constraint = constraints[ jointIndex ];
 
+		Vec3 currToNext = nextPos - currPos;
 		Vec3 newPos = currPos + ( currToNext.GetNormalized() * boneLength );
+
+		//bool constrainRoll = !IsPointInsideYZPlaneSector( newPos, currPos, jointFwd, constraint.m_rollDegrees );
+		bool constrainPitch = !IsPointInsideXZPlaneSector( newPos, currPos, jointFwd, constraint.m_pitchDegrees );
+		bool constrainYaw = !IsPointInsideXYPlaneSector( newPos, currPos, jointFwd, constraint.m_yawDegrees );
+
+		if( constrainYaw )
+		{
+			Vec3 parentToChild = newPos - currPos;
+			Vec3 newFwd = ClampYaw( parentToChild, jointFwd, constraint.m_yawDegrees );
+			newPos = currPos + ( newFwd * boneLength );
+		}
+		if( constrainPitch )
+		{
+			Vec3 parentToChild = newPos - currPos;
+			Vec3 newFwd = ClampPitch( parentToChild, jointFwd, constraint.m_pitchDegrees );
+			newPos = currPos + ( newFwd * boneLength );
+		}
+		/*if( constrainRoll )
+		{
+			Vec3 parentToChild = newPos - currPos;
+			Vec3 newFwd = ClampRoll( parentToChild, jointFwd, constraint.m_rollDegrees );
+			newPos = currPos + ( newFwd * boneLength );
+		}*/
+
 		jointMatrices[ jointIndex + 1 ].SetTranslation3D( newPos );
 	}
 }

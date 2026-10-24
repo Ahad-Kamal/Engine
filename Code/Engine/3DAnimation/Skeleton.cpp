@@ -266,21 +266,25 @@ void IKTarget::Solve( Skeleton* skeleton )
 		}
 
 		bones.push_back( parentBone );
+
 		parentBone = parentBone->m_parentBone; 
 	}
 
 	if( bones.size() > 1 )
 	{
 		std::vector<Mat44> globalTransforms;
+		std::vector<EulerAngles> constraints;
+		std::vector<EulerAngles> jointFwds;
 
+		std::reverse( bones.begin(), bones.end() );
 		for( Bone* bone : bones )
 		{
 			globalTransforms.push_back( bone->m_globalTransform );
+			constraints.push_back( bone->m_ikTarget->m_boneConstraints );
+			jointFwds.push_back( bone->m_ikTarget->m_storedFwd );
 		}
 
-		std::reverse( bones.begin(), bones.end() );
-		std::reverse( globalTransforms.begin(), globalTransforms.end() );
-		SolveFABRIK( globalTransforms, m_position );
+		SolveFABRIKWithConstraints( globalTransforms, m_position, constraints, jointFwds );
 
 		for( unsigned int boneIndex = 0; boneIndex < bones.size(); boneIndex++ )
 		{
@@ -308,10 +312,14 @@ void IKTarget::Solve( Skeleton* skeleton )
 			Vec3 parentPosition = parentBone->m_globalTransform.GetTranslation3D();
 			Mat44 lookAtMatrix = Mat44::MakeLookAtTransform( parentPosition, m_position );
 			Vec3 fwdDirection = lookAtMatrix.GetIBasis3D().GetNormalized();
-			float boneLength = m_targetBone->GetLengthToParent();
 
+			fwdDirection = ClampYaw( fwdDirection, m_storedFwd, m_boneConstraints.m_yawDegrees );
+			fwdDirection = ClampPitch( fwdDirection, m_storedFwd, m_boneConstraints.m_pitchDegrees );
+
+			float boneLength = m_targetBone->GetLengthToParent();
 			Vec3 newWorldPos = ( fwdDirection * boneLength ) + parentBone->m_globalTransform.GetTranslation3D(); 
 			Vec3 newLocalPos = GetLocalTransformFromWorld( m_targetBone, newWorldPos ).GetTranslation3D();
+
 			m_targetBone->m_localTransform.SetTranslation3D( newLocalPos );
 		}
 		else
@@ -331,7 +339,10 @@ void IKTarget::SetTargetPosToJoint()
 	Bone* parentBone = m_targetBone->m_parentBone;
 	if( parentBone )
 	{
-		m_storedFwd = ( m_position - parentBone->m_globalTransform.GetTranslation3D() ).GetNormalized();
+		Vec3 fwdNormal = ( m_position - parentBone->m_globalTransform.GetTranslation3D() ).GetNormalized();
+		Vec3 up = m_targetBone->m_globalTransform.GetKBasis3D();
+
+		m_storedFwd = EulerAngles::MakeEulerFromForwardAndUp( fwdNormal, up );
 	}
 }
 

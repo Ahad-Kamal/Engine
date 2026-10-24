@@ -266,6 +266,66 @@ Mat44 const Mat44::MakeLookAtTransform( Vec3 const& position, Vec3 const& target
 }
 
 //-----------------------------------------------------------------------------------------------
+Mat44 const Mat44::MakeFromEuler( EulerAngles const& angle )
+{
+	float Cy = CosDegrees( angle.m_yawDegrees );
+	float Sy = SinDegrees( angle.m_yawDegrees );
+
+	float Cp = CosDegrees( angle.m_pitchDegrees );
+	float Sp = SinDegrees( angle.m_pitchDegrees );
+
+	float Cr = CosDegrees( angle.m_rollDegrees );
+	float Sr = SinDegrees( angle.m_rollDegrees );
+
+	float Ix = Cy * Cp;
+	float Iy = Sy * Cp;
+	float Iz = -Sp;
+	Vec3 IFwd = Vec3( Ix, Iy, Iz );
+
+	float Jx = ( Cy * Sp * Sr ) - ( Sy * Cr );
+	float Jy = ( Sy * Sp * Sr ) + ( Cy * Cr );
+	float Jz = Cp * Sr;
+	Vec3 JLeft = Vec3( Jx, Jy, Jz );
+
+	float Kx = ( Cy * Sp * Cr ) + ( Sy * Sr );
+	float Ky = ( Sy * Sp * Cr ) - ( Cy * Sr );
+	float Kz = Cp * Cr;
+	Vec3 Kup = Vec3( Kx, Ky, Kz );
+
+	return Mat44( IFwd, JLeft, Kup, Vec3() );
+}
+
+//-----------------------------------------------------------------------------------------------
+Mat44 const Mat44::MakeFromEuler( float yawDegrees, float pitchDegrees, float rollDegrees )
+{
+	float Cy = CosDegrees( yawDegrees );
+	float Sy = SinDegrees( yawDegrees );
+
+	float Cp = CosDegrees( pitchDegrees );
+	float Sp = SinDegrees( pitchDegrees );
+
+	float Cr = CosDegrees( rollDegrees );
+	float Sr = SinDegrees( rollDegrees );
+
+	float Ix = Cy * Cp;
+	float Iy = Sy * Cp;
+	float Iz = -Sp;
+	Vec3 IFwd = Vec3( Ix, Iy, Iz );
+
+	float Jx = ( Cy * Sp * Sr ) - ( Sy * Cr );
+	float Jy = ( Sy * Sp * Sr ) + ( Cy * Cr );
+	float Jz = Cp * Sr;
+	Vec3 JLeft = Vec3( Jx, Jy, Jz );
+
+	float Kx = ( Cy * Sp * Cr ) + ( Sy * Sr );
+	float Ky = ( Sy * Sp * Cr ) - ( Cy * Sr );
+	float Kz = Cp * Cr;
+	Vec3 Kup = Vec3( Kx, Ky, Kz );
+
+	return Mat44( IFwd, JLeft, Kup, Vec3() );
+}
+
+//-----------------------------------------------------------------------------------------------
 Vec2 const Mat44::TransformVectorQuantity2D( Vec2 const& vectorQuantityXY ) const
 {
 	float x = ( m_values[ Ix ] * vectorQuantityXY.x ) + ( m_values[ Jx ] * vectorQuantityXY.y );

@@ -84,9 +84,9 @@ public:
 
 public:
 	Bone* m_targetBone = nullptr;
-	EulerAngles m_boneConstrants;
+	EulerAngles m_boneConstraints = EulerAngles( 360.f, 360.f, 360.f );
 	Vec3 m_position;
-	Vec3 m_storedFwd;
+	EulerAngles m_storedFwd;
 	int m_chainLength = 1;
 	bool m_isActive = false;
 };

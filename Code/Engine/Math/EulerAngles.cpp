@@ -14,6 +14,85 @@ EulerAngles::EulerAngles( float yawDegrees, float pitchDegrees, float rollDegree
 }
 
 //-----------------------------------------------------------------------------------------------
+EulerAngles::EulerAngles( Vec3 const& direction )
+{
+	Vec3 fwdNormal = direction.GetNormalized();
+
+	m_yawDegrees = Atan2Degrees( fwdNormal.y, fwdNormal.x );
+	float xyLength = sqrtf( ( fwdNormal.x * fwdNormal.x ) + ( fwdNormal.y * fwdNormal.y ) );
+	m_pitchDegrees = Atan2Degrees( fwdNormal.z, xyLength );
+	m_rollDegrees = 0.f;
+}
+
+//-----------------------------------------------------------------------------------------------
+EulerAngles::EulerAngles( Vec3 const& forward, Vec3 const& up )
+{
+	Vec3 fwdNormal = forward.GetNormalized();
+	Vec3 upNormal = up.GetNormalized();
+
+	m_yawDegrees = Atan2Degrees( fwdNormal.y, fwdNormal.x );
+	float xyLength = sqrtf( ( fwdNormal.x * fwdNormal.x ) + ( fwdNormal.y * fwdNormal.y ) );
+	m_pitchDegrees = Atan2Degrees( fwdNormal.z, xyLength );
+
+	Mat44 zeroRollMatrix = Mat44::MakeFromEuler( m_yawDegrees, m_pitchDegrees, 0.f );
+	Vec3 expectedUp = zeroRollMatrix.GetKBasis3D();
+
+	// Project vectors onto the forward's perpendicular
+	Vec3 actualUp = upNormal - ( DotProduct3D( fwdNormal, upNormal ) * fwdNormal );
+	expectedUp = expectedUp - ( DotProduct3D( fwdNormal, expectedUp ) * fwdNormal );
+
+	// Renormalize the up vectors
+	actualUp.Normalize();
+	expectedUp.Normalize();
+
+	// Calculate Roll angle
+	float denominator = DotProduct3D( fwdNormal, CrossProduct3D( expectedUp, actualUp ) );
+	float numerator = DotProduct3D( expectedUp, actualUp );
+	m_rollDegrees = Atan2Degrees( denominator, numerator );
+}
+
+//-----------------------------------------------------------------------------------------------
+EulerAngles const EulerAngles::MakeEulerFromForward( Vec3 const& forward )
+{
+	Vec3 fwdNormal = forward.GetNormalized();
+
+	float yaw = Atan2Degrees( fwdNormal.y, fwdNormal.x );
+	float xyLength = sqrtf( ( fwdNormal.x * fwdNormal.x ) + ( fwdNormal.y * fwdNormal.y ) );
+	float pitch = -Atan2Degrees( fwdNormal.z, xyLength );
+
+	return EulerAngles( yaw, pitch, 0.f );
+}
+
+//-----------------------------------------------------------------------------------------------
+EulerAngles const EulerAngles::MakeEulerFromForwardAndUp( Vec3 const& forward, Vec3 const& up )
+{
+	Vec3 fwdNormal = forward.GetNormalized();
+	Vec3 upNormal = up.GetNormalized();
+
+	float yaw = Atan2Degrees( fwdNormal.y, fwdNormal.x );
+	float xyLength = sqrtf( ( fwdNormal.x * fwdNormal.x ) + ( fwdNormal.y * fwdNormal.y ) );
+	float pitch = -Atan2Degrees( fwdNormal.z, xyLength );
+
+	Mat44 zeroRollMatrix = Mat44::MakeFromEuler( yaw, pitch, 0.f );
+	Vec3 expectedUp = zeroRollMatrix.GetKBasis3D();
+
+	// Project vectors onto the forward's perpendicular
+	Vec3 actualUp = upNormal - ( DotProduct3D( fwdNormal, upNormal ) * fwdNormal );
+	expectedUp = expectedUp - ( DotProduct3D( fwdNormal, expectedUp ) * fwdNormal );
+
+	// Renormalize the up vectors
+	actualUp.Normalize();
+	expectedUp.Normalize();
+
+	// Calculate Roll angle
+	float denominator = DotProduct3D( fwdNormal, CrossProduct3D( expectedUp, actualUp ) );
+	float numerator = DotProduct3D( expectedUp, actualUp );
+	float roll = Atan2Degrees( denominator, numerator );
+
+	return EulerAngles( yaw, pitch, roll );
+}
+
+//-----------------------------------------------------------------------------------------------
 Vec3 EulerAngles::GetForwardDir_IFwd_JLeft_KUp() const
 {
 	float Ix = CosDegrees( m_yawDegrees ) * CosDegrees( m_pitchDegrees );
