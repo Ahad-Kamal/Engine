@@ -50,6 +50,9 @@
     <Filter Include="ThirdParty\ImPlot">
       <UniqueIdentifier>{1c726a42-70bd-414d-bb93-511b732eca39}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ThirdParty\ImGuizmo">
+      <UniqueIdentifier>{1fe95bf7-f34e-4f8b-8731-b01819b10449}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Math\Vec2.cpp">
@@ -285,6 +288,9 @@
     </ClCompile>
     <ClCompile Include="Math\Curve1D.cpp">
       <Filter>Math</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdParty\ImGuizmo\ImSequencer.cpp">
+      <Filter>ThirdParty\ImGuizmo</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -563,6 +569,9 @@
     </ClInclude>
     <ClInclude Include="Math\Curve1D.hpp">
       <Filter>Math</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\ImGuizmo\ImSequencer.h">
+      <Filter>ThirdParty\ImGuizmo</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
