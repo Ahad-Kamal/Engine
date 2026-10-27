@@ -49,6 +49,7 @@ public:
 	static float GetViewportWidth( AABB2 const& cameraBounds, float screenSizeX );
 	float GetViewportHeightFromOrtho( float screenSizeY );
 	static float GetViewportHeight( AABB2 const& cameraBounds, float screenSizeY );
+	AABB2 GetOrthographicBounds() const;
 
 	void Translate2D( Vec2 const& translation );
 

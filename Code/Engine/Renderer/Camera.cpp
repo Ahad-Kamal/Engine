@@ -191,6 +191,12 @@ float Camera::GetViewportHeight( AABB2 const& cameraBounds, float screenSizeY )
 }
 
 //-----------------------------------------------------------------------------------------------
+AABB2 Camera::GetOrthographicBounds() const
+{
+	return AABB2( m_orthoBottomLeft, m_orthoTopRight );
+}
+
+//-----------------------------------------------------------------------------------------------
 void Camera::Translate2D( Vec2 const& translation )
 {
 	m_orthoBottomLeft += translation;
