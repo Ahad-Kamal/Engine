@@ -14,6 +14,7 @@
 #include "Engine/Core/Time.hpp"
 #include "Engine/3DAnimation/FbxUtills.hpp"
 #include "ThirdParty/stb/stb_image.h"
+#include <cstdint>
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -780,7 +781,33 @@ Texture* Renderer::CreateTextureFromData( char const* name, [[maybe_unused]] Int
 	//GUARANTEE_OR_DIE( dimensions.x > 0 && dimensions.y > 0, Stringf( "CreateTextureFromData failed for \"%s\" - illegal texture dimensions (%i x %i)", name, dimensions.x, dimensions.y ) );
 
 	Image newImage = CreateImageFromFile( name );
-	Texture* newTexture = CreateTextureFromImage( newImage, name );
+	IntVec2 imageDimension = newImage.GetDimensions();
+	int mipLevels = 1;
+	
+	if( imageDimension.x <= imageDimension.y )
+	{
+		if( imageDimension.x == 32 )
+		{
+			mipLevels = 5;
+		}
+		else if( imageDimension.x > 32 )
+		{
+			mipLevels = 6;
+		}
+	}
+	else
+	{
+		if( imageDimension.y == 32 )
+		{
+			mipLevels = 5;
+		}
+		else if( imageDimension.y > 32 )
+		{
+			mipLevels = 6;
+		}
+	}
+
+	Texture* newTexture = CreateTextureFromImage( newImage, name, mipLevels );
 
 	//// Enable OpenGL texturing
 	//glEnable( GL_TEXTURE_2D );
@@ -835,28 +862,121 @@ Image Renderer::CreateImageFromFile( char const* imageFilePath )
 }
 
 //-----------------------------------------------------------------------------------------------
-Texture* Renderer::CreateTextureFromImage( const Image& image, const char* name )
+Texture* Renderer::CreateTextureFromImage( const Image& image, const char* name, unsigned int mipLevels /*= 1*/ )
 {
 	Texture* newTexture = new Texture();
 	newTexture->m_name = name;
 	newTexture->m_dimensions = image.GetDimensions();
 
+	int width = image.GetDimensions().x;
+	int height = image.GetDimensions().y;
+
+	// Mip mapping
+	unsigned int maxMipLevel = 1;
+	for( int w = width, h = height; w > 1 || h > 1; )
+	{
+		w = ( w > 1 ) ? w / 2 : 1;
+		h = ( h > 1 ) ? h / 2 : 1;
+		maxMipLevel++;
+	}
+	// Clamp the requested count to the maximum supported count.
+	if( mipLevels > maxMipLevel ) {	mipLevels = maxMipLevel; }
+
+	std::vector<std::vector<uint8_t>> mipData( mipLevels );
+	std::vector<D3D11_SUBRESOURCE_DATA> textureData( mipLevels );
+
+	size_t pixelCount = static_cast<size_t>( width ) * height * 4;
+	mipData[ 0 ].resize( pixelCount );
+	memcpy(	mipData[ 0 ].data(), image.GetRawData(), pixelCount	);
+
+	int srcWidth = width;
+	int srcHeight = height;
+
+	// Generate each smaller mip level by averaging its source pixels.
+	for( unsigned int mip = 1; mip < mipLevels; ++mip )
+	{
+		int dstWidth = ( srcWidth > 1 ) ? srcWidth / 2 : 1;
+		int dstHeight = ( srcHeight > 1 ) ? srcHeight / 2 : 1;
+
+		mipData[ mip ].resize(
+			static_cast<size_t>( dstWidth ) * dstHeight * 4
+		);
+
+		for( int y = 0; y < dstHeight; ++y )
+		{
+			for( int x = 0; x < dstWidth; ++x )
+			{
+				int x0 = x * srcWidth / dstWidth;
+				int x1 = ( x + 1 ) * srcWidth / dstWidth;
+				int y0 = y * srcHeight / dstHeight;
+				int y1 = ( y + 1 ) * srcHeight / dstHeight;
+
+				unsigned int sums[ 4 ] = {};
+				unsigned int samples = 0;
+
+				for( int sy = y0; sy < y1; ++sy )
+				{
+					for( int sx = x0; sx < x1; ++sx )
+					{
+						size_t srcIndex =
+							( static_cast<size_t>( sy ) * srcWidth + sx ) * 4;
+
+						for( int c = 0; c < 4; ++c )
+						{
+							sums[ c ] += mipData[ mip - 1 ][ srcIndex + c ];
+						}
+
+						++samples;
+					}
+				}
+
+				size_t dstIndex =
+					( static_cast<size_t>( y ) * dstWidth + x ) * 4;
+
+				for( int c = 0; c < 4; ++c )
+				{
+					mipData[ mip ][ dstIndex + c ] =
+						static_cast<uint8_t>( sums[ c ] / samples );
+				}
+			}
+		}
+
+		srcWidth = dstWidth;
+		srcHeight = dstHeight;
+	}
+
+	// Create Texture
 	D3D11_TEXTURE2D_DESC textureDesc = { };
-	textureDesc.Width = image.GetDimensions().x;
-	textureDesc.Height = image.GetDimensions().y;
-	textureDesc.MipLevels = 1;
+	textureDesc.Width = width;
+	textureDesc.Height = height;
+	textureDesc.MipLevels = mipLevels;
 	textureDesc.ArraySize = 1;
 	textureDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
 	textureDesc.SampleDesc.Count = 1;
 	textureDesc.Usage = D3D11_USAGE_IMMUTABLE;
 	textureDesc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
 
-	D3D11_SUBRESOURCE_DATA textureData;
-	textureData.pSysMem = image.GetRawData();
-	textureData.SysMemPitch = 4 * image.GetDimensions().x;
+	//D3D11_SUBRESOURCE_DATA textureData;
+	//textureData.pSysMem = image.GetRawData();
+	//textureData.SysMemPitch = 4 * image.GetDimensions().x;
+
+	// Supply the pixel data for each mip level.
+	int mipWidth = width;
+	int mipHeight = height;
+
+	for( unsigned int mip = 0; mip < mipLevels; ++mip )
+	{
+		textureData[ mip ].pSysMem = mipData[ mip ].data();
+		textureData[ mip ].SysMemPitch = mipWidth * 4;
+		textureData[ mip ].SysMemSlicePitch =
+			static_cast<UINT>( mipData[ mip ].size() );
+
+		mipWidth = ( mipWidth > 1 ) ? mipWidth / 2 : 1;
+		mipHeight = ( mipHeight > 1 ) ? mipHeight / 2 : 1;
+	}
 
 	HRESULT hr;
-	hr = m_device->CreateTexture2D( &textureDesc, &textureData, &newTexture->m_texture );
+	hr = m_device->CreateTexture2D( &textureDesc, textureData.data(), &newTexture->m_texture );
 	if( !SUCCEEDED( hr ) )
 	{
 		ERROR_AND_DIE( Stringf( "CreateTextureFromImage failed for image file \"%s\".",
