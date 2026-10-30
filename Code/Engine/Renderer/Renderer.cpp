@@ -18,8 +18,6 @@
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
-//#include <gl/gl.h> 
-//#pragma comment( lib, "opengl32" ) 
 #include <d3d11.h>
 #include <d3dcompiler.h>
 #include <dxgi.h>
@@ -121,7 +119,6 @@ void Renderer::Startup()
 #if defined( ENGINE_FBX_ENABLED )
 	FbxStartup();
 #endif
-	CreateRenderingContext();
 	SetBlendMode( BlendMode::ALPHA );
 }
 
@@ -150,9 +147,6 @@ void Renderer::BeginFrame()
 void Renderer::EndFrame()
 {
 	// "Present" the back buffer by swapping the front (visible) and back (working) screen buffers
-	//HDC displayDeviceContext = static_cast<HDC>( g_engine->m_window->m_displayDeviceContext );
-	//SwapBuffers( displayDeviceContext ); // Noe: call this only once at the very end of each frame
-
 	// Present
 	HRESULT hr;
 	hr = m_swapChain->Present( 0, 0 );
@@ -458,41 +452,8 @@ void Renderer::FbxShutdown()
 #endif
 
 //-----------------------------------------------------------------------------------------------
-void Renderer::CreateRenderingContext()
-{
-	//// Creates an OpenGL rendering context (RC) and binds it to the current window's device context (DC)
-	//PIXELFORMATDESCRIPTOR pixelFormatDescriptor;
-	//memset(&pixelFormatDescriptor, 0, sizeof(pixelFormatDescriptor));
-	//pixelFormatDescriptor.nSize = sizeof(pixelFormatDescriptor);
-	//pixelFormatDescriptor.nVersion = 1;
-	//pixelFormatDescriptor.dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER;
-	//pixelFormatDescriptor.iPixelType = PFD_TYPE_RGBA;
-	//pixelFormatDescriptor.cColorBits = 24;
-	//pixelFormatDescriptor.cDepthBits = 24;
-	//pixelFormatDescriptor.cAccumBits = 0;
-	//pixelFormatDescriptor.cStencilBits = 8;
-
-	//HWND windowHandle = ::GetActiveWindow();
-	//HDC displayDeviceContext = GetDC( windowHandle );
-
-	//// These two OpenGL-like functions (wglCreateContext and wglMakeCurrent) will remain here for now.
-	//int pixelFormatCode = ChoosePixelFormat(displayDeviceContext, &pixelFormatDescriptor);
-	//SetPixelFormat(displayDeviceContext, pixelFormatCode, &pixelFormatDescriptor);
-	//m_apiRenderingContext = wglCreateContext(displayDeviceContext);
-	//wglMakeCurrent(displayDeviceContext, m_apiRenderingContext);
-
-	//// #SD1ToDo: move all OpenGL functions (including those below) to Renderer.cpp (only!)
-	//glEnable(GL_BLEND);
-	//glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-}
-
-//-----------------------------------------------------------------------------------------------
 void Renderer::ClearScreen( Rgba8 const& clearColor)
 {
-	//glClearColor( clearColor.r, clearColor.g, clearColor.b, clearColor.a ); // Note; glClearColor takes colors as floats in [0,1], not bytes in [0,255]
-	//glClear( GL_COLOR_BUFFER_BIT ); // ALWAYS clear the screen at the top of each frame's Render()!
-	//Rgba8 clearColor( 127, 127, 127 );
-
 	// Clear the screen
 	float colorAsFloats[ 4 ];
 	clearColor.GetAsFloats( colorAsFloats );
@@ -516,9 +477,6 @@ void Renderer::ClearScreen( Rgba8 const& clearColor)
 //-----------------------------------------------------------------------------------------------
 void Renderer::BeginCamera( Camera const& camera )
 {
-	//glLoadIdentity();
-	//glOrtho( camera.GetOrthoBottomLeft().x , camera.GetOrthoTopRight().x, camera.GetOrthoBottomLeft().y, camera.GetOrthoTopRight().y, 0.f, 1.f); // arguments are: xLeft, xRight, yBottom, yTop, zNear, zFar
-	
 	// Set viewport
 	D3D11_VIEWPORT viewport = { };
 	viewport.TopLeftX = 0.f;
@@ -532,12 +490,6 @@ void Renderer::BeginCamera( Camera const& camera )
 
 	// Create Camera Constants
 	CameraConstants constantCamera;
-	/*constantCamera.OrthoMinX = camera.GetOrthoBottomLeft().x;
-	constantCamera.OrthoMinY = camera.GetOrthoBottomLeft().y;
-	constantCamera.OrthoMinZ = 0.f;
-	constantCamera.OrthoMaxX = camera.GetOrthoTopRight().x;
-	constantCamera.OrthoMaxY = camera.GetOrthoTopRight().y;
-	constantCamera.OrthoMaxZ = 1.f;*/
 	constantCamera.c_worldToCameraTransform = camera.GetWorldToCameraTransform();
 	constantCamera.c_cameraToRenderTransform = camera.GetCameraToRenderTransform();
 	constantCamera.c_renderToClipTransform = camera.GetRenderToClipTransform();
@@ -596,16 +548,6 @@ void Renderer::RenderSetup( Texture* diffuseTexture, Texture* normalTexture, Ble
 //-----------------------------------------------------------------------------------------------
 void Renderer::DrawVertexArray( int numVertexes, Vertex const* vertexes )
 {
-	//glBegin(GL_TRIANGLES);
-	//for (int i = 0; i < numVertexes; ++i)
-	//{
-	//	Vertex const& vert = vertexes[i];
-	//	glColor4ub(vert.m_color.r, vert.m_color.g, vert.m_color.b, vert.m_color.a);
-	//	glTexCoord2f(vert.m_uvTexCoords.x, vert.m_uvTexCoords.y);
-	//	glVertex2f(vert.m_pos.x, vert.m_pos.y);
-	//}
-	//glEnd(); // GL_TRIANGLES
-
 	CopyCPUToGPU( vertexes, numVertexes * sizeof( Vertex ), m_immediateVBO );
 	DrawVertexBuffer( m_immediateVBO, numVertexes );
 }
@@ -808,46 +750,6 @@ Texture* Renderer::CreateTextureFromData( char const* name, [[maybe_unused]] Int
 	}
 
 	Texture* newTexture = CreateTextureFromImage( newImage, name, mipLevels );
-
-	//// Enable OpenGL texturing
-	//glEnable( GL_TEXTURE_2D );
-
-	//// Tell OpenGL that our pixel data is single-byte aligned
-	//glPixelStorei( GL_UNPACK_ALIGNMENT, 1 );
-
-	//// Ask OpenGL for an unused texName (ID number) to use for this texture
-	//glGenTextures( 1, (GLuint*)&newTexture->m_textureID );
-
-	//// Tell OpenGL to bind (set) this as the currently active texture
-	//glBindTexture( GL_TEXTURE_2D, newTexture->m_textureID );
-
-	//// Set texture clamp vs. wrap (repeat) default settings
-	//glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT ); // GL_CLAMP or GL_REPEAT
-	//glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT ); // GL_CLAMP or GL_REPEAT
-
-	//// Set magnification (texel > pixel) and minification (texel < pixel) filters
-	//glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST ); // one of: GL_NEAREST, GL_LINEAR
-	//glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST ); // one of: GL_NEAREST, GL_LINEAR, GL_NEAREST_MIPMAP_NEAREST, GL_NEAREST_MIPMAP_LINEAR, GL_LINEAR_MIPMAP_NEAREST, GL_LINEAR_MIPMAP_LINEAR
-
-	//// Pick the appropriate OpenGL format (RGB or RGBA) for this texel data
-	//GLenum bufferFormat = GL_RGBA; // the format our source pixel data is in; any of: GL_RGB, GL_RGBA, GL_LUMINANCE, GL_LUMINANCE_ALPHA, ...
-	//if( bytesPerTexel == 3 )
-	//{
-	//	bufferFormat = GL_RGB;
-	//}
-	//GLenum internalFormat = bufferFormat; // the format we want the texture to be on the card; technically allows us to translate into a different texture format as we upload to OpenGL
-
-	//// Upload the image texel data (raw pixels bytes) to OpenGL under the currently-bound OpenGL texture ID
-	//glTexImage2D(			// Upload this pixel data to our new OpenGL texture
-	//	GL_TEXTURE_2D,		// Creating this as a 2d texture
-	//	0,					// Which mipmap level to use as the "root" (0 = the highest-quality, full-res image), if mipmaps are enabled
-	//	internalFormat,		// Type of texel format we want OpenGL to use for this texture internally on the video card
-	//	dimensions.x,		// Texel-width of image; for maximum compatibility, use 2^N + 2^B, where N is some integer in the range [3,11], and B is the border thickness [0,1]
-	//	dimensions.y,		// Texel-height of image; for maximum compatibility, use 2^M + 2^B, where M is some integer in the range [3,11], and B is the border thickness [0,1]
-	//	0,					// Border size, in texels (must be 0 or 1, recommend 0)
-	//	bufferFormat,		// Pixel format describing the composition of the pixel data in buffer
-	//	GL_UNSIGNED_BYTE,	// Pixel color components are unsigned bytes (one byte per color channel/component)
-	//	texelData );		// Address of the actual pixel data bytes/buffer in system memory
 
 	m_loadedTextures.push_back( newTexture );
 	return newTexture;
@@ -1246,15 +1148,10 @@ void Renderer::BindTexture( Texture* texture, int slot /*= 0*/ )
 {
 	if( texture )
 	{
-		/*glEnable( GL_TEXTURE_2D );
-		glBindTexture( GL_TEXTURE_2D, texture->m_textureID );*/
-
 		m_deviceContext->PSSetShaderResources( slot, 1, &texture->m_shaderResourceView );
 	}
 	else
 	{
-		//glDisable( GL_TEXTURE_2D );
-
 		if( slot == 0 )
 		{
 			m_deviceContext->PSSetShaderResources( 0, 1, &m_defaultDiffuseTexture->m_shaderResourceView );
@@ -1295,19 +1192,6 @@ void Renderer::BindDefaultTextureToAll()
 //-----------------------------------------------------------------------------------------------
 void Renderer::SetBlendMode( BlendMode blendMode )
 {
-	//if( blendMode == BlendMode::ALPHA ) // enum class BlendMode, defined near top of Renderer.hpp
-	//{
-	//	//glBlendFunc( GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA );
-	//}
-	//else if( blendMode == BlendMode::ADDITIVE )
-	//{
-	//	//glBlendFunc( GL_SRC_ALPHA, GL_ONE );
-	//}
-	//else
-	//{
-	//	ERROR_AND_DIE( Stringf( "Unknown / unsupported blend mode #%i", blendMode ) );
-	//}
-
 	m_desiredBlendMode = blendMode;
 }
 
