@@ -1991,6 +1991,16 @@ float RangeMapClamped( float inValue, float inStart, float inEnd, float outStart
 }
 
 //-----------------------------------------------------------------------------------------------
+float RangeMapClamped( int inValue, int inStart, int inEnd, float outStart, float outEnd )
+{
+	float valueFromZeroToOne = GetFractionWithinRange( static_cast<float>( inValue ), static_cast<float>( inStart ), static_cast<float>( inEnd ) );
+	float clampedValue = GetClampedZeroToOne( valueFromZeroToOne );
+	float outValue = Interpolate( outStart, outEnd, clampedValue );
+
+	return outValue;
+}
+
+//-----------------------------------------------------------------------------------------------
 float GetClamped( float value, float minValue, float maxValue )
 {
 	if( value < minValue )

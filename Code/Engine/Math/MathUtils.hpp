@@ -163,6 +163,7 @@ float GetFractionWithinRange( float value, float rangeStart, float rangeEnd );
 float RangeMap( float inValue, float inStart, float inEnd, float outStart, float outEnd );
 float RangeMap( int inValue, int inStart, int inEnd, float outStart, float outEnd );
 float RangeMapClamped( float inValue, float inStart, float inEnd, float outStart, float outEnd );
+float RangeMapClamped( int inValue, int inStart, int inEnd, float outStart, float outEnd );
 float GetClamped( float value, float minValue, float maxValue );
 int	  GetClamped( int value, int minValue, int maxValue );
 float GetClampedZeroToOne( float value );
