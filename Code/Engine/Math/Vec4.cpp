@@ -1,4 +1,5 @@
 #include "Engine/Math/Vec4.hpp"
+#include "Engine/Math/MathUtils.hpp"
 
 
 //-----------------------------------------------------------------------------------------------
@@ -17,6 +18,17 @@ Vec4::Vec4( float initialX, float initialY, float initialZ, float initialW )
 	, z( initialZ )
 	, w( initialW )
 {
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec4 Vec4::ConvertFromColor()
+{
+	Vec4 values;
+	values.x = RangeMapClamped( static_cast<float>( x ), 0.f, 255.f, 0.f, 1.f );
+	values.y = RangeMapClamped( static_cast<float>( y ), 0.f, 255.f, 0.f, 1.f );
+	values.z = RangeMapClamped( static_cast<float>( z ), 0.f, 255.f, 0.f, 1.f );
+	values.w = RangeMapClamped( static_cast<float>( w ), 0.f, 255.f, 0.f, 1.f );
+	return values;
 }
 
 //-----------------------------------------------------------------------------------------------

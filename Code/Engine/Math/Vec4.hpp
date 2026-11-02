@@ -16,6 +16,8 @@ public:
 	Vec4( Vec4 const& copyFrom );
 	explicit Vec4( float initialX, float initialY, float initialZ, float initialW );
 
+	Vec4 ConvertFromColor();
+
 	bool		operator==( Vec4 const& compare ) const;
 	Vec4 const	operator+( Vec4 const& vecToAdd ) const;
 	Vec4 const	operator-( Vec4 const& vecToSubtract ) const;
