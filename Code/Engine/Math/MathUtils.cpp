@@ -2079,6 +2079,12 @@ int RoundDownToInt( float value )
 	return static_cast<int>( floor( value ) );
 }
 
+//-----------------------------------------------------------------------------------------------
+int RoundTowardsZero( float value )
+{
+	return static_cast<int>( value );
+}
+
 // Bezier Functions
 //-----------------------------------------------------------------------------------------------
 float ComputeCubicBezier1D( float A, float B, float C, float D, float t )

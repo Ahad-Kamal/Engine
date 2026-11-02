@@ -170,6 +170,7 @@ float GetClampedZeroToOne( float value );
 float GetClampedMax( float value, float maxValue );
 float GetClampedMin( float value, float minValue );
 int RoundDownToInt( float value );
+int RoundTowardsZero( float value );
 
 // Bezier Functions
 float ComputeCubicBezier1D( float A, float B, float C, float D, float t );
