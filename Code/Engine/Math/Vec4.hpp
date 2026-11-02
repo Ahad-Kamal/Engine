@@ -1,4 +1,5 @@
 #pragma once
+#include "Engine/Core/Rgba8.hpp"
 
 
 //-----------------------------------------------------------------------------------------------
@@ -15,6 +16,7 @@ public:
 	Vec4() {}
 	Vec4( Vec4 const& copyFrom );
 	explicit Vec4( float initialX, float initialY, float initialZ, float initialW );
+	explicit Vec4( Rgba8 color );
 
 	Vec4 ConvertFromColor();
 

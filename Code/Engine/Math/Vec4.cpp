@@ -21,6 +21,15 @@ Vec4::Vec4( float initialX, float initialY, float initialZ, float initialW )
 }
 
 //-----------------------------------------------------------------------------------------------
+Vec4::Vec4( Rgba8 color )
+{
+	x = RangeMapClamped( static_cast<float>( color.r ), 0.f, 255.f, 0.f, 1.f );
+	y = RangeMapClamped( static_cast<float>( color.g ), 0.f, 255.f, 0.f, 1.f );
+	z = RangeMapClamped( static_cast<float>( color.b ), 0.f, 255.f, 0.f, 1.f );
+	w = RangeMapClamped( static_cast<float>( color.a ), 0.f, 255.f, 0.f, 1.f );
+}
+
+//-----------------------------------------------------------------------------------------------
 Vec4 Vec4::ConvertFromColor()
 {
 	Vec4 values;
