@@ -40,7 +40,8 @@ struct AnimationClip
 public:
 	AnimationClip( std::string const& animName, Keyframes keyframes, int fps, int frameCount ); // Note: make this explicit later
 
-	Keyframe GetKeyframeAtTime( float time );
+	Keyframe GetKeyframeAtTime( double time );
+	Keyframe GetKeyframeAtFrameNum( unsigned int frameNum );
 
 public:
 	std::string m_name;

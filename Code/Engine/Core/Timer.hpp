@@ -19,6 +19,7 @@ public:
 	double GetElaspedFraction() const;
 
 	void ElaspePeriod();
+	void SetPeriod( double newPeriod );
 
 	bool IsStopped() const;
 	bool IsPaused() const;

@@ -43,17 +43,33 @@ AnimationClip::AnimationClip( std::string const& animName, Keyframes keyframes, 
 }
 
 //-----------------------------------------------------------------------------------------------
-Keyframe AnimationClip::GetKeyframeAtTime( float time )
+Keyframe AnimationClip::GetKeyframeAtTime( double time )
 {
-	float fpsFraction = 1.f / static_cast<float>( m_framesPerSecond );
-	int numFramesIn = static_cast<int>( floorf( time / fpsFraction ) );
+	if( m_keyframes.empty() )
+	{
+		return Keyframe();
+	}
+
+	double fpsFraction = 1.0 / static_cast<double>( m_framesPerSecond );
+	int numFramesIn = static_cast<int>( floor( time / fpsFraction ) );
 
 	if( numFramesIn >= m_keyframes.size() )
 	{
-		numFramesIn %= m_frameCount;
+		numFramesIn %= static_cast<int>( m_keyframes.size() );
 	}
 
 	return m_keyframes[ numFramesIn ];
+}
+
+//-----------------------------------------------------------------------------------------------
+Keyframe AnimationClip::GetKeyframeAtFrameNum( unsigned int frameNum )
+{
+	if( frameNum >= m_keyframes.size() )
+	{
+		return Keyframe();
+	}
+
+	return m_keyframes[ frameNum ];
 }
 
 #endif

@@ -19,9 +19,12 @@ public:
 	std::string GetModelName() const;
 
 	void EvaluateAnimAtTime( double time );
+	void EvaluateAnimAtFrameNum( unsigned int frameNum );
+
 	void SetAnimationByName( std::string const& name );
 	void SetAnimationByIndex( unsigned int index );
 	void SwitchAnimation( int animToSwitchTo );
+
 	AnimationClip* GetAnimationByName( std::string const& name );
 	std::string GetCurrentAnimationName();
 	double GetCurrentAnimPeriod() const;

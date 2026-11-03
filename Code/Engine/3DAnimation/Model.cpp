@@ -44,7 +44,29 @@ void Model::EvaluateAnimAtTime( double time )
 		return;
 	}
 
-	Keyframe keyframe = m_currentAnimation->GetKeyframeAtTime( static_cast<float>( time ) );
+	Keyframe keyframe = m_currentAnimation->GetKeyframeAtTime( static_cast<double>( time ) );
+
+	// Get local pose for each bone
+	for( unsigned int boneIndex = 0; boneIndex < m_skeleton->m_boneList.size(); boneIndex++ )
+	{
+		JointPose currentPose = keyframe.m_jointPoses[ boneIndex ];
+		m_skeleton->m_boneList[ boneIndex ]->m_localTransform = currentPose.GetAsMatrix();
+	}
+
+	// Evaluate each bone transform
+	for( unsigned int boneIndex = 0; boneIndex < m_skeleton->m_boneList.size(); boneIndex++ )
+	{
+		if( m_skeleton->m_boneList[ boneIndex ]->m_isRoot )
+		{
+			m_skeleton->EvaluateBone( m_skeleton->m_boneList[ boneIndex ] );
+		}
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void Model::EvaluateAnimAtFrameNum( unsigned int frameNum )
+{
+	Keyframe keyframe = m_currentAnimation->GetKeyframeAtFrameNum( frameNum );
 
 	// Get local pose for each bone
 	for( unsigned int boneIndex = 0; boneIndex < m_skeleton->m_boneList.size(); boneIndex++ )
@@ -131,7 +153,7 @@ std::string Model::GetCurrentAnimationName()
 //-----------------------------------------------------------------------------------------------
 double Model::GetCurrentAnimPeriod() const
 {
-	return static_cast<double>( m_currentAnimation->m_frameCount / m_currentAnimation->m_framesPerSecond );
+	return ( static_cast<double>( m_currentAnimation->m_frameCount ) / static_cast<double>( m_currentAnimation->m_framesPerSecond ) );
 }
 
 #endif

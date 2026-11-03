@@ -77,6 +77,12 @@ void Timer::ElaspePeriod()
 }
 
 //-----------------------------------------------------------------------------------------------
+void Timer::SetPeriod( double newPeriod )
+{
+	m_period = newPeriod;
+}
+
+//-----------------------------------------------------------------------------------------------
 bool Timer::IsStopped() const
 {
 	if( m_startTime < 0 )
