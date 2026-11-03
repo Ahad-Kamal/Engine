@@ -844,6 +844,8 @@ Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps /*= 30*/ 
 			}
 
 			Keyframe keyframe = Keyframe( jointPoses );
+			keyframe.m_frame = frameIndex;
+			keyframe.m_endFrame = frameIndex + 1;
 			keyframes.push_back( keyframe );
 		}
 		

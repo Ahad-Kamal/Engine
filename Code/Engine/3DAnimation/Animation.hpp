@@ -25,6 +25,8 @@ struct Keyframe // Skeleton Pose
 {
 public:
 	std::vector<JointPose> m_jointPoses;
+	int m_frame = 0;
+	int m_endFrame = 1;
 
 public:
 	Keyframe() = default;
