@@ -350,8 +350,8 @@ namespace ImSequencer
 
             if (slotP1.x <= (canvas_size.x + contentMin.x) && slotP2.x >= (contentMin.x + legendWidth))
             {
-               draw_list->AddRectFilled(slotP1, slotP3, slotColorHalf, 2);
-               draw_list->AddRectFilled(slotP1, slotP2, slotColor, 2);
+				//draw_list->AddRectFilled(slotP1, slotP3, slotColorHalf, 2);
+				//draw_list->AddRectFilled(slotP1, slotP2, slotColor, 2);
             }
             if (ImRect(slotP1, slotP2).Contains(io.MousePos) && io.MouseDoubleClicked[0])
             {
