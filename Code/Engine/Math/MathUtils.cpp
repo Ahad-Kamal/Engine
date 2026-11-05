@@ -436,6 +436,8 @@ bool IsPointInsideOrientedSector2D( Vec2 const& point, Vec2 const& sectorTip, fl
 //-----------------------------------------------------------------------------------------------
 bool IsPointInsideDirectedSector2D( Vec2 const& point, Vec2 const& sectorTip, Vec2 const& sectorForwardNormal, float sectorApertureDegrees, float sectorRadius )
 {
+	sectorRadius *= 0.5f;
+
 	if( !IsPointInsideDisc2D( point, sectorTip, sectorRadius ) )
 	{
 		return false;
@@ -1298,6 +1300,63 @@ Vec2 GetNearestPointOnTriangle2D( Vec2 const& referencePosition, Vec2 const& poi
 	}
 
 	return referencePosition;
+}
+
+//-----------------------------------------------------------------------------------------------
+Vec2 GetNearestPointOnSector2D( Vec2 const& referencePosition, Vec2 const& sectorTip, Vec2 const& sectorForwardNormal, float sectorApertureDegrees, float sectorRadius )
+{
+	if( IsPointInsideDirectedSector2D( referencePosition, sectorTip, sectorForwardNormal, sectorApertureDegrees, sectorRadius ) )
+	{
+		return referencePosition;
+	}
+
+	float halfRadius = sectorRadius * 0.5f;
+	
+	float rightDegrees = sectorForwardNormal.GetOrientationDegrees() - ( sectorApertureDegrees * 0.5f );
+	float leftDegrees = sectorForwardNormal.GetOrientationDegrees() + ( sectorApertureDegrees * 0.5f );
+	float cosRight = CosDegrees( rightDegrees );
+	float sinRight = SinDegrees( rightDegrees );
+	float cosLeft = CosDegrees( leftDegrees );
+	float sinLeft = SinDegrees( leftDegrees );
+
+	Vec2 rightPoint = Vec2( sectorTip.x + halfRadius * cosRight, sectorTip.y + halfRadius * sinRight );
+	Vec2 leftPoint = Vec2( sectorTip.x + halfRadius * cosLeft, sectorTip.y + halfRadius * sinLeft );
+
+	Vec2 tipToPoint = ( referencePosition - sectorTip );
+	Vec2 tipToRight = ( rightPoint - sectorTip );
+	Vec2 tipToLeft = ( leftPoint - sectorTip );
+
+	float fwdDotRight = DotProduct2D( sectorForwardNormal, tipToRight.GetNormalized() );
+	float fwdDotRef = DotProduct2D( sectorForwardNormal, tipToPoint.GetNormalized() );
+
+	if( fwdDotRef >= fwdDotRight && fwdDotRef <= 1.f )
+	{
+		float r = tipToPoint.GetLength();
+		float theta = tipToPoint.GetOrientationDegrees();
+		
+		r = GetClamped( r, 0.f, halfRadius );
+		Vec2 nearestPoint = Vec2::MakeFromPolarDegrees( theta, r ) + sectorTip;
+		return nearestPoint;
+	}
+
+	Vec2 rightRot = tipToRight.GetRotatedByMinus90Degrees();
+	Vec2 leftRot = tipToLeft.GetRotatedBy90Degrees();
+		
+	Vec2 rightNearest = GetNearestPointOnLineSegment2D( referencePosition, sectorTip, rightPoint );
+	Vec2 leftNearest = GetNearestPointOnLineSegment2D( referencePosition, sectorTip, leftPoint );
+
+	float pointToRightNear = ( rightNearest - referencePosition ).GetLengthSquared();
+	float pointToLeftNear = ( leftNearest - referencePosition ).GetLengthSquared();
+	if( pointToRightNear < pointToLeftNear /*&& pointToRightNear < tipToPoint.GetLengthSquared()*/ )
+	{
+		return rightNearest;
+	}
+	if( pointToLeftNear < pointToRightNear/* && pointToLeftNear < tipToPoint.GetLengthSquared()*/ )
+	{
+		return leftNearest;
+	}
+
+	return sectorTip;
 }
 
 // Geometric Querys 2D
