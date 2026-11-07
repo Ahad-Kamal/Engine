@@ -194,26 +194,27 @@ namespace ImSequencer
                MovingCurrentFrame = false;
          }
 
-         //header
-         draw_list->AddRectFilled(canvas_pos, ImVec2(canvas_size.x + canvas_pos.x, canvas_pos.y + ItemHeight), 0xFF3D3837, 0);
-         if (sequenceOptions & SEQUENCER_ADD)
-         {
-            if (SequencerAddDelButton(draw_list, ImVec2(canvas_pos.x + legendWidth - ItemHeight, canvas_pos.y + 2), true))
-               ImGui::OpenPopup("addEntry");
+         // Commenting this out for now until I have a use for it.
+         ////headr
+         //draw_list->AddRectFilled(canvas_pos, ImVec2(canvas_size.x + canvas_pos.x, canvas_pos.y + ItemHeight), 0xFF3D3837, 0);
+         //if (sequenceOptions & SEQUENCER_ADD)
+         //{
+         //   if (SequencerAddDelButton(draw_list, ImVec2(canvas_pos.x + legendWidth - ItemHeight, canvas_pos.y + 2), true))
+         //      ImGui::OpenPopup("addEntry");
 
-            if (ImGui::BeginPopup("addEntry"))
-            {
-               for (int i = 0; i < sequence->GetItemTypeCount(); i++)
-                  if (ImGui::Selectable(sequence->GetItemTypeName(i)))
-                  {
-                     sequence->Add(i);
-                     *selectedEntry = sequence->GetItemCount() - 1;
-                  }
+         //   if (ImGui::BeginPopup("addEntry"))
+         //   {
+         //      for (int i = 0; i < sequence->GetItemTypeCount(); i++)
+         //         if (ImGui::Selectable(sequence->GetItemTypeName(i)))
+         //         {
+         //            sequence->Add(i);
+         //            *selectedEntry = sequence->GetItemCount() - 1;
+         //         }
 
-               ImGui::EndPopup();
-               popupOpened = true;
-            }
-         }
+         //      ImGui::EndPopup();
+         //      popupOpened = true;
+         //   }
+         //}
 
          //header frame number and lines
          int modFrameCount = 10;
