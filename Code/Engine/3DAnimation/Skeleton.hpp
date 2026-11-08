@@ -51,6 +51,10 @@ public:
 	float GetLengthToParent();
 	std::vector<float> GetLengthToChildren();
 
+	Vec3 GetLocalPosition() const;
+	Quaternion GetLocalRotation() const;
+	float GetLocalScale() const;
+
 public:
 	std::string m_name;
 

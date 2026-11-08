@@ -229,6 +229,24 @@ std::vector<float> Bone::GetLengthToChildren()
 }
 
 //-----------------------------------------------------------------------------------------------
+Vec3 Bone::GetLocalPosition() const
+{
+	return m_localTransform.GetTranslation3D();
+}
+
+//-----------------------------------------------------------------------------------------------
+Quaternion Bone::GetLocalRotation() const
+{
+	return m_localTransform.GetQuaternion();
+}
+
+//-----------------------------------------------------------------------------------------------
+float Bone::GetLocalScale() const
+{
+	return m_localTransform.GetUniformScale();
+}
+
+//-----------------------------------------------------------------------------------------------
 //------------------------------------------IKTarget---------------------------------------------
 //-----------------------------------------------------------------------------------------------
 IKTarget::IKTarget( bool isActive, Bone* targetBone, Vec3 position /*= Vec3()*/, int chainLength /*= 1 */ )
