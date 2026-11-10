@@ -16,7 +16,7 @@ struct SkinnedVertex
 	Vec3 m_normal;
 	unsigned char m_jointIndices[ 4 ] = { 0, 0, 0, 0 };
 	float m_jointWeights[ 3 ] = { 1.f, 0.f, 0.f };
-	unsigned int m_index = 0;
+	unsigned int m_id = 0;
 
 	SkinnedVertex() = default;
 	SkinnedVertex( Vec3 const& position, Rgba8 const& color, Vec2 const& uvTexCoords,
@@ -78,7 +78,7 @@ struct SkinnedVertex
 		, m_tangent( copyFrom.m_tangent )
 		, m_bitangent( copyFrom.m_bitangent )
 		, m_normal( copyFrom.m_normal )
-		, m_index( copyFrom.m_index )
+		, m_id( copyFrom.m_id )
 	{
 		m_jointIndices[ 0 ] = copyFrom.m_jointIndices[ 0 ];
 		m_jointIndices[ 1 ] = copyFrom.m_jointIndices[ 1 ];
