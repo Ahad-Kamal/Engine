@@ -54,6 +54,7 @@ Mesh::Mesh( FbxMesh* mesh, std::string name, Skeleton* skeleton )
 		controlPointWeights = GetBoneIndexAndWeights( skin, skeleton );
 	}
 
+	unsigned int vertexCount = 0;
 	for( int polygonIndex = 0; polygonIndex < numPolygons; polygonIndex++ )
 	{
 		// Number of verts in a polygon, typically 3 or 4
@@ -94,8 +95,13 @@ Mesh::Mesh( FbxMesh* mesh, std::string name, Skeleton* skeleton )
 				boneIW3[ 0 ].m_weight, boneIW3[ 1 ].m_weight, boneIW3[ 2 ].m_weight,
 				Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 2 ] );
 
+			vert1.m_index = vertexCount++;
 			m_vertices.push_back( vert1 );
+
+			vert2.m_index = vertexCount++;
 			m_vertices.push_back( vert2 );
+
+			vert3.m_index = vertexCount++;
 			m_vertices.push_back( vert3 );
 
 			m_indices.push_back( lastIndex + 0 );
@@ -146,12 +152,22 @@ Mesh::Mesh( FbxMesh* mesh, std::string name, Skeleton* skeleton )
 				boneIW4[ 0 ].m_weight, boneIW4[ 1 ].m_weight, boneIW4[ 2 ].m_weight,
 				Vec3( 1.f, 0.f, 0.f ), Vec3( 0.f, 1.f, 0.f ), normals[ 3 ] );
 
+			vert1.m_index = vertexCount++;
 			m_vertices.push_back( vert1 );
+
+			vert2.m_index = vertexCount++;
 			m_vertices.push_back( vert2 );
+
+			vert3.m_index = vertexCount++;
 			m_vertices.push_back( vert3 );
 
+			vert1.m_index = vertexCount++;
 			m_vertices.push_back( vert1 );
+
+			vert3.m_index = vertexCount++;
 			m_vertices.push_back( vert3 );
+
+			vert4.m_index = vertexCount++;
 			m_vertices.push_back( vert4 );
 
 			m_indices.push_back( lastIndex + 0 );
