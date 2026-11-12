@@ -292,6 +292,9 @@
     <ClCompile Include="..\ThirdParty\ImGuizmo\ImSequencer.cpp">
       <Filter>ThirdParty\ImGuizmo</Filter>
     </ClCompile>
+    <ClCompile Include="Renderer\StructuredBuffer.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Math\Vec2.hpp">
@@ -572,6 +575,9 @@
     </ClInclude>
     <ClInclude Include="..\ThirdParty\ImGuizmo\ImSequencer.h">
       <Filter>ThirdParty\ImGuizmo</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\StructuredBuffer.hpp">
+      <Filter>Renderer</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
