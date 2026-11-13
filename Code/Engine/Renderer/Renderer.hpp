@@ -30,6 +30,9 @@ struct Vertex;
 struct IntVec2;
 class Camera;
 class Texture;
+class StructuredBuffer;
+struct RenderTexture;
+
 
 #if defined( ENGINE_FBX_ENABLED )
 namespace fbxsdk
@@ -53,7 +56,6 @@ struct ID3D11SamplerState;
 struct ID3D11Texture2D;
 struct ID3D11DepthStencilView;
 struct ID3D11DepthStencilState;
-struct RenderTexture;
 
 //-----------------------------------------------------------------------------------------------
 struct RenderConfig
@@ -213,6 +215,7 @@ public:
 	ConstantBuffer* CreateConstantBuffer( const unsigned int size );
 	void CopyCPUToGPU( const void* data, unsigned int size, ConstantBuffer* cbo );
 	void BindConstantBuffer( int slot, ConstantBuffer* cbo );
+	void BindStructuredBuffer( int slot, StructuredBuffer* sbo );
 
 	// Post Processing
 	void RenderEmissive( Camera* screenCamera );

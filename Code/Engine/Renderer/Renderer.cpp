@@ -5,6 +5,7 @@
 #include "Engine/Renderer/VertexBuffer.hpp"
 #include "Engine/Renderer/DefaultShader.hpp"
 #include "Engine/Renderer/Shader.hpp"
+#include "Engine/Renderer/StructuredBuffer.hpp"
 #include "Engine/Core/Engine.hpp"
 #include "Engine/Core/Vertex.hpp"
 #include "Engine/Core/Image.hpp"
@@ -1673,6 +1674,12 @@ void Renderer::BindConstantBuffer( int slot, ConstantBuffer* cbo )
 	m_deviceContext->VSSetConstantBuffers( slot, 1, &cbo->m_buffer );
 	m_deviceContext->GSSetConstantBuffers( slot, 1, &cbo->m_buffer );
 	m_deviceContext->PSSetConstantBuffers( slot, 1, &cbo->m_buffer );
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::BindStructuredBuffer( int slot, StructuredBuffer* sbo )
+{
+	m_deviceContext->VSSetShaderResources( slot, 1, &sbo->m_shaderResourceView );
 }
 
 //-----------------------------------------------------------------------------------------------
