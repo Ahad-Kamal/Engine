@@ -23,7 +23,7 @@ public:
 
 	void SetAnimationByName( std::string const& name );
 	void SetAnimationByIndex( unsigned int index );
-	void SwitchAnimation( int animToSwitchTo );
+	int SwitchAnimation( int animToSwitchTo );
 
 	AnimationClip* GetAnimationByName( std::string const& name );
 	std::string GetCurrentAnimationName();

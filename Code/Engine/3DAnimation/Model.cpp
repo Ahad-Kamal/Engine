@@ -106,7 +106,7 @@ void Model::SetAnimationByIndex( unsigned int index )
 }
 
 //-----------------------------------------------------------------------------------------------
-void Model::SwitchAnimation( int animToSwitchTo )
+int Model::SwitchAnimation( int animToSwitchTo )
 {
 	if( animToSwitchTo < 0 )
 	{
@@ -123,6 +123,8 @@ void Model::SwitchAnimation( int animToSwitchTo )
 		m_animationIndex = static_cast<unsigned int>( animToSwitchTo );
 		m_currentAnimation = m_animations[ m_animationIndex ];
 	}
+
+	return m_animationIndex;
 }
 
 //-----------------------------------------------------------------------------------------------
