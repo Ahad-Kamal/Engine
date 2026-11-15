@@ -91,3 +91,4 @@ void GenerateNormalsPerVertex( VertexList& verts, IndexList const& indices );
 void GenerateTangentsFromUVs( VertexList& verts, IndexList const& indices );
 void GenerateTangentsArbitrary( VertexList& verts );
 void Indexify( VertexList& vertsInOut, IndexList& indicesOut );
+void Indexify( SkinVertexList& vertsInOut, IndexList& indicesOut );

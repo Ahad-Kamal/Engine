@@ -73,10 +73,6 @@ Mesh::Mesh( FbxMesh* mesh, std::string name, Skeleton* skeleton )
 			std::vector<BoneIW> boneIW2 = GetControlPoints( controlPointWeights, polygonIndices[ 1 ] );
 			std::vector<BoneIW> boneIW3 = GetControlPoints( controlPointWeights, polygonIndices[ 2 ] );
 
-			//std::vector<BoneIW> boneIW1 = controlPointWeights.at( polygonIndices[ 0 ] );
-			//std::vector<BoneIW> boneIW2 = controlPointWeights.at( polygonIndices[ 1 ] );
-			//std::vector<BoneIW> boneIW3 = controlPointWeights.at( polygonIndices[ 2 ] );
-
 			SkinnedVertex vert1, vert2, vert3;
 
 			vert1 = SkinnedVertex( positions[ polygonIndices[ 0 ] ], Rgba8(), uvs[ 0 ],
@@ -118,11 +114,6 @@ Mesh::Mesh( FbxMesh* mesh, std::string name, Skeleton* skeleton )
 			std::vector<BoneIW> boneIW2 = GetControlPoints( controlPointWeights, polygonIndices[ 1 ] );
 			std::vector<BoneIW> boneIW3 = GetControlPoints( controlPointWeights, polygonIndices[ 2 ] );
 			std::vector<BoneIW> boneIW4 = GetControlPoints( controlPointWeights, polygonIndices[ 3 ] );
-
-			//std::vector<BoneIW> boneIW1 = controlPointWeights.at( polygonIndices[ 0 ] );
-			//std::vector<BoneIW> boneIW2 = controlPointWeights.at( polygonIndices[ 1 ] );
-			//std::vector<BoneIW> boneIW3 = controlPointWeights.at( polygonIndices[ 2 ] );
-			//std::vector<BoneIW> boneIW4 = controlPointWeights.at( polygonIndices[ 3 ] );
 
 			SkinnedVertex vert1, vert2, vert3, vert4;
 
@@ -167,9 +158,8 @@ Mesh::Mesh( FbxMesh* mesh, std::string name, Skeleton* skeleton )
 		}
 	}
 
-	//m_indices.clear();
-	//Indexify( m_vertices, m_indices );
-	//GenerateTangentsFromUVs( m_vertices, m_indices );
+	m_indices.clear();
+	Indexify( m_vertices, m_indices );
 
 	// Create Buffers
 	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( m_vertices.size() ), sizeof( SkinnedVertex ) );

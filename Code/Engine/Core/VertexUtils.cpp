@@ -1408,3 +1408,35 @@ void Indexify( VertexList& vertsInOut, IndexList& indicesOut )
 
 	vertsInOut = newVertexList;
 }
+
+//-----------------------------------------------------------------------------------------------
+void Indexify( SkinVertexList& vertsInOut, IndexList& indicesOut )
+{
+	SkinVertexList newVertexList;
+	if( !indicesOut.empty() )
+	{
+		indicesOut.clear();
+	}
+
+	for( int i = 0; i < static_cast<int>( vertsInOut.size() ); i++ )
+	{
+		bool wasVertFound = false;
+
+		for( int j = 0; j < static_cast<int>( newVertexList.size() ); j++ )
+		{
+			if( vertsInOut[ i ] == newVertexList[ j ] )
+			{
+				wasVertFound = true;
+				indicesOut.push_back( j );
+			}
+		}
+
+		if( !wasVertFound )
+		{
+			indicesOut.push_back( static_cast<int>( newVertexList.size() ) );
+			newVertexList.push_back( vertsInOut[ i ] );
+		}
+	}
+
+	vertsInOut = newVertexList;
+}
