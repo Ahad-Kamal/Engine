@@ -72,30 +72,35 @@ float Vec3::GetLength() const
 	return length;
 }
 
+//-----------------------------------------------------------------------------------------------
 float Vec3::GetLengthXY() const
 {
 	float length = sqrtf((x * x) + (y * y));
 	return length;
 }
 
+//-----------------------------------------------------------------------------------------------
 float Vec3::GetLengthSquared() const
 {
 	float length = (x * x) + (y * y) + (z * z);
 	return length;
 }
 
+//-----------------------------------------------------------------------------------------------
 float Vec3::GetLengthXYSquared() const
 {
 	float lengthSquared = (x * x) + (y * y);
 	return lengthSquared;
 }
 
+//-----------------------------------------------------------------------------------------------
 float Vec3::GetOrientationAboutZDegrees() const
 {
 	float orientation = Atan2Degrees(y, x);
 	return orientation;
 }
 
+//-----------------------------------------------------------------------------------------------
 float Vec3::GetOrientationAboutZRadians() const
 {
 	float orientation = Atan2Degrees(y, x);
@@ -103,17 +108,18 @@ float Vec3::GetOrientationAboutZRadians() const
 }
 
 //-----------------------------------------------------------------------------------------------
-Vec3 const Vec3::GetRotated90DegreesAboutZ()
+Vec3 const Vec3::GetRotated90DegreesAboutZ() const
 {
 	return Vec3( -y, x, z );
 }
 
 //-----------------------------------------------------------------------------------------------
-Vec3 const Vec3::GetRotatedMinus90DegreesAboutZ()
+Vec3 const Vec3::GetRotatedMinus90DegreesAboutZ() const
 {
 	return Vec3( y, -x, z );
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec3 const Vec3::GetRotatedAboutZDegrees(float rotationDegreesAboutZ) const
 {
 	float orientation = GetOrientationAboutZDegrees();
@@ -127,6 +133,7 @@ Vec3 const Vec3::GetRotatedAboutZDegrees(float rotationDegreesAboutZ) const
 	return Vec3( newX, newY, z );
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec3 const Vec3::GetRotatedAboutZRadians(float rotationRadiansAboutZ) const
 {
 	float orientation = GetOrientationAboutZDegrees();
@@ -140,6 +147,7 @@ Vec3 const Vec3::GetRotatedAboutZRadians(float rotationRadiansAboutZ) const
 	return Vec3( newX, newY, z );
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec3 const Vec3::GetClampledToMaxLength(float maxLength) const
 {
 	float orientation = GetOrientationAboutZDegrees();
@@ -160,6 +168,7 @@ Vec3 const Vec3::GetClampledToMaxLength(float maxLength) const
 	}
 }
 
+//-----------------------------------------------------------------------------------------------
 Vec3 const Vec3::GetNormalized() const
 {
 	float length = GetLength();
@@ -172,6 +181,7 @@ Vec3 const Vec3::GetNormalized() const
 	return Vec3( x / length, y / length, z / length );
 }
 
+//-----------------------------------------------------------------------------------------------
 void Vec3::RotateZDegrees(float rotationDegreesAboutZ)
 {
 	float orientation = GetOrientationAboutZDegrees();
@@ -183,6 +193,7 @@ void Vec3::RotateZDegrees(float rotationDegreesAboutZ)
 	y = length * SinDegrees(orientation);
 }
 
+//-----------------------------------------------------------------------------------------------
 void Vec3::RotateZRadians(float rotationRadiansAboutZ)
 {
 	float orientation = GetOrientationAboutZDegrees();
