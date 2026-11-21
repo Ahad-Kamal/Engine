@@ -358,7 +358,7 @@ void DebugRenderScreen( const Camera& camera )
 //-----------------------------------------------------------------------------------------------
 void DebugRenderEndFrame()
 {
-	for( unsigned int debugIndex = 0; debugIndex < debugShapes.size(); debugIndex++ )
+	for( int debugIndex = static_cast<int>( debugShapes.size() - 1 ); debugIndex >= 0; debugIndex-- )
 	{
 		if( debugShapes[ debugIndex ] == nullptr )
 		{
@@ -371,7 +371,7 @@ void DebugRenderEndFrame()
 		}
 	}
 
-	for( unsigned int debugIndex = 0; debugIndex < debugScreenTextTemp.size(); debugIndex++ )
+	for( int debugIndex = static_cast<int>( debugScreenTextTemp.size() - 1 ); debugIndex >= 0; debugIndex-- )
 	{
 		if( debugScreenTextTemp[ debugIndex ] == nullptr )
 		{
@@ -384,7 +384,7 @@ void DebugRenderEndFrame()
 		}
 	}
 
-	for( unsigned int debugIndex = 0; debugIndex < debugScreenText.size(); debugIndex++ )
+	for( int debugIndex = static_cast<int>( debugScreenText.size() - 1 ); debugIndex >= 0; debugIndex-- )
 	{
 		if( debugScreenText[ debugIndex ] == nullptr )
 		{
@@ -450,7 +450,8 @@ void DebugAddWorldWireCylinder( const Vec3& start, const Vec3& end, float radius
 void DebugAddWorldArrow( const Vec3& start, const Vec3& end, float radius, float duration, const Rgba8& startColor /*= Rgba8::WHITE*/, const Rgba8& endColor /*= Rgba8::WHITE*/, DebugRenderMode mode /*= DebugRenderMode::USE_DEPTH */ )
 {
 	DebugShape* arrow = new DebugShape( Vec3(), EulerAngles(), duration, startColor, endColor, mode, RasterizerMode::SOLID_CULL_BACK);
-	AddVertsForArrow3D( arrow->m_verts, start, end, radius, 32, startColor );
+	Vec3 midpoint = start + ( ( end - start ).GetNormalized() * ( ( end - start ).GetLength() * 0.8f ) );
+	AddVertsForArrow3D( arrow->m_verts, start, midpoint, end, radius, 32, startColor, startColor );
 	debugShapes.push_back( arrow );
 	if( duration >= 0.f )
 	{
@@ -462,7 +463,8 @@ void DebugAddWorldArrow( const Vec3& start, const Vec3& end, float radius, float
 void DebugAddWorldWireArrow( const Vec3& start, const Vec3& end, float radius, float duration, const Rgba8& startColor /*= Rgba8::WHITE*/, const Rgba8& endColor /*= Rgba8::WHITE*/, DebugRenderMode mode /*= DebugRenderMode::USE_DEPTH */ )
 {
 	DebugShape* arrow = new DebugShape( Vec3(), EulerAngles(), duration, startColor, endColor, mode, RasterizerMode::WIREFRAME_CULL_NONE );
-	AddVertsForArrow3D( arrow->m_verts, start, end, radius, 32, startColor );
+	Vec3 midpoint = start + ( ( end - start ).GetNormalized() * ( ( end - start ).GetLength() * 0.8f ) );
+	AddVertsForArrow3D( arrow->m_verts, start, midpoint, end, radius, 32, startColor, startColor );
 	debugShapes.push_back( arrow );
 	if( duration >= 0.f )
 	{
