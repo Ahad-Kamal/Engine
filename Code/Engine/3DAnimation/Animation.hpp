@@ -48,6 +48,7 @@ public:
 	Keyframes m_keyframes;
 	unsigned int m_framesPerSecond;
 	unsigned int m_frameCount;
+	bool m_needsExporting = false;
 };
 
 #endif
