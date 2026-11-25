@@ -1,7 +1,8 @@
 #include "Engine/3DAnimation/Animation.hpp"
 
-#if defined( ENGINE_FBX_ENABLED )
 
+#if defined( ENGINE_FBX_ENABLED )
+#include "fbxsdk/scene/animation/fbxanimstack.h"
 
 //-----------------------------------------------------------------------------------------------
 JointPose::JointPose( std::string const& name, Vec3 const& position, Quaternion const& orientation, float scale /*= 1.f*/ )
@@ -70,6 +71,18 @@ Keyframe AnimationClip::GetKeyframeAtFrameNum( unsigned int frameNum )
 	}
 
 	return m_keyframes[ frameNum ];
+}
+
+//-----------------------------------------------------------------------------------------------
+void AnimationClip::SetAnimStack( FbxAnimStack* animStack )
+{
+	m_animStack = animStack;
+}
+
+//-----------------------------------------------------------------------------------------------
+FbxAnimStack* AnimationClip::GetAnimStack()
+{
+	return m_animStack;
 }
 
 #endif

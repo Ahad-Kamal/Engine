@@ -2,8 +2,13 @@
 #include "Game/Framework/EngineBuildPreferences.hpp"
 #include "Engine/3DAnimation/FbxUtills.hpp"
 
-#if defined( ENGINE_FBX_ENABLED )
 
+#if defined( ENGINE_FBX_ENABLED )
+//-----------------------------------------------------------------------------------------------
+namespace fbxsdk
+{
+	class FbxAnimStack;
+}
 
 //-----------------------------------------------------------------------------------------------
 struct JointPose
@@ -43,12 +48,18 @@ public:
 	Keyframe GetKeyframeAtTime( double time );
 	Keyframe GetKeyframeAtFrameNum( unsigned int frameNum );
 
+	void SetAnimStack( FbxAnimStack* animStack );
+	FbxAnimStack* GetAnimStack();
+
 public:
 	std::string m_name;
 	Keyframes m_keyframes;
 	unsigned int m_framesPerSecond;
 	unsigned int m_frameCount;
 	bool m_needsExporting = false;
+
+private:
+	FbxAnimStack* m_animStack;
 };
 
 #endif

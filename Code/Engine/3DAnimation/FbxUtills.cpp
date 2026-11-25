@@ -16,6 +16,7 @@
 #include <algorithm>
 
 #if defined( ENGINE_FBX_ENABLED )
+#include "fbxsdk/scene/fbxscene.h"
 
 
 // Helper functions
@@ -851,6 +852,7 @@ Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps /*= 30*/ 
 		}
 		
 		AnimationClip* animClip = new AnimationClip( fbxStack->GetName(), keyframes, fps, frameCount );
+		animClip->SetAnimStack( fbxStack );
 		animations.push_back( animClip );
 	}
 	
