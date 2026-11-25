@@ -14,6 +14,8 @@
 Mesh::Mesh( FbxMesh* mesh, std::string name, Skeleton* skeleton )
 	: m_name( name )
 {
+	m_node = mesh->GetNode();
+
 	// Control Points = Vertices
 	int numControlPoints = mesh->GetControlPointsCount();
 	m_vertices.reserve( numControlPoints );

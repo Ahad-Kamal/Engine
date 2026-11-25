@@ -4,6 +4,7 @@
 #include "Engine/3DAnimation/Mesh.hpp"
 #include "Engine/3DAnimation/Skeleton.hpp"
 #include "Engine/3DAnimation/Animation.hpp"
+#include <string>
 
 #if defined( ENGINE_FBX_ENABLED )
 
@@ -17,6 +18,7 @@ public:
 	~Model();
 
 	std::string GetModelName() const;
+	std::string GetFilePath() const;
 
 	void EvaluateAnimAtTime( double time );
 	void EvaluateAnimAtFrameNum( unsigned int frameNum );
@@ -30,6 +32,8 @@ public:
 	double GetCurrentAnimPeriod() const;
 
 public:
+	std::string m_filePath;
+
 	Mesh* m_mesh = nullptr;
 	Skeleton* m_skeleton = nullptr;
 	Animations m_animations;

@@ -746,7 +746,7 @@ Bone* GetBoneFromNode( Skeleton const* skeleton, FbxNode* node )
 {
 	for( Bone* bone : skeleton->m_boneList )
 	{
-		if( bone->m_node == node )
+		if( bone->GetNode() == node )
 		{
 			return bone;
 		}
@@ -833,7 +833,8 @@ Animations GetAnimations( FbxScene* scene, Skeleton* skeleton, int fps /*= 30*/ 
 
 			for( unsigned int jointIndex = 0; jointIndex < skeleton->m_boneList.size(); jointIndex++ ) // Per Joint
 			{
-				FbxAMatrix transformMatrix = skeleton->m_boneList[ jointIndex ]->m_node->EvaluateLocalTransform(time);
+				FbxNode* node = skeleton->m_boneList[ jointIndex ]->GetNode();
+				FbxAMatrix transformMatrix = node->EvaluateLocalTransform(time);
 				Vec3 translation = ConvertFbxVector4ToVec3( transformMatrix.GetT() );
 				Vec3 rotation = ConvertFbxVector4ToVec3( transformMatrix.GetR() );
 				Quaternion orientation = GetEulerAsQuaternion( EulerAngles( rotation.z, rotation.y, rotation.x ) );
@@ -873,7 +874,7 @@ BoneIndexWeightMap GetBoneIndexAndWeights( FbxSkin* skin, Skeleton* skeleton )
 		for( int index = 0; index < skeleton->m_boneList.size(); index++ )
 		{
 			Bone*& bone = skeleton->m_boneList[ index ];
-			if( bone->m_node == linkNode )
+			if( bone->GetNode() == linkNode )
 			{
 				boneIndex = index;
 			}

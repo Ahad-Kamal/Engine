@@ -44,6 +44,8 @@ private:
 //-----------------------------------------------------------------------------------------------
 class Bone
 {
+	friend Skeleton;
+
 public:
 	Bone( FbxSkeleton* skeleton, std::string const& name, FbxScene* scene );
 	Bone( std::string const& name, Mat44 const& inverseBindPose, bool isRoot = false );
@@ -54,6 +56,7 @@ public:
 	Vec3 GetLocalPosition() const;
 	Quaternion GetLocalRotation() const;
 	float GetLocalScale() const;
+	FbxNode* GetNode();
 
 public:
 	std::string m_name;
@@ -67,11 +70,12 @@ public:
 
 	Bone* m_parentBone = nullptr;
 	std::vector<Bone*> m_childBones;
+	bool m_isRoot;
 
 	IKTarget* m_ikTarget = nullptr;
 
+private:
 	FbxNode* m_node = nullptr;
-	bool m_isRoot;
 };
 
 //-----------------------------------------------------------------------------------------------

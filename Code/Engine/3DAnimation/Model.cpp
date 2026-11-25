@@ -37,6 +37,12 @@ std::string Model::GetModelName() const
 }
 
 //-----------------------------------------------------------------------------------------------
+std::string Model::GetFilePath() const
+{
+	return m_filePath;
+}
+
+//-----------------------------------------------------------------------------------------------
 void Model::EvaluateAnimAtTime( double time )
 {
 	if( !m_currentAnimation )

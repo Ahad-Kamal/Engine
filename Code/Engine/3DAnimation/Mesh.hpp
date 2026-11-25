@@ -53,6 +53,8 @@ private:
 	IndexBuffer* m_wireframeIndexBuffer = nullptr;
 
 	Texture* m_texture = nullptr;
+
+	FbxNode* m_node = nullptr;
 };
 
 #endif
