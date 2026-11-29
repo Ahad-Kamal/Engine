@@ -1095,6 +1095,21 @@ Vec3 ConvertFbxVector4ToVec3( FbxVector4 fbxVector4 )
 }
 
 //-----------------------------------------------------------------------------------------------
+Vec3 ConvertQuatToEulerWithFBXAMatrix( Quaternion quaternion )
+{
+	FbxQuaternion fbxQuaternion( quaternion.x, quaternion.y, quaternion.z, quaternion.w );
+	FbxAMatrix rotationMatrix;
+	rotationMatrix.SetQ( fbxQuaternion );
+
+	FbxRotationOrder rotationOrder( FbxEuler::eOrderXYZ );
+	FbxVector4 fbxRotation;
+	rotationOrder.M2V( fbxRotation, rotationMatrix );
+
+	Vec3 rotation = Vec3( static_cast<float>( fbxRotation[ 0 ] ), static_cast<float>( fbxRotation[ 1 ] ), static_cast<float>( fbxRotation[ 2 ] ) );
+	return rotation;
+}
+
+//-----------------------------------------------------------------------------------------------
 std::string ConvertFbxStringToStdString( FbxString fbxString )
 {
 	std::string stdString = fbxString.Buffer();

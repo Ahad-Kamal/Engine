@@ -59,7 +59,7 @@ public:
 	bool m_needsExporting = false;
 
 private:
-	FbxAnimStack* m_animStack;
+	FbxAnimStack* m_animStack = nullptr;
 };
 
 #endif

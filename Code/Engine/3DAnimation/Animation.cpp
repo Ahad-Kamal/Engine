@@ -76,6 +76,11 @@ Keyframe AnimationClip::GetKeyframeAtFrameNum( unsigned int frameNum )
 //-----------------------------------------------------------------------------------------------
 void AnimationClip::SetAnimStack( FbxAnimStack* animStack )
 {
+	if( m_animStack )
+	{
+		m_animStack->Destroy();
+	}
+
 	m_animStack = animStack;
 }
 

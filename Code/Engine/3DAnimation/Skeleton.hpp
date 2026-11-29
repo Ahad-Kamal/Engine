@@ -26,6 +26,7 @@ public:
 	void Render() const;
 
 	Bone* GetRootBone();
+	Bone* GetBoneByName( std::string const& name );
 	void SetAllIKTargetsToJoint();
 
 public:

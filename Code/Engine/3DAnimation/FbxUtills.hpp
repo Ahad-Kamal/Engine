@@ -96,6 +96,7 @@ Keyframe CreateKeyframeFromPose( Skeleton const* skeleton );
 // Struct Utils
 Vec2 ConvertFbxVector2ToVec2( FbxVector2 fbxVector2 );
 Vec3 ConvertFbxVector4ToVec3( FbxVector4 fbxVector4 );
+Vec3 ConvertQuatToEulerWithFBXAMatrix( Quaternion quaternion );
 std::string ConvertFbxStringToStdString( fbxsdk::FbxString fbxString );
 Strings CovertFbxStringListToStrings( FbxStringList& stringList );
 Mat44 ConvertFbxAMatrixToMat44( FbxAMatrix matrix ); // For Transform matrices

@@ -172,6 +172,21 @@ Bone* Skeleton::GetRootBone()
 }
 
 //-----------------------------------------------------------------------------------------------
+Bone* Skeleton::GetBoneByName( std::string const& name )
+{
+	for( int boneIndex = 0; boneIndex < m_boneList.size(); boneIndex++ )
+	{
+		std::string boneName = m_boneList[ boneIndex ]->m_name;
+		if( name == boneName )
+		{
+			return m_boneList[ boneIndex ];
+		}
+	}
+
+	return nullptr;
+}
+
+//-----------------------------------------------------------------------------------------------
 void Skeleton::SetAllIKTargetsToJoint()
 {
 	for( int boneIndex = 0; boneIndex < m_boneList.size(); boneIndex++ )
@@ -190,6 +205,12 @@ Bone::Bone( FbxSkeleton* skeleton, std::string const& name, [[maybe_unused]] Fbx
 	m_node = skeleton->GetNode();
 
 	m_ikTarget = new IKTarget( true, this );
+
+	//FbxEuler::EOrder rotationOrder;
+
+	//m_node->GetRotationOrder(
+	//	FbxNode::eSourcePivot,
+	//	rotationOrder );
 }
 
 //-----------------------------------------------------------------------------------------------
