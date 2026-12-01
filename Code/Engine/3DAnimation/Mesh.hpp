@@ -35,6 +35,8 @@ public:
 	Texture* GetTexture();
 	void SetTexture( std::string textureFilePath );
 
+	FbxNode* GetNode();
+
 public:
 	std::string m_name;
 	Mat44 m_modelToWorldTransform;

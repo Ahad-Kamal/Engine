@@ -285,4 +285,10 @@ void Mesh::SetTexture( std::string textureFilePath )
 	m_texture = texture;
 }
 
+//-----------------------------------------------------------------------------------------------
+FbxNode* Mesh::GetNode()
+{
+	return m_node;
+}
+
 #endif
