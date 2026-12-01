@@ -101,6 +101,7 @@ std::string ConvertFbxStringToStdString( fbxsdk::FbxString fbxString );
 Strings CovertFbxStringListToStrings( FbxStringList& stringList );
 Mat44 ConvertFbxAMatrixToMat44( FbxAMatrix matrix ); // For Transform matrices
 Mat44 ConvertFbxMatrixToMat44( FbxMatrix matrix );
+Vec3 ConvertEngineOffsetToFbx( Vec3 const& offset );
 
 
 #endif

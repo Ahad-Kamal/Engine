@@ -99,6 +99,10 @@ Mesh::Mesh( FbxMesh* mesh, std::string name, Skeleton* skeleton )
 			m_indices.push_back( lastIndex + 0 );
 			m_indices.push_back( lastIndex + 1 );
 			m_indices.push_back( lastIndex + 2 );
+
+			m_fbxControlPointIndices.push_back( polygonIndices[ 0 ] );
+			m_fbxControlPointIndices.push_back( polygonIndices[ 1 ] );
+			m_fbxControlPointIndices.push_back( polygonIndices[ 2 ] );
 		}
 		else if( polygonSize == 4 )
 		{
@@ -153,6 +157,14 @@ Mesh::Mesh( FbxMesh* mesh, std::string name, Skeleton* skeleton )
 			m_indices.push_back( lastIndex + 3 );
 			m_indices.push_back( lastIndex + 4 );
 			m_indices.push_back( lastIndex + 5 );
+
+			m_fbxControlPointIndices.push_back( polygonIndices[ 0 ] );
+			m_fbxControlPointIndices.push_back( polygonIndices[ 1 ] );
+			m_fbxControlPointIndices.push_back( polygonIndices[ 2 ] );
+
+			m_fbxControlPointIndices.push_back( polygonIndices[ 0 ] );
+			m_fbxControlPointIndices.push_back( polygonIndices[ 2 ] );
+			m_fbxControlPointIndices.push_back( polygonIndices[ 3 ] );
 		}
 		else
 		{
@@ -160,8 +172,8 @@ Mesh::Mesh( FbxMesh* mesh, std::string name, Skeleton* skeleton )
 		}
 	}
 
-	m_indices.clear();
-	Indexify( m_vertices, m_indices );
+	/*m_indices.clear();
+	Indexify( m_vertices, m_indices );*/
 
 	// Create Buffers
 	m_vertexBuffer = g_engine->m_render->CreateVertexBuffer( static_cast<unsigned int>( m_vertices.size() ), sizeof( SkinnedVertex ) );

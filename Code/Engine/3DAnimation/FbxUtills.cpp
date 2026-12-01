@@ -1199,4 +1199,14 @@ Mat44 ConvertFbxMatrixToMat44( FbxMatrix matrix )
 	return newMatrix;
 }
 
+//-----------------------------------------------------------------------------------------------
+Vec3 ConvertEngineOffsetToFbx( Vec3 const& offset )
+{
+	return Vec3(
+		offset.x,
+		offset.z,
+		-offset.y
+	);
+}
+
 #endif

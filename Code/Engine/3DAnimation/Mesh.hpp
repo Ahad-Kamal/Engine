@@ -47,6 +47,8 @@ public:
 	SkinVertexList m_wireframeVerts;
 	IndexList m_wireframeIndices;
 
+	std::vector<int> m_fbxControlPointIndices;
+
 private:
 	VertexBuffer* m_vertexBuffer = nullptr;
 	IndexBuffer* m_indexBuffer = nullptr;
