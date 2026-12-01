@@ -38,7 +38,6 @@ namespace fbxsdk
 	class FbxVector2;
 	class FbxVector4;
 	class FbxSkin;
-	class FbxBlendShapeChannel;
 }
 
 //-----------------------------------------------------------------------------------------------
