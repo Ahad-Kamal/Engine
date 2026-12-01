@@ -113,4 +113,15 @@ struct SkinnedVertex
 
 		return( positionsMatch && colorsMatch && uvsMatch && tangentsMatch && bitangentsMatch && normalsMatch && indicesMatch && weightsMatch );
 	}
+
+	bool ComparePosAndWeight( SkinnedVertex const& compare ) const
+	{
+		bool positionsMatch = ( m_position == compare.m_position );
+		bool indicesMatch = ( m_jointIndices[ 0 ] == compare.m_jointIndices[ 0 ] ) && ( m_jointIndices[ 1 ] == compare.m_jointIndices[ 1 ] ) &&
+			( m_jointIndices[ 2 ] == compare.m_jointIndices[ 2 ] ) && ( m_jointIndices[ 3 ] == compare.m_jointIndices[ 3 ] );
+		bool weightsMatch = ( m_jointWeights[ 0 ] == compare.m_jointWeights[ 0 ] ) && ( m_jointWeights[ 1 ] == compare.m_jointWeights[ 1 ] ) &&
+			( m_jointWeights[ 2 ] == compare.m_jointWeights[ 2 ] );
+
+		return( positionsMatch && indicesMatch && weightsMatch );
+	}
 };
