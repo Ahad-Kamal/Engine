@@ -51,7 +51,7 @@ SpriteDefinition const& SpriteAnimDefinition::GetSpriteDefAtTime( float seconds 
 		int numFramesIn = static_cast<int>( floorf( seconds / fpsFraction ) );
 		numFramesIn = numFramesIn % framesInFullLoop;
 
-		int frameOffset = numFrames - abs( numFramesIn -  numFrames );		
+		int frameOffset = numFrames - abs( numFramesIn - numFrames );		
 		currentSpriteIndex = m_startSpriteIndex + frameOffset;
 	}
 
