@@ -32,7 +32,7 @@ class Camera;
 class Texture;
 class StructuredBuffer;
 struct RenderTexture;
-
+struct ShadowMap;
 
 #if defined( ENGINE_FBX_ENABLED )
 namespace fbxsdk
@@ -218,7 +218,9 @@ public:
 	void BindStructuredBuffer( int slot, StructuredBuffer* sbo );
 
 	// Post Processing
-	void RenderEmissive( Camera* screenCamera );
+	void RenderEmissive( Camera* screenCamera ); // Currently Not Working
+	void SetShadowMap( ShadowMap* shadowMap );
+	ShadowMap* CreateShadowMap( unsigned int width, unsigned int height );
 
 	// Misc
 	ID3D11Device* GetDevice();
@@ -307,6 +309,8 @@ protected:
 
 	ID3D11DepthStencilState* m_depthStencilState = nullptr;
 	ID3D11DepthStencilState* m_depthStencilStates[ (int) ( DepthMode::COUNT ) ];
+
+	std::vector<ShadowMap*> m_shadowMaps;
 
 	RenderTexture* m_emissiveTexture = nullptr;
 	RenderTexture* m_blurredEmissiveTexture = nullptr;

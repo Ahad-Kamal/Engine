@@ -1,5 +1,5 @@
 #pragma once
-#include <vector>
+#include <string>
 
 
 //-----------------------------------------------------------------------------------------------
@@ -18,11 +18,13 @@ private:
 	ShadowMap( ShadowMap const& copy ) = delete;
 	~ShadowMap();
 
+public:
 	static ShadowMap* CreateShadowMap( unsigned int width, unsigned int height );
 
 	unsigned int GetWidth() const;
 	unsigned int GetHeight() const;
 
+private:
 	ID3D11DepthStencilView* GetDepthStencilView() const;
 	ID3D11ShaderResourceView* GetShaderResourceView() const;
 	ID3D11SamplerState* GetSamplerState() const;

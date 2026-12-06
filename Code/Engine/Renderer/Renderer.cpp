@@ -6,6 +6,7 @@
 #include "Engine/Renderer/DefaultShader.hpp"
 #include "Engine/Renderer/Shader.hpp"
 #include "Engine/Renderer/StructuredBuffer.hpp"
+#include "Engine/Renderer/ShadowMap.hpp"
 #include "Engine/Core/Engine.hpp"
 #include "Engine/Core/Vertex.hpp"
 #include "Engine/Core/Image.hpp"
@@ -409,6 +410,12 @@ void Renderer::DirectX11Shutdown()
 		m_depthStencilStates[ mode ] = nullptr;
 	}
 	m_depthStencilState = nullptr;
+
+	for( unsigned int mapIndex = 0; mapIndex < m_shadowMaps.size(); mapIndex++ )
+	{
+		delete m_shadowMaps[ mapIndex ];
+		m_shadowMaps[ mapIndex ] = nullptr;
+	}
 
 	DX_SAFE_RELEASE( m_backBufferRTV );
 	DX_SAFE_RELEASE( m_swapChain );
@@ -1863,6 +1870,22 @@ void Renderer::RenderEmissive( Camera* screenCamera )
 	ChangeRasterizerState( prevRasterizerMode );
 
 	BeginCamera( *screenCamera );
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::SetShadowMap( ShadowMap* shadowMap )
+{
+	ID3D11DepthStencilView* depthStencilView = shadowMap->GetDepthStencilView();
+	m_deviceContext->OMSetRenderTargets( 0, nullptr, depthStencilView );
+}
+
+//-----------------------------------------------------------------------------------------------
+ShadowMap* Renderer::CreateShadowMap( unsigned int width, unsigned int height )
+{
+	ShadowMap* newShadowMap = ShadowMap::CreateShadowMap( width, height );
+	m_shadowMaps.push_back( newShadowMap );
+
+	return newShadowMap;
 }
 
 //-----------------------------------------------------------------------------------------------
