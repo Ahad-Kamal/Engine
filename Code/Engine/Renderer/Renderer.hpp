@@ -197,9 +197,9 @@ public:
 	// Shader
 	Shader* GetDefaultShader();
 	void	BindDefaultShader();
-	Shader* CreateOrGetShader( const char* shaderName, VertexType vertexType = VertexType::VERTEX_PCU, bool makeGeoShader = false );
-	Shader* CreateShader( char const* shaderName, VertexType vertexType = VertexType::VERTEX_PCU, bool makeGeoShader = false );
-	Shader* CreateShader( char const* shaderName, char const* shaderSource, VertexType = VertexType::VERTEX_PCU, bool makeGeoShader = false );
+	Shader* CreateOrGetShader( const char* shaderName, VertexType vertexType = VertexType::VERTEX_PCU, bool makeGeoShader = false, bool makePixelShader = true );
+	Shader* CreateShader( char const* shaderName, VertexType vertexType = VertexType::VERTEX_PCU, bool makeGeoShader = false, bool makePixelShader = true );
+	Shader* CreateShader( char const* shaderName, char const* shaderSource, VertexType = VertexType::VERTEX_PCU, bool makeGeoShader = false, bool makePixelShader = true );
 	bool CompileShaderToByteCode( std::vector<unsigned char>& outByteCode, char const* name,
 		char const* source, char const* entryPoint, char const* target );
 	void BindShader( Shader* shader );

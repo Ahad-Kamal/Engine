@@ -1346,7 +1346,7 @@ void Renderer::BindDefaultShader()
 }
 
 //-----------------------------------------------------------------------------------------------
-Shader* Renderer::CreateOrGetShader( const char* shaderName, VertexType vertexType /*= VertexType::VERTEX_PCU */, bool makeGeoShader /*= false*/ )
+Shader* Renderer::CreateOrGetShader( const char* shaderName, VertexType vertexType /*= VertexType::VERTEX_PCU */, bool makeGeoShader /*= false*/, bool makePixelShader /*= true*/ )
 {
 	Shader* existingShader = GetShaderFromFileName( shaderName );
 	if( existingShader )
@@ -1354,13 +1354,13 @@ Shader* Renderer::CreateOrGetShader( const char* shaderName, VertexType vertexTy
 		return existingShader;
 	}
 	
-	Shader* newShader = CreateShader( shaderName, vertexType, makeGeoShader );
+	Shader* newShader = CreateShader( shaderName, vertexType, makeGeoShader, makePixelShader );
 	m_loadedShaders.push_back( newShader );
 	return newShader;
 }
 
 //-----------------------------------------------------------------------------------------------
-Shader* Renderer::CreateShader( char const* shaderName, char const* shaderSource, VertexType vertexType /*= VertexType::Vertex_PCU*/, bool makeGeoShader /*= false*/ )
+Shader* Renderer::CreateShader( char const* shaderName, char const* shaderSource, VertexType vertexType /*= VertexType::Vertex_PCU*/, bool makeGeoShader /*= false*/, bool makePixelShader /*= true*/ )
 {
 	ShaderConfig config;
 	config.m_name = shaderName;
@@ -1402,19 +1402,23 @@ Shader* Renderer::CreateShader( char const* shaderName, char const* shaderSource
 		}
 	}
 
-	// Compile pixel shader
-	std::vector<uint8_t> pixelShaderBytes;
-	CompileShaderToByteCode( pixelShaderBytes, config.m_name.c_str(), shaderSource, config.m_pixelEntryPoint.c_str(), "ps_5_0" );
-	
-	// Create pixel shader
-	hr = m_device->CreatePixelShader(
-		pixelShaderBytes.data(),
-		pixelShaderBytes.size(),
-		NULL, &shader->m_pixelShader
-	);
-	if( !SUCCEEDED( hr ) )
+	// Make pixel shader if we're asked to, in most cases this will be a yes
+	if( makePixelShader )
 	{
-		ERROR_AND_DIE( "Could not create pixel shader." );
+		// Compile pixel shader
+		std::vector<uint8_t> pixelShaderBytes;
+		CompileShaderToByteCode( pixelShaderBytes, config.m_name.c_str(), shaderSource, config.m_pixelEntryPoint.c_str(), "ps_5_0" );
+	
+		// Create pixel shader
+		hr = m_device->CreatePixelShader(
+			pixelShaderBytes.data(),
+			pixelShaderBytes.size(),
+			NULL, &shader->m_pixelShader
+		);
+		if( !SUCCEEDED( hr ) )
+		{
+			ERROR_AND_DIE( "Could not create pixel shader." );
+		}
 	}
 
 	// Create Input Layout
@@ -1496,7 +1500,7 @@ Shader* Renderer::CreateShader( char const* shaderName, char const* shaderSource
 }
 
 //-----------------------------------------------------------------------------------------------
-Shader* Renderer::CreateShader( char const* shaderName, VertexType vertexType /*= VertexType::Vertex_PCU*/, bool makeGeoShader /*= false*/ )
+Shader* Renderer::CreateShader( char const* shaderName, VertexType vertexType /*= VertexType::Vertex_PCU*/, bool makeGeoShader /*= false*/, bool makePixelShader /*= true*/ )
 {
 	std::string fileName = shaderName;
 	fileName.append( ".hlsl" );
@@ -1504,7 +1508,7 @@ Shader* Renderer::CreateShader( char const* shaderName, VertexType vertexType /*
 	std::string shaderSource;
 	FileReadToString( shaderSource, fileName );
 
-	Shader* shader = CreateShader( shaderName, shaderSource.c_str(), vertexType, makeGeoShader );
+	Shader* shader = CreateShader( shaderName, shaderSource.c_str(), vertexType, makeGeoShader, makePixelShader );
 	shader->m_vertexType = vertexType;
 	return shader;
 }
