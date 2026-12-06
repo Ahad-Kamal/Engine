@@ -295,6 +295,9 @@
     <ClCompile Include="Renderer\StructuredBuffer.cpp">
       <Filter>Renderer</Filter>
     </ClCompile>
+    <ClCompile Include="Renderer\ShadowMap.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Math\Vec2.hpp">
@@ -577,6 +580,9 @@
       <Filter>ThirdParty\ImGuizmo</Filter>
     </ClInclude>
     <ClInclude Include="Renderer\StructuredBuffer.hpp">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\ShadowMap.hpp">
       <Filter>Renderer</Filter>
     </ClInclude>
   </ItemGroup>
