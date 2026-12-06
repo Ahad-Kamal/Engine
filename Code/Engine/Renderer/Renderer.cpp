@@ -506,7 +506,7 @@ void Renderer::BeginCamera( Camera const& camera )
 }
 
 //-----------------------------------------------------------------------------------------------
-void Renderer::BeginCamera( Camera const& camera, Vec2 topLeft, float width, float height )
+void Renderer::BeginCamera( Camera const& camera, Vec2 topLeft, float width, float height, bool createConstants /*= true*/ )
 {
 	// Set viewport
 	D3D11_VIEWPORT viewport = { };
@@ -520,12 +520,15 @@ void Renderer::BeginCamera( Camera const& camera, Vec2 topLeft, float width, flo
 	m_deviceContext->RSSetViewports( 1, &viewport );
 
 	// Create Camera Constants
-	CameraConstants constantCamera;
-	constantCamera.c_worldToCameraTransform = camera.GetWorldToCameraTransform();
-	constantCamera.c_cameraToRenderTransform = camera.GetCameraToRenderTransform();
-	constantCamera.c_renderToClipTransform = camera.GetRenderToClipTransform();
-	CopyCPUToGPU( &constantCamera, sizeof( CameraConstants ), m_cameraCBO );
-	BindConstantBuffer( k_cameraConstantSlot, m_cameraCBO );
+	if( createConstants )
+	{
+		CameraConstants constantCamera;
+		constantCamera.c_worldToCameraTransform = camera.GetWorldToCameraTransform();
+		constantCamera.c_cameraToRenderTransform = camera.GetCameraToRenderTransform();
+		constantCamera.c_renderToClipTransform = camera.GetRenderToClipTransform();
+		CopyCPUToGPU( &constantCamera, sizeof( CameraConstants ), m_cameraCBO );
+		BindConstantBuffer( k_cameraConstantSlot, m_cameraCBO );
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -1873,10 +1876,18 @@ void Renderer::RenderEmissive( Camera* screenCamera )
 }
 
 //-----------------------------------------------------------------------------------------------
-void Renderer::SetShadowMap( ShadowMap* shadowMap )
+void Renderer::BindShadowMap( ShadowMap* shadowMap )
 {
 	ID3D11DepthStencilView* depthStencilView = shadowMap->GetDepthStencilView();
 	m_deviceContext->OMSetRenderTargets( 0, nullptr, depthStencilView );
+
+	m_deviceContext->ClearDepthStencilView( depthStencilView, D3D11_CLEAR_DEPTH, 1.f, 0 );
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::UnbindShadowMap()
+{
+	m_deviceContext->OMSetRenderTargets( 0, nullptr, nullptr );
 }
 
 //-----------------------------------------------------------------------------------------------

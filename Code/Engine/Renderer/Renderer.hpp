@@ -128,7 +128,7 @@ public:
 
 	void ClearScreen( Rgba8 const& clearColor );
 	void BeginCamera( Camera const& camera );
-	void BeginCamera( Camera const& camera, Vec2 topLeft, float width, float height );
+	void BeginCamera( Camera const& camera, Vec2 topLeft, float width, float height, bool createConstants = true );
 	void EndCamera( Camera const& camera );
 
 	void RenderSetup( Texture* texture = nullptr, BlendMode blendMode = BlendMode::OPAQUE, Mat44 const& modelToWorld = Mat44(), Rgba8 const& color = Rgba8::WHITE );
@@ -219,7 +219,8 @@ public:
 
 	// Post Processing
 	void RenderEmissive( Camera* screenCamera ); // Currently Not Working
-	void SetShadowMap( ShadowMap* shadowMap );
+	void BindShadowMap( ShadowMap* shadowMap );
+	void UnbindShadowMap();
 	ShadowMap* CreateShadowMap( unsigned int width, unsigned int height );
 
 	// Misc
