@@ -32,7 +32,7 @@ EulerAngles::EulerAngles( Vec3 const& forward, Vec3 const& up )
 
 	m_yawDegrees = Atan2Degrees( fwdNormal.y, fwdNormal.x );
 	float xyLength = sqrtf( ( fwdNormal.x * fwdNormal.x ) + ( fwdNormal.y * fwdNormal.y ) );
-	m_pitchDegrees = Atan2Degrees( fwdNormal.z, xyLength );
+	m_pitchDegrees = -Atan2Degrees( fwdNormal.z, xyLength );
 
 	Mat44 zeroRollMatrix = Mat44::MakeFromEuler( m_yawDegrees, m_pitchDegrees, 0.f );
 	Vec3 expectedUp = zeroRollMatrix.GetKBasis3D();

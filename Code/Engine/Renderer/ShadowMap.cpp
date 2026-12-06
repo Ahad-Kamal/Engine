@@ -23,8 +23,8 @@ ShadowMap::~ShadowMap()
 ShadowMap* ShadowMap::CreateShadowMap( unsigned int width, unsigned int height )
 {
 	ShadowMap* newShadowMap = new ShadowMap();
-	newShadowMap->m_width = 0;
-	newShadowMap->m_height = 0;
+	newShadowMap->m_width = width;
+	newShadowMap->m_height = height;
 
 	D3D11_TEXTURE2D_DESC textureDesc = {};
 	textureDesc.Width = width;

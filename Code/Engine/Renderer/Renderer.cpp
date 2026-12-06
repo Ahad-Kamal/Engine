@@ -223,6 +223,7 @@ void Renderer::DirectX11Startup()
 
 	backBuffer->Release();
 
+	// Emmisive Texture; Currently Not Working
 	IntVec2 clientDimensions = g_engine->m_window->GetClientDimensions();
 	m_emissiveTexture = RenderTexture::CreateRenderTexture( clientDimensions.x, clientDimensions.y );
 	m_blurredEmissiveTexture = RenderTexture::CreateRenderTexture( clientDimensions.x, clientDimensions.y );
@@ -1887,7 +1888,8 @@ void Renderer::BindShadowMap( ShadowMap* shadowMap )
 //-----------------------------------------------------------------------------------------------
 void Renderer::UnbindShadowMap()
 {
-	m_deviceContext->OMSetRenderTargets( 0, nullptr, nullptr );
+	ID3D11RenderTargetView* RTVs[] = { m_backBufferRTV, m_emissiveTexture->m_renderTargetView };
+	m_deviceContext->OMSetRenderTargets( 2, RTVs, m_depthStencilDSV );
 }
 
 //-----------------------------------------------------------------------------------------------
