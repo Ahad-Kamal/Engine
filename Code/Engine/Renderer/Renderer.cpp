@@ -693,6 +693,15 @@ Texture* Renderer::CreateOrGetTextureFromFile( char const* imageFilePath )
 }
 
 //-----------------------------------------------------------------------------------------------
+Texture* Renderer::CreateTextureFromShadowMap( ShadowMap* shadowMap )
+{
+	Texture* shadowTexture = new Texture();
+	shadowTexture->m_texture = shadowMap->m_texture;
+	shadowTexture->m_shaderResourceView = shadowMap->m_shaderResourceView;
+	return shadowTexture;
+}
+
+//-----------------------------------------------------------------------------------------------
 BitmapFont* Renderer::CreateOrGetBitmapFont( char const* bitmapFontFilePathWithNoExtension )
 {
 	BitmapFont* existingFont = GetBitmapFontFromFileName( bitmapFontFilePathWithNoExtension );
@@ -1903,6 +1912,13 @@ ShadowMap* Renderer::CreateShadowMap( unsigned int width, unsigned int height )
 	m_shadowMaps.push_back( newShadowMap );
 
 	return newShadowMap;
+}
+
+//-----------------------------------------------------------------------------------------------
+void Renderer::BindShadowMapTexture( ShadowMap* shadowMap, int slot )
+{
+	m_deviceContext->PSSetShaderResources( slot, 1, &shadowMap->m_shaderResourceView );
+	m_deviceContext->PSSetSamplers( slot, 1, &shadowMap->m_samplerState );
 }
 
 //-----------------------------------------------------------------------------------------------

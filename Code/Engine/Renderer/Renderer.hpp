@@ -219,8 +219,11 @@ public:
 
 	// Post Processing
 	void RenderEmissive( Camera* screenCamera ); // Currently Not Working
+
+	Texture* CreateTextureFromShadowMap( ShadowMap* shadowMap );
 	void BindShadowMap( ShadowMap* shadowMap );
 	void UnbindShadowMap();
+	void BindShadowMapTexture( ShadowMap* shadowMap, int slot );
 	ShadowMap* CreateShadowMap( unsigned int width, unsigned int height );
 
 	// Misc
