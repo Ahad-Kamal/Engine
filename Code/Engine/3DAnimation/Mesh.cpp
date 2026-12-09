@@ -26,7 +26,16 @@ Mesh::Mesh( FbxMesh* mesh, std::string name, Skeleton* skeleton )
 	FbxStringList fbxStrings;
 	mesh->GetUVSetNames( fbxStrings );
 	Strings uvNames = CovertFbxStringListToStrings( fbxStrings );
-	std::string uvName = uvNames[ 0 ];
+
+	std::string uvName;
+	if( uvNames.empty() )
+	{
+		uvName = "";
+	}
+	else
+	{
+		uvName = uvNames[ 0 ];
+	}
 
 	// Get Positions
 	FbxVector4* controlPoints = mesh->GetControlPoints();

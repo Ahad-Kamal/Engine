@@ -1000,6 +1000,11 @@ std::vector<Mat44> GetSkinningMatrices( Skeleton const* skeleton )
 {
 	std::vector<Mat44> skinningMatrices;
 
+	if( !skeleton )
+	{
+		return skinningMatrices;
+	}
+
 	int numBones = static_cast<int>( skeleton->m_boneList.size() );
 	for( int boneIndex = 0; boneIndex < numBones; boneIndex++ )
 	{
@@ -1015,7 +1020,12 @@ std::vector<Mat44> GetSkinningMatrices( Skeleton const* skeleton )
 SkinVertexList SkinMesh( Model* model )
 {
 	SkinVertexList vertices = model->m_mesh->m_vertices;
-	Skeleton* skel = model->m_skeleton;
+	Skeleton* skeleton = model->m_skeleton;
+
+	if( !skeleton )
+	{
+		return vertices;
+	}
 
 	for( int vertIndex = 0; vertIndex < static_cast<int>( vertices.size() ); vertIndex++ )
 	{
@@ -1028,18 +1038,34 @@ SkinVertexList SkinMesh( Model* model )
 		float boneWeight1 = vertices[ vertIndex ].m_jointWeights[ 1 ];
 		float boneWeight2 = vertices[ vertIndex ].m_jointWeights[ 2 ];
 		float boneWeight3 = 1.f - ( boneWeight0 + boneWeight1 + boneWeight2 );
-
-		Bone* bone0 = skel->m_boneList[ boneIndex0 ];
+	
+		if( skeleton->m_boneList.empty() )
+		{
+			continue;
+		}
+		Bone* bone0 = skeleton->m_boneList[ boneIndex0 ];
 		Mat44 skinningMatrix0 = bone0->m_globalTransform * bone0->m_inverseBindPose;
 
-		Bone* bone1 = skel->m_boneList[ boneIndex1 ];
-		Mat44 skinningMatrix1 = bone1->m_globalTransform * bone1->m_inverseBindPose;
+		Mat44 skinningMatrix1;
+		if( skeleton->m_boneList.size() > 1 )
+		{
+			Bone* bone1 = skeleton->m_boneList[ boneIndex1 ];
+			skinningMatrix1 = bone1->m_globalTransform * bone1->m_inverseBindPose;
+		}
 
-		Bone* bone2 = skel->m_boneList[ boneIndex2 ];
-		Mat44 skinningMatrix2 = bone2->m_globalTransform * bone2->m_inverseBindPose;
+		Mat44 skinningMatrix2;
+		if( skeleton->m_boneList.size() > 2 )
+		{
+			Bone* bone2 = skeleton->m_boneList[ boneIndex2 ];
+			skinningMatrix2 = bone2->m_globalTransform * bone2->m_inverseBindPose;
+		}
 
-		Bone* bone3 = skel->m_boneList[ boneIndex3 ];
-		Mat44 skinningMatrix3 = bone3->m_globalTransform * bone3->m_inverseBindPose;
+		Mat44 skinningMatrix3;
+		if( skeleton->m_boneList.size() > 3 )
+		{
+			Bone* bone3 = skeleton->m_boneList[ boneIndex3 ];
+			skinningMatrix3 = bone3->m_globalTransform * bone3->m_inverseBindPose;
+		}
 
 		Vec3 modelPosition = vertices[ vertIndex ].m_position;
 		Vec3 skinnedPosition;
