@@ -128,6 +128,42 @@ Vec2 Camera::GetOrthoTopRight() const
 }
 
 //-----------------------------------------------------------------------------------------------
+float Camera::GetOrthoNear() const
+{
+	return m_orthoNear;
+}
+
+//-----------------------------------------------------------------------------------------------
+float Camera::GetOrthoFar() const
+{
+	return m_orthoFar;
+}
+
+//-----------------------------------------------------------------------------------------------
+float Camera::GetPerspectiveAspect() const
+{
+	return m_perspectiveAspect;
+}
+
+//-----------------------------------------------------------------------------------------------
+float Camera::GetPerspectiveFOV() const
+{
+	return m_perspectiveFOV;
+}
+
+//-----------------------------------------------------------------------------------------------
+float Camera::GetPerspectiveNear() const
+{
+	return m_perspectiveNear;
+}
+
+//-----------------------------------------------------------------------------------------------
+float Camera::GetPerspectiveFar() const
+{
+	return m_perspectiveFar;
+}
+
+//-----------------------------------------------------------------------------------------------
 Vec2 Camera::GetCenter() const
 {
 	float centerX = ( m_orthoTopRight.x - m_orthoBottomLeft.x ) * 0.5f + m_orthoBottomLeft.x;

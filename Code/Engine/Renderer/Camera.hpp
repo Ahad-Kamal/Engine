@@ -39,6 +39,14 @@ public:
 
 	Vec2 GetOrthoBottomLeft() const;
 	Vec2 GetOrthoTopRight() const;
+	float GetOrthoNear() const;
+	float GetOrthoFar() const;
+
+	float GetPerspectiveAspect() const;
+	float GetPerspectiveFOV() const;
+	float GetPerspectiveNear() const;
+	float GetPerspectiveFar() const;
+
 	Vec2 GetCenter() const;
 	float GetWidth() const;
 	float GetHeight() const;
