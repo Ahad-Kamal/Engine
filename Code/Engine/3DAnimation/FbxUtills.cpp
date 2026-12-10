@@ -904,26 +904,26 @@ BoneIndexWeightMap GetBoneIndexAndWeights( FbxSkin* skin, Skeleton* skeleton )
 		}
 	}
 
-	for( auto& [ctrlPoint, weights] : controlPointWeights )
+	for( auto& [ ctrlPoint, boneIWs ] : controlPointWeights )
 	{
 		// Sort each item in the BoneIW by it's weight
-		std::sort( weights.begin(), weights.end(), []( BoneIW& a, BoneIW& b )
+		std::sort( boneIWs.begin(), boneIWs.end(), []( BoneIW& a, BoneIW& b )
 			{ return a.m_weight > b.m_weight; } );
 
 		// Set size of each to be 4
-		weights.resize( 4 );
+		boneIWs.resize( 4 );
 
 		// Normalize weights
 		float totalWeight = 0.f;
 		for( int i = 0; i < 4; i++ )
 		{
-			totalWeight += weights[ i ].m_weight;
+			totalWeight += boneIWs[ i ].m_weight;
 		}
 		if( totalWeight > 0.f && totalWeight != 1.f )
 		{
 			for( int i = 0; i < 4; i++ )
 			{
-				weights[ i ].m_weight /= totalWeight;
+				boneIWs[ i ].m_weight /= totalWeight;
 			}
 		}
 	}
